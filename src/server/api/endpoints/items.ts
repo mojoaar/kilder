@@ -20,10 +20,11 @@ export const getItems = defineRoute({
       q: input.q,
       cursor: input.cursor,
       limit: input.limit,
+      includeTotal: true,
     });
     return {
       data: result.data,
-      page: { nextCursor: result.nextCursor, hasMore: result.nextCursor !== null },
+      page: { nextCursor: result.nextCursor, hasMore: result.nextCursor !== null, total: result.total ?? 0 },
     };
   },
 });

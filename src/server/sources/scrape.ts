@@ -9,6 +9,7 @@ import { ADAPTERS, getAdapter } from './registry';
 import { pruneSource } from './retention';
 import { canonicalizeUrl } from './url';
 import { validateItems } from './validate';
+import { notifySourceFailure } from './alerts';
 
 export type ScrapeResult = {
   sourceId: string;
@@ -51,6 +52,7 @@ async function recordFailure(
   startedAt: Date,
   error: string,
   finishedAt: Date,
+  notify?: { sourceName: string; wasHealthy: boolean },
 ): Promise<ScrapeResult> {
   const message = error.slice(0, 500);
   await db
@@ -69,6 +71,9 @@ async function recordFailure(
     error: message,
     durationMs: Math.max(0, finishedAt.getTime() - startedAt.getTime()),
   });
+  if (notify?.wasHealthy) {
+    await notifySourceFailure(notify.sourceName, message, finishedAt).catch(() => undefined);
+  }
   return { sourceId, status: 'failed', itemCount: 0, newCount: 0, error: message };
 }
 
@@ -94,7 +99,8 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
     .where(eq(sources.id, sourceId));
 
   const adapter = getAdapter(source.key);
-  if (!adapter) return recordFailure(sourceId, startedAt, `Unknown adapter: ${source.key}`, finish());
+  const notify = { sourceName: source.name, wasHealthy: source.consecutiveFailures === 0 };
+  if (!adapter) return recordFailure(sourceId, startedAt, `Unknown adapter: ${source.key}`, finish(), notify);
 
   let validated;
   try {
@@ -106,6 +112,7 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
       startedAt,
       error instanceof Error ? error.message : String(error),
       finish(),
+      notify,
     );
   }
 

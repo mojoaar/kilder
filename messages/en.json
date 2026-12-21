@@ -106,15 +106,15 @@
         },
         "reading": {
           "title": "Reading, layouts and data shapes",
-          "body": "The overview lists items from your subscriptions. Toggle Newest/Oldest first, filter by source or by your per-subscription tags, and pick List, 2, 3 or 4 columns (the page widens for 3-4 columns). Your saved default layout is in Settings → Appearance; an explicit cols= query overrides it. Headline cards show only the title; teaser cards also show the description. Every output shares the same core fields: headline/title, article url, plain-text teaser (description), absolute thumbnail imageUrl (640px WebP), source name/key, section and ISO-8601 UTC timestamps. Feeds always include teaser and image regardless of card mode."
+          "body": "The overview lists items from your subscriptions. Toggle Newest/Oldest first, filter by source or by your per-subscription tags, and pick List, 2, 3 or 4 columns (the page widens for 3-4 columns). Your saved default layout is in Settings → Appearance; an explicit cols= query overrides it. Headline cards show only the title; teaser cards also show the description. Every output shares the same core fields: headline/title, article url, plain-text teaser (description), absolute thumbnail imageUrl (640px WebP), source name/key, section and ISO-8601 UTC timestamps. Feeds always include teaser and image regardless of card mode. A search box on the overview filters titles and descriptions with Postgres full-text search plus substring matching; pagination shows the total number of matching items (also returned as page.total by the REST API)."
         },
         "security": {
           "title": "Accounts, roles and security",
-          "body": "Users sign up with email and password and must verify the address through the emailed link (Resend or file transport) before signing in; password reset is emailed. TOTP MFA with backup codes is optional per user and enabled in Settings. Roles are user and admin; ADMIN_EMAIL promotes the first matching account, admins can promote or demote others, the last admin cannot be removed, role changes are serialized with a Postgres advisory lock and Better Auth admin mutation endpoints are blocked. Registration can be closed in Admin settings. On /admin/users admins can verify pending accounts, ban or unban users (banning drops sessions and blocks API tokens and feeds), revoke sessions and delete users with their data. Users can delete their own account from Settings by confirming their password. API tokens use the kilder_pat_ prefix, are stored only as SHA-256 hashes, carry scopes (read:me, read:sources, read:items, write:subscriptions), can be revoked and stop working for banned or deleted users; requests are rate-limited in Postgres to 60/min per token, with extra per-IP limits for invalid tokens and auth attempts (20 attempts / 5 min for sign-in, reset and TOTP; 10 sign-ups / 10 min). Feeds use HMAC-signed per-user URLs that can be rotated in Settings. The stored Resend API key is encrypted at rest with a key derived from BETTER_AUTH_SECRET. Scraped text is rendered as plain text, never HTML; feeds escape it. CORS is off by default and can be enabled for browser clients with CORS_ORIGINS."
+          "body": "Users sign up with email and password and must verify the address through the emailed link (Resend or file transport) before signing in; password reset is emailed. TOTP MFA with backup codes is optional per user and enabled in Settings. Roles are user and admin; ADMIN_EMAIL promotes the first matching account, admins can promote or demote others, the last admin cannot be removed, role changes are serialized with a Postgres advisory lock and Better Auth admin mutation endpoints are blocked. Registration can be closed in Admin settings; unverified users can request a new verification email from the login page. On /admin/users admins can verify pending accounts, ban or unban users (banning drops sessions and blocks API tokens and feeds), revoke sessions and delete users with their data. Users can delete their own account from Settings by confirming their password. API tokens use the kilder_pat_ prefix, are stored only as SHA-256 hashes, carry scopes (read:me, read:sources, read:items, write:subscriptions), can be revoked and stop working for banned or deleted users; requests are rate-limited in Postgres to 60/min per token, with extra per-IP limits for invalid tokens and auth attempts (20 attempts / 5 min for sign-in, reset and TOTP; 10 sign-ups / 10 min). Feeds use HMAC-signed per-user URLs that can be rotated in Settings. The stored Resend API key is encrypted at rest with a key derived from BETTER_AUTH_SECRET. Scraped text is rendered as plain text, never HTML; feeds escape it. CORS is off by default and can be enabled for browser clients with CORS_ORIGINS."
         },
         "admin": {
           "title": "Admin and monitoring",
-          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Run now and enable/disable. Recent runs can be filtered by All, Successful only or Failed only and show status, counts, error and duration. Users live on /admin/users: promote or demote (the last admin cannot be demoted), see MFA status, verify pending email accounts manually, ban/unban, revoke sessions and delete accounts. Site settings control site name, SEO description, registration open, scrape interval, retention days/max items, default theme, show tags on cards, articles per page, email transport (auto/resend/file), sender address, Resend API key and a test email button. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce. Prometheus metrics are exposed publicly at /api/metrics for scraping."
+          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Run now and enable/disable. Recent runs can be filtered by All, Successful only or Failed only and show status, counts, error and duration. Users live on /admin/users: promote or demote (the last admin cannot be demoted), see MFA status, verify pending email accounts manually, ban/unban, revoke sessions and delete accounts. Site settings control site name, SEO description, failure alert emails to admins, registration open, scrape interval, retention days/max items, default theme, show tags on cards, articles per page, email transport (auto/resend/file), sender address, Resend API key and a test email button. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce. Prometheus metrics are exposed publicly at /api/metrics for scraping."
         },
         "config": {
           "title": "Configuration",
@@ -241,7 +241,7 @@
       "privacyTitle": "Keep the URL private",
       "privacyBody": "Anyone with the feed URL can read your subscriptions, so treat it like a password.",
       "regenerateTitle": "Regenerating",
-      "regenerateBody": "Use Regenerate in Settings → Feeds to invalidate the old URLs and get new ones. Feeds include up to the configured cap (Admin → Site settings, default 100) of the newest items with title, teaser and thumbnail. Add ?source=<key> or ?tag=<tag> to filter a feed. Responses carry an ETag and answer If-None-Match with 304 when unchanged."
+      "regenerateBody": "Use Regenerate in Settings → Feeds to invalidate the old URLs and get new ones. Feeds include up to the configured cap (Admin → Site settings, default 100) of the newest items with title, teaser and thumbnail. Add ?source=<key>, ?tag=<tag> or ?q=<text> to filter a feed. Responses carry an ETag and answer If-None-Match with 304 when unchanged."
     },
     "selfHosting": {
       "title": "Self-hosting",
@@ -309,7 +309,12 @@
       "backupLead": "Enter one of your recovery codes.",
       "backupSubmit": "Use backup code",
       "error": "Wrong email or password, or the account is not verified yet.",
-      "mfaError": "The code was not accepted."
+      "mfaError": "The code was not accepted.",
+      "resendVerification": "Did not get the email?",
+      "resendLead": "Request a new verification link for an unverified account.",
+      "resendSubmit": "Resend verification",
+      "resendSent": "If that address belongs to an unverified account, a new link is on its way.",
+      "resendRateLimited": "Too many attempts. Try again later."
     },
     "signup": {
       "title": "Create account",
@@ -370,6 +375,12 @@
     "test": {
       "subject": "Kilder test email",
       "body": "This is a test email from Kilder. If you can read this, your email settings work."
+    },
+    "failure": {
+      "subject": "Kilder: {sourceName} is failing",
+      "body": "The source {sourceName} started failing at {when}: {error}",
+      "action": "Open the admin dashboard",
+      "ignore": "You can turn these alerts off in Admin settings."
     }
   },
   "sources": {
@@ -411,7 +422,11 @@
     "emptyNoItems": "No articles match yet. Try another source or come back after the next scrape.",
     "pickSources": "Pick sources",
     "staleNote": "Some sources have not updated recently.",
-    "columnsList": "List"
+    "columnsList": "List",
+    "searchPlaceholder": "Search headlines and descriptions",
+    "searchSubmit": "Search",
+    "clearSearch": "Clear search",
+    "pageOf": "Page {page} of {pages}"
   },
   "items": {
     "published": "Published",
@@ -541,7 +556,8 @@
       "testEmailSent": "Test email sent. Check the inbox.",
       "testEmailError": "Test email failed.",
       "testEmailHint": "Save settings first so the test uses your latest transport, sender and key.",
-      "feedMaxItems": "Feed items cap (1-500)"
+      "feedMaxItems": "Feed items cap (1-500)",
+      "failureAlerts": "Email admins when a source starts failing"
     },
     "system": {
       "title": "System & resource trends",

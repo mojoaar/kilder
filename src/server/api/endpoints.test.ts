@@ -192,11 +192,11 @@ describe('REST API v1 endpoints', () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as {
       data: { id: string; title: string; imageUrl: string | null; sourceKey: string }[];
-      page: { nextCursor: string | null; hasMore: boolean };
+      page: { nextCursor: string | null; hasMore: boolean; total: number };
     };
     expect(body.data.map((i) => i.id)).toEqual([drItemId]);
     expect(body.data[0]!.imageUrl).toBe(`${process.env.APP_URL}/api/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp`);
-    expect(body.page).toEqual({ nextCursor: null, hasMore: false });
+    expect(body.page).toEqual({ nextCursor: null, hasMore: false, total: 1 });
 
     const unsubscribed = (await (await getItems.handler(req('/api/v1/items?source=tv2', raw))).json()) as { data: unknown[] };
     expect(unsubscribed.data).toEqual([]);

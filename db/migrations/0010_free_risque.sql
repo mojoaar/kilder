@@ -1,0 +1,2 @@
+ALTER TABLE "items" ADD COLUMN "search_vector" "tsvector" GENERATED ALWAYS AS (to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(teaser, ''))) STORED NOT NULL;--> statement-breakpoint
+CREATE INDEX "items_search_idx" ON "items" USING gin ("search_vector");

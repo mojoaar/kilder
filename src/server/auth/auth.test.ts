@@ -152,6 +152,26 @@ describe('auth', () => {
     expect(rows).toHaveLength(0);
   });
 
+  it('resends a verification email for unverified accounts only', async () => {
+    await signUp('resend@example.test');
+    rmSync(MAIL_DIR, { recursive: true, force: true });
+    const res = await call('/api/auth/send-verification-email', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'resend@example.test', callbackURL: `${APP}/verify-email?verified=1` }),
+    });
+    expect(res.status).toBe(200);
+    const mail = latestMail(MAIL_DIR);
+    expect(mailUrl(mail, '/api/auth/verify-email')).toContain('/api/auth/verify-email');
+
+    rmSync(MAIL_DIR, { recursive: true, force: true });
+    const unknown = await call('/api/auth/send-verification-email', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'nobody@example.test' }),
+    });
+    expect(unknown.status).toBe(200);
+    expect(() => latestMail(MAIL_DIR)).toThrow();
+  });
+
   it('resets a password through the emailed link', async () => {
     await signUp('reset@example.test');
     await verifyLatest();

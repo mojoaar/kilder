@@ -21,6 +21,7 @@ export const settingsSchema = z.object({
   emailFrom: z.string().trim().min(1).max(200),
   resendApiKey: z.string().trim().max(200),
   feedMaxItems: z.number().int().min(1).max(500),
+  failureAlerts: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -39,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   emailFrom: 'Kilder <noreply@localhost>',
   resendApiKey: '',
   feedMaxItems: 100,
+  failureAlerts: false,
 };
 
 /** Defaults merged with stored rows; a corrupted stored value falls back to its default. */

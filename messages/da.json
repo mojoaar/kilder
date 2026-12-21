@@ -106,15 +106,15 @@
         },
         "reading": {
           "title": "Læsning, layouts og datafelter",
-          "body": "Overblikket viser artikler fra dine abonnementer. Skift mellem Nyeste/Ældste først, filtrér efter kilde eller dine tags pr. abonnement, og vælg Liste, 2, 3 eller 4 kolonner (siden bliver bredere ved 3-4 kolonner). Dit gemte standardlayout ligger i Indstillinger → Udseende; en eksplicit cols=-parameter i URL'en overstyrer det. Overskriftskort viser kun titlen; resumékort viser også beskrivelsen. Alle udgange deler de samme kernefelter: overskrift/titel, artikel-url, rentekst-resumé (beskrivelse), absolut miniature-imageUrl (640px WebP), kildenavn/nøgle, sektion og ISO-8601 UTC-tidsstempler. Feeds indeholder altid resumé og billede uanset korttilstand."
+          "body": "Overblikket viser artikler fra dine abonnementer. Skift mellem Nyeste/Ældste først, filtrér efter kilde eller dine tags pr. abonnement, og vælg Liste, 2, 3 eller 4 kolonner (siden bliver bredere ved 3-4 kolonner). Dit gemte standardlayout ligger i Indstillinger → Udseende; en eksplicit cols=-parameter i URL'en overstyrer det. Overskriftskort viser kun titlen; resumékort viser også beskrivelsen. Alle udgange deler de samme kernefelter: overskrift/titel, artikel-url, rentekst-resumé (beskrivelse), absolut miniature-imageUrl (640px WebP), kildenavn/nøgle, sektion og ISO-8601 UTC-tidsstempler. Feeds indeholder altid resumé og billede uanset korttilstand. Et søgefelt på overblikket filtrerer titler og beskrivelser med Postgres fuldtekstsøgning plus substring-match; sidenavigation viser det samlede antal matchende artikler (returneres også som page.total af REST-API'et)."
         },
         "security": {
           "title": "Konti, roller og sikkerhed",
-          "body": "Brugere opretter sig med e-mail og adgangskode og skal bekræfte adressen via linket i mailen (Resend eller filtransport), før de kan logge ind; nulstilling af adgangskode sendes som mail. TOTP-MFA med backup-koder er valgfrit pr. bruger og slås til i Indstillinger. Roller er user og admin; ADMIN_EMAIL forfremmer den første matchende konto, admins kan forfremme eller degradere andre, den sidste admin kan ikke fjernes, rollegrundinger serialiseres med en Postgres advisory lock, og Better Auth's admin-mutationsendpoints er blokeret. Tilmelding kan lukkes i Admin-indstillinger. På /admin/users kan admins bekræfte afventende konti, banne eller fjerne ban (banning fjerner sessioner og blokerer API-tokens og feeds), tilbagekalde sessioner og slette brugere med deres data. Brugere kan slette deres egen konto i Indstillinger ved at bekræfte adgangskoden. API-tokens bruger præfikset kilder_pat_, gemmes kun som SHA-256-hashes, har scopes (read:me, read:sources, read:items, write:subscriptions), kan tilbagekaldes og stopper med at virke for bannlyste eller slettede brugere; forespørgsler er ratelimitet i Postgres til 60/min pr. token med ekstra IP-grænser for ugyldige tokens og login-forsøg (20 forsøg / 5 min for login, nulstilling og TOTP; 10 tilmeldinger / 10 min). Feeds bruger HMAC-signerede bruger-URL'er, som kan roteres i Indstillinger. Den gemte Resend API-nøgle er krypteret i hvile med en nøgle afledt af BETTER_AUTH_SECRET. Skrabet tekst vises som ren tekst, aldrig HTML; feeds escaper den. CORS er slået fra som standard og kan aktiveres for browserklienter med CORS_ORIGINS."
+          "body": "Brugere opretter sig med e-mail og adgangskode og skal bekræfte adressen via linket i mailen (Resend eller filtransport), før de kan logge ind; nulstilling af adgangskode sendes som mail. TOTP-MFA med backup-koder er valgfrit pr. bruger og slås til i Indstillinger. Roller er user og admin; ADMIN_EMAIL forfremmer den første matchende konto, admins kan forfremme eller degradere andre, den sidste admin kan ikke fjernes, rollegrundinger serialiseres med en Postgres advisory lock, og Better Auth's admin-mutationsendpoints er blokeret. Tilmelding kan lukkes i Admin-indstillinger; ubekræftede brugere kan bede om en ny bekræftelsesmail fra login-siden. På /admin/users kan admins bekræfte afventende konti, banne eller fjerne ban (banning fjerner sessioner og blokerer API-tokens og feeds), tilbagekalde sessioner og slette brugere med deres data. Brugere kan slette deres egen konto i Indstillinger ved at bekræfte adgangskoden. API-tokens bruger præfikset kilder_pat_, gemmes kun som SHA-256-hashes, har scopes (read:me, read:sources, read:items, write:subscriptions), kan tilbagekaldes og stopper med at virke for bannlyste eller slettede brugere; forespørgsler er ratelimitet i Postgres til 60/min pr. token med ekstra IP-grænser for ugyldige tokens og login-forsøg (20 forsøg / 5 min for login, nulstilling og TOTP; 10 tilmeldinger / 10 min). Feeds bruger HMAC-signerede bruger-URL'er, som kan roteres i Indstillinger. Den gemte Resend API-nøgle er krypteret i hvile med en nøgle afledt af BETTER_AUTH_SECRET. Skrabet tekst vises som ren tekst, aldrig HTML; feeds escaper den. CORS er slået fra som standard og kan aktiveres for browserklienter med CORS_ORIGINS."
         },
         "admin": {
           "title": "Admin og overvågning",
-          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, Kør nu og aktivér/deaktivér. Seneste kørsler kan filtreres efter Alle, Kun gennemførte eller Kun fejlede og viser status, antal, fejl og varighed. Brugere ligger på /admin/users: forfrem eller degradér (den sidste admin kan ikke degraderes), se MFA-status, bekræft afventende e-mailkonti manuelt, ban/fjern ban, tilbagekald sessioner og slet konti. Siteindstillinger styrer sidenavn, SEO-beskrivelse, åben tilmelding, skrabeinterval, opbevaringsdage/-antal, standardtema, vis tags på kort, artikler pr. side, mailtransport (auto/resend/file), afsenderadresse, Resend API-nøgle og en testmail-knap. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen. Prometheus-metrikker er offentligt tilgængelige på /api/metrics til scraping."
+          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, Kør nu og aktivér/deaktivér. Seneste kørsler kan filtreres efter Alle, Kun gennemførte eller Kun fejlede og viser status, antal, fejl og varighed. Brugere ligger på /admin/users: forfrem eller degradér (den sidste admin kan ikke degraderes), se MFA-status, bekræft afventende e-mailkonti manuelt, ban/fjern ban, tilbagekald sessioner og slet konti. Siteindstillinger styrer sidenavn, SEO-beskrivelse, fejladvarselsmails til admins, åben tilmelding, skrabeinterval, opbevaringsdage/-antal, standardtema, vis tags på kort, artikler pr. side, mailtransport (auto/resend/file), afsenderadresse, Resend API-nøgle og en testmail-knap. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen. Prometheus-metrikker er offentligt tilgængelige på /api/metrics til scraping."
         },
         "config": {
           "title": "Konfiguration",
@@ -241,7 +241,7 @@
       "privacyTitle": "Hold adressen hemmelig",
       "privacyBody": "Alle med feed-adressen kan læse dine abonnementer, så behandl den som en adgangskode.",
       "regenerateTitle": "Generér nye",
-      "regenerateBody": "Brug Regenerér i Indstillinger → Feeds for at ugyldiggøre de gamle URL'er og få nye. Feeds indeholder op til den konfigurerede grænse (Admin → Siteindstillinger, standard 100) af de nyeste artikler med titel, resumé og miniature. Tilføj ?source=<key> eller ?tag=<tag> for at filtrere et feed. Svar har en ETag og besvarer If-None-Match med 304, når intet er ændret."
+      "regenerateBody": "Brug Regenerér i Indstillinger → Feeds for at ugyldiggøre de gamle URL'er og få nye. Feeds indeholder op til den konfigurerede grænse (Admin → Siteindstillinger, standard 100) af de nyeste artikler med titel, resumé og miniature. Tilføj ?source=<key>, ?tag=<tag> eller ?q=<tekst> for at filtrere et feed. Svar har en ETag og besvarer If-None-Match med 304, når intet er ændret."
     },
     "selfHosting": {
       "title": "Selvhosting",
@@ -309,7 +309,12 @@
       "backupLead": "Indtast en af dine gendannelseskoder.",
       "backupSubmit": "Brug backup-kode",
       "error": "Forkert e-mail eller adgangskode, eller kontoen er ikke bekræftet endnu.",
-      "mfaError": "Koden blev ikke accepteret."
+      "mfaError": "Koden blev ikke accepteret.",
+      "resendVerification": "Fik du ikke mailen?",
+      "resendLead": "Bed om et nyt bekræftelseslink til en ubekræftet konto.",
+      "resendSubmit": "Send bekræftelse igen",
+      "resendSent": "Hvis adressen tilhører en ubekræftet konto, er et nyt link på vej.",
+      "resendRateLimited": "For mange forsøg. Prøv igen senere."
     },
     "signup": {
       "title": "Opret konto",
@@ -370,6 +375,12 @@
     "test": {
       "subject": "Kilder testmail",
       "body": "Dette er en testmail fra Kilder. Hvis du kan læse den, virker dine mailindstillinger."
+    },
+    "failure": {
+      "subject": "Kilder: {sourceName} fejler",
+      "body": "Kilden {sourceName} begyndte at fejle {when}: {error}",
+      "action": "Åbn admin-overblikket",
+      "ignore": "Du kan slå disse advarsler fra i Admin-indstillinger."
     }
   },
   "sources": {
@@ -411,7 +422,11 @@
     "emptyNoItems": "Ingen artikler matcher endnu. Prøv en anden kilde, eller kom tilbage efter næste skrabning.",
     "pickSources": "Vælg kilder",
     "staleNote": "Nogle kilder er ikke blevet opdateret for nylig.",
-    "columnsList": "Liste"
+    "columnsList": "Liste",
+    "searchPlaceholder": "Søg i overskrifter og beskrivelser",
+    "searchSubmit": "Søg",
+    "clearSearch": "Ryd søgning",
+    "pageOf": "Side {page} af {pages}"
   },
   "items": {
     "published": "Udgivet",
@@ -541,7 +556,8 @@
       "testEmailSent": "Testmail sendt. Tjek indbakken.",
       "testEmailError": "Testmail fejlede.",
       "testEmailHint": "Gem indstillingerne først, så testen bruger din nyeste transport, afsender og nøgle.",
-      "feedMaxItems": "Maks. antal feed-artikler (1-500)"
+      "feedMaxItems": "Maks. antal feed-artikler (1-500)",
+      "failureAlerts": "Send mail til admins, når en kilde begynder at fejle"
     },
     "system": {
       "title": "System og ressourceudvikling",

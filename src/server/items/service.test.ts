@@ -80,6 +80,17 @@ describe('items service', () => {
     expect(since.data.map((i) => i.title)).toEqual(['Danish climate news', 'Second DR story', 'TV2 weather']);
   });
 
+  it('searches with full text and substring matching', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    expect((await listItems({ userId: USER, q: 'climate' })).data.map((i) => i.title)).toEqual(['Danish climate news']);
+    expect((await listItems({ userId: USER, q: 'sport' })).data.map((i) => i.title)).toEqual(['TV2 sport']);
+    expect((await listItems({ userId: USER, q: 'clim' })).data.map((i) => i.title)).toEqual(['Danish climate news']);
+    expect((await listItems({ userId: USER, q: 'rain' })).data.map((i) => i.title)).toEqual(['TV2 weather']);
+    expect((await listItems({ userId: USER, q: '"quoted" OR -' })).data).toEqual([]);
+  });
+
   it('returns an empty list for unsubscribed or unknown sources', async () => {
     const { dr } = await setup();
     await upsertSubscription(USER, dr.id);

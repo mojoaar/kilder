@@ -17,6 +17,7 @@ import { clientIp } from '../api/client-ip';
 
 const AUTH_LIMITED_PATHS = new Set([
   '/sign-in/email',
+  '/send-verification-email',
   '/request-password-reset',
   '/reset-password',
   '/two-factor/verify-totp',

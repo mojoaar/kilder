@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, ilike, lt, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, lt, or, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { items, sources, subscriptions, type DisplayMode } from '../db/schema';
 import { getEnv } from '../env';
@@ -106,12 +106,13 @@ export type ListItemsParams = {
   limit?: number;
   offset?: number;
   order?: 'asc' | 'desc';
+  includeTotal?: boolean;
 };
 
 /** Items from sources the user subscribes to, newest first, cursor-paginated. */
 export async function listItems(
   params: ListItemsParams,
-): Promise<{ data: ItemView[]; nextCursor: string | null }> {
+): Promise<{ data: ItemView[]; nextCursor: string | null; total: number | null }> {
   const limit = params.limit ?? 30;
   const conditions = [eq(subscriptions.userId, params.userId)];
   if (params.sourceKey) conditions.push(eq(sources.key, params.sourceKey));
@@ -119,8 +120,11 @@ export async function listItems(
   if (params.since) conditions.push(gte(items.firstSeenAt, params.since));
   if (params.q) {
     const needle = `%${params.q.replace(/[\\%_]/g, '\\$&')}%`;
-    conditions.push(or(ilike(items.title, needle), ilike(items.teaser, needle))!);
+    conditions.push(
+      sql`(${items.searchVector} @@ websearch_to_tsquery('simple', ${params.q}) or ${items.title} ilike ${needle} or ${items.teaser} ilike ${needle})`,
+    );
   }
+  const baseConditions = [...conditions];
   const ascending = params.order === 'asc';
   if (params.cursor !== undefined) {
     const cursor = decodeCursor(params.cursor);
@@ -151,9 +155,20 @@ export async function listItems(
   const hasMore = rows.length > limit;
   const page = hasMore ? rows.slice(0, limit) : rows;
   const last = page[page.length - 1];
+  let total: number | null = null;
+  if (params.includeTotal) {
+    const [row] = await db
+      .select({ value: count() })
+      .from(items)
+      .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
+      .innerJoin(sources, eq(sources.id, items.sourceId))
+      .where(and(...baseConditions));
+    total = Number(row?.value ?? 0);
+  }
   return {
     data: page.map(toView),
     nextCursor: hasMore && last ? encodeCursor(last) : null,
+    total,
   };
 }
 
@@ -172,13 +187,14 @@ export async function getItem(userId: string, id: string): Promise<ItemView | nu
 export async function listFeedItems(
   userId: string,
   limit = 100,
-  filters: { sourceKey?: string; tag?: string } = {},
+  filters: { sourceKey?: string; tag?: string; q?: string } = {},
 ): Promise<ItemView[]> {
   const { data } = await listItems({
     userId,
     limit,
     sourceKey: filters.sourceKey || undefined,
     tag: filters.tag || undefined,
+    q: filters.q || undefined,
   });
   return data;
 }

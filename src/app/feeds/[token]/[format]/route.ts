@@ -25,11 +25,12 @@ export async function GET(
   const url = new URL(request.url);
   const sourceKey = url.searchParams.get('source') ?? undefined;
   const tag = url.searchParams.get('tag') ?? undefined;
+  const q = url.searchParams.get('q') ?? undefined;
   const [settings, rows] = await Promise.all([
     getSettings(),
     db.select({ locale: user.locale }).from(user).where(eq(user.id, userId)).limit(1),
   ]);
-  const items = await listFeedItems(userId, settings.feedMaxItems, { sourceKey, tag });
+  const items = await listFeedItems(userId, settings.feedMaxItems, { sourceKey, tag, q });
   const storedLocale = rows[0]?.locale;
   const locale = storedLocale && isLocale(storedLocale) ? storedLocale : DEFAULT_LOCALE;
 

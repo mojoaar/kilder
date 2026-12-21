@@ -67,6 +67,12 @@ describe('feed route', () => {
     expect(weatherBody).toContain('Hidden story');
     expect(weatherBody).not.toContain('Subscribed story');
 
+    const searched = await call(token, 'rss.xml', '?q=Hidden');
+    expect(searched.status).toBe(200);
+    const searchedBody = await searched.text();
+    expect(searchedBody).toContain('Hidden story');
+    expect(searchedBody).not.toContain('Subscribed story');
+
     const drOnly = await call(token, 'rss.xml', '?source=dr');
     expect(drOnly.status).toBe(200);
     const drBody = await drOnly.text();

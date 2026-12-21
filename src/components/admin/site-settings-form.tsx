@@ -163,6 +163,15 @@ export function SiteSettingsForm({
           />
           <span>{t('showTags')}</span>
         </label>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm">
+          <input
+            name="failureAlerts"
+            type="checkbox"
+            defaultChecked={settings.failureAlerts}
+            className="h-4 w-4 accent-[var(--k-accent)]"
+          />
+          <span>{t('failureAlerts')}</span>
+        </label>
         <label className="block text-sm">
           <span className="text-muted">{t('emailTransport')}</span>
           <select name="emailTransport" defaultValue={settings.emailTransport} className="k-input mt-1 w-full">

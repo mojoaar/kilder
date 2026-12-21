@@ -121,6 +121,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const current = await getSettings();
   const rawKey = formData.get('resendApiKey');
   const feedMaxItemsRaw = formData.get('feedMaxItems');
+  const failureAlertsRaw = formData.get('failureAlerts');
   const parsed = settingsSchema.safeParse({
     siteName: formData.get('siteName'),
     siteDescription: formData.get('siteDescription') || 'News from the sources you follow, in one place.',
@@ -135,6 +136,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
     emailFrom: formData.get('emailFrom') ?? current.emailFrom,
     resendApiKey: typeof rawKey === 'string' && rawKey.trim() ? rawKey.trim() : current.resendApiKey,
     feedMaxItems: feedMaxItemsRaw === null ? current.feedMaxItems : Number(feedMaxItemsRaw),
+    failureAlerts: failureAlertsRaw === 'true' || failureAlertsRaw === 'on' || failureAlertsRaw === '1',
   });
   if (!parsed.success) return { error: 'invalid_input' };
   await updateSettings(parsed.data);

@@ -35,7 +35,7 @@ export default async function HomePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ source?: string; tag?: string; sort?: string; page?: string; cols?: string }>;
+  searchParams: Promise<{ source?: string; tag?: string; q?: string; sort?: string; page?: string; cols?: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -93,7 +93,8 @@ export default async function HomePage({
     );
   }
 
-  const { source, tag: rawTag, sort: rawSort, page: rawPage, cols: rawCols } = await searchParams;
+  const { source, tag: rawTag, q: rawQ, sort: rawSort, page: rawPage, cols: rawCols } = await searchParams;
+  const q = rawQ?.trim().slice(0, 100) || undefined;
   const sort = rawSort === 'asc' ? 'asc' : 'desc';
   const savedCols = parseColumns((user as { columns?: string | null }).columns);
   const cols = rawCols === undefined ? savedCols : parseColumns(rawCols, savedCols);
@@ -111,11 +112,13 @@ export default async function HomePage({
           userId: user.id,
           sourceKey: activeSource,
           tag: activeTag,
+          q,
           order: sort,
           limit: pageSize,
           offset: (page - 1) * pageSize,
+          includeTotal: true,
         })
-      : { data: [], nextCursor: null };
+      : { data: [], nextCursor: null, total: 0 };
   const items = result.data;
   const hasMore = result.nextCursor !== null;
   const t = await getTranslations('overview');
@@ -128,23 +131,48 @@ export default async function HomePage({
         <h1 className="font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
         {subscriptions.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <ColumnsToggle cols={cols} sort={sort} activeSource={activeSource} tag={activeTag} />
-            <SortToggle sort={sort} activeSource={activeSource} cols={cols} tag={activeTag} />
+            <ColumnsToggle cols={cols} sort={sort} activeSource={activeSource} tag={activeTag} q={q} />
+            <SortToggle sort={sort} activeSource={activeSource} cols={cols} tag={activeTag} q={q} />
           </div>
         ) : null}
       </div>
+      <form method="get" action={locale === 'en' ? '/' : `/${locale}`} className="mt-4 flex flex-wrap items-center gap-2">
+        {activeSource ? <input type="hidden" name="source" value={activeSource} /> : null}
+        {activeTag ? <input type="hidden" name="tag" value={activeTag} /> : null}
+        {sort === 'asc' ? <input type="hidden" name="sort" value="asc" /> : null}
+        <input type="hidden" name="cols" value={String(cols)} />
+        <input
+          type="search"
+          name="q"
+          defaultValue={q ?? ''}
+          placeholder={t('searchPlaceholder')}
+          maxLength={100}
+          className="k-input w-64 max-w-full py-1.5 text-sm"
+        />
+        <button type="submit" className="k-btn px-3 py-1.5 text-sm">
+          {t('searchSubmit')}
+        </button>
+        {q ? (
+          <Link href={{ pathname: '/', query: { ...(activeSource ? { source: activeSource } : {}), ...(activeTag ? { tag: activeTag } : {}), ...(sort === 'asc' ? { sort: 'asc' as const } : {}), cols: String(cols) } }} className="text-xs text-muted hover:text-text">
+            {t('clearSearch')}
+          </Link>
+        ) : null}
+      </form>
       <div className="mt-6">
         <Overview
           items={items}
           subscriptions={subscriptions}
           activeSource={activeSource}
           tag={activeTag}
+          q={q}
           tags={availableTags}
           showTags={settings.showTags}
           sort={sort}
           cols={cols}
           page={page}
           hasMore={hasMore}
+          total={result.total ?? 0}
+          pageSize={pageSize}
         />
       </div>
     </section>

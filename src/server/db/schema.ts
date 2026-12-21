@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  customType,
   bigint,
   boolean,
   doublePrecision,
@@ -18,6 +19,7 @@ export type Role = 'user' | 'admin';
 export type DisplayMode = 'headline' | 'teaser';
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
+const tsvector = customType<{ data: string }>({ dataType() { return 'tsvector'; } });
 
 export const sources = pgTable('sources', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -49,12 +51,16 @@ export const items = pgTable(
     imageKey: text('image_key'),
     firstSeenAt: ts('first_seen_at').notNull().defaultNow(),
     sortAt: ts('sort_at').generatedAlwaysAs(sql`coalesce(published_at, first_seen_at)`).notNull(),
+    searchVector: tsvector('search_vector')
+      .generatedAlwaysAs(sql`to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(teaser, ''))`)
+      .notNull(),
   },
   (t) => [
     uniqueIndex('items_source_canonical_idx').on(t.sourceId, t.canonicalUrl),
     index('items_source_seen_idx').on(t.sourceId, t.firstSeenAt),
     index('items_source_sort_idx').on(t.sourceId, t.sortAt),
     index('items_sort_idx').on(t.sortAt, t.id),
+    index('items_search_idx').using('gin', t.searchVector),
   ],
 );
 

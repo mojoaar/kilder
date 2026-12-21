@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/navigation';
 import { LoginForm } from '@/components/auth/login-form';
+import { ResendVerificationForm } from '@/components/auth/resend-verification-form';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -23,6 +24,7 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
       <h1 className="mt-1 font-mono text-2xl font-bold">{t('title')}</h1>
       <p className="mt-2 mb-6 text-sm text-muted">{t('lead')}</p>
       <LoginForm />
+      <ResendVerificationForm callbackURL={`${process.env.APP_URL ?? ''}${locale === 'en' ? '' : `/${locale}`}/verify-email?verified=1`} />
       <div className="mt-6 flex flex-col gap-1 text-sm text-muted">
         <Link href="/forgot-password" className="text-accent underline-offset-4 hover:underline">
           {t('forgot')}
