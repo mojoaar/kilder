@@ -119,6 +119,27 @@ describe('auth', () => {
     expect(after).toBeNull();
   });
 
+  it('rate limits repeated failed sign-in attempts per IP', async () => {
+    const attempt = () =>
+      getAuth().handler(
+        new Request(new URL('/api/auth/sign-in/email', APP), {
+          method: 'POST',
+          headers: {
+            origin: APP,
+            'content-type': 'application/json',
+            'x-forwarded-for': '198.51.100.7',
+          },
+          body: JSON.stringify({ email: 'nobody@example.test', password: 'wrongpassword' }),
+        }),
+      );
+    for (let i = 0; i < 20; i++) {
+      const res = await attempt();
+      expect(res.status).toBe(401);
+    }
+    const limited = await attempt();
+    expect(limited.status).toBe(429);
+  });
+
   it('rejects signup when registration is closed', async () => {
     await updateSettings({ registrationOpen: false });
     const res = await signUp('closed@example.test');

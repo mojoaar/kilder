@@ -16,7 +16,7 @@ describe('http helpers', () => {
     await runMigrations();
     await resetDb();
     await db.insert(user).values({ id: 'user-1', name: 'Test', email: 'http@example.test' });
-    resetRateLimits();
+    await resetRateLimits();
   });
   afterAll(async () => {
     await closeDb();
@@ -45,6 +45,18 @@ describe('http helpers', () => {
   it('authenticateApi rejects missing and invalid tokens with 401', async () => {
     await expect(authenticateApi(new Request('http://localhost/'))).rejects.toMatchObject({ status: 401, code: 'unauthorized' });
     await expect(authenticateApi(authed('kilder_pat_bad'))).rejects.toMatchObject({ status: 401, code: 'unauthorized' });
+  });
+
+  it('rate limits repeated invalid token attempts per IP', async () => {
+    const bad = (ip: string) =>
+      new Request('http://localhost/api/v1/me', {
+        headers: { Authorization: 'Bearer kilder_pat_bad', 'x-forwarded-for': ip },
+      });
+    for (let i = 0; i < 30; i++) {
+      await expect(authenticateApi(bad('203.0.113.9'))).rejects.toMatchObject({ status: 401 });
+    }
+    await expect(authenticateApi(bad('203.0.113.9'))).rejects.toMatchObject({ status: 429, code: 'rate_limited' });
+    await expect(authenticateApi(bad('203.0.113.10'))).rejects.toMatchObject({ status: 401 });
   });
 
   it('authenticateApi enforces scopes with 403', async () => {

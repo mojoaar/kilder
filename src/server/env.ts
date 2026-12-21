@@ -17,6 +17,7 @@ const schema = z
     SCHEDULER_ENABLED: z.enum(['true', 'false']).optional(),
     UMAMI_SCRIPT_URL: z.url().optional(),
     UMAMI_WEBSITE_ID: z.string().optional(),
+    CORS_ORIGINS: z.string().optional(),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   })
   .transform((v) => ({

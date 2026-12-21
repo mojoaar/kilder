@@ -12,6 +12,16 @@ import { getSettings } from '../settings/service';
 import { toLocale } from '../../i18n/routing';
 import { sendEmail } from '../email/send';
 import { renderResetEmail, renderVerificationEmail } from '../email/templates';
+import { checkRateLimit, LIMITS } from '../api/rate-limit';
+import { clientIp } from '../api/client-ip';
+
+const AUTH_LIMITED_PATHS = new Set([
+  '/sign-in/email',
+  '/request-password-reset',
+  '/reset-password',
+  '/two-factor/verify-totp',
+  '/two-factor/verify-backup-code',
+]);
 
 function createAuth() {
   const env = getEnv();
@@ -60,6 +70,16 @@ function createAuth() {
         // Role changes go through setUserRoleByAdmin so the last-admin rule always applies.
         if (ctx.path.startsWith('/admin/')) {
           throw new APIError('FORBIDDEN', { message: 'Role changes go through the admin dashboard' });
+        }
+        if (process.env.AUTH_RATE_LIMIT !== 'false') {
+          const ip = clientIp(ctx.headers);
+          if (ctx.path === '/sign-up/email') {
+            const limit = await checkRateLimit(`auth:${ip}:signup`, LIMITS.signup);
+            if (!limit.allowed) throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many attempts, try again later' });
+          } else if (AUTH_LIMITED_PATHS.has(ctx.path)) {
+            const limit = await checkRateLimit(`auth:${ip}:attempt`, LIMITS.auth);
+            if (!limit.allowed) throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many attempts, try again later' });
+          }
         }
         if (ctx.path === '/sign-up/email') {
           const settings = await getSettings();

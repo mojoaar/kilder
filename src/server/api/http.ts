@@ -1,5 +1,6 @@
 import { ZodError } from 'zod';
-import { checkRateLimit, rateLimitHeaders, type RateLimitResult } from './rate-limit';
+import { checkRateLimit, LIMITS, rateLimitHeaders, type RateLimitResult } from './rate-limit';
+import { clientIp } from './client-ip';
 import { resolveApiToken, type Scope } from './token';
 
 export class ApiError extends Error {
@@ -63,11 +64,20 @@ export async function authenticateApi(request: Request, scope?: Scope): Promise<
   const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match) throw new ApiError(401, 'unauthorized', 'Missing bearer token');
   const token = await resolveApiToken(match[1]!.trim());
-  if (!token) throw new ApiError(401, 'unauthorized', 'Invalid or revoked token');
+  if (!token) {
+    const failed = await checkRateLimit(`apifail:${clientIp(request.headers)}`, LIMITS.invalidToken);
+    if (!failed.allowed) {
+      throw new ApiError(429, 'rate_limited', 'Too many invalid token attempts', {
+        ...rateLimitHeaders(failed),
+        'Retry-After': String(Math.max(1, Math.ceil((failed.resetAt - Date.now()) / 1000))),
+      });
+    }
+    throw new ApiError(401, 'unauthorized', 'Invalid or revoked token');
+  }
   if (scope && !token.scopes.includes(scope)) {
     throw new ApiError(403, 'insufficient_scope', `Token lacks the ${scope} scope`);
   }
-  const rateLimit = checkRateLimit(token.tokenId);
+  const rateLimit = await checkRateLimit(`api:${token.tokenId}`, LIMITS.api);
   if (!rateLimit.allowed) {
     throw new ApiError(429, 'rate_limited', 'Rate limit exceeded', {
       ...rateLimitHeaders(rateLimit),

@@ -68,7 +68,7 @@ describe('MCP server', () => {
   beforeEach(async () => {
     await runMigrations();
     await resetDb();
-    resetRateLimits();
+    await resetRateLimits();
     await db.insert(user).values({ id: 'user-1', name: 'Test', email: 'mcp@example.test' });
     const [dr, tv2] = await db
       .insert(sources)

@@ -3,8 +3,8 @@ import {
   bigint,
   boolean,
   doublePrecision,
-  index,
   integer,
+  index,
   jsonb,
   pgTable,
   primaryKey,
@@ -142,3 +142,9 @@ export const resourceSamples = pgTable(
   },
   (t) => [index('resource_samples_sampled_idx').on(t.sampledAt)],
 );
+
+export const rateLimits = pgTable('rate_limits', {
+  key: text('key').primaryKey(),
+  count: integer('count').notNull().default(0),
+  resetAt: ts('reset_at').notNull(),
+});

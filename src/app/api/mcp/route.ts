@@ -1,10 +1,13 @@
 import { handleMcpRequest } from '@/server/mcp/server';
+import { preflight, withCors } from '@/server/api/cors';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
-  return handleMcpRequest(request);
+  return withCors(request, await handleMcpRequest(request));
 }
+
+export const OPTIONS = preflight;
 
 function methodNotAllowed() {
   return Response.json(

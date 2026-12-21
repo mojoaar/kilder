@@ -1,8 +1,11 @@
 import { cache } from 'react';
 import { z } from 'zod';
+import { eq } from 'drizzle-orm';
 import { db } from '../db';
 import { settings } from '../db/schema';
 import { THEMES } from '../../lib/theme';
+import { decryptSecret, encryptSecret, isEncryptedSecret } from '../../lib/crypto';
+import { getEnv } from '../env';
 
 export const settingsSchema = z.object({
   siteName: z.string().trim().min(1).max(60),
@@ -42,7 +45,15 @@ export async function getSettings(): Promise<Settings> {
   const merged: Record<string, unknown> = { ...DEFAULT_SETTINGS };
   for (const row of rows) {
     if (!(row.key in settingsSchema.shape)) continue;
-    const result = settingsSchema.shape[row.key as keyof Settings].safeParse(row.value);
+    let value: unknown = row.value;
+    if (row.key === 'resendApiKey' && typeof value === 'string' && value) {
+      try {
+        value = decryptSecret(value, getEnv().BETTER_AUTH_SECRET);
+      } catch {
+        value = '';
+      }
+    }
+    const result = settingsSchema.shape[row.key as keyof Settings].safeParse(value);
     if (result.success) merged[row.key] = result.data;
   }
   return merged as Settings;
@@ -55,10 +66,24 @@ export async function updateSettings(patch: Partial<Settings>): Promise<Settings
   const parsed = settingsSchema.partial().parse(patch);
   const entries = Object.entries(parsed).filter(([, value]) => value !== undefined);
   for (const [key, value] of entries) {
+    const stored =
+      key === 'resendApiKey' && typeof value === 'string' && value
+        ? encryptSecret(value, getEnv().BETTER_AUTH_SECRET)
+        : value;
     await db
       .insert(settings)
-      .values({ key, value })
-      .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+      .values({ key, value: stored })
+      .onConflictDoUpdate({ target: settings.key, set: { value: stored, updatedAt: new Date() } });
   }
   return getSettings();
+}
+
+/** Rewrites a legacy plaintext Resend key row as encrypted; safe to call on every startup. */
+export async function encryptLegacySettingsSecrets(): Promise<void> {
+  const [row] = await db.select().from(settings).where(eq(settings.key, 'resendApiKey')).limit(1);
+  if (!row || typeof row.value !== 'string' || !row.value || isEncryptedSecret(row.value)) return;
+  await db
+    .update(settings)
+    .set({ value: encryptSecret(row.value, getEnv().BETTER_AUTH_SECRET), updatedAt: new Date() })
+    .where(eq(settings.key, 'resendApiKey'));
 }

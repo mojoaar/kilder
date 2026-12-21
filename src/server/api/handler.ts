@@ -1,6 +1,7 @@
 import type { ZodType } from 'zod';
 import { authenticateApi, errorResponse, jsonResponse, ApiError, type Identity } from './http';
 import { rateLimitHeaders, type RateLimitResult } from './rate-limit';
+import { withCors } from './cors';
 import type { Scope } from './token';
 
 export type RouteMethod = 'GET' | 'PUT' | 'DELETE';
@@ -81,11 +82,11 @@ export function defineRoute<Input = undefined, Output = void>(config: RouteConfi
         rateLimit: auth.rateLimit,
       });
       const headers = rateLimitHeaders(auth.rateLimit);
-      if (!config.output) return new Response(null, { status: 204, headers });
+      if (!config.output) return withCors(request, new Response(null, { status: 204, headers }));
       const output = config.output.parse(result);
-      return jsonResponse(output, { headers });
+      return withCors(request, jsonResponse(output, { headers }));
     } catch (error) {
-      return errorResponse(error);
+      return withCors(request, errorResponse(error));
     }
   }
 

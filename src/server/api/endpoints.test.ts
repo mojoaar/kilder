@@ -34,7 +34,7 @@ describe('REST API v1 endpoints', () => {
   beforeEach(async () => {
     await runMigrations();
     await resetDb();
-    resetRateLimits();
+    await resetRateLimits();
     await db.insert(user).values({ id: 'user-1', name: 'Test User', email: 'test@example.test', role: 'user', locale: 'da' });
     const [dr, tv2] = await db
       .insert(sources)

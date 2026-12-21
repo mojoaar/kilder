@@ -1,33 +1,48 @@
-import { describe, expect, it } from 'vitest';
-import { RATE_LIMIT, checkRateLimit, rateLimitHeaders, resetRateLimits } from './rate-limit';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { closeDb } from '@/server/db';
+import { resetDb } from '@/test/db';
+import { runMigrations } from '@/server/db/migrate';
+import { RATE_LIMIT, checkRateLimit, LIMITS, rateLimitHeaders, resetRateLimits } from './rate-limit';
 
 describe('checkRateLimit', () => {
-  it('allows 60 calls and denies the 61st in the same window', () => {
-    resetRateLimits();
-    const now = 1_000_000;
+  beforeEach(async () => {
+    await runMigrations();
+    await resetDb();
+  });
+  afterAll(async () => {
+    await closeDb();
+  });
+
+  it('allows 60 calls and denies the 61st in the same window', async () => {
+    const now = new Date(1_000_000);
     for (let i = 0; i < RATE_LIMIT; i++) {
-      const result = checkRateLimit('token-a', now);
+      const result = await checkRateLimit('token-a', {}, now);
       expect(result.allowed).toBe(true);
       expect(result.remaining).toBe(RATE_LIMIT - i - 1);
     }
-    const denied = checkRateLimit('token-a', now + 1000);
+    const denied = await checkRateLimit('token-a', {}, new Date(1_001_000));
     expect(denied.allowed).toBe(false);
     expect(denied.remaining).toBe(0);
-    expect(denied.resetAt).toBe(now + 60_000);
+    expect(denied.resetAt).toBe(1_060_000);
   });
 
-  it('resets after the window and isolates keys', () => {
-    resetRateLimits();
-    const now = 2_000_000;
-    for (let i = 0; i < RATE_LIMIT; i++) checkRateLimit('token-a', now);
-    expect(checkRateLimit('token-a', now + 59_999).allowed).toBe(false);
-    expect(checkRateLimit('token-b', now).allowed).toBe(true);
-    expect(checkRateLimit('token-a', now + 60_000).allowed).toBe(true);
+  it('resets after the window and isolates keys', async () => {
+    const now = new Date(2_000_000);
+    for (let i = 0; i < RATE_LIMIT; i++) await checkRateLimit('token-a', {}, now);
+    expect((await checkRateLimit('token-a', {}, new Date(2_059_999))).allowed).toBe(false);
+    expect((await checkRateLimit('token-b', {}, now)).allowed).toBe(true);
+    expect((await checkRateLimit('token-a', {}, new Date(2_060_000))).allowed).toBe(true);
   });
 
-  it('formats rate limit headers with a unix reset time', () => {
-    resetRateLimits();
-    const result = checkRateLimit('token-a', 1_000_000);
+  it('supports custom policies and clears via resetRateLimits', async () => {
+    const now = new Date();
+    expect((await checkRateLimit('k', LIMITS.auth, now)).limit).toBe(20);
+    await resetRateLimits();
+    expect((await checkRateLimit('k', LIMITS.auth, now)).remaining).toBe(19);
+  });
+
+  it('formats rate limit headers with a unix reset time', async () => {
+    const result = await checkRateLimit('token-a', {}, new Date(1_000_000));
     expect(rateLimitHeaders(result)).toEqual({
       'X-RateLimit-Limit': '60',
       'X-RateLimit-Remaining': '59',

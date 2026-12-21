@@ -23,6 +23,7 @@ const ENV_KEYS = [
   'TZ',
   'UMAMI_SCRIPT_URL',
   'UMAMI_WEBSITE_ID',
+  'CORS_ORIGINS',
 ] as const;
 
 const COMPOSE = `git clone https://github.com/mojoaar/kilder.git
