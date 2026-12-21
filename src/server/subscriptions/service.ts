@@ -43,15 +43,17 @@ export async function upsertSubscription(
   userId: string,
   sourceId: string,
   displayMode?: DisplayMode,
+  tags?: string[],
 ): Promise<void> {
   const existing = await getSubscription(userId, sourceId);
   if (existing) {
     if (displayMode) await setSubscriptionDisplayMode(userId, sourceId, displayMode);
+    if (tags) await setSubscriptionTags(userId, sourceId, tags);
     return;
   }
   await db
     .insert(subscriptions)
-    .values({ userId, sourceId, displayMode: displayMode ?? 'headline' })
+    .values({ userId, sourceId, displayMode: displayMode ?? 'headline', tags: tags ?? [] })
     .onConflictDoNothing();
 }
 

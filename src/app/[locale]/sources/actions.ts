@@ -22,7 +22,9 @@ function revalidate() {
 export async function subscribeAction(formData: FormData): Promise<void> {
   const user = await requireUser();
   const sourceId = sourceIdSchema.parse(formData.get('sourceId'));
-  await upsertSubscription(user.id, sourceId);
+  const rawTags = formData.get('tags');
+  const tags = typeof rawTags === 'string' && rawTags.trim() ? parseTags(rawTags) : undefined;
+  await upsertSubscription(user.id, sourceId, undefined, tags);
   revalidate();
 }
 

@@ -63,8 +63,16 @@ export async function SourceList({ sources, subscriptions, intervalMinutes }: Pr
                   </form>
                 </>
               ) : (
-                <form action={subscribeAction}>
+                <form action={subscribeAction} className="flex items-center gap-2">
                   <input type="hidden" name="sourceId" value={source.id} />
+                  <label className="flex items-center gap-1 text-xs text-muted">
+                    <span>{t('tags')}</span>
+                    <input
+                      name="tags"
+                      placeholder={t('tagsPlaceholder')}
+                      className="k-input w-32 py-1 text-xs"
+                    />
+                  </label>
                   <button type="submit" className="k-btn px-3 py-1.5 text-xs">
                     {t('subscribe')}
                   </button>
