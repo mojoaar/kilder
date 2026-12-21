@@ -302,7 +302,8 @@
     "emptyNoSubs": "Du abonnerer ikke på nogen kilder endnu. Vælg et par stykker for at fylde dit overblik.",
     "emptyNoItems": "Ingen artikler matcher endnu. Prøv en anden kilde, eller kom tilbage efter næste skrabning.",
     "pickSources": "Vælg kilder",
-    "staleNote": "Nogle kilder er ikke blevet opdateret for nylig."
+    "staleNote": "Nogle kilder er ikke blevet opdateret for nylig.",
+    "columnsList": "Liste"
   },
   "items": {
     "published": "Udgivet",

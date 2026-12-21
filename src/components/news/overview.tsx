@@ -4,7 +4,7 @@ import type { ItemView } from '@/server/items/service';
 import type { SubscriptionView } from '@/server/subscriptions/service';
 import { ItemCard } from './item-card';
 
-export type ColumnCount = 2 | 3 | 4;
+export type ColumnCount = 1 | 2 | 3 | 4;
 
 type Props = {
   items: ItemView[];
@@ -25,6 +25,7 @@ function chipClass(active: boolean): string {
 }
 
 function gridClass(cols: ColumnCount): string {
+  if (cols === 1) return 'grid grid-cols-1 gap-3';
   if (cols === 4) return 'grid gap-3 md:grid-cols-2 xl:grid-cols-4';
   if (cols === 3) return 'grid gap-3 md:grid-cols-2 lg:grid-cols-3';
   return 'grid gap-3 md:grid-cols-2';
@@ -85,18 +86,21 @@ export async function ColumnsToggle({
   const t = await getTranslations('overview');
 
   return (
-    <nav className="hidden items-center gap-1 sm:flex" aria-label={t('columnsAria')}>
-      {([2, 3, 4] as const).map((count) => (
-        <Link
-          key={count}
-          href={{ pathname: '/', query: viewQuery(activeSource, sort, count, tag) }}
-          className={chipClass(cols === count)}
-          aria-label={t('columnsOption', { count })}
-          title={t('columnsOption', { count })}
-        >
-          {count}
-        </Link>
-      ))}
+    <nav className="flex items-center gap-1" aria-label={t('columnsAria')}>
+      {([1, 2, 3, 4] as const).map((count) => {
+        const label = count === 1 ? t('columnsList') : t('columnsOption', { count });
+        return (
+          <Link
+            key={count}
+            href={{ pathname: '/', query: viewQuery(activeSource, sort, count, tag) }}
+            className={chipClass(cols === count)}
+            aria-label={label}
+            title={label}
+          >
+            {count === 1 ? t('columnsList') : count}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

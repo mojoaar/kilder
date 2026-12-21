@@ -302,7 +302,8 @@
     "emptyNoSubs": "You are not subscribed to any sources yet. Pick a few to fill your overview.",
     "emptyNoItems": "No articles match yet. Try another source or come back after the next scrape.",
     "pickSources": "Pick sources",
-    "staleNote": "Some sources have not updated recently."
+    "staleNote": "Some sources have not updated recently.",
+    "columnsList": "List"
   },
   "items": {
     "published": "Published",
