@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ColumnsToggle, Overview, SortToggle } from '@/components/news/overview';
+import { AutoRefresh } from '@/components/news/auto-refresh';
 import { parseColumns } from '@/lib/layout';
 import { Link } from '@/i18n/navigation';
 import { buildPageMetadata } from '@/lib/seo';
@@ -121,6 +122,7 @@ export default async function HomePage({
 
   return (
     <section>
+      <AutoRefresh />
       <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
