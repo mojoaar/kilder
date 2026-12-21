@@ -1,0 +1,123 @@
+import { rmSync } from 'node:fs';
+import path from 'node:path';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { closeDb, db } from '@/server/db';
+import { user } from '@/server/db/auth-schema';
+import { resetDb } from '@/test/db';
+import { runMigrations } from '@/server/db/migrate';
+import { latestMail, mailUrl } from '@/test/mail';
+import { updateSettings } from '@/server/settings/service';
+import { getAuth } from './auth';
+
+const APP = 'http://localhost:3000';
+const MAIL_DIR = path.resolve(process.env.MAIL_DIR ?? 'tmp/test-mail');
+
+function call(pathname: string, init: RequestInit = {}) {
+  const headers = new Headers(init.headers);
+  headers.set('origin', APP);
+  if (init.body) headers.set('content-type', 'application/json');
+  return getAuth().handler(new Request(new URL(pathname, APP), { ...init, headers }));
+}
+
+async function signUp(email: string, extra: Record<string, unknown> = {}) {
+  return call('/api/auth/sign-up/email', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Test User', email, password: 'password123', ...extra }),
+  });
+}
+
+async function signIn(email: string, password = 'password123') {
+  return call('/api/auth/sign-in/email', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+async function verifyLatest() {
+  const mail = latestMail(MAIL_DIR);
+  const url = new URL(mailUrl(mail, '/api/auth/verify-email'));
+  return call(url.pathname + url.search);
+}
+
+function cookieFrom(response: Response): string {
+  const set = response.headers.getSetCookie();
+  return set.map((c) => c.split(';')[0]).join('; ');
+}
+
+describe('auth', () => {
+  beforeAll(async () => {
+    await runMigrations();
+  });
+  beforeEach(async () => {
+    await resetDb();
+    rmSync(MAIL_DIR, { recursive: true, force: true });
+  });
+  afterAll(async () => {
+    await closeDb();
+  });
+
+  it('signs up, verifies email and then signs in', async () => {
+    const signup = await signUp('a@example.test', { locale: 'da' });
+    expect(signup.status).toBe(200);
+
+    const mail = latestMail(MAIL_DIR);
+    expect(mail.subject).toMatch(/bekræft/i);
+    const [row] = await db.select().from(user).where(eq(user.email, 'a@example.test'));
+    expect(row.locale).toBe('da');
+    expect(row.emailVerified).toBe(false);
+    expect(row.role).toBe('user');
+
+    const before = await signIn('a@example.test');
+    expect(before.status).toBe(403);
+
+    const verified = await verifyLatest();
+    expect([200, 302]).toContain(verified.status);
+    const [after] = await db.select().from(user).where(eq(user.email, 'a@example.test'));
+    expect(after.emailVerified).toBe(true);
+
+    const signin = await signIn('a@example.test');
+    expect(signin.status).toBe(200);
+    const me = await call('/api/auth/get-session', { headers: { cookie: cookieFrom(signin) } });
+    const body = (await me.json()) as { user: { email: string } };
+    expect(body.user.email).toBe('a@example.test');
+  });
+
+  it('promotes the ADMIN_EMAIL account to admin', async () => {
+    await signUp('admin@example.test');
+    await verifyLatest();
+    const [row] = await db.select().from(user).where(eq(user.email, 'admin@example.test'));
+    expect(row.role).toBe('admin');
+  });
+
+  it('rejects signup when registration is closed', async () => {
+    await updateSettings({ registrationOpen: false });
+    const res = await signUp('closed@example.test');
+    expect(res.status).toBe(403);
+    const rows = await db.select().from(user).where(eq(user.email, 'closed@example.test'));
+    expect(rows).toHaveLength(0);
+  });
+
+  it('resets a password through the emailed link', async () => {
+    await signUp('reset@example.test');
+    await verifyLatest();
+
+    const req = await call('/api/auth/request-password-reset', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'reset@example.test', redirectTo: `${APP}/reset-password` }),
+    });
+    expect(req.status).toBe(200);
+    const mail = latestMail(MAIL_DIR);
+    const resetUrl = new URL(mailUrl(mail, '/api/auth/reset-password'));
+    const token = resetUrl.pathname.split('/').pop();
+    expect(token).toBeTruthy();
+
+    const reset = await call('/api/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ newPassword: 'newpassword123', token }),
+    });
+    expect(reset.status).toBe(200);
+    expect((await signIn('reset@example.test', 'password123')).status).toBe(401);
+    expect((await signIn('reset@example.test', 'newpassword123')).status).toBe(200);
+  });
+});

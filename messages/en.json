@@ -16,7 +16,8 @@
   "common": {
     "loading": "Loading…",
     "version": "Version",
-    "language": "Language"
+    "language": "Language",
+    "error": "Something went wrong. Please try again."
   },
   "theme": {
     "label": "Toggle light or dark mode",
@@ -31,5 +32,87 @@
   },
   "footer": {
     "note": "Kilder — your sources, in one place."
+  },
+  "fields": {
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "currentPassword": "Current password",
+    "code": "Code"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "lead": "Sign in to see your news overview.",
+      "submit": "Sign in",
+      "noAccount": "No account yet?",
+      "forgot": "Forgot password?",
+      "mfaTitle": "Two-factor code",
+      "mfaLead": "Enter the code from your authenticator app.",
+      "verify": "Verify",
+      "backupLink": "Use a backup code instead",
+      "backupTitle": "Backup code",
+      "backupLead": "Enter one of your recovery codes.",
+      "backupSubmit": "Use backup code",
+      "error": "Wrong email or password, or the account is not verified yet.",
+      "mfaError": "The code was not accepted."
+    },
+    "signup": {
+      "title": "Create account",
+      "lead": "Pick your sources and read them in one place.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "closed": "Registration is currently closed.",
+      "successTitle": "Check your inbox",
+      "successLead": "We sent a verification link to your email. Open it to activate your account.",
+      "backToLogin": "Back to sign in"
+    },
+    "verify": {
+      "title": "Email verification",
+      "verified": "Your email is verified",
+      "verifiedLead": "Your account is ready.",
+      "failed": "Verification failed",
+      "failedLead": "The link is invalid or has expired. Sign in to request a new one.",
+      "goToLogin": "Go to sign in"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "lead": "We will email you a link to choose a new password.",
+      "submit": "Send reset link",
+      "sentTitle": "Check your inbox",
+      "sentLead": "If the address belongs to an account, a reset link is on its way.",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "lead": "Enter a new password for your account.",
+      "submit": "Save password",
+      "doneTitle": "Password updated",
+      "doneLead": "You can now sign in with your new password.",
+      "invalid": "The reset link is invalid or has expired.",
+      "goToLogin": "Go to sign in"
+    },
+    "logout": "Sign out"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "passwordMin": "The password must be at least 8 characters.",
+    "mismatch": "The passwords do not match."
+  },
+  "emails": {
+    "verify": {
+      "subject": "Verify your Kilder account",
+      "body": "Confirm your email address to activate your Kilder account.",
+      "action": "Verify email",
+      "ignore": "If you did not create an account, you can ignore this email."
+    },
+    "reset": {
+      "subject": "Reset your Kilder password",
+      "body": "We received a request to reset your Kilder password.",
+      "action": "Choose a new password",
+      "ignore": "If you did not ask for this, you can ignore this email."
+    }
   }
 }

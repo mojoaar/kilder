@@ -16,7 +16,8 @@
   "common": {
     "loading": "Indlæser…",
     "version": "Version",
-    "language": "Sprog"
+    "language": "Sprog",
+    "error": "Noget gik galt. Prøv igen."
   },
   "theme": {
     "label": "Skift mellem lyst og mørkt tema",
@@ -31,5 +32,87 @@
   },
   "footer": {
     "note": "Kilder — dine kilder ét sted."
+  },
+  "fields": {
+    "name": "Navn",
+    "email": "E-mail",
+    "password": "Adgangskode",
+    "newPassword": "Ny adgangskode",
+    "currentPassword": "Nuværende adgangskode",
+    "code": "Kode"
+  },
+  "auth": {
+    "login": {
+      "title": "Log ind",
+      "lead": "Log ind for at se dit nyhedsoverblik.",
+      "submit": "Log ind",
+      "noAccount": "Har du ikke en konto?",
+      "forgot": "Glemt adgangskode?",
+      "mfaTitle": "To-faktor-kode",
+      "mfaLead": "Indtast koden fra din autentificeringsapp.",
+      "verify": "Bekræft",
+      "backupLink": "Brug en backup-kode i stedet",
+      "backupTitle": "Backup-kode",
+      "backupLead": "Indtast en af dine gendannelseskoder.",
+      "backupSubmit": "Brug backup-kode",
+      "error": "Forkert e-mail eller adgangskode, eller kontoen er ikke bekræftet endnu.",
+      "mfaError": "Koden blev ikke accepteret."
+    },
+    "signup": {
+      "title": "Opret konto",
+      "lead": "Vælg dine kilder og læs dem ét sted.",
+      "submit": "Opret konto",
+      "haveAccount": "Har du allerede en konto?",
+      "closed": "Tilmelding er i øjeblikket lukket.",
+      "successTitle": "Tjek din indbakke",
+      "successLead": "Vi har sendt et bekræftelseslink til din e-mail. Åbn det for at aktivere din konto.",
+      "backToLogin": "Til log ind"
+    },
+    "verify": {
+      "title": "Bekræft e-mail",
+      "verified": "Din e-mail er bekræftet",
+      "verifiedLead": "Din konto er klar.",
+      "failed": "Bekræftelsen mislykkedes",
+      "failedLead": "Linket er ugyldigt eller udløbet. Log ind for at anmode om et nyt.",
+      "goToLogin": "Gå til log ind"
+    },
+    "forgot": {
+      "title": "Glemt adgangskode",
+      "lead": "Vi sender dig et link, hvor du kan vælge en ny adgangskode.",
+      "submit": "Send nulstillingslink",
+      "sentTitle": "Tjek din indbakke",
+      "sentLead": "Hvis adressen hører til en konto, er et nulstillingslink på vej.",
+      "backToLogin": "Til log ind"
+    },
+    "reset": {
+      "title": "Vælg en ny adgangskode",
+      "lead": "Indtast en ny adgangskode til din konto.",
+      "submit": "Gem adgangskode",
+      "doneTitle": "Adgangskoden er opdateret",
+      "doneLead": "Du kan nu logge ind med din nye adgangskode.",
+      "invalid": "Nulstillingslinket er ugyldigt eller udløbet.",
+      "goToLogin": "Gå til log ind"
+    },
+    "logout": "Log ud"
+  },
+  "validation": {
+    "required": "Feltet er påkrævet.",
+    "email": "Indtast en gyldig e-mailadresse.",
+    "passwordMin": "Adgangskoden skal være mindst 8 tegn.",
+    "mismatch": "Adgangskoderne er ikke ens."
+  },
+  "emails": {
+    "verify": {
+      "subject": "Bekræft din Kilder-konto",
+      "body": "Bekræft din e-mailadresse for at aktivere din Kilder-konto.",
+      "action": "Bekræft e-mail",
+      "ignore": "Hvis du ikke har oprettet en konto, kan du se bort fra denne e-mail."
+    },
+    "reset": {
+      "subject": "Nulstil din Kilder-adgangskode",
+      "body": "Vi har modtaget en anmodning om at nulstille din Kilder-adgangskode.",
+      "action": "Vælg en ny adgangskode",
+      "ignore": "Hvis du ikke har bedt om dette, kan du se bort fra denne e-mail."
+    }
   }
 }

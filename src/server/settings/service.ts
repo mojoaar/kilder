@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { db } from '@/server/db';
-import { settings } from '@/server/db/schema';
-import { THEMES } from '@/lib/theme';
+import { db } from '../db';
+import { settings } from '../db/schema';
+import { THEMES } from '../../lib/theme';
 
 export const settingsSchema = z.object({
   siteName: z.string().trim().min(1).max(60),

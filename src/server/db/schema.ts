@@ -117,3 +117,5 @@ export type NewItem = typeof items.$inferInsert;
 export type Subscription = typeof subscriptions.$inferSelect;
 export type ApiToken = typeof apiTokens.$inferSelect;
 export type ScrapeRun = typeof scrapeRuns.$inferSelect;
+
+export * from './auth-schema';
