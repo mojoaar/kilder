@@ -1,5 +1,14 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/navigation';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'auth.verify' });
+  return buildPageMetadata({ locale, path: '/verify-email', title: t('title'), description: t('verifiedLead'), private: true });
+}
+
 
 export default async function VerifyEmailPage({
   params,

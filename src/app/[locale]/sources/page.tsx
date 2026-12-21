@@ -1,9 +1,18 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 import { SourceList } from '@/components/sources/source-list';
 import { requireUser } from '@/server/auth/guard';
 import { getSettings } from '@/server/settings/service';
 import { listSources } from '@/server/sources/service';
 import { listSubscriptions } from '@/server/subscriptions/service';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'sources' });
+  return buildPageMetadata({ locale, path: '/sources', title: t('title'), description: t('lead'), private: true });
+}
+
 
 export default async function SourcesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

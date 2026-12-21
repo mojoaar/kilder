@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { publicAlternates } from '@/lib/seo';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'docs.overview' });
-  return { title: t('title'), description: t('lead'), alternates: publicAlternates(locale, '/docs') };
+  return buildPageMetadata({ locale, path: '/docs', title: t('title'), description: t('lead') });
 }
 
 const SECTION_KEYS = ['sources', 'subscriptions', 'access'] as const;

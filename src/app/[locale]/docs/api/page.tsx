@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CodeBlock } from '@/components/docs/code-block';
-import { publicAlternates } from '@/lib/seo';
+import { buildPageMetadata } from '@/lib/seo';
 import { buildOpenApiDocument } from '@/server/api/openapi';
 import { ALL_ROUTES } from '@/server/api/routes';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'docs.api' });
-  return { title: t('title'), description: t('lead'), alternates: publicAlternates(locale, '/docs/api') };
+  return buildPageMetadata({ locale, path: '/docs/api', title: t('title'), description: t('lead') });
 }
 
 type Operation = {

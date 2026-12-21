@@ -1,6 +1,7 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
+import { Menu } from 'lucide-react';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -8,12 +9,69 @@ import { routing } from '@/i18n/routing';
 import { brand } from '@/config/brand';
 import { APP_VERSION } from '@/lib/version';
 import { parseThemeCookie, THEME_COOKIE } from '@/lib/theme';
+import { env } from '@/server/env';
 import { ThemeScript } from '@/components/theme-script';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { SignOutButton } from '@/components/auth/sign-out-button';
+import { ServiceWorker } from '@/components/service-worker';
 import { getCurrentUser } from '@/server/auth/session';
 import '../globals.css';
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#0e1620' },
+    { media: '(prefers-color-scheme: light)', color: '#dbe3ea' },
+  ],
+};
+
+type NavLabels = {
+  sources: string;
+  docs: string;
+  admin: string;
+  settings: string;
+  signIn: string;
+  signUp: string;
+};
+
+function NavLinks({ signedIn, isAdmin, labels }: { signedIn: boolean; isAdmin: boolean; labels: NavLabels }) {
+  const linkClass = 'rounded px-2 py-1 text-muted hover:text-text';
+  return (
+    <>
+      {signedIn ? (
+        <>
+          <Link href="/sources" className={linkClass}>
+            {labels.sources}
+          </Link>
+          <Link href="/docs" className={linkClass}>
+            {labels.docs}
+          </Link>
+          {isAdmin ? (
+            <Link href="/admin" className={linkClass}>
+              {labels.admin}
+            </Link>
+          ) : null}
+          <Link href="/settings" className={linkClass}>
+            {labels.settings}
+          </Link>
+          <SignOutButton />
+        </>
+      ) : (
+        <>
+          <Link href="/docs" className={linkClass}>
+            {labels.docs}
+          </Link>
+          <Link href="/login" className={linkClass}>
+            {labels.signIn}
+          </Link>
+          <Link href="/signup" className="rounded px-2 py-1 text-accent hover:underline">
+            {labels.signUp}
+          </Link>
+        </>
+      )}
+    </>
+  );
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -27,8 +85,18 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : 'en', namespace: 'brand' });
   return {
+    metadataBase: new URL(env.APP_URL),
     title: { default: brand.name, template: `%s — ${brand.name}` },
     description: t('tagline'),
+    applicationName: brand.name,
+    manifest: '/manifest.webmanifest',
+    appleWebApp: { capable: true, title: brand.name, statusBarStyle: 'black-translucent' },
+    icons: {
+      icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+      apple: [{ url: '/icons/apple-icon.png', sizes: '180x180' }],
+    },
+    openGraph: { siteName: brand.name, type: 'website' },
+    twitter: { card: 'summary_large_image' },
   };
 }
 
@@ -51,6 +119,14 @@ export default async function LocaleLayout({
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const initialMode = initial.mode === 'light' ? 'light' : 'dark';
   const user = await getCurrentUser();
+  const labels: NavLabels = {
+    sources: t('sources'),
+    docs: t('docs'),
+    admin: t('admin'),
+    settings: t('settings'),
+    signIn: t('signIn'),
+    signUp: t('signUp'),
+  };
 
   return (
     <html
@@ -61,48 +137,32 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-screen flex-col">
         <ThemeScript nonce={nonce} />
+        <ServiceWorker />
         <NextIntlClientProvider>
           <header className="border-b border-border">
-            <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3">
+            <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-3">
               <Link href="/" className="font-mono text-sm font-bold tracking-tight">
                 <span className="text-accent">~/</span>
                 {brand.slug}
               </Link>
-              <nav className="ml-auto flex flex-wrap items-center justify-end gap-1 text-sm" aria-label="Main">
-                {user ? (
-                  <>
-                    <Link href="/sources" className="rounded px-2 py-1 text-muted hover:text-text">
-                      {t('sources')}
-                    </Link>
-                    <Link href="/docs" className="rounded px-2 py-1 text-muted hover:text-text">
-                      {t('docs')}
-                    </Link>
-                    {user.role === 'admin' ? (
-                      <Link href="/admin" className="rounded px-2 py-1 text-muted hover:text-text">
-                        {t('admin')}
-                      </Link>
-                    ) : null}
-                    <Link href="/settings" className="rounded px-2 py-1 text-muted hover:text-text">
-                      {t('settings')}
-                    </Link>
-                    <SignOutButton />
-                  </>
-                ) : (
-                  <>
-                    <Link href="/docs" className="rounded px-2 py-1 text-muted hover:text-text">
-                      {t('docs')}
-                    </Link>
-                    <Link href="/login" className="rounded px-2 py-1 text-muted hover:text-text">
-                      {t('signIn')}
-                    </Link>
-                    <Link href="/signup" className="rounded px-2 py-1 text-accent hover:underline">
-                      {t('signUp')}
-                    </Link>
-                  </>
-                )}
+              <nav className="ml-auto hidden items-center gap-1 text-sm md:flex" aria-label="Main">
+                <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} labels={labels} />
+              </nav>
+              <div className="ml-auto flex items-center gap-1 md:ml-0">
                 <LocaleSwitcher />
                 <ThemeToggle />
-              </nav>
+                <details className="relative md:hidden">
+                  <summary
+                    className="k-btn-ghost flex cursor-pointer list-none items-center px-2 py-1"
+                    aria-label={t('menu')}
+                  >
+                    <Menu className="h-4 w-4" aria-hidden />
+                  </summary>
+                  <div className="k-card absolute right-0 z-50 mt-2 flex w-48 flex-col items-stretch gap-1 text-sm">
+                    <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} labels={labels} />
+                  </div>
+                </details>
+              </div>
             </div>
           </header>
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>

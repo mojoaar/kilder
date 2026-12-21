@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CodeBlock } from '@/components/docs/code-block';
-import { publicAlternates } from '@/lib/seo';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'docs.feeds' });
-  return { title: t('title'), description: t('lead'), alternates: publicAlternates(locale, '/docs/feeds') };
+  return buildPageMetadata({ locale, path: '/docs/feeds', title: t('title'), description: t('lead') });
 }
 
 export default async function DocsFeedsPage({ params }: { params: Promise<{ locale: string }> }) {

@@ -1,6 +1,15 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/navigation';
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'auth.forgot' });
+  return buildPageMetadata({ locale, path: '/forgot-password', title: t('title'), description: t('lead'), private: true });
+}
+
 
 export default async function ForgotPasswordPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

@@ -1,4 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 import { AppearanceForm } from '@/components/settings/appearance-form';
 import { ApiTokens, type TokenRow } from '@/components/settings/api-tokens';
 import { FeedsSection } from '@/components/settings/feeds-section';
@@ -9,6 +11,13 @@ import { feedUrls, getFeedToken } from '@/server/feeds/tokens';
 import { listApiTokens } from '@/server/api/token';
 import { requireUser } from '@/server/auth/guard';
 import { isMode, isTheme } from '@/lib/theme';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'settings' });
+  return buildPageMetadata({ locale, path: '/settings', title: t('title'), description: t('lead'), private: true });
+}
+
 
 export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

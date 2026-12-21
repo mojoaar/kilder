@@ -1,7 +1,16 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/navigation';
 import { getSettings } from '@/server/settings/service';
 import { SignupForm } from '@/components/auth/signup-form';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'auth.signup' });
+  return buildPageMetadata({ locale, path: '/signup', title: t('title'), description: t('lead'), private: true });
+}
+
 
 export default async function SignupPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

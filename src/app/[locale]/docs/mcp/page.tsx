@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CodeBlock } from '@/components/docs/code-block';
-import { publicAlternates } from '@/lib/seo';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'docs.mcp' });
-  return { title: t('title'), description: t('lead'), alternates: publicAlternates(locale, '/docs/mcp') };
+  return buildPageMetadata({ locale, path: '/docs/mcp', title: t('title'), description: t('lead') });
 }
 
 const TOOLS = ['list_sources', 'list_subscriptions', 'subscribe_source', 'unsubscribe_source', 'list_items', 'get_item'] as const;

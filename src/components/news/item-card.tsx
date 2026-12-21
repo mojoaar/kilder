@@ -6,7 +6,7 @@ export function ItemCard({ item }: { item: ItemView }) {
   const when = new Date(item.publishedAt ?? item.firstSeenAt);
 
   return (
-    <article className="k-card flex gap-4">
+    <article className="k-card flex flex-col gap-3 sm:flex-row sm:gap-4">
       {item.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -14,7 +14,7 @@ export function ItemCard({ item }: { item: ItemView }) {
           alt=""
           loading="lazy"
           decoding="async"
-          className="h-20 w-28 shrink-0 rounded object-cover sm:h-24 sm:w-36"
+          className="h-40 w-full rounded object-cover sm:h-24 sm:w-36 sm:shrink-0"
         />
       ) : null}
       <div className="min-w-0 space-y-1">

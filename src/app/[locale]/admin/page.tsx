@@ -1,4 +1,6 @@
 import { asc } from 'drizzle-orm';
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { SiteSettingsForm } from '@/components/admin/site-settings-form';
 import { SourceHealthTable } from '@/components/admin/source-health-table';
@@ -10,6 +12,13 @@ import { db } from '@/server/db';
 import { user } from '@/server/db/auth-schema';
 import { getSettings } from '@/server/settings/service';
 import { listRecentRuns, listSourcesWithHealth } from '@/server/sources/health';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'admin' });
+  return buildPageMetadata({ locale, path: '/admin', title: t('title'), description: t('lead'), private: true });
+}
+
 
 export const dynamic = 'force-dynamic';
 

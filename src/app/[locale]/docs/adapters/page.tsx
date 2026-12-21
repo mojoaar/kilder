@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { publicAlternates } from '@/lib/seo';
+import { buildPageMetadata } from '@/lib/seo';
 import { ADAPTERS } from '@/server/sources/registry';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'docs.adapters' });
-  return { title: t('title'), description: t('lead'), alternates: publicAlternates(locale, '/docs/adapters') };
+  return buildPageMetadata({ locale, path: '/docs/adapters', title: t('title'), description: t('lead') });
 }
 
 export default async function DocsAdaptersPage({ params }: { params: Promise<{ locale: string }> }) {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Overview } from '@/components/news/overview';
 import { Link } from '@/i18n/navigation';
-import { publicAlternates } from '@/lib/seo';
+import { buildPageMetadata } from '@/lib/seo';
 import { getCurrentUser } from '@/server/auth/session';
 import { listItems } from '@/server/items/service';
 import { listSubscriptions } from '@/server/subscriptions/service';
@@ -16,13 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const user = await getCurrentUser();
   if (!user) {
     const t = await getTranslations({ locale, namespace: 'landing' });
-    return {
-      description: t('lead'),
-      alternates: publicAlternates(locale, '/'),
-    };
+    return buildPageMetadata({ locale, path: '/', title: t('title'), description: t('lead') });
   }
   const urls = feedUrls(await getFeedToken(user.id));
   return {
+    robots: { index: false, follow: false },
     alternates: {
       types: { 'application/rss+xml': urls.rss, 'application/atom+xml': urls.atom },
     },

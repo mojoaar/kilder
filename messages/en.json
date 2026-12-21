@@ -469,5 +469,14 @@
         "skumring": "Skumring"
       }
     }
+  },
+  "pwa": {
+    "offlineEyebrow": "offline",
+    "offlineTitle": "You are offline",
+    "offlineBody": "Kilder could not reach the network. Check your connection and try again.",
+    "offlineHome": "Back to overview"
+  },
+  "seo": {
+    "description": "One overview of the news you follow. Kilder scrapes your sources and serves them as a web app, RSS and Atom feeds, a REST API and MCP."
   }
 }

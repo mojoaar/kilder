@@ -51,7 +51,7 @@ export async function Overview({ items, subscriptions, activeSource }: Props) {
       {items.length === 0 ? (
         <p className="text-sm text-muted">{t('emptyNoItems')}</p>
       ) : (
-        <div className="space-y-3">
+        <div className="grid gap-3 md:grid-cols-2">
           {items.map((item) => (
             <ItemCard key={item.id} item={item} />
           ))}

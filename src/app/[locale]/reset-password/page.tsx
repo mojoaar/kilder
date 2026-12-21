@@ -1,6 +1,15 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/navigation';
 import { ResetPasswordForm } from '@/components/auth/reset-password-form';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'auth.reset' });
+  return buildPageMetadata({ locale, path: '/reset-password', title: t('title'), description: t('lead'), private: true });
+}
+
 
 export default async function ResetPasswordPage({
   params,
