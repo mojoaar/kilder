@@ -33,7 +33,7 @@ describe('scrape', () => {
 
   it('seeds all adapters and lists sources by name', async () => {
     const list = await listSources();
-    expect(list).toHaveLength(29);
+    expect(list).toHaveLength(30);
     expect(list.map((s) => s.name)).toEqual([...list.map((s) => s.name)].sort());
   });
 

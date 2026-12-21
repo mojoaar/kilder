@@ -36,19 +36,20 @@ const files: Record<string, string> = {
   aftonbladet: 'aftonbladet.xml',
   avisen: 'avisen.xml',
   bbceurope: 'bbceurope.html',
+  cnbc: 'cnbc.xml',
 };
 
 describe('source adapters', () => {
-  it('registers twenty-nine adapters with unique keys and https listing urls', () => {
-    expect(ADAPTERS).toHaveLength(29);
-    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(29);
+  it('registers thirty adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(30);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(30);
     for (const adapter of ADAPTERS) {
       expect(adapter.url).toMatch(/^https:\/\//);
       expect(adapter.name.length).toBeGreaterThan(1);
     }
   });
 
-  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai']) {
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc']) {
     it(`${adapter} parses its fixture into clean items`, () => {
       const a = getAdapter(adapter);
       expect(a).toBeDefined();

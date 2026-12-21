@@ -13,6 +13,7 @@ import { bbc } from './adapters/bbc';
 import { bbceurope } from './adapters/bbceurope';
 import { nettavisen } from './adapters/nettavisen';
 import { nrk } from './adapters/nrk';
+import { cnbc } from './adapters/cnbc';
 import { cnn } from './adapters/cnn';
 import { dr } from './adapters/dr';
 import { guardian } from './adapters/guardian';
@@ -42,6 +43,7 @@ export const ADAPTERS: SourceAdapter[] = [
   avisen,
   bbc,
   bbceurope,
+  cnbc,
   cnn,
   dr,
   guardian,
