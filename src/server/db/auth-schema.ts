@@ -27,6 +27,7 @@ export const user = pgTable("user", {
   locale: text("locale").default("en"),
   theme: text("theme").default("fjord"),
   themeMode: text("theme_mode").default("system"),
+  columns: text("columns").default("2"),
 });
 
 export const session = pgTable(

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { isMode, isTheme, type Mode, type Theme } from '@/lib/theme';
+import { parseColumns } from '@/lib/layout';
 import { requireUser } from '@/server/auth/guard';
 import { createApiToken, revokeApiToken, SCOPES, type Scope } from '@/server/api/token';
 import { db } from '@/server/db';
@@ -77,9 +78,16 @@ export async function setAppearanceAction(formData: FormData): Promise<void> {
   const theme = formData.get('theme');
   const mode = formData.get('mode');
   if (!isTheme(theme) || !isMode(mode)) throw new Error('invalid_appearance');
+  const rawColumns = formData.get('columns');
+  const columns = rawColumns === null ? undefined : parseColumns(rawColumns, 2);
   await db
     .update(user)
-    .set({ theme: theme satisfies Theme, themeMode: mode satisfies Mode })
+    .set({
+      theme: theme satisfies Theme,
+      themeMode: mode satisfies Mode,
+      ...(columns !== undefined ? { columns: String(columns) } : {}),
+    })
     .where(eq(user.id, current.id));
+  revalidatePath('/[locale]', 'layout');
   revalidatePath('/[locale]/settings', 'page');
 }

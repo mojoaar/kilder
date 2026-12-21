@@ -11,6 +11,7 @@ import { feedUrls, getFeedToken } from '@/server/feeds/tokens';
 import { listApiTokens } from '@/server/api/token';
 import { requireUser } from '@/server/auth/guard';
 import { isMode, isTheme } from '@/lib/theme';
+import { parseColumns } from '@/lib/layout';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -58,7 +59,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       key: 'appearance',
       title: t('appearance.title'),
       lead: t('appearance.lead'),
-      body: <AppearanceForm theme={theme} mode={mode} />,
+      body: <AppearanceForm theme={theme} mode={mode} columns={parseColumns((user as { columns?: string | null }).columns)} />,
     },
   ];
 

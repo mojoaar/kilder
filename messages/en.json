@@ -495,7 +495,12 @@
         "nordlys": "Nordlys",
         "ravn": "Ravn",
         "skumring": "Skumring"
-      }
+      },
+      "layout": "Default overview layout",
+      "layoutList": "List",
+      "layout2": "2 columns",
+      "layout3": "3 columns",
+      "layout4": "4 columns"
     }
   },
   "pwa": {

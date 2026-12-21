@@ -4,7 +4,9 @@ import type { ItemView } from '@/server/items/service';
 import type { SubscriptionView } from '@/server/subscriptions/service';
 import { ItemCard } from './item-card';
 
-export type ColumnCount = 1 | 2 | 3 | 4;
+import type { ColumnCount } from '@/lib/layout';
+
+export type { ColumnCount } from '@/lib/layout';
 
 type Props = {
   items: ItemView[];

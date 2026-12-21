@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { setAppearanceAction } from '@/app/[locale]/settings/actions';
 import { applyThemeChoice, isMode, isTheme, MODES, THEMES, type Mode, type Theme } from '@/lib/theme';
+import type { ColumnCount } from '@/lib/layout';
 
-export function AppearanceForm({ theme, mode }: { theme: Theme; mode: Mode }) {
+export function AppearanceForm({ theme, mode, columns }: { theme: Theme; mode: Mode; columns: ColumnCount }) {
   const t = useTranslations('settings.appearance');
   const router = useRouter();
   const [selectedTheme, setSelectedTheme] = useState<Theme>(theme);
   const [selectedMode, setSelectedMode] = useState<Mode>(mode);
+  const [selectedColumns, setSelectedColumns] = useState<ColumnCount>(columns);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -22,6 +24,7 @@ export function AppearanceForm({ theme, mode }: { theme: Theme; mode: Mode }) {
       const formData = new FormData();
       formData.set('theme', selectedTheme);
       formData.set('mode', selectedMode);
+      formData.set('columns', String(selectedColumns));
       await setAppearanceAction(formData);
       applyThemeChoice({ theme: selectedTheme, mode: selectedMode });
       setSaved(true);
@@ -64,6 +67,22 @@ export function AppearanceForm({ theme, mode }: { theme: Theme; mode: Mode }) {
                 {t(`modes.${item}`)}
               </option>
             ))}
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('layout')}</span>
+          <select
+            className="k-input mt-1 w-full"
+            value={selectedColumns}
+            onChange={(event) => {
+              const next = Number(event.target.value);
+              if (next === 1 || next === 2 || next === 3 || next === 4) setSelectedColumns(next);
+            }}
+          >
+            <option value={1}>{t('layoutList')}</option>
+            <option value={2}>{t('layout2')}</option>
+            <option value={3}>{t('layout3')}</option>
+            <option value={4}>{t('layout4')}</option>
           </select>
         </label>
       </div>

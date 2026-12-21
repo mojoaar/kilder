@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ColumnsToggle, Overview, SortToggle, type ColumnCount } from '@/components/news/overview';
+import { ColumnsToggle, Overview, SortToggle } from '@/components/news/overview';
+import { parseColumns } from '@/lib/layout';
 import { Link } from '@/i18n/navigation';
 import { buildPageMetadata } from '@/lib/seo';
 import { getCurrentUser } from '@/server/auth/session';
@@ -92,14 +93,8 @@ export default async function HomePage({
 
   const { source, tag: rawTag, sort: rawSort, page: rawPage, cols: rawCols } = await searchParams;
   const sort = rawSort === 'asc' ? 'asc' : 'desc';
-  const cols: ColumnCount =
-    rawCols === '1' || rawCols === 'list'
-      ? 1
-      : rawCols === '3'
-        ? 3
-        : rawCols === '4'
-          ? 4
-          : 2;
+  const savedCols = parseColumns((user as { columns?: string | null }).columns);
+  const cols = rawCols === undefined ? savedCols : parseColumns(rawCols, savedCols);
   const parsedPage = Number.parseInt(rawPage ?? '1', 10);
   const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
   const pageSize = 30;
