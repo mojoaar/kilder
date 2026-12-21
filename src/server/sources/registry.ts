@@ -6,6 +6,7 @@ import { arsai } from './adapters/ars-ai';
 import { arssecurity } from './adapters/ars-security';
 import { arstechnica } from './adapters/arstechnica';
 import { apnews } from './adapters/apnews';
+import { apai } from './adapters/apnews-ai';
 import { apdenmark } from './adapters/apnews-denmark';
 import { apworld } from './adapters/apnews-world';
 import { apus } from './adapters/apnews-us';
@@ -13,6 +14,7 @@ import { avisen } from './adapters/avisen';
 import { bbc } from './adapters/bbc';
 import { bleepingcve } from './adapters/bleeping-cve';
 import { bbceurope } from './adapters/bbceurope';
+import { bbctopic } from './adapters/bbc-ai';
 import { nettavisen } from './adapters/nettavisen';
 import { nrk } from './adapters/nrk';
 import { cnbc } from './adapters/cnbc';
@@ -54,6 +56,7 @@ export const ADAPTERS: SourceAdapter[] = [
   aftonbladet,
   ainews,
   aljazeera,
+  apai,
   apdenmark,
   apnews,
   apus,
@@ -64,6 +67,7 @@ export const ADAPTERS: SourceAdapter[] = [
   avisen,
   bbc,
   bbceurope,
+  bbctopic,
   bleepingcve,
   cnbc,
   cnn,

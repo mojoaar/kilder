@@ -46,6 +46,8 @@ const files: Record<string, string> = {
   aftonbladet: 'aftonbladet.xml',
   avisen: 'avisen.xml',
   bbceurope: 'bbceurope.html',
+  apai: 'apai.xml',
+  bbctopic: 'bbctopic.html',
   bleepingcve: 'bleepingcve.html',
   cnbc: 'cnbc.xml',
   computerworld: 'computerworld.xml',
@@ -60,21 +62,21 @@ const files: Record<string, string> = {
 };
 
 describe('source adapters', () => {
-  it('registers fifty adapters with unique keys and https listing urls', () => {
-    expect(ADAPTERS).toHaveLength(50);
-    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(50);
+  it('registers fifty-two adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(52);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(52);
     for (const adapter of ADAPTERS) {
       expect(adapter.url).toMatch(/^https:\/\//);
       expect(adapter.name.length).toBeGreaterThan(1);
     }
   });
 
-  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc', 'techcrunchai', 'thn', 'thnvuln', 'thnattack', 'thnthreat', 'csnews', 'csvuln', 'csattack', 'csthreats', 'csbreaches', 'bleepingcve', 'computerworld', 'computerworldall', 'drteknologi', 'radar', 'dagensainyheder', 'dagensaidanmark', 'videnskab', 'ainews', 'reutersai']) {
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc', 'techcrunchai', 'thn', 'thnvuln', 'thnattack', 'thnthreat', 'csnews', 'csvuln', 'csattack', 'csthreats', 'csbreaches', 'bleepingcve', 'computerworld', 'computerworldall', 'drteknologi', 'radar', 'dagensainyheder', 'dagensaidanmark', 'videnskab', 'ainews', 'reutersai', 'apai', 'bbctopic']) {
     it(`${adapter} parses its fixture into clean items`, () => {
       const a = getAdapter(adapter);
       expect(a).toBeDefined();
       const items = a!.parse(fixture(files[adapter]!));
-      expect(items.length).toBeGreaterThanOrEqual(adapter === 'bleepingcve' ? 5 : 10);
+      expect(items.length).toBeGreaterThanOrEqual(['bleepingcve', 'bbctopic'].includes(adapter) ? 5 : 10);
       for (const item of items) {
         expect(item.title.trim().length).toBeGreaterThanOrEqual(10);
         expect(new URL(item.url, a!.url).protocol).toBe('https:');
