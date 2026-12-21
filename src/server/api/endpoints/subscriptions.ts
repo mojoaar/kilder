@@ -52,7 +52,7 @@ export const putSubscription = defineRoute({
     const source = await findSourceByKey(params.sourceKey!);
     await upsertSubscription(identity.userId, source.id, input.displayMode);
     const sub = await getSubscription(identity.userId, source.id);
-    return { sourceKey: source.key, displayMode: sub?.displayMode ?? input.displayMode ?? 'headline' };
+    return { sourceKey: source.key, displayMode: sub?.displayMode ?? input.displayMode ?? 'teaser' };
   },
 });
 

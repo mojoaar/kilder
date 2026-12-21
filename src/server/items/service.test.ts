@@ -50,7 +50,7 @@ describe('items service', () => {
     expect(result.data[0]).toMatchObject({
       sourceKey: 'dr',
       sourceName: 'DR',
-      displayMode: 'headline',
+      displayMode: 'teaser',
       imageUrl: `${process.env.APP_URL}/api/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp`,
     });
     expect(typeof result.data[0]!.firstSeenAt).toBe('string');

@@ -115,7 +115,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
         if (!source) return toolError('not_found: Source not found');
         await upsertSubscription(auth.userId, source.id, displayMode);
         const sub = await getSubscription(auth.userId, source.id);
-        return ok({ sourceKey: source.key, displayMode: sub?.displayMode ?? displayMode ?? 'headline' });
+        return ok({ sourceKey: source.key, displayMode: sub?.displayMode ?? displayMode ?? 'teaser' });
       } catch (error) {
         return failure(error);
       }

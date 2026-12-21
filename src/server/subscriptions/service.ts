@@ -38,7 +38,7 @@ export async function getSubscription(
   return row ?? null;
 }
 
-/** Subscribes the user, defaulting to headline and keeping an existing mode when omitted. */
+/** Subscribes the user, defaulting to teaser and keeping an existing mode when omitted. */
 export async function upsertSubscription(
   userId: string,
   sourceId: string,
@@ -53,7 +53,7 @@ export async function upsertSubscription(
   }
   await db
     .insert(subscriptions)
-    .values({ userId, sourceId, displayMode: displayMode ?? 'headline', tags: tags ?? [] })
+    .values({ userId, sourceId, displayMode: displayMode ?? 'teaser', tags: tags ?? [] })
     .onConflictDoNothing();
 }
 

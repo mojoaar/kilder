@@ -1,0 +1,1 @@
+ALTER TABLE "subscriptions" ALTER COLUMN "display_mode" SET DEFAULT 'teaser';

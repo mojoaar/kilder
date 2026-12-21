@@ -16,7 +16,9 @@ test('subscribe, card modes, filter, locale, theme and mobile menu', async ({ pa
   await tv2Row.getByRole('button', { name: en.sources.subscribe }).click();
   await expect(tv2Row.getByRole('button', { name: en.sources.unsubscribe })).toBeVisible();
 
-  // Teaser mode for DR only.
+  // Teaser mode for DR only (new subscriptions default to headline + teaser).
+  await tv2Row.getByRole('combobox').selectOption('headline');
+  await expect(tv2Row.getByRole('combobox')).toHaveValue('headline');
   await drRow.getByRole('combobox').selectOption('teaser');
   await page.waitForTimeout(1000);
   await expect(drRow.getByRole('combobox')).toHaveValue('teaser');

@@ -29,13 +29,13 @@ describe('subscriptions service', () => {
     return row;
   }
 
-  it('subscribes with headline as the default display mode', async () => {
+  it('subscribes with headline + teaser as the default display mode', async () => {
     const dr = await makeSource('dr', 'DR');
     await upsertSubscription('user-1', dr.id);
-    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'headline' });
+    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'teaser' });
     const list = await listSubscriptions('user-1');
     expect(list).toEqual([
-      expect.objectContaining({ sourceId: dr.id, sourceKey: 'dr', sourceName: 'DR', displayMode: 'headline' }),
+      expect.objectContaining({ sourceId: dr.id, sourceKey: 'dr', sourceName: 'DR', displayMode: 'teaser' }),
     ]);
     expect(list[0]!.createdAt).toBeInstanceOf(Date);
   });
