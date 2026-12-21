@@ -30,6 +30,156 @@
     "lead": "Scrape once, read everywhere.",
     "getStarted": "Get started"
   },
+  "landing": {
+    "eyebrow": "kilder",
+    "prompt": "$ kilder --sources",
+    "title": "All your sources, one clean overview.",
+    "lead": "Kilder scrapes the news sites you follow, keeps a tidy list of what is new, and serves it to you as a web app, RSS and Atom feeds, a REST API and an MCP server for your own tools.",
+    "ctaSignup": "Create account",
+    "ctaDocs": "Read the docs",
+    "featuresTitle": "What you get",
+    "features": {
+      "feeds": {
+        "title": "Feeds",
+        "body": "Personal RSS 2.0 and Atom feeds for the sources you subscribe to. Paste the URL into any reader."
+      },
+      "api": {
+        "title": "REST API",
+        "body": "A documented JSON API with personal tokens, scopes and rate limits, described by OpenAPI 3.1."
+      },
+      "mcp": {
+        "title": "MCP server",
+        "body": "Let AI assistants and your own agents list sources, read items and manage subscriptions over the Model Context Protocol."
+      },
+      "pwa": {
+        "title": "Installable PWA",
+        "body": "Responsive, mobile-ready and installable on your phone or desktop, with light and dark themes."
+      },
+      "i18n": {
+        "title": "Two languages",
+        "body": "English and Danish across the interface, emails and documentation."
+      }
+    },
+    "stepsTitle": "How it works",
+    "steps": {
+      "one": {
+        "title": "Subscribe",
+        "body": "Create an account, verify your email and pick the sources you care about."
+      },
+      "two": {
+        "title": "Scrape",
+        "body": "Kilder checks each source on a schedule, keeps teasers and thumbnails, and flags sources that stop working."
+      },
+      "three": {
+        "title": "Read anywhere",
+        "body": "Open your overview, pull the same items from your feed reader, an API client or an MCP client."
+      }
+    }
+  },
+  "docs": {
+    "nav": {
+      "overview": "Overview",
+      "api": "REST API",
+      "mcp": "MCP",
+      "feeds": "Feeds",
+      "selfHosting": "Self-hosting",
+      "adapters": "Sources"
+    },
+    "overview": {
+      "title": "Documentation",
+      "lead": "Everything you need to run, feed and extend Kilder.",
+      "intro": "Kilder (Danish for sources) is a self-hosted news aggregator. One scraper collects items from many publishers; every user subscribes to the sources they want and reads them in the web app, through personal feeds, the REST API or MCP.",
+      "sectionsTitle": "How the pieces fit",
+      "sections": {
+        "sources": {
+          "title": "Sources and items",
+          "body": "Each source is a publisher with an adapter that parses its listing page. Items are deduplicated per source, kept for the retention window and pruned with their thumbnails. Sources that fail or stop returning items are marked failing or stale."
+        },
+        "subscriptions": {
+          "title": "Subscriptions",
+          "body": "Subscriptions belong to a user. Each subscription has a card style: headline shows the title only, teaser also shows the summary text."
+        },
+        "access": {
+          "title": "Ways to read",
+          "body": "The web overview, RSS and Atom feeds, the REST API and the MCP server all read the same items scoped to your subscriptions."
+        }
+      }
+    },
+    "api": {
+      "title": "REST API",
+      "lead": "A JSON API for your subscriptions and items.",
+      "authTitle": "Authentication",
+      "authBody": "Create a personal token under Settings → API tokens. Send it as a Bearer token in the Authorization header. Each token carries scopes that limit what it can do.",
+      "openapiTitle": "OpenAPI",
+      "openapiBody": "The full machine-readable description is available as OpenAPI 3.1.",
+      "openapiLink": "Open /api/openapi.json",
+      "endpointsTitle": "Endpoints",
+      "scope": "Scope",
+      "params": "Query parameters",
+      "noParams": "No parameters",
+      "errorsTitle": "Errors and limits",
+      "errorsBody": "Errors use the shape { error: { code, message } }. Requests are limited to 60 per minute per token; responses include X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset headers.",
+      "curlTitle": "Example"
+    },
+    "mcp": {
+      "title": "MCP server",
+      "lead": "Connect an MCP client to Kilder and let it work with your news.",
+      "authTitle": "Authentication",
+      "authBody": "Use the same personal API token as for the REST API. The server is stateless Streamable HTTP at /api/mcp and checks the token scopes for every tool call.",
+      "configTitle": "Client configuration",
+      "configNote": "Add this to your MCP client configuration and replace the URL and token.",
+      "toolsTitle": "Tools",
+      "tools": {
+        "list_sources": "List all sources with their key, name and health.",
+        "list_subscriptions": "List the current user's subscriptions and card styles.",
+        "subscribe_source": "Subscribe to a source by key, optionally choosing headline or teaser cards.",
+        "unsubscribe_source": "Remove a subscription by source key.",
+        "list_items": "List items from subscribed sources with optional source, text, date and cursor filters.",
+        "get_item": "Fetch a single item by id."
+      }
+    },
+    "feeds": {
+      "title": "Feeds",
+      "lead": "Personal RSS and Atom feeds for your subscribed sources.",
+      "urlsTitle": "Your feed URLs",
+      "urlsBody": "Every account has a private feed token. The RSS and Atom URLs are shown under Settings → Feeds and are added as autodiscovery links in your overview.",
+      "privacyTitle": "Keep the URL private",
+      "privacyBody": "Anyone with the feed URL can read your subscriptions, so treat it like a password.",
+      "regenerateTitle": "Regenerating",
+      "regenerateBody": "Use Regenerate in Settings → Feeds to invalidate the old URLs and get new ones. Feeds include up to 100 of the newest items with title, teaser and thumbnail."
+    },
+    "selfHosting": {
+      "title": "Self-hosting",
+      "lead": "Run Kilder with Docker Compose and a Postgres database.",
+      "composeTitle": "Quick start",
+      "composeNote": "Copy .env.example to .env, set at least DATABASE_URL, BETTER_AUTH_SECRET and APP_URL, then start the stack.",
+      "envTitle": "Environment variables",
+      "env": {
+        "DATABASE_URL": "Postgres connection string.",
+        "BETTER_AUTH_SECRET": "Secret of at least 32 characters used for sessions and feed tokens.",
+        "APP_URL": "Public base URL of the app.",
+        "APP_NAME": "Optional display name.",
+        "ADMIN_EMAIL": "Email address that is promoted to admin on signup.",
+        "RESEND_API_KEY": "Resend API key for sending verification and reset emails.",
+        "EMAIL_FROM": "Sender address for emails.",
+        "EMAIL_TRANSPORT": "resend or file. Defaults to resend when a Resend key is set, otherwise file.",
+        "MAIL_DIR": "Directory for file-transport emails in development and tests.",
+        "MEDIA_DIR": "Directory for stored thumbnails."
+      },
+      "volumesTitle": "Volumes and data",
+      "volumesBody": "The Postgres volume stores users, sources, items and runs. The media volume stores WebP thumbnails. Back up both. Migrations run automatically at startup.",
+      "upgradeTitle": "Upgrading",
+      "upgradeBody": "Pull the new image tag, restart the stack and keep the volumes. Releases follow semantic versioning; see the changelog for changes."
+    },
+    "adapters": {
+      "title": "Sources",
+      "lead": "The publishers Kilder ships adapters for.",
+      "name": "Source",
+      "url": "URL",
+      "howTitle": "How scraping works",
+      "howBody": "Each adapter downloads a listing page or feed, parses it against a bundled HTML or XML fixture and validates the result. A run that returns zero items or fails the shape check is recorded as failed. Enrichment fetches article pages for missing teasers and thumbnails without failing the run."
+    }
+  },
   "footer": {
     "note": "Kilder — your sources, in one place."
   },

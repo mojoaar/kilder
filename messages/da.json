@@ -30,6 +30,156 @@
     "lead": "Indsaml én gang, læs overalt.",
     "getStarted": "Kom i gang"
   },
+  "landing": {
+    "eyebrow": "kilder",
+    "prompt": "$ kilder --sources",
+    "title": "Alle dine kilder i ét rent overblik.",
+    "lead": "Kilder skraber de nyhedssider, du følger, holder en ryddig liste over det nye og giver dig det som webapp, RSS- og Atom-feeds, et REST-API og en MCP-server til dine egne værktøjer.",
+    "ctaSignup": "Opret konto",
+    "ctaDocs": "Læs dokumentationen",
+    "featuresTitle": "Det får du",
+    "features": {
+      "feeds": {
+        "title": "Feeds",
+        "body": "Personlige RSS 2.0- og Atom-feeds for de kilder, du abonnerer på. Sæt adressen ind i din feedlæser."
+      },
+      "api": {
+        "title": "REST-API",
+        "body": "Et dokumenteret JSON-API med personlige tokens, scopes og hastighedsgrænser, beskrevet med OpenAPI 3.1."
+      },
+      "mcp": {
+        "title": "MCP-server",
+        "body": "Lad AI-assistenter og dine egne agenter liste kilder, læse artikler og styre abonnementer via Model Context Protocol."
+      },
+      "pwa": {
+        "title": "Installerbar PWA",
+        "body": "Responsiv, mobilvenlig og installerbar på telefon eller computer med lyse og mørke temaer."
+      },
+      "i18n": {
+        "title": "To sprog",
+        "body": "Engelsk og dansk i brugerflade, e-mails og dokumentation."
+      }
+    },
+    "stepsTitle": "Sådan virker det",
+    "steps": {
+      "one": {
+        "title": "Abonnér",
+        "body": "Opret en konto, bekræft din e-mail og vælg de kilder, du vil følge."
+      },
+      "two": {
+        "title": "Skrab",
+        "body": "Kilder tjekker hver kilde efter en fast plan, gemmer teasere og miniaturer og markerer kilder, der holder op med at virke."
+      },
+      "three": {
+        "title": "Læs overalt",
+        "body": "Åbn dit overblik eller hent de samme artikler i din feedlæser, en API-klient eller en MCP-klient."
+      }
+    }
+  },
+  "docs": {
+    "nav": {
+      "overview": "Overblik",
+      "api": "REST-API",
+      "mcp": "MCP",
+      "feeds": "Feeds",
+      "selfHosting": "Selvhosting",
+      "adapters": "Kilder"
+    },
+    "overview": {
+      "title": "Dokumentation",
+      "lead": "Alt du behøver for at køre, bruge og udvide Kilder.",
+      "intro": "Kilder er en selvhostet nyhedsaggregator. Én skraber samler artikler fra mange udgivere; hver bruger abonnerer på de kilder, de vil følge, og læser dem i webappen, via personlige feeds, REST-API'et eller MCP.",
+      "sectionsTitle": "Sådan hænger det sammen",
+      "sections": {
+        "sources": {
+          "title": "Kilder og artikler",
+          "body": "Hver kilde er en udgiver med en adapter, der læser dens listeside. Artikler dedupliceres pr. kilde, gemmes i opbevaringsperioden og ryddes sammen med deres miniaturer. Kilder, der fejler eller holder op med at give artikler, markeres som fejlende eller forældede."
+        },
+        "subscriptions": {
+          "title": "Abonnementer",
+          "body": "Abonnementer hører til en bruger. Hvert abonnement har en kortstil: overskrift viser kun titlen, teaser viser også resuméteksten."
+        },
+        "access": {
+          "title": "Måder at læse på",
+          "body": "Weboverblikket, RSS- og Atom-feeds, REST-API'et og MCP-serveren læser alle de samme artikler begrænset til dine abonnementer."
+        }
+      }
+    },
+    "api": {
+      "title": "REST-API",
+      "lead": "Et JSON-API til dine abonnementer og artikler.",
+      "authTitle": "Godkendelse",
+      "authBody": "Opret et personligt token under Indstillinger → API-tokens. Send det som Bearer-token i Authorization-headeren. Hvert token har scopes, der begrænser, hvad det kan.",
+      "openapiTitle": "OpenAPI",
+      "openapiBody": "Den fulde maskinlæsbare beskrivelse findes som OpenAPI 3.1.",
+      "openapiLink": "Åbn /api/openapi.json",
+      "endpointsTitle": "Endpoints",
+      "scope": "Scope",
+      "params": "Query-parametre",
+      "noParams": "Ingen parametre",
+      "errorsTitle": "Fejl og grænser",
+      "errorsBody": "Fejl har formen { error: { code, message } }. Der er højst 60 forespørgsler pr. minut pr. token; svarene indeholder headerne X-RateLimit-Limit, X-RateLimit-Remaining og X-RateLimit-Reset.",
+      "curlTitle": "Eksempel"
+    },
+    "mcp": {
+      "title": "MCP-server",
+      "lead": "Forbind en MCP-klient til Kilder og lad den arbejde med dine nyheder.",
+      "authTitle": "Godkendelse",
+      "authBody": "Brug samme personlige API-token som til REST-API'et. Serveren er stateless Streamable HTTP på /api/mcp og tjekker tokenets scopes ved hvert værktøjskald.",
+      "configTitle": "Klientopsætning",
+      "configNote": "Tilføj dette til din MCP-klients konfiguration, og erstat URL og token.",
+      "toolsTitle": "Værktøjer",
+      "tools": {
+        "list_sources": "List alle kilder med nøgle, navn og tilstand.",
+        "list_subscriptions": "List den aktuelle brugers abonnementer og kortstile.",
+        "subscribe_source": "Abonnér på en kilde via nøgle, eventuelt med kortstilen overskrift eller teaser.",
+        "unsubscribe_source": "Fjern et abonnement via kildens nøgle.",
+        "list_items": "List artikler fra abonnerede kilder med valgfrie filtre for kilde, tekst, dato og cursor.",
+        "get_item": "Hent en enkelt artikel via id."
+      }
+    },
+    "feeds": {
+      "title": "Feeds",
+      "lead": "Personlige RSS- og Atom-feeds for de kilder, du abonnerer på.",
+      "urlsTitle": "Dine feed-adresser",
+      "urlsBody": "Hver konto har et privat feed-token. RSS- og Atom-adresserne vises under Indstillinger → Feeds og tilføjes som autodiscovery-links i dit overblik.",
+      "privacyTitle": "Hold adressen hemmelig",
+      "privacyBody": "Alle med feed-adressen kan læse dine abonnementer, så behandl den som en adgangskode.",
+      "regenerateTitle": "Generér nye",
+      "regenerateBody": "Brug Generér under Indstillinger → Feeds for at ugyldiggøre de gamle adresser og få nye. Feeds indeholder op til 100 af de nyeste artikler med titel, teaser og miniature."
+    },
+    "selfHosting": {
+      "title": "Selvhosting",
+      "lead": "Kør Kilder med Docker Compose og en Postgres-database.",
+      "composeTitle": "Hurtig start",
+      "composeNote": "Kopiér .env.example til .env, sæt mindst DATABASE_URL, BETTER_AUTH_SECRET og APP_URL, og start derefter stakken.",
+      "envTitle": "Miljøvariabler",
+      "env": {
+        "DATABASE_URL": "Postgres-forbindelsesstreng.",
+        "BETTER_AUTH_SECRET": "Hemmelighed på mindst 32 tegn til sessioner og feed-tokens.",
+        "APP_URL": "Appens offentlige basis-URL.",
+        "APP_NAME": "Valgfrit visningsnavn.",
+        "ADMIN_EMAIL": "E-mailadresse, der gøres til administrator ved tilmelding.",
+        "RESEND_API_KEY": "Resend API-nøgle til bekræftelses- og nulstillingsmails.",
+        "EMAIL_FROM": "Afsenderadresse til e-mails.",
+        "EMAIL_TRANSPORT": "resend eller file. Standard er resend, når en Resend-nøgle er sat, ellers file.",
+        "MAIL_DIR": "Mappe til mails med file-transport i udvikling og tests.",
+        "MEDIA_DIR": "Mappe til gemte miniaturer."
+      },
+      "volumesTitle": "Volumes og data",
+      "volumesBody": "Postgres-volumet gemmer brugere, kilder, artikler og kørsler. Medie-volumet gemmer WebP-miniaturer. Tag backup af begge. Migreringer kører automatisk ved opstart.",
+      "upgradeTitle": "Opgradering",
+      "upgradeBody": "Hent det nye image-tag, genstart stakken og behold volumenerne. Udgivelser følger semantisk versionering; se changelog for ændringer."
+    },
+    "adapters": {
+      "title": "Kilder",
+      "lead": "De udgivere, Kilder har adaptere til.",
+      "name": "Kilde",
+      "url": "URL",
+      "howTitle": "Sådan skrabes der",
+      "howBody": "Hver adapter henter en listeside eller et feed, læser det efter en medfølgende HTML- eller XML-fixture og validerer resultatet. En kørsel uden artikler eller med forkert struktur registreres som fejlet. Berigelse henter artikelsider for manglende teasere og miniaturer uden at kørslen fejler."
+    }
+  },
   "footer": {
     "note": "Kilder — dine kilder ét sted."
   },
