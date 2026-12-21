@@ -1,0 +1,1151 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:media="http://search.yahoo.com/mrss/"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Cyber Security News</title>
+	<atom:link href="https://cybersecuritynews.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://cybersecuritynews.com/</link>
+	<description>World&#039;s #1 Premier Cybersecurity and Hacking News Portal</description>
+	<lastBuildDate>Mon, 21 Dec 2026 13:38:09 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://cybersecuritynews.com/wp-content/uploads/2025/12/cropped-CSN-Favico-32x32.webp</url>
+	<title>Cyber Security News</title>
+	<link>https://cybersecuritynews.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">192061645</site>	<item>
+		<title>Hackers Target iPhone and Windows Users Through Compromised Website Hosting Malicious Code</title>
+		<link>https://cybersecuritynews.com/compromised-website/</link>
+		
+		<dc:creator><![CDATA[Tushar Subhra Dutta]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 13:38:07 +0000</pubDate>
+				<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Threats]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186474</guid>
+
+					<description><![CDATA[<p>A compromised website hosted traces of the Coruna iPhone exploit kit alongside a fake Cloudflare verification page that delivered malware to Windows users. The Windows page used ClickFix, a social engineering technique that tricks visitors into running a command on their own computer. The findings show two different threats on the same site, but they [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/compromised-website/">Hackers Target iPhone and Windows Users Through Compromised Website Hosting Malicious Code</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">A compromised website hosted traces of the Coruna iPhone exploit kit alongside a fake Cloudflare verification page that delivered malware to Windows users. </p>
+
+
+
+<p class="wp-block-paragraph">The Windows page used ClickFix, a social engineering technique that tricks visitors into running a command on their own computer. </p>
+
+
+
+<p class="wp-block-paragraph">The findings show two different threats on the same site, but they do not establish how many visitors were infected or whether the same group operated both parts.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/97aa36f3-2d30-4823-b972-297639c96877/Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWIIFBG62%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T131148Z&amp;X-Amz-Expires=2208&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIDPMUb11TKny1SzYTIHUt531A%2FYro2bJgG0MFVa3yxkqAiEAiNzIoYWPMFMsd121AIOzN861QQP%2BY4hUIUuU4OhGlToqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM1EgtJHyW32rA9PsirdBPdTAwza20DbFVmPENeafFkk40Eiio5I3FDjs%2FjygXfNXyA1FmO69QZlOsvscQb4AZ3RLXz%2FWOuYmjREhQAcjDI4rexB7aE5OBH9pDuNN%2BCIvnUSUIsFwuMMV0thwtj2%2FxYvRO2w8BYps1%2BAz10QjyFXcVWUFNL2gwq%2BhF0dZsle8iNpGNwnEudkW4%2BZNqXn8cWbOTRdlj%2BRFqEeu7jw0MWtMUNBDYlb7g%2FbkND81HxsAGAkeQW7xOGHCSQStqqzMebG5%2FjOySxJhRHTs7vfgR8oXOhADWe1MwDx2DVFCdc0tMOHqVZ6ymXBTAU%2BwTAWhUBUwCg0KglJnTaCxJ87p010ABPdk35TWeuo9orqJEBN6WWWxKq0DA4RlZtQkkDXqGEerHA7hXvpWussKPpveIVLq%2B8hXvdEflJk5XGpcCSv6KUvPP%2Byzz75CPBiDz4Yj0TZm7RWoFUe%2FKW%2B3uSUQ0jY%2BHPSSLcWFv%2Bw95fWi1fg4TiAqb4%2FgR7SN1IY%2BnYJ4rAbZeqno%2BUt7x8e86TMtFRxsAdhkDt%2Bmat1lLMGNEw3SvwOF11LMKMsBfOHIYf%2FKmKRA%2FZNFizbv%2FV8Bbll8ZjW43AE%2BaljuI7TykIJkC31zpIIb8oIfAs9oQBLJ%2F0QlyAgBmrHMYnE3JjVFsJi3SNTMtbN8amOvpzfkdBSmkVQkUuiYaR2TNuetHzZaebrRoBasraqN7O%2FeWg4qom8Vc5kZs1eRdtb%2Ba3KjdggbDKRkSzDsFKUDN0DPWq%2BqLDjegOgTTXApQH%2FuKC%2F1U2PZM1R3arO05xjA5G5NHLUMOHApNkGOpgBJDpJhnuqAdxEh%2Bgskf%2F0rxsG%2F2eQTyOwz5w8DMAVhkjL4Ai8NSP6k3cUkUjI2eGliI6LPdqAcFfLn74HBZura6rxQJ0LOCQBYdsFfezOfWhTpdvQ%2Fh1IJAtlr1qQYXFlLpxMFjc%2BqgghEAzVDJENqbiBVv30ngO%2FKAaBIMTKqGzLucJUAVVEE0jrMZqGqACWjiaKqRsrtoA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=a873e5af577a9b2f5ca2bfcfd02b3e4cbb234f6fb626d339af05dce49424fced" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">The distinction matters for anyone assessing exposure. Previously documented versions of Coruna could target vulnerable iPhones when they loaded a malicious page. </p>
+
+
+
+<p class="wp-block-paragraph">In the Windows activity reported here, the fake verification page relied on the visitor running a PowerShell command in Windows Terminal. </p>
+
+
+
+<p class="wp-block-paragraph">Earlier reporting on <a href="https://cybersecuritynews.com/coruna-ios-exploit-kit/" rel="noopener" target="_blank">Coruna on compromised websites</a> covered the kit’s use against iOS 13.0 through 17.2.1, but that range describes the known kit, not devices confirmed infected through this site.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/97aa36f3-2d30-4823-b972-297639c96877/Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWIIFBG62%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T131148Z&amp;X-Amz-Expires=2208&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIDPMUb11TKny1SzYTIHUt531A%2FYro2bJgG0MFVa3yxkqAiEAiNzIoYWPMFMsd121AIOzN861QQP%2BY4hUIUuU4OhGlToqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM1EgtJHyW32rA9PsirdBPdTAwza20DbFVmPENeafFkk40Eiio5I3FDjs%2FjygXfNXyA1FmO69QZlOsvscQb4AZ3RLXz%2FWOuYmjREhQAcjDI4rexB7aE5OBH9pDuNN%2BCIvnUSUIsFwuMMV0thwtj2%2FxYvRO2w8BYps1%2BAz10QjyFXcVWUFNL2gwq%2BhF0dZsle8iNpGNwnEudkW4%2BZNqXn8cWbOTRdlj%2BRFqEeu7jw0MWtMUNBDYlb7g%2FbkND81HxsAGAkeQW7xOGHCSQStqqzMebG5%2FjOySxJhRHTs7vfgR8oXOhADWe1MwDx2DVFCdc0tMOHqVZ6ymXBTAU%2BwTAWhUBUwCg0KglJnTaCxJ87p010ABPdk35TWeuo9orqJEBN6WWWxKq0DA4RlZtQkkDXqGEerHA7hXvpWussKPpveIVLq%2B8hXvdEflJk5XGpcCSv6KUvPP%2Byzz75CPBiDz4Yj0TZm7RWoFUe%2FKW%2B3uSUQ0jY%2BHPSSLcWFv%2Bw95fWi1fg4TiAqb4%2FgR7SN1IY%2BnYJ4rAbZeqno%2BUt7x8e86TMtFRxsAdhkDt%2Bmat1lLMGNEw3SvwOF11LMKMsBfOHIYf%2FKmKRA%2FZNFizbv%2FV8Bbll8ZjW43AE%2BaljuI7TykIJkC31zpIIb8oIfAs9oQBLJ%2F0QlyAgBmrHMYnE3JjVFsJi3SNTMtbN8amOvpzfkdBSmkVQkUuiYaR2TNuetHzZaebrRoBasraqN7O%2FeWg4qom8Vc5kZs1eRdtb%2Ba3KjdggbDKRkSzDsFKUDN0DPWq%2BqLDjegOgTTXApQH%2FuKC%2F1U2PZM1R3arO05xjA5G5NHLUMOHApNkGOpgBJDpJhnuqAdxEh%2Bgskf%2F0rxsG%2F2eQTyOwz5w8DMAVhkjL4Ai8NSP6k3cUkUjI2eGliI6LPdqAcFfLn74HBZura6rxQJ0LOCQBYdsFfezOfWhTpdvQ%2Fh1IJAtlr1qQYXFlLpxMFjc%2BqgghEAzVDJENqbiBVv30ngO%2FKAaBIMTKqGzLucJUAVVEE0jrMZqGqACWjiaKqRsrtoA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=a873e5af577a9b2f5ca2bfcfd02b3e4cbb234f6fb626d339af05dce49424fced" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/coruna-ios-exploit-kit/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph"><a data-id="https://x.com/Malwarehunterr/status/2134901916241170558?s=2" data-type="link" href="https://x.com/Malwarehunterr/status/2134901916241170558?s=2" rel="noreferrer noopener nofollow" target="_blank">Security researcher Anurag, who posts as <code>@Malwarehunterr</code>, identified</a> the Windows malware and reported finding Coruna artifacts on the same website. </p>
+
+
+
+<p class="wp-block-paragraph">Anurag described several stages of PowerShell malware but did not attribute the final payload to a known malware family or verify its suspected hidden remote-control capability. The report also did not confirm that an iPhone was compromised through this website.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/97aa36f3-2d30-4823-b972-297639c96877/Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWIIFBG62%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T131148Z&amp;X-Amz-Expires=2208&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIDPMUb11TKny1SzYTIHUt531A%2FYro2bJgG0MFVa3yxkqAiEAiNzIoYWPMFMsd121AIOzN861QQP%2BY4hUIUuU4OhGlToqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM1EgtJHyW32rA9PsirdBPdTAwza20DbFVmPENeafFkk40Eiio5I3FDjs%2FjygXfNXyA1FmO69QZlOsvscQb4AZ3RLXz%2FWOuYmjREhQAcjDI4rexB7aE5OBH9pDuNN%2BCIvnUSUIsFwuMMV0thwtj2%2FxYvRO2w8BYps1%2BAz10QjyFXcVWUFNL2gwq%2BhF0dZsle8iNpGNwnEudkW4%2BZNqXn8cWbOTRdlj%2BRFqEeu7jw0MWtMUNBDYlb7g%2FbkND81HxsAGAkeQW7xOGHCSQStqqzMebG5%2FjOySxJhRHTs7vfgR8oXOhADWe1MwDx2DVFCdc0tMOHqVZ6ymXBTAU%2BwTAWhUBUwCg0KglJnTaCxJ87p010ABPdk35TWeuo9orqJEBN6WWWxKq0DA4RlZtQkkDXqGEerHA7hXvpWussKPpveIVLq%2B8hXvdEflJk5XGpcCSv6KUvPP%2Byzz75CPBiDz4Yj0TZm7RWoFUe%2FKW%2B3uSUQ0jY%2BHPSSLcWFv%2Bw95fWi1fg4TiAqb4%2FgR7SN1IY%2BnYJ4rAbZeqno%2BUt7x8e86TMtFRxsAdhkDt%2Bmat1lLMGNEw3SvwOF11LMKMsBfOHIYf%2FKmKRA%2FZNFizbv%2FV8Bbll8ZjW43AE%2BaljuI7TykIJkC31zpIIb8oIfAs9oQBLJ%2F0QlyAgBmrHMYnE3JjVFsJi3SNTMtbN8amOvpzfkdBSmkVQkUuiYaR2TNuetHzZaebrRoBasraqN7O%2FeWg4qom8Vc5kZs1eRdtb%2Ba3KjdggbDKRkSzDsFKUDN0DPWq%2BqLDjegOgTTXApQH%2FuKC%2F1U2PZM1R3arO05xjA5G5NHLUMOHApNkGOpgBJDpJhnuqAdxEh%2Bgskf%2F0rxsG%2F2eQTyOwz5w8DMAVhkjL4Ai8NSP6k3cUkUjI2eGliI6LPdqAcFfLn74HBZura6rxQJ0LOCQBYdsFfezOfWhTpdvQ%2Fh1IJAtlr1qQYXFlLpxMFjc%2BqgghEAzVDJENqbiBVv30ngO%2FKAaBIMTKqGzLucJUAVVEE0jrMZqGqACWjiaKqRsrtoA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=a873e5af577a9b2f5ca2bfcfd02b3e4cbb234f6fb626d339af05dce49424fced" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-hackers-target-iphone-and-windows-users"><strong>Hackers Target iPhone and Windows Users</strong></h2>
+
+
+
+<p class="wp-block-paragraph">On Windows, the page posed as a Cloudflare human-verification check. The warning sign was what it asked visitors to do next: run a command outside the browser. </p>
+
+
+
+<p class="wp-block-paragraph">Cyber Security News has covered <a href="https://cybersecuritynews.com/fake-cloudflare-verification/" rel="noopener" target="_blank">fake Cloudflare verification pages</a> in other campaigns that use the same pretext. Cloudflare’s appearance on the page does not mean its service was compromised; the attackers were impersonating a familiar security check.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/97aa36f3-2d30-4823-b972-297639c96877/Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWIIFBG62%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T131148Z&amp;X-Amz-Expires=2208&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIDPMUb11TKny1SzYTIHUt531A%2FYro2bJgG0MFVa3yxkqAiEAiNzIoYWPMFMsd121AIOzN861QQP%2BY4hUIUuU4OhGlToqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM1EgtJHyW32rA9PsirdBPdTAwza20DbFVmPENeafFkk40Eiio5I3FDjs%2FjygXfNXyA1FmO69QZlOsvscQb4AZ3RLXz%2FWOuYmjREhQAcjDI4rexB7aE5OBH9pDuNN%2BCIvnUSUIsFwuMMV0thwtj2%2FxYvRO2w8BYps1%2BAz10QjyFXcVWUFNL2gwq%2BhF0dZsle8iNpGNwnEudkW4%2BZNqXn8cWbOTRdlj%2BRFqEeu7jw0MWtMUNBDYlb7g%2FbkND81HxsAGAkeQW7xOGHCSQStqqzMebG5%2FjOySxJhRHTs7vfgR8oXOhADWe1MwDx2DVFCdc0tMOHqVZ6ymXBTAU%2BwTAWhUBUwCg0KglJnTaCxJ87p010ABPdk35TWeuo9orqJEBN6WWWxKq0DA4RlZtQkkDXqGEerHA7hXvpWussKPpveIVLq%2B8hXvdEflJk5XGpcCSv6KUvPP%2Byzz75CPBiDz4Yj0TZm7RWoFUe%2FKW%2B3uSUQ0jY%2BHPSSLcWFv%2Bw95fWi1fg4TiAqb4%2FgR7SN1IY%2BnYJ4rAbZeqno%2BUt7x8e86TMtFRxsAdhkDt%2Bmat1lLMGNEw3SvwOF11LMKMsBfOHIYf%2FKmKRA%2FZNFizbv%2FV8Bbll8ZjW43AE%2BaljuI7TykIJkC31zpIIb8oIfAs9oQBLJ%2F0QlyAgBmrHMYnE3JjVFsJi3SNTMtbN8amOvpzfkdBSmkVQkUuiYaR2TNuetHzZaebrRoBasraqN7O%2FeWg4qom8Vc5kZs1eRdtb%2Ba3KjdggbDKRkSzDsFKUDN0DPWq%2BqLDjegOgTTXApQH%2FuKC%2F1U2PZM1R3arO05xjA5G5NHLUMOHApNkGOpgBJDpJhnuqAdxEh%2Bgskf%2F0rxsG%2F2eQTyOwz5w8DMAVhkjL4Ai8NSP6k3cUkUjI2eGliI6LPdqAcFfLn74HBZura6rxQJ0LOCQBYdsFfezOfWhTpdvQ%2Fh1IJAtlr1qQYXFlLpxMFjc%2BqgghEAzVDJENqbiBVv30ngO%2FKAaBIMTKqGzLucJUAVVEE0jrMZqGqACWjiaKqRsrtoA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=a873e5af577a9b2f5ca2bfcfd02b3e4cbb234f6fb626d339af05dce49424fced" rel="noopener" target="_blank"></a><a href="https://www.cybersecuritynews.com/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">The PowerShell activity did not stop with the first command. Anurag reported hidden execution, encrypted follow-on payloads, and attempts to bypass the Antimalware Scan Interface, or AMSI, which helps security software inspect scripts. </p>
+
+
+
+<p class="wp-block-paragraph">The malware also attempted process injection, meaning it tried to run code inside existing Windows processes. The report named familiar targets such as <code>explorer.exe</code> and <code>RuntimeBroker.exe</code>. </p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-x wp-block-embed-x"><div class="wp-block-embed__wrapper">
+<div class="embed-x"><blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="en" dir="ltr"><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f6a8.png" alt="🚨" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Coruna-infected website also observed delivering a ClickFix campaign involving multi-stage PowerShell malware, process injection, EtherHiding  blockchain resolution and suspected HVNC capabilities.<br><br>The website presents a fake Cloudflare human verification page, tricking… <a href="https://t.co/0PG0wyeVOe">pic.twitter.com/0PG0wyeVOe</a></p>&mdash; Anurag (@Malwarehunterr) <a href="https://x.com/Malwarehunterr/status/2134901916241170558?ref_src=twsrc%5Etfw">December 21, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script></div>
+</div></figure>
+
+
+
+<p class="wp-block-paragraph">Their presence alone is normal; suspicious activity inside them is what warrants investigation. <a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/97aa36f3-2d30-4823-b972-297639c96877/Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWIIFBG62%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T131148Z&amp;X-Amz-Expires=2208&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIDPMUb11TKny1SzYTIHUt531A%2FYro2bJgG0MFVa3yxkqAiEAiNzIoYWPMFMsd121AIOzN861QQP%2BY4hUIUuU4OhGlToqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM1EgtJHyW32rA9PsirdBPdTAwza20DbFVmPENeafFkk40Eiio5I3FDjs%2FjygXfNXyA1FmO69QZlOsvscQb4AZ3RLXz%2FWOuYmjREhQAcjDI4rexB7aE5OBH9pDuNN%2BCIvnUSUIsFwuMMV0thwtj2%2FxYvRO2w8BYps1%2BAz10QjyFXcVWUFNL2gwq%2BhF0dZsle8iNpGNwnEudkW4%2BZNqXn8cWbOTRdlj%2BRFqEeu7jw0MWtMUNBDYlb7g%2FbkND81HxsAGAkeQW7xOGHCSQStqqzMebG5%2FjOySxJhRHTs7vfgR8oXOhADWe1MwDx2DVFCdc0tMOHqVZ6ymXBTAU%2BwTAWhUBUwCg0KglJnTaCxJ87p010ABPdk35TWeuo9orqJEBN6WWWxKq0DA4RlZtQkkDXqGEerHA7hXvpWussKPpveIVLq%2B8hXvdEflJk5XGpcCSv6KUvPP%2Byzz75CPBiDz4Yj0TZm7RWoFUe%2FKW%2B3uSUQ0jY%2BHPSSLcWFv%2Bw95fWi1fg4TiAqb4%2FgR7SN1IY%2BnYJ4rAbZeqno%2BUt7x8e86TMtFRxsAdhkDt%2Bmat1lLMGNEw3SvwOF11LMKMsBfOHIYf%2FKmKRA%2FZNFizbv%2FV8Bbll8ZjW43AE%2BaljuI7TykIJkC31zpIIb8oIfAs9oQBLJ%2F0QlyAgBmrHMYnE3JjVFsJi3SNTMtbN8amOvpzfkdBSmkVQkUuiYaR2TNuetHzZaebrRoBasraqN7O%2FeWg4qom8Vc5kZs1eRdtb%2Ba3KjdggbDKRkSzDsFKUDN0DPWq%2BqLDjegOgTTXApQH%2FuKC%2F1U2PZM1R3arO05xjA5G5NHLUMOHApNkGOpgBJDpJhnuqAdxEh%2Bgskf%2F0rxsG%2F2eQTyOwz5w8DMAVhkjL4Ai8NSP6k3cUkUjI2eGliI6LPdqAcFfLn74HBZura6rxQJ0LOCQBYdsFfezOfWhTpdvQ%2Fh1IJAtlr1qQYXFlLpxMFjc%2BqgghEAzVDJENqbiBVv30ngO%2FKAaBIMTKqGzLucJUAVVEE0jrMZqGqACWjiaKqRsrtoA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=a873e5af577a9b2f5ca2bfcfd02b3e4cbb234f6fb626d339af05dce49424fced" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/fake-cloudflare-verification/" rel="noopener" target="_blank"></a>The malware also used a smart contract on Polygon to look up infrastructure, a technique known as EtherHiding. </p>
+
+
+
+<p class="wp-block-paragraph">Earlier reporting on <a href="https://cybersecuritynews.com/hackers-hide-malware-servers/" rel="noopener" target="_blank">malware infrastructure on Polygon</a> explains why this matters: operators can change where malware connects without distributing a new copy. </p>
+
+
+
+<p class="wp-block-paragraph">Anurag also reported Windows Registry changes that could let the malware run again at sign-in, changes involving the Windows Credential Vault, and deletion of the Run dialog’s command history. Those findings do not establish that credentials were stolen.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/97aa36f3-2d30-4823-b972-297639c96877/Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWIIFBG62%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T131148Z&amp;X-Amz-Expires=2208&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIDPMUb11TKny1SzYTIHUt531A%2FYro2bJgG0MFVa3yxkqAiEAiNzIoYWPMFMsd121AIOzN861QQP%2BY4hUIUuU4OhGlToqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM1EgtJHyW32rA9PsirdBPdTAwza20DbFVmPENeafFkk40Eiio5I3FDjs%2FjygXfNXyA1FmO69QZlOsvscQb4AZ3RLXz%2FWOuYmjREhQAcjDI4rexB7aE5OBH9pDuNN%2BCIvnUSUIsFwuMMV0thwtj2%2FxYvRO2w8BYps1%2BAz10QjyFXcVWUFNL2gwq%2BhF0dZsle8iNpGNwnEudkW4%2BZNqXn8cWbOTRdlj%2BRFqEeu7jw0MWtMUNBDYlb7g%2FbkND81HxsAGAkeQW7xOGHCSQStqqzMebG5%2FjOySxJhRHTs7vfgR8oXOhADWe1MwDx2DVFCdc0tMOHqVZ6ymXBTAU%2BwTAWhUBUwCg0KglJnTaCxJ87p010ABPdk35TWeuo9orqJEBN6WWWxKq0DA4RlZtQkkDXqGEerHA7hXvpWussKPpveIVLq%2B8hXvdEflJk5XGpcCSv6KUvPP%2Byzz75CPBiDz4Yj0TZm7RWoFUe%2FKW%2B3uSUQ0jY%2BHPSSLcWFv%2Bw95fWi1fg4TiAqb4%2FgR7SN1IY%2BnYJ4rAbZeqno%2BUt7x8e86TMtFRxsAdhkDt%2Bmat1lLMGNEw3SvwOF11LMKMsBfOHIYf%2FKmKRA%2FZNFizbv%2FV8Bbll8ZjW43AE%2BaljuI7TykIJkC31zpIIb8oIfAs9oQBLJ%2F0QlyAgBmrHMYnE3JjVFsJi3SNTMtbN8amOvpzfkdBSmkVQkUuiYaR2TNuetHzZaebrRoBasraqN7O%2FeWg4qom8Vc5kZs1eRdtb%2Ba3KjdggbDKRkSzDsFKUDN0DPWq%2BqLDjegOgTTXApQH%2FuKC%2F1U2PZM1R3arO05xjA5G5NHLUMOHApNkGOpgBJDpJhnuqAdxEh%2Bgskf%2F0rxsG%2F2eQTyOwz5w8DMAVhkjL4Ai8NSP6k3cUkUjI2eGliI6LPdqAcFfLn74HBZura6rxQJ0LOCQBYdsFfezOfWhTpdvQ%2Fh1IJAtlr1qQYXFlLpxMFjc%2BqgghEAzVDJENqbiBVv30ngO%2FKAaBIMTKqGzLucJUAVVEE0jrMZqGqACWjiaKqRsrtoA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=a873e5af577a9b2f5ca2bfcfd02b3e4cbb234f6fb626d339af05dce49424fced" rel="noopener" target="_blank"></a><a href="https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">Anurag flagged possible hidden Virtual Network Computing, or HVNC, a form of remote access that can hide an operator’s activity from the person using the computer. </p>
+
+
+
+<p class="wp-block-paragraph">The report did not test that capability. Responders should therefore look for evidence of remote access or follow-on activity rather than assume either occurred.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/97aa36f3-2d30-4823-b972-297639c96877/Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWIIFBG62%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T131148Z&amp;X-Amz-Expires=2208&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIDPMUb11TKny1SzYTIHUt531A%2FYro2bJgG0MFVa3yxkqAiEAiNzIoYWPMFMsd121AIOzN861QQP%2BY4hUIUuU4OhGlToqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM1EgtJHyW32rA9PsirdBPdTAwza20DbFVmPENeafFkk40Eiio5I3FDjs%2FjygXfNXyA1FmO69QZlOsvscQb4AZ3RLXz%2FWOuYmjREhQAcjDI4rexB7aE5OBH9pDuNN%2BCIvnUSUIsFwuMMV0thwtj2%2FxYvRO2w8BYps1%2BAz10QjyFXcVWUFNL2gwq%2BhF0dZsle8iNpGNwnEudkW4%2BZNqXn8cWbOTRdlj%2BRFqEeu7jw0MWtMUNBDYlb7g%2FbkND81HxsAGAkeQW7xOGHCSQStqqzMebG5%2FjOySxJhRHTs7vfgR8oXOhADWe1MwDx2DVFCdc0tMOHqVZ6ymXBTAU%2BwTAWhUBUwCg0KglJnTaCxJ87p010ABPdk35TWeuo9orqJEBN6WWWxKq0DA4RlZtQkkDXqGEerHA7hXvpWussKPpveIVLq%2B8hXvdEflJk5XGpcCSv6KUvPP%2Byzz75CPBiDz4Yj0TZm7RWoFUe%2FKW%2B3uSUQ0jY%2BHPSSLcWFv%2Bw95fWi1fg4TiAqb4%2FgR7SN1IY%2BnYJ4rAbZeqno%2BUt7x8e86TMtFRxsAdhkDt%2Bmat1lLMGNEw3SvwOF11LMKMsBfOHIYf%2FKmKRA%2FZNFizbv%2FV8Bbll8ZjW43AE%2BaljuI7TykIJkC31zpIIb8oIfAs9oQBLJ%2F0QlyAgBmrHMYnE3JjVFsJi3SNTMtbN8amOvpzfkdBSmkVQkUuiYaR2TNuetHzZaebrRoBasraqN7O%2FeWg4qom8Vc5kZs1eRdtb%2Ba3KjdggbDKRkSzDsFKUDN0DPWq%2BqLDjegOgTTXApQH%2FuKC%2F1U2PZM1R3arO05xjA5G5NHLUMOHApNkGOpgBJDpJhnuqAdxEh%2Bgskf%2F0rxsG%2F2eQTyOwz5w8DMAVhkjL4Ai8NSP6k3cUkUjI2eGliI6LPdqAcFfLn74HBZura6rxQJ0LOCQBYdsFfezOfWhTpdvQ%2Fh1IJAtlr1qQYXFlLpxMFjc%2BqgghEAzVDJENqbiBVv30ngO%2FKAaBIMTKqGzLucJUAVVEE0jrMZqGqACWjiaKqRsrtoA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=a873e5af577a9b2f5ca2bfcfd02b3e4cbb234f6fb626d339af05dce49424fced" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-what-iphone-and-windows-users-should-do-after-exposure"><strong>What iPhone and Windows Users Should Do After Exposure</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Windows users who saw the prompt but did not run the command should close the page and report it. Anyone who ran the command on a work device should disconnect it from the network and contact their security team promptly. </p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/" rel="noopener" target="_blank">Microsoft’s ClickFix detection guidance</a> highlights suspicious PowerShell command lines and network connections as evidence responders can review alongside browser history and the indicators below. <a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/97aa36f3-2d30-4823-b972-297639c96877/Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWIIFBG62%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T131148Z&amp;X-Amz-Expires=2208&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIDPMUb11TKny1SzYTIHUt531A%2FYro2bJgG0MFVa3yxkqAiEAiNzIoYWPMFMsd121AIOzN861QQP%2BY4hUIUuU4OhGlToqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM1EgtJHyW32rA9PsirdBPdTAwza20DbFVmPENeafFkk40Eiio5I3FDjs%2FjygXfNXyA1FmO69QZlOsvscQb4AZ3RLXz%2FWOuYmjREhQAcjDI4rexB7aE5OBH9pDuNN%2BCIvnUSUIsFwuMMV0thwtj2%2FxYvRO2w8BYps1%2BAz10QjyFXcVWUFNL2gwq%2BhF0dZsle8iNpGNwnEudkW4%2BZNqXn8cWbOTRdlj%2BRFqEeu7jw0MWtMUNBDYlb7g%2FbkND81HxsAGAkeQW7xOGHCSQStqqzMebG5%2FjOySxJhRHTs7vfgR8oXOhADWe1MwDx2DVFCdc0tMOHqVZ6ymXBTAU%2BwTAWhUBUwCg0KglJnTaCxJ87p010ABPdk35TWeuo9orqJEBN6WWWxKq0DA4RlZtQkkDXqGEerHA7hXvpWussKPpveIVLq%2B8hXvdEflJk5XGpcCSv6KUvPP%2Byzz75CPBiDz4Yj0TZm7RWoFUe%2FKW%2B3uSUQ0jY%2BHPSSLcWFv%2Bw95fWi1fg4TiAqb4%2FgR7SN1IY%2BnYJ4rAbZeqno%2BUt7x8e86TMtFRxsAdhkDt%2Bmat1lLMGNEw3SvwOF11LMKMsBfOHIYf%2FKmKRA%2FZNFizbv%2FV8Bbll8ZjW43AE%2BaljuI7TykIJkC31zpIIb8oIfAs9oQBLJ%2F0QlyAgBmrHMYnE3JjVFsJi3SNTMtbN8amOvpzfkdBSmkVQkUuiYaR2TNuetHzZaebrRoBasraqN7O%2FeWg4qom8Vc5kZs1eRdtb%2Ba3KjdggbDKRkSzDsFKUDN0DPWq%2BqLDjegOgTTXApQH%2FuKC%2F1U2PZM1R3arO05xjA5G5NHLUMOHApNkGOpgBJDpJhnuqAdxEh%2Bgskf%2F0rxsG%2F2eQTyOwz5w8DMAVhkjL4Ai8NSP6k3cUkUjI2eGliI6LPdqAcFfLn74HBZura6rxQJ0LOCQBYdsFfezOfWhTpdvQ%2Fh1IJAtlr1qQYXFlLpxMFjc%2BqgghEAzVDJENqbiBVv30ngO%2FKAaBIMTKqGzLucJUAVVEE0jrMZqGqACWjiaKqRsrtoA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=a873e5af577a9b2f5ca2bfcfd02b3e4cbb234f6fb626d339af05dce49424fced" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/fake-cloudflare-verification/" rel="noopener" target="_blank"></a>For iPhone users, the priority is installing the latest iOS update available for their model. </p>
+
+
+
+<p class="wp-block-paragraph">Previous coverage of <a href="https://cybersecuritynews.com/coruna-and-darksword/" rel="noopener" target="_blank">iPhone exploit kit delivery</a> explains why avoiding downloads is not enough on an outdated device: a vulnerable browser can encounter exploit code while loading the page. That risk is different from the Windows lure, which depended on a user running a command.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/97aa36f3-2d30-4823-b972-297639c96877/Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWIIFBG62%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T131148Z&amp;X-Amz-Expires=2208&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIDPMUb11TKny1SzYTIHUt531A%2FYro2bJgG0MFVa3yxkqAiEAiNzIoYWPMFMsd121AIOzN861QQP%2BY4hUIUuU4OhGlToqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM1EgtJHyW32rA9PsirdBPdTAwza20DbFVmPENeafFkk40Eiio5I3FDjs%2FjygXfNXyA1FmO69QZlOsvscQb4AZ3RLXz%2FWOuYmjREhQAcjDI4rexB7aE5OBH9pDuNN%2BCIvnUSUIsFwuMMV0thwtj2%2FxYvRO2w8BYps1%2BAz10QjyFXcVWUFNL2gwq%2BhF0dZsle8iNpGNwnEudkW4%2BZNqXn8cWbOTRdlj%2BRFqEeu7jw0MWtMUNBDYlb7g%2FbkND81HxsAGAkeQW7xOGHCSQStqqzMebG5%2FjOySxJhRHTs7vfgR8oXOhADWe1MwDx2DVFCdc0tMOHqVZ6ymXBTAU%2BwTAWhUBUwCg0KglJnTaCxJ87p010ABPdk35TWeuo9orqJEBN6WWWxKq0DA4RlZtQkkDXqGEerHA7hXvpWussKPpveIVLq%2B8hXvdEflJk5XGpcCSv6KUvPP%2Byzz75CPBiDz4Yj0TZm7RWoFUe%2FKW%2B3uSUQ0jY%2BHPSSLcWFv%2Bw95fWi1fg4TiAqb4%2FgR7SN1IY%2BnYJ4rAbZeqno%2BUt7x8e86TMtFRxsAdhkDt%2Bmat1lLMGNEw3SvwOF11LMKMsBfOHIYf%2FKmKRA%2FZNFizbv%2FV8Bbll8ZjW43AE%2BaljuI7TykIJkC31zpIIb8oIfAs9oQBLJ%2F0QlyAgBmrHMYnE3JjVFsJi3SNTMtbN8amOvpzfkdBSmkVQkUuiYaR2TNuetHzZaebrRoBasraqN7O%2FeWg4qom8Vc5kZs1eRdtb%2Ba3KjdggbDKRkSzDsFKUDN0DPWq%2BqLDjegOgTTXApQH%2FuKC%2F1U2PZM1R3arO05xjA5G5NHLUMOHApNkGOpgBJDpJhnuqAdxEh%2Bgskf%2F0rxsG%2F2eQTyOwz5w8DMAVhkjL4Ai8NSP6k3cUkUjI2eGliI6LPdqAcFfLn74HBZura6rxQJ0LOCQBYdsFfezOfWhTpdvQ%2Fh1IJAtlr1qQYXFlLpxMFjc%2BqgghEAzVDJENqbiBVv30ngO%2FKAaBIMTKqGzLucJUAVVEE0jrMZqGqACWjiaKqRsrtoA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=a873e5af577a9b2f5ca2bfcfd02b3e4cbb234f6fb626d339af05dce49424fced" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/hackers-hide-malware-servers/" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-indicators-of-compromise-iocs"><strong>Indicators of compromise (IoCs):-</strong></h2>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th class="has-text-align-left" data-align="left">Type</th><th class="has-text-align-left" data-align="left">Indicator</th><th class="has-text-align-left" data-align="left">Context</th></tr></thead><tbody><tr><td>Landing page</td><td><code>hxxps://799g[.]net[.]br/</code></td><td>Compromised site</td></tr><tr><td>Payload URL</td><td><code>hxxps://ddnchecf36[.]cc/cdn/sync/traffic?r=e726</code></td><td>Delivery endpoint</td></tr><tr><td>Payload URL</td><td><code>hxxps://ddnchecf36[.]cc/p?t=290e7fc5f05b917019b1aad54aea7641_32d01d29cfc2ac207c29027d2f7984a3d19374ba</code></td><td>Delivery endpoint</td></tr><tr><td>Payload URL</td><td><code>hxxps://ddnchecf36[.]cc/p?t=45960e41a21e6b260d51250284d053b9_2b5e325b17761c759e1865c2405b62aaa02c59dc</code></td><td>Delivery endpoint</td></tr><tr><td>Payload URL</td><td><code>hxxps://ddnchecf36[.]cc/p?t=83da129a854b27a3ddabc519146e8563_8ad21f3812319d061c7d926c8a13b58ac2443b54</code></td><td>Delivery endpoint</td></tr><tr><td>Payload URL</td><td><code>hxxps://ddnchecf36[.]cc/hvnc/ps</code></td><td>Reported endpoint; HVNC unverified</td></tr><tr><td>Payload URL</td><td><code>hxxps://ddnchecf36[.]cc/hvnc/hex</code></td><td>Reported endpoint; HVNC unverified</td></tr><tr><td>Smart contract</td><td><code>0xb2A4EA7055b7E2A6B2d96502f0ff85024e72987b</code></td><td>Polygon</td></tr><tr><td>Contract query</td><td><code>0x2cae8ae4</code> (function selector); <code>eth_call</code> (RPC method)</td><td>Infrastructure lookup</td></tr><tr><td>RPC service</td><td><code>polygon-bor-rpc[.]publicnode[.]com</code></td><td>Legitimate service used in the activity</td></tr><tr><td>RPC service</td><td><code>polygon[.]drpc[.]org</code></td><td>Legitimate service used in the activity</td></tr><tr><td>RPC service</td><td><code>1rpc[.]io/matic</code></td><td>Legitimate service used in the activity</td></tr><tr><td>Registry</td><td><code>HKCU\Environment\BOOT</code></td><td>Persistence artifact</td></tr><tr><td>Registry</td><td><code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\WinSessionCache</code></td><td>Persistence artifact</td></tr><tr><td>Credential Vault</td><td>Resource: <code>WUS</code>; username: <code>s</code>; password: <code>traffic</code></td><td>Reported vault entry</td></tr><tr><td>Mutex</td><td><code>Global{7A3B9C1E-4D5F-8E2A-B6C0-1F3E5D7A9B2C}</code></td><td>Duplicate-infection check</td></tr><tr><td>Encrypted payload hash</td><td><code>8ada5bb4a872a299e258851d1ba1b8606edbdc7bda6945c477a5f3c97225ac16</code></td><td><code>32d01d29.bin</code></td></tr><tr><td>Decrypted payload hash</td><td><code>517ca9aadef567d4d10c3ae0c062d1344ac7cb910d85930a1d7ce2f99a9e6a62</code></td><td>Decrypted payload</td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph"><strong>Note:</strong>&nbsp;<em>IP addresses and domains are intentionally Qdefanged (e.g.,&nbsp;</em><code><em>[.]</em></code><em>) to prevent accidental resolution or hyperlinking. Re-fang only within controlled threat intelligence platforms such as MISP,Q VirusTotal, or your SIEM</em>.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 90%,rgb(169,184,195) 100%)"><strong>Boost your SOC with 30% unique malicious IOCs from ANY.RUN investigations -&gt; <a href="https://any.run/threat-intelligence-feeds/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+14-18&amp;utm_content=ti+feeds+sales&amp;utm_term=1226#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Prevent costly incidents with TI Feeds</a>.</strong></p>
+<p>The post <a href="https://cybersecuritynews.com/compromised-website/">Hackers Target iPhone and Windows Users Through Compromised Website Hosting Malicious Code</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-4e9b8e0b21-Hackers-Target-iPhone-and-Windows-Users-Through-Compromised-Website-Hosting-Malicious-Code.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186474</post-id>	</item>
+<item>
+		<title>Cyber Threats Reach Nearly 1 in 5 Industrial Computers as Power Systems Face Rising Risks</title>
+		<link>https://cybersecuritynews.com/industrial-computers/</link>
+		
+		<dc:creator><![CDATA[Tushar Subhra Dutta]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 13:20:39 +0000</pubDate>
+				<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Threats]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186468</guid>
+
+					<description><![CDATA[<p>Kaspersky security software blocked malicious objects on 19.17% of the industrial control system (ICS) computers it monitored in the third quarter of 2026. The share rose slightly from the previous quarter but remained below levels recorded in the previous four years. The figure measures computers where security software blocked a threat, not confirmed breaches, equipment [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/industrial-computers/">Cyber Threats Reach Nearly 1 in 5 Industrial Computers as Power Systems Face Rising Risks</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Kaspersky security software blocked malicious objects on 19.17% of the industrial control system (ICS) computers it monitored in the third quarter of 2026. </p>
+
+
+
+<p class="wp-block-paragraph">The share rose slightly from the previous quarter but remained below levels recorded in the previous four years. The figure measures computers where security software blocked a threat, not confirmed breaches, equipment failures, or outages.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">Electric power stood out in East Asia, where 9.49% of monitored power-sector ICS computers registered a blocked internet threat. </p>
+
+
+
+<p class="wp-block-paragraph">That was the highest share among the industries surveyed in the region, compared with 7.24% across East Asia and 7.15% globally. The regional increase came even as the global figure for internet threats fell to its lowest level since 2022.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph"><a data-id="https://securelist.com/industrial-threat-report-q3-2026/122383/" data-type="link" href="https://securelist.com/industrial-threat-report-q3-2026/122383/" rel="noreferrer noopener nofollow" target="_blank">Kaspersky ICS CERT researchers writing on Securelist identified</a> the XRed backdoor as a major driver of East Asia’s increase. </p>
+
+
+
+<p class="wp-block-paragraph">The Windows malware can give an attacker remote control and spread through infected files. Researchers noted active spread in electric power and among firms that design and integrate industrial control systems, with most blocks of the variant occurring in mainland China.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-cyber-threats-reach-nearly-1-in-5-industrial-computers"><strong>Cyber Threats Reach Nearly 1 in 5 Industrial Computers</strong></h2>
+
+
+
+<p class="wp-block-paragraph">East Asia recorded the largest quarterly increase in overall detections, up 5.37 percentage points. Spyware blocks reached 6.54% of monitored industrial computers in the region, the highest level since early 2022. </p>
+
+
+
+<p class="wp-block-paragraph">Earlier reporting on <a href="https://cybersecuritynews.com/self-spreading-xred-malware/" rel="noopener" target="_blank">how XRed spreads</a> explains why a detection on one workstation should prompt a review of where the same file was stored or copied.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/self-spreading-xred-malware/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">The variant blocked during the quarter dates to 2024. Researchers said the spike appeared to follow users accessing infected files already stored on their computers. </p>
+
+
+
+<p class="wp-block-paragraph">That makes the timing important: a wave of new detections does not necessarily mean the malware itself is new. It can also bring older files to the attention of security teams.</p>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-large"><img decoding="async" alt="Industries ranked by percentage of ICS computers (Source - Securelist)" src="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-c6948dd384-Industries-ranked-by-percentage-of-ICS-computers-_Source---Securelist_.webp/Featuredimage"><figcaption class="wp-element-caption">Industries ranked by percentage of ICS computers (Source &#8211; Securelist)<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a></figcaption></figure>
+</div>
+
+
+<p class="wp-block-paragraph">Power-sector computers in East Asia also recorded a 5.76% block rate for denylisted internet resources, meaning online destinations flagged by security software. </p>
+
+
+
+<p class="wp-block-paragraph">The metric is distinct from the broader 9.49% rate for internet threats and should not be added to it. In a separate campaign, reporting on <a href="https://cybersecuritynews.com/iran-hackers-exploit-rockwell-plcs" rel="noopener" target="_blank">internet-exposed industrial controllers</a> documented how direct access to control equipment led to operational disruption. </p>
+
+
+
+<p class="wp-block-paragraph">Securelist’s quarterly figures do not establish that XRed altered controllers or interrupted electricity service. <a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a><a href="https://www.cybersecuritynews.com/" rel="noopener" target="_blank"></a>The increase was not uniform. Across all monitored industrial computers, block rates ranged from 7.9% in Northern Europe to 28.0% in Africa. </p>
+
+
+
+<p class="wp-block-paragraph">Australia and New Zealand posted the second-largest regional increase, yet electric power was the exception to rising block rates across the industries surveyed there. Utilities should therefore read the global figure alongside local and sector-specific data.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-what-the-malware-trends-mean-for-industrial-defenders"><strong>What the Malware Trends Mean for Industrial Defenders</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Malicious scripts and phishing pages remained the most common threat category, with blocks on 6.07% of monitored industrial computers worldwide. </p>
+
+
+
+<p class="wp-block-paragraph">Spyware followed at 3.71%, while malicious documents reached 1.96%. Email threats rose for a second straight quarter to 2.89%, the highest share in a year. </p>
+
+
+
+<p class="wp-block-paragraph">Those figures show why a review of industrial exposure should look beyond internet-facing equipment to the files and messages reaching workstations.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">Ransomware blocks also rose for a second straight quarter, reaching 0.17% globally and 0.43% in the Middle East. The figures do not measure disruption. </p>
+
+
+
+<p class="wp-block-paragraph">Separate reporting on <a href="https://cybersecuritynews.com/hackers-target-water-and-energy-systems/" rel="noopener" target="_blank">water and energy attacks</a> shows why that distinction matters: in documented cases, changes to controller programs affected alarms and what operators could reliably see or control.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/iran-hackers-exploit-rockwell-plcs" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">For power operators investigating an XRed alert, the immediate question is whether the detection was isolated or whether the same file reached other systems. </p>
+
+
+
+<p class="wp-block-paragraph">Compare endpoint alerts with records from shared folders, check the file’s origin, and coordinate any isolation with plant staff. A detection label or familiar filename can help narrow the search, but neither proves that a machine was compromised.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/30d1d0a5-bbc7-4581-9440-c46830930d8a/Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE2ZKQ3XH4%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T130101Z&amp;X-Amz-Expires=3323&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEE0aCXVzLWVhc3QtMSJHMEUCIQDmljvqwO0oymDlEV8eSaWFzmtQWlzImg6490grnFo2ZAIgExZN6mGLvrK%2BU58CzhvVWUTIKvlmjxieNJMFP8VsZgQqgAUIFhABGgw2OTk3NTMzMDk3MDUiDCLUZf5lc83YM2Q01yrdBH3m60%2BKjRhnutWTx%2FLRkzSNrn8qyfHD4yPuSG5P%2FiHf6sunMmrLPRCYRgYaweeYDwlkweAfxATPV2EEQx%2FUJXpz7WoIn3XJQg7FbyMt5WEPp5xJjWA0JDl7D67zDop9M3%2Be5l7wjMZxGtKWjth%2BaR5uesv92TtbRDq07yne9ismNOoiAFbK4IZIPWa7BMyB%2Fmh0kxT95gt4nTp%2BN%2FzkeBJCP1OIqEpirRdHfVjSydCMixNI8I%2BI16HUO7yMA7E76BoBil9CS6Msd0pF%2F%2FbrDJACoQUzIsznHb4jDAksbI01WPd2R7pE6HQ8FeRQ22GpRuiRxof91%2BZtCNsqcu%2BNBBPeD2KZm%2FC3kQd1%2BCU2QLqXCZ2Ymqc%2BlYd6BHMUdBtxovecaBsXoqOrF2VW6%2FdDnG8red65h6QMR7nWcGnGy8OmBm5gjcVOeRT7lFw5%2BaPdESjQXogJC%2BeFR6QOc69eilFnYoJE8lXrcGduBf8DVVbJ2eM0Dcv8PbFuJ%2FwgF1TMWGQ12jql0fHzk00nPezYHZLHirli2Afy4cp3y%2Bc8OPNXWIZlujcJQTrK%2FpYDRs%2BdsWAwfd5pj9X9VcQCaCyXoedBJrFVEdbXc7f676zwY5RmmculdWCxF9lfGmI%2Brp6dJQWwweiWlAP%2BMAhjJj524Mtgaj3zhXMN%2FStMPHOriL%2BXtZODL%2B4NGEDcOiB1Z%2F1YWTXTU7mmhjNzrzvCB6rb2fAEe6R6mjNUxEymhBP5p2LA%2Bhl0CXTj%2FWrloGG%2BOuwWDUqEcnA9UUyTy1g129L8oj7E%2FK6XzBtmMstu4bd5MLXEpNkGOpgBqncPyvOnbcXe3PIZTtQ7vgUNnb3YvNtpSb4q2JOqECKFSNectBh38g0xvVh6rhrPLJFkJQKsHv%2Bu56BVAHjIF1G8ezPf04s6EmMW2J8UEnkik7PlZtwKbEaPeOZw6opMpBvvG6l8kjjfxV0Ln1c3muBptP2HbBl7BzGYgyh688XKky8hwjEbcu0NRxYQXiemeZoSfsUT8vo%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=83b598f4018d5eb4782c4dcd853a8b69a6cfa8c92857691ba929a1c9aa1fbfc9" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/self-spreading-xred-malware/" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-indicators-of-compromise-iocs"><strong>Indicators of compromise (IoCs):-</strong></h2>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th class="has-text-align-left" data-align="left">Artifact type</th><th class="has-text-align-left" data-align="left">Source-reported value</th><th class="has-text-align-left" data-align="left">How to interpret it</th></tr></thead><tbody><tr><td>Malware family</td><td><code>XRed</code></td><td>Windows backdoor with self-spreading behavior.</td></tr><tr><td>Detection name</td><td><code>Backdoor.Win32.DarkKomet</code></td><td>Alternate Kaspersky detection name for XRed.</td></tr><tr><td>Example filenames</td><td><code>Synaptics.exe</code>, <code>Windows InstantView.exe</code></td><td>Names cited in connection with tampered software or drivers; verify file origin before treating a match as malicious.</td></tr><tr><td>Hashes and network indicators</td><td>Not published</td><td>No sample hashes, malicious IP addresses, or specific malicious URLs were provided.</td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph"><strong>Note:</strong>&nbsp;<em>IP addresses and domains are intentionally Qdefanged (e.g.,&nbsp;</em><code><em>[.]</em></code><em>) to prevent accidental resolution or hyperlinking. Re-fang only within controlled threat intelligence platforms such as MISP,Q VirusTotal, or your SIEM</em>.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 90%,rgb(169,184,195) 100%)"><strong>Boost your SOC with 30% unique malicious IOCs from ANY.RUN investigations -&gt; <a href="https://any.run/threat-intelligence-feeds/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+14-18&amp;utm_content=ti+feeds+sales&amp;utm_term=1226#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Prevent costly incidents with TI Feeds</a>.</strong></p>
+<p>The post <a href="https://cybersecuritynews.com/industrial-computers/">Cyber Threats Reach Nearly 1 in 5 Industrial Computers as Power Systems Face Rising Risks</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-d5e5ed138d-Cyber-Threats-Reach-Nearly-1-in-5-Industrial-Computers-as-Power-Systems-Face-Rising-Risks.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186468</post-id>	</item>
+<item>
+		<title>FrontMCP Flaw Could Let Hackers Reuse Login Tokens to Access Protected AI Servers</title>
+		<link>https://cybersecuritynews.com/frontmcp-flaw/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 12:48:59 +0000</pubDate>
+				<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186377</guid>
+
+					<description><![CDATA[<p>A high-severity flaw in FrontMCP could let someone use a valid access token issued for another application to reach protected AI tools and data. The vulnerability, tracked as CVE-2026-67532, affects FrontMCP deployments that use transparent authentication mode to verify tokens from an external identity provider. The maintainers fixed the issue in version 1.5.4 of both [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/frontmcp-flaw/">FrontMCP Flaw Could Let Hackers Reuse Login Tokens to Access Protected AI Servers</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">A high-severity flaw in FrontMCP could let someone use a valid access token issued for another application to reach protected AI tools and data.</p>
+
+
+
+<p class="wp-block-paragraph">The vulnerability, tracked as CVE-2026-67532, affects FrontMCP deployments that<a href="https://cybersecuritynews.com/hackers-use-fake-chatgpt/" rel="noreferrer noopener" target="_blank"> use transparent authentication mode</a> to verify tokens from an external identity provider. The maintainers fixed the issue in version 1.5.4 of both <code>@frontmcp/auth</code> and <code>@frontmcp/sdk</code>.</p>
+
+
+
+<p class="wp-block-paragraph">The maintainers published the FrontMCP security advisory on July 18, 2026, and credited EQSTLab with reporting the flaw. GitHub’s reviewed advisory was updated on December 11 and lists a severity score of 8.1 out of 10.</p>
+
+
+
+<p class="wp-block-paragraph">The research examined version 1.4.0, while the advisory lists versions before 1.5.4 as affected. The advisory does not report any confirmed attacks. FrontMCP helps developers build servers that use the <a href="https://cybersecuritynews.com/best-model-context-protocol-mcp-servers/" rel="noreferrer noopener" target="_blank">Model Context Protocol, or MCP,</a> to connect AI assistants to tools and data.</p>
+
+
+
+<p class="wp-block-paragraph">In transparent mode, FrontMCP checked the <a href="https://cybersecuritynews.com/jsonwebtoken-flaw/" rel="noreferrer noopener" target="_blank">digital signature on a JSON Web Token</a> using public keys from the identity provider. That check established that a trusted key signed the token. It did not establish that the provider issued the token for that particular server.</p>
+
+
+
+<p class="wp-block-paragraph">Two checks were at fault. FrontMCP let the token’s unverified issuer claim influence which issuers the server would trust. It also skipped the audience check, which tells a server whether a token was issued for it.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-frontmcp-flaw"><strong>FrontMCP Flaw</strong></h2>
+
+
+
+<p class="wp-block-paragraph">The software still checked scopes, the permissions listed in the token, but a matching scope could not make up for the missing audience check. <a href="https://www.ragbleed.com/case/261-frontmcp-transparent-auth-token-iss-appended-to-issuer-allowlist-audience-unchecked" rel="noreferrer noopener nofollow" target="_blank">According to Ragbleed,</a> the flaw mainly affected environments where multiple apps shared one identity provider, allowing FrontMCP servers to accept tokens issued for other apps or APIs if they had the required scopes.</p>
+
+
+
+<p class="wp-block-paragraph">What someone could do next depended on the tools and data the server exposed. Cyber Security News previously covered a similar missing audience check in the <a href="https://cybersecuritynews.com/mcp-security-flaws/" rel="noopener" target="_blank">AWS API MCP Server flaw</a>.</p>
+
+
+
+<p class="wp-block-paragraph">Administrators should upgrade both FrontMCP packages to 1.5.4 or later. The maintainers’ patch limits accepted issuers to those explicitly trusted in the configuration and adds the missing audience check.</p>
+
+
+
+<p class="wp-block-paragraph">Set <code>auth.expectedAudience</code> for each server, or configure <code>FRONTMCP_PUBLIC_URL</code> so the expected value does not depend on the incoming request’s Host header. Register each server as a separate resource with the identity provider so its access tokens carry a distinct audience.</p>
+
+
+
+<p class="wp-block-paragraph">Where several apps share an identity provider, review successful requests from before the upgrade for tokens whose recorded audience points to another service. If logs show a mismatch, check which tools ran and what data they accessed.</p>
+
+
+
+<p class="wp-block-paragraph">A mismatch warrants investigation, but it does not by itself prove a breach. For teams reviewing more than one deployment, our <a href="https://cybersecuritynews.com/mcp-server-security/" rel="noopener" target="_blank">MCP server security guide</a> explains how to pair token checks with limits on what each tool can access.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/frontmcp-flaw/">FrontMCP Flaw Could Let Hackers Reuse Login Tokens to Access Protected AI Servers</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-479cdabb47-FrontMCP-Flaw-Could-Let-Hackers-Reuse-Login-Tokens-to-Access-Protected-AI-Servers.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186377</post-id>	</item>
+<item>
+		<title>Mac Malware Lets Hackers Secretly Watch Webcams, Steal Crypto and Control Browsers</title>
+		<link>https://cybersecuritynews.com/mac-malware/</link>
+		
+		<dc:creator><![CDATA[Tushar Subhra Dutta]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 12:48:42 +0000</pubDate>
+				<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Threats]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186376</guid>
+
+					<description><![CDATA[<p>A macOS malware family called LawfulRAT can give attackers live control of an infected Mac without showing their activity on the user’s screen. The malware can open a hidden desktop, operate a browser that is already signed in, and capture webcam images or microphone audio where macOS permissions allow. It also steals passwords and wallet [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/mac-malware/">Mac Malware Lets Hackers Secretly Watch Webcams, Steal Crypto and Control Browsers</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">A macOS malware family called LawfulRAT can give attackers live control of an infected Mac without showing their activity on the user’s screen. </p>
+
+
+
+<p class="wp-block-paragraph">The malware can open a hidden desktop, operate a browser that is already signed in, and capture webcam images or microphone audio where macOS permissions allow. </p>
+
+
+
+<p class="wp-block-paragraph">It also steals passwords and wallet data, and can redirect cryptocurrency payments by replacing a copied destination address. Jamf Threat Labs found the malware in a disk image containing an app named <code>SystemInstall</code> that displayed the TradingView logo. </p>
+
+
+
+<p class="wp-block-paragraph">The same file appeared on VirusTotal under four names in roughly 56 hours. Earlier reporting on <a href="https://cybersecuritynews.com/hackers-use-fake-tradingview-premium-posts/" rel="noopener" target="_blank">fake TradingView Premium posts</a> documented a separate campaign using the same brand, but Jamf did not link the two operations or recover the page that distributed this sample.</p>
+
+
+
+<p class="wp-block-paragraph"><a data-id="https://moonlock.com/lawfulrat-malware-controls-macs" data-type="link" href="https://moonlock.com/lawfulrat-malware-controls-macs" rel="noreferrer noopener nofollow" target="_blank">Researchers at Moonlock who examined LawfulRAT noted</a> that its remote access features give operators more options than a typical password stealer. </p>
+
+
+
+<p class="wp-block-paragraph">Jamf found that the installer lacked an Apple Developer ID and notarization, so Gatekeeper would block it by default. The report did not establish how victims were persuaded to override that warning.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-mac-malware-lets-hackers-secretly-watch-webcams"><strong>Mac Malware Lets Hackers Secretly Watch Webcams</strong></h2>
+
+
+
+<p class="wp-block-paragraph">LawfulRAT is a remote access trojan, or RAT: malware that lets someone operate a compromised computer from elsewhere. Its operator can interact with apps on a virtual display that the user cannot see. </p>
+
+
+
+<p class="wp-block-paragraph">As with <a href="https://cybersecuritynews.com/amnesiastealer-hidden-control/" rel="noopener" target="_blank">AmnesiaStealer’s hidden browser control</a>, the danger is not limited to stolen passwords. A copied browser profile can carry active sessions into a hidden browser on the same Mac, letting an attacker use an account without triggering a fresh multifactor authentication prompt.</p>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-large"><img decoding="async" alt="TradingView’s official site (Source - Moonlock)" src="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-b1401257ad-TradingView___s-official-site-_Source---Moonlock_.webp/Featuredimage"><figcaption class="wp-element-caption">TradingView’s official site (Source &#8211; Moonlock)<a href="https://www.jamf.com/blog/lawfulrat-macos-rat/" rel="noopener" target="_blank"></a><a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/f9ab9d14-2ab5-420a-86a3-9fd1e743490f/Mac-Malware-Lets-Hackers-Secretly-Watch-Webcams-Steal-Crypto-and-Control-Browsers.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEWMN5LQQ2%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T121559Z&amp;X-Amz-Expires=2000&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQDMnEa6wiuksMOS2Dt8FT7vgZ7mjFEeasX3mpaP%2Bbl%2FrQIgfkly9kaG976cZKq5WypcFY2V6eOTqqZnlA3BwLQ3haIqgAUIFRABGgw2OTk3NTMzMDk3MDUiDM%2FZXslfAncGV09uSirdBG%2Fa3LOtueBhUzPUfTnrSmuqzo9DKQJPoGOmGvhBFiFh38vfNy8iZrcHLmx9pskq4dF7KJpm4368KNG0LwHr%2FilY3vutt1V04ej2C%2F42grj3FZvAWFt708q%2B07X3tu2EUIjblKPa9OCz6Wv4QsaGgoE7sGCo4JF4t9k9zJdz%2ByzZ6d263mp%2FAr7VgLkUdG6rcerOD8l3OftsFqJaRC0K%2FDtleM3aYOaSIv50IW3kA7yu1IKkpXCD1Te0sl%2Bh%2Bn9LfhmOf01%2BhphC%2FDW5m4C5UZFRP0CuiWLrtBxDtYhuPGkozowi8j8L1Q3NzQg%2FzlmqrRAC5XnjunDGu2gmPCly%2BBKB3lTcKjN33ZHOhcrVOB3%2FiOvV6MvBz%2F8LmCQLZqWsxCaB%2FqrgQLbbE3WpJkC%2FAscR1O0SGmJSTYzxOqxkyShEgTAByQXEev0RwAfeXe5Rj%2FpC%2Fn6SJMyfcuHMSF1h0Uii4eCzTBORMbwnnehitBLURJvDBurA%2FPLVTq9UXKpBhemavMVvbsRzjl89EJ1RFqTYHz0KmVw2JKgyjZJGsjnt411pFOfbrNPK1zYZrS4uf6HVQsVIk0Fs5HT5lvj4v9UVvG13dZm%2Bbgr2QdqkoffXI9RacoIPRPbP3i8O6n8kmYuuzNNLdgMb6bTIB0taBsn3WjuHO3GZdr2w5BVgQ6VinIaJto2Ovb%2BhsiQrJFXW9Cl9zXAkbC%2BQ4j8PInAGdwNZ7phvNaIG1ydMLsWRrVy6WWR7AiEEswuZXxyN0c5t5m23GE91%2BVlGveKRMK8o0tpnCmM%2FKAcYQaCLCwSqMPykpNkGOpgBIG0dHHdpcL9pHWPMtqQsYwmZAVF5PtxL6LHi8eaxG5jemYOUPARQshNklF4Z8vzmLfE2STOwAGyCbFcASsqTefI%2Frydbll%2B2PLt%2BqjkeUSrayeCUvaMcjfG1zESZ9rsZlFax9E4EIAHAX2quiTzFJWa02yb3LTWDoz4Z4SB683%2FSxqLyVKKY5vl1UB%2FDQrSFawWWV7RrGpE%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=94986ace83f1dd0e87065eb39a5fb2061325d50d0875b5497d3dfb55a51b6832" rel="noopener" target="_blank"></a></figcaption></figure>
+</div>
+
+
+<p class="wp-block-paragraph">The malware can take screenshots, record keystrokes, capture webcam images and record microphone audio. It can also imitate a macOS password prompt. One example tells users that Software Update needs their password to continue. </p>
+
+
+
+<p class="wp-block-paragraph">Moonlock noted that another technique for reaching protected files relies on Finder and works only on older systems. The presence of these features does not mean every infected Mac grants access to every protected resource.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-distinct-risks"><strong>Distinct risks</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Crypto users face two distinct risks: losing control of a wallet and sending funds to the wrong address. LawfulRAT can display fake Ledger Live or Trezor Suite prompts asking for a recovery phrase, the words that restore access to a wallet. </p>
+
+
+
+<p class="wp-block-paragraph">It can also swap an address on the clipboard between copy and paste. Coverage of <a href="https://cybersecuritynews.com/new-macsync-malware" rel="noopener" target="_blank">MacSync crypto wallet theft</a> shows why wallet files are a target, but LawfulRAT can also interfere with a payment as the victim prepares it. </p>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-large"><img decoding="async" alt="Homepage of Ministry of Sound (Source - Moonlock)" src="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-5b1c904819-Homepage-of-Ministry-of-Sound-_Source---Moonlock_.webp/Featuredimage"><figcaption class="wp-element-caption">Homepage of Ministry of Sound (Source &#8211; Moonlock)</figcaption></figure>
+</div>
+
+
+<p class="wp-block-paragraph">Verify the full destination on a trusted device before approving a transfer. LawfulRAT sets up three ways to restart: a LaunchAgent, a shell profile entry and global Git hooks. Removing one does not remove the others. </p>
+
+
+
+<p class="wp-block-paragraph">If you suspect infection, disconnect the Mac and use a clean device to revoke active sessions and change exposed passwords. On a work Mac, notify your security team before removing files so it can preserve evidence and check for exposed developer or cloud credentials.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-indicators-of-compromise-iocs"><strong>Indicators of compromise (IoCs):-</strong></h2>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th class="has-text-align-left" data-align="left">Type</th><th class="has-text-align-left" data-align="left">Artifact</th><th class="has-text-align-left" data-align="left">Indicator</th></tr></thead><tbody><tr><td>SHA-256</td><td>Disk image, seen as <code>Modular Character Mega Bundle.dmg</code>, <code>LX480Essentials.dmg</code>, <code>Tracery.dmg</code> and <code>NormalScanner.dmg</code></td><td><code>ba13b482dcce907cabd1650215085addc929b6aaf5de487e5839ce05267ed390</code></td></tr><tr><td>SHA-256</td><td>Universal agent, <code>SystemInstall</code> or <code>core</code></td><td><code>10ac82920e7ade71c8b9d654073a968386ae5117b9c9b85ea783c9c1f6214fb5</code></td></tr><tr><td>SHA-256</td><td>Intel agent slice</td><td><code>2d0bbf1352cf8d7395eacb7c4bf8b53fe56690bdcbb58ca66548ea7c4dc2364a</code></td></tr><tr><td>SHA-256</td><td>Apple silicon agent slice</td><td><code>19f19d82b01c6f00630fb961938403890f4b77a29af37ff725b7b6554d7e6e9a</code></td></tr><tr><td>SHA-256</td><td><code>klh</code> keylogger</td><td><code>071b74b0b46000f898d7073d87389c9c076c561c689b4bc8aebd742c16993e43</code></td></tr><tr><td>SHA-256</td><td><code>.repair</code> generated for <code>/Users/admin</code></td><td><code>79438577ddf50d0d8b276edbd2ad1a2590770af6409661ed55121fd2e88d9ffa</code></td></tr><tr><td>Signing metadata</td><td>Agent and keylogger</td><td><code>com.apple.tradingview.f2ad7be9</code>; <code>klh-1e78a0eae39e7390</code></td></tr><tr><td>Code hashes</td><td>Agent CDHash and Symhash</td><td><code>7cf85cf129669b709dac2e75b4a13d2f3bd1f2f6</code>; <code>4062aa7f791061b368dd89ea64ac1436</code></td></tr><tr><td>Relay domains</td><td>Jamf</td><td><code>ministryofsound2026[.]digital</code>; <code>serevantaitalio[.]pro</code>; <code>support[.]serevantaitalio[.]pro</code></td></tr><tr><td>Support hostname</td><td>Moonlock</td><td><code>support[.]ministryofsound2026[.]digital</code></td></tr><tr><td>WebSocket paths</td><td>Command and support traffic</td><td><code>/rra/v1/tunnel</code>; <code>/rra/support/v1/tunnel</code></td></tr><tr><td>Protocol and header</td><td>Network markers</td><td><code>rra-tunnel-v1</code>; <code>rra-support-tunnel-v1</code>; <code>X-RRA-Support-Capability</code></td></tr><tr><td>User agent</td><td>Corroborating marker only</td><td><code>Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36</code></td></tr><tr><td>Certificate SHA-256</td><td><code>RRA-Hub-Inner-Server-CA</code></td><td><code>FE:A4:50:2D:3F:86:5C:29:86:9E:27:38:A6:95:49:62:D0:68:12:F3:23:79:0B:2D:57:F8:6E:11:86:91:D6:EE</code></td></tr><tr><td>Certificate SHA-256</td><td><code>RRA-Agent-Client-CA</code></td><td><code>97:54:C3:65:5F:0D:AF:CC:48:B5:B6:8E:B3:7D:FF:D1:F1:B4:13:A5:72:39:E9:73:8B:D2:12:14:78:66:2D:6D</code></td></tr><tr><td>Public-key SHA-256</td><td><code>RRA-Shared-Agent</code></td><td><code>6493e50fdbcb08c40102e272afa13fb2405d061dae0c087f3b2b2ed5995ea78e</code></td></tr><tr><td>Host artifacts</td><td>Agent directory</td><td><code>~/Library/Application Support/com.apple.updateservice/</code> containing <code>core</code>, <code>.repair</code>, <code>.lock</code> and <code>hlp</code></td></tr><tr><td>LaunchAgents</td><td>Property lists and labels</td><td><code>~/Library/LaunchAgents/com.apple.updateservice.plist</code>; <code>~/Library/LaunchAgents/com.apple.updateservice.repair.plist</code>; labels <code>com.apple.updateservice</code> and <code>com.apple.updateservice.repair</code></td></tr><tr><td>Persistence markers</td><td>LaunchAgent, Git and shell profile</td><td>Nonstandard <code>AfterInitialLaunch</code> key; global <code>core.hooksPath</code> pointing to <code>~/.githooks</code>; <code>~/.zshrc</code> entry referencing <code>com.apple.updateservice/core</code></td></tr><tr><td>Git hooks</td><td>Files in <code>~/.githooks/</code></td><td><code>post-checkout</code>; <code>pre-commit</code>; <code>post-merge</code></td></tr><tr><td>Staging and keylogger files</td><td>Files under <code>~/Library/Updates/</code></td><td><code>~/Library/Updates/</code>; <code>~/Library/Updates/.kls</code>; <code>~/Library/Updates/.klh.lock</code></td></tr><tr><td>Clipboard replacement</td><td>Bitcoin</td><td><code>bc1pt0kuefmvcrz5hc7h5a9teyngt7nnf87760lrvvy6j0688gd0az0qhzuq7w</code></td></tr><tr><td>Clipboard replacement</td><td>Ethereum</td><td><code>0xdBC53eb62F06d4A9eF03aCe17AD1E7183dBb0183</code></td></tr><tr><td>Clipboard replacement</td><td>Solana</td><td><code>A6fh4jbBpf3GyaovzFQJQjNHLraa3s1PvnuVZDbzhCQt</code></td></tr><tr><td>Clipboard replacement</td><td>Tron</td><td><code>TXRRpTLVVdi4U7hW8iomGbtu3xsyFsS8kx</code></td></tr><tr><td>Binary strings</td><td>Sample analysis markers</td><td><code>RRA-LAWFUL-SUPPORT-SESSION-V1</code> (encrypted in the binary); <code>klh/src/main.rs</code>; <code>encstr/src/lib.rs</code>; <code>c/src/relay_pool.rs</code>; <code>c/src/ws_tunnel.rs</code></td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph"><strong>Note:</strong>&nbsp;<em>IP addresses and domains are intentionally Qdefanged (e.g.,&nbsp;</em><code><em>[.]</em></code><em>) to prevent accidental resolution or hyperlinking. Re-fang only within controlled threat intelligence platforms such as MISP,Q VirusTotal, or your SIEM</em>.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 90%,rgb(169,184,195) 100%)"><strong>Boost your SOC with 30% unique malicious IOCs from ANY.RUN investigations -&gt; <a href="https://any.run/threat-intelligence-feeds/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+14-18&amp;utm_content=ti+feeds+sales&amp;utm_term=1226#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Prevent costly incidents with TI Feeds</a>.</strong></p>
+<p>The post <a href="https://cybersecuritynews.com/mac-malware/">Mac Malware Lets Hackers Secretly Watch Webcams, Steal Crypto and Control Browsers</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-051ca3d148-Mac-Malware-Lets-Hackers-Secretly-Watch-Webcams_-Steal-Crypto-and-Control-Browsers.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186376</post-id>	</item>
+<item>
+		<title>Hackers Can Hide WordPress Admin Accounts to Regain Control Even After Malware Removal</title>
+		<link>https://cybersecuritynews.com/wordpress-admin-accounts/</link>
+		
+		<dc:creator><![CDATA[Tushar Subhra Dutta]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 12:09:44 +0000</pubDate>
+				<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Threats]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186320</guid>
+
+					<description><![CDATA[<p>A WordPress site can pass a malware scan and still give an attacker a way back in. An unauthorized administrator account lives in the database, so removing infected files does not remove the account. If the attacker still has working credentials, they can log in again and use the same tools as a legitimate site [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/wordpress-admin-accounts/">Hackers Can Hide WordPress Admin Accounts to Regain Control Even After Malware Removal</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">A WordPress site can pass a malware scan and still give an attacker a way back in. An unauthorized administrator account lives in the database, so removing infected files does not remove the account. </p>
+
+
+
+<p class="wp-block-paragraph">If the attacker still has working credentials, they can log in again and use the same tools as a legitimate site administrator.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">The dashboard may not reveal the problem. Malicious code can hide an account from the Users screen without removing its privileges. </p>
+
+
+
+<p class="wp-block-paragraph">In a separate case involving <a href="https://cybersecuritynews.com/wordpress-plugin-vulnerability-6/" rel="noopener" target="_blank">hidden WordPress admin accounts</a>, investigators found that a fake plugin planted an administrator account that did not appear in the dashboard.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/wordpress-plugin-vulnerability-6/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph"><a data-id="https://blog.sucuri.net/2026/12/rogue-admin-users-in-wordpress-how-to-find-remove-prevent-malicious-accounts.html" data-type="link" href="https://blog.sucuri.net/2026/12/rogue-admin-users-in-wordpress-how-to-find-remove-prevent-malicious-accounts.html" rel="noreferrer noopener nofollow" target="_blank">Researchers at Sucuri noted</a> in a December 18 guide that malicious code can conceal administrator accounts and that a cleanup focused on files can leave those accounts intact. </p>
+
+
+
+<p class="wp-block-paragraph">The guide describes a persistence technique, not a newly identified malware family. Its central warning: a clean scan does not tell you who can still sign in.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-hackers-can-hide-wordpress-admin-accounts"><strong>Hackers Can Hide WordPress Admin Accounts</strong></h2>
+
+
+
+<p class="wp-block-paragraph">A rogue administrator may be a newly created user or an existing subscriber or editor whose privileges were quietly raised. A vulnerable plugin or theme, stolen credentials, or an existing backdoor can give an attacker the access needed to make that change. </p>
+
+
+
+<p class="wp-block-paragraph">Once the account exists, fixing the original entry point does not automatically undo the database change. <a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a>That distinction matters because a valid administrator login can blend into routine activity. </p>
+
+
+
+<p class="wp-block-paragraph">Depending on the site’s configuration, administrators can install plugins, change settings, create users, and access data through plugin interfaces. </p>
+
+
+
+<p class="wp-block-paragraph">Previous reporting on a <a href="https://cybersecuritynews.com/stealthy-backdoor-in-wordpress-plugins/" rel="noopener" target="_blank">persistent WordPress plugin backdoor</a> showed how a hidden administrator account and malicious code stored in the database can coexist, giving responders more than one place to check.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a><a href="https://www.cybersecuritynews.com/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">Start by comparing the administrator list in the dashboard with an independent database review. On a standard installation, <code>wp_users</code> contains account records, while <code>wp_usermeta</code> contains role information under <code>wp_capabilities</code>. </p>
+
+
+
+<p class="wp-block-paragraph">Installations with a custom table prefix use different names. The <a href="https://developer.wordpress.org/news/2024/09/website-security-checks-wp-cli-for-site-owners-and-administrators/" rel="noopener" target="_blank">official WP-CLI security guide</a> also documents <code>wp user list --role=administrator</code> as a useful cross-check. If the views disagree, prioritize the database review rather than assuming the dashboard is complete.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/stealthy-backdoor-in-wordpress-plugins/" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-how-to-remove-rogue-admins-and-verify-the-cleanup"><strong>How to Remove Rogue Admins and Verify the Cleanup</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Before deleting an unfamiliar administrator, confirm whether it belongs to a former employee, contractor, or hosting provider. </p>
+
+
+
+<p class="wp-block-paragraph">If the account is unauthorized, preserve its user ID, username, email address, and registration time. Check whether it owns posts or products before deleting it, and reassign legitimate content. </p>
+
+
+
+<p class="wp-block-paragraph">Then review the remaining administrators for unexpected role changes or replaced recovery email addresses. <a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a>Reset legitimate administrator passwords, revoke WordPress application passwords and plugin API tokens separately, and rotate WordPress security keys and salts to invalidate existing login cookies. </p>
+
+
+
+<p class="wp-block-paragraph">Review hosting, SSH, SFTP, and database credentials as part of the same response. Simply demoting the rogue user leaves the account in place and does not address whatever gave it administrator privileges.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a><a href="https://developer.wordpress.org/news/2024/09/website-security-checks-wp-cli-for-site-owners-and-administrators/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">If another unauthorized administrator appears with a different user ID, look for what recreated it. Compare its registration time with access logs, then inspect scheduled WordPress tasks, must-use plugins that load automatically, and unexpected PHP files in upload directories. </p>
+
+
+
+<p class="wp-block-paragraph">Earlier coverage of a <a href="https://cybersecuritynews.com/wordpress-malware-2/" rel="noopener" target="_blank">self-healing WordPress malware backdoor</a> illustrates why repeatedly deleting the visible account or file may not stop reinfection.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a><a href="https://developer.wordpress.org/cli/commands/user/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">Use the <a href="https://developer.wordpress.org/cli/commands/core/verify-checksums/" rel="noopener" target="_blank">WordPress core checksum command</a> to compare installed core files with official copies. A passing result verifies those files, not the database, account list, or scheduled tasks. </p>
+
+
+
+<p class="wp-block-paragraph">Patch the entry point, remove unused extensions, enable two-factor authentication for administrators, and check again for unauthorized accounts after cleanup.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/72ada331-3529-45e5-86be-b68e5959c45b/Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYEUAUSXWW6%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T114955Z&amp;X-Amz-Expires=1721&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEwaCXVzLWVhc3QtMSJHMEUCIQCPSPnwO1A8RrP%2Fq5CfUFnsykZHmGWvNkCEo8%2BoUzbj5wIgKov6HkJINraeivy3qXbwjH4sxYaWIJd53dXhqv5LpEkqgAUIFBABGgw2OTk3NTMzMDk3MDUiDIstxw%2B1uz407mdBWirdBPkWXV9rhVTp8ovWQDCYyE4B4TYni655yPQPzuxJ16ILQsHw2b54%2FOQQK5sgXy7mpSjY0FAXaGPtxZeFc97%2BxUJKgBInEnDY1X%2FKqyR0gvNI%2F8aZWbELzxIOMXNwzueWmqdd5l7yuv6J1kx%2FFvNXtjmkKJBxTXTAeqkDTGVc3jka3Tq%2B68zfwJPPA7brZo1SV1szgEpVwiD3EyHpODCN63UqE4vwR8y3V1fHpGxXBXz4m1ZExJVpidk6YOhzpRKQ8ExC5UirWkVQtrwIzTW%2F9xsCwuuzQ7KsiW%2FvqoFJ1gRB09PJNWIcoww%2FbFd4cxQqpcEg5v%2BkoK0ZfewN2zOS0oLMQ1MmA8a%2BVyOoZiwF41t2%2Bae3%2BGno4v1eXumQkqvAYjLeYjqu2Gsvb6e%2FzSlHxdsZPHPnqw1xeZZzujuaHJW6shumNk21qrtNt4hizMnw2ugGtuG7HFoztMFdkO56F00A0ymIMX6Aq9U6tsGSCfpo%2F4gZnaaBKypStJLLQ%2Fgbgl8vX5%2FDSYBqWZduUtEDpb8sFtSz%2FVBpYs2IDeFRnqsFsNvAknIuMETRq%2FN3OcQPwUQbUVuOJnRKWq6nDxb%2BOUgRSJTu%2FBlMmvCSSrujTUWNEO4QVZTFavYAnm5a3TQMvYUCsO%2BlYnfjpXdXfcHimCzKvkfnLiis4fOUcU%2FxHsFedwf16lYwQsUS8ZwXnvaLG6Cgwvt6ZOep2F6f9dfLnhijWdRfhLIzP9kcFXQC%2BO%2Bkkdv1ALrYYEWGdap%2FmmN5oq8Ve2fiLwSb0BMVn%2Fw9DzT5VujncXrPrR39Lrd9MMmWpNkGOpgBXqUxx02ZsLKck8WzqOtPBBkKvrcyPSIDUVVpHhIrQNAOSTxn5tc4Za8l9LRfZfel1CCvJaDrGbKIXNoGaLX%2B49TD0zRqkacfhxEm7zaaVqRes58T0Iybo7q9W9Rn5HDQhB9s2g99qdMms5lB7v1l8J1c9EV5z4o5opHcwYqYimYcZeZGPk3D1C%2BoPBAiBaDqWL6qXtghhQQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=1235fb6f33e41e7a1bdf3f92e07601b95ac36697250cb2cf4cf6878e740a93a5" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/wordpress-malware-2/" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-indicators-of-compromise-iocs"><strong>Indicators of compromise (IoCs):-</strong></h2>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th class="has-text-align-left" data-align="left">Indicator or artifact</th><th class="has-text-align-left" data-align="left">What to check</th></tr></thead><tbody><tr><td>Administrator list mismatch</td><td>The database shows an administrator absent from the dashboard.</td></tr><tr><td>Unexpected role or email change</td><td>An existing user gains administrator rights, or an administrator’s email changes without approval.</td></tr><tr><td>Administrator account reappears</td><td>A new user ID appears after deletion; compare its registration time with access logs.</td></tr><tr><td><code>wp-content/mu-plugins/</code> or <code>wp-content/uploads/</code></td><td>Review unfamiliar must-use plugins and unexpected PHP files in uploads.</td></tr><tr><td>Unfamiliar scheduled task</td><td>Investigate recurring jobs that coincide with account creation.</td></tr><tr><td><code>session_tokens</code></td><td>Review stored session records for the suspect account; their presence alone does not establish current attacker activity.</td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph"><strong>Note:</strong>&nbsp;<em>IP addresses and domains are intentionally Qdefanged (e.g.,&nbsp;</em><code><em>[.]</em></code><em>) to prevent accidental resolution or hyperlinking. Re-fang only within controlled threat intelligence platforms such as MISP,Q VirusTotal, or your SIEM</em>.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 90%,rgb(169,184,195) 100%)"><strong>Boost your SOC with 30% unique malicious IOCs from ANY.RUN investigations -&gt; <a href="https://any.run/threat-intelligence-feeds/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+14-18&amp;utm_content=ti+feeds+sales&amp;utm_term=1226#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Prevent costly incidents with TI Feeds</a>.</strong></p>
+<p>The post <a href="https://cybersecuritynews.com/wordpress-admin-accounts/">Hackers Can Hide WordPress Admin Accounts to Regain Control Even After Malware Removal</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-6acf52818b-Hackers-Can-Hide-WordPress-Admin-Accounts-to-Regain-Control-Even-After-Malware-Removal.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186320</post-id>	</item>
+<item>
+		<title>Microsoft CEO Warns Anyone Could Launch Nation-State-Level Cyberattacks Using AI Agents</title>
+		<link>https://cybersecuritynews.com/microsoft-ceo-ai-powered-cyberattacks/</link>
+		
+		<dc:creator><![CDATA[Guru Baran]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 11:34:19 +0000</pubDate>
+				<category><![CDATA[Cyber AI]]></category>
+		<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186384</guid>
+
+					<description><![CDATA[<p>Microsoft CEO Satya Nadella warned that AI agents could put some cyberattack capabilities once associated with nation-states within reach of people who lack comparable resources. In a December 20 post on X, he said a simple message could set a persistent attacker in motion. His warning was about a lower barrier to sophisticated attacks, not [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/microsoft-ceo-ai-powered-cyberattacks/">Microsoft CEO Warns Anyone Could Launch Nation-State-Level Cyberattacks Using AI Agents</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Microsoft CEO Satya Nadella warned that AI agents could put some cyberattack capabilities once associated with nation-states within reach of people who lack comparable resources. </p>
+
+
+
+<p class="wp-block-paragraph">In a <a href="https://x.com/satyanadella/status/2134674194805731805" target="_blank" rel="noreferrer noopener nofollow">December 20 post on X</a>, he said a simple message could set a persistent attacker in motion. His warning was about a lower barrier to sophisticated attacks, not proof that any user can breach any target.</p>
+
+
+
+<p class="wp-block-paragraph">Nadella was responding to JPMorgan Chase CEO Jamie Dimon, who compared paying leading AI labs for cyber defense to “buying a fire extinguisher from the arsonists,” according to the Financial Times. </p>
+
+
+
+<p class="wp-block-paragraph">Nadella said he understood the frustration. The same companies building models that can speed up attacks also sell tools to help businesses defend against them.</p>
+
+
+
+<h2 id="h-microsoft-ceo-on-ai-powered-cyberattacks" class="wp-block-heading"><strong>Microsoft CEO on AI-Powered Cyberattacks</strong></h2>
+
+
+
+<p class="wp-block-paragraph">An AI agent can use tools, carry out several steps and adjust what it does based on the results. That makes it different from a chatbot that simply answers questions. The concern is not that every step succeeds. </p>
+
+
+
+<p class="wp-block-paragraph">It is that an agent can keep working without a person directing each action, while defenders still have to test updates and keep services online.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://techcommunity.microsoft.com/blog/securityexposuremanagement/attackers-dont-take-holidays-3-security-resolutions-for-2027/4583400" target="_blank" rel="noreferrer noopener nofollow">Microsoft reported</a> seeing an AI-powered tool used in many attacks involving NemesIIS, a critical vulnerability affecting web servers running classic ASP.NET. </p>
+
+
+
+<p class="wp-block-paragraph">As Cyber Security News reported in its <a href="https://cybersecuritynews.com/nemesiis-microsoft-iis-rce/" target="_blank" rel="noopener">coverage of active NemesIIS exploitation</a>, Microsoft released a fix for CVE-2026-142748 on December 8, and attacks were reported the next day. That timeline illustrates the pressure on patch teams. It does not show that the attacks ran without human oversight.</p>
+
+
+
+<p class="wp-block-paragraph">Nadella said a company that once had a week to test a critical patch might now have minutes if attackers are already exploiting the vulnerability. That was a warning, not a universal deadline. </p>
+
+
+
+<p class="wp-block-paragraph">The distinction matters for teams deciding which updates can follow the normal release schedule and which need an emergency change.</p>
+
+
+
+<p class="wp-block-paragraph">Nadella called for AI developers to give trusted defenders early access to their most capable models while limiting access to features that could cause the most harm. </p>
+
+
+
+<p class="wp-block-paragraph">He also urged governments to deter state-backed attacks and enforce laws against cybercrime. Cloud and AI infrastructure providers, he said, should work together to detect and disrupt attacks originating on their services.</p>
+
+
+
+<p class="wp-block-paragraph">He warned that each new model could force companies to spend more just to maintain the same level of security. </p>
+
+
+
+<p class="wp-block-paragraph">His proposal is to let defenders combine models from different providers and pay for the computing power they use, rather than high margins on model usage. </p>
+
+
+
+<p class="wp-block-paragraph">He also wants labs to put more effort into designing software whose security properties can be checked from the start. For security teams, Nadella called for faster patching, better network isolation and quicker incident response without handing AI agents unchecked access. Cyber Security News previously covered <a href="https://cybersecuritynews.com/ai-models-as-insider-threats/" target="_blank" rel="noopener">Microsoft’s warning about AI agents as insider risks</a>.</p>
+
+
+
+<p class="wp-block-paragraph">Microsoft’s guidance recommends giving each agent its own identity, limiting it to approved tools and logging its actions. An agent that reviews alerts, for example, does not need permission to change firewall rules. </p>
+
+
+
+<p class="wp-block-paragraph">That separation lets teams automate routine work without giving a mistake or a compromised agent the power to disrupt production.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" target="_blank" rel="noreferrer noopener nofollow">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop&nbsp;Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/microsoft-ceo-ai-powered-cyberattacks/">Microsoft CEO Warns Anyone Could Launch Nation-State-Level Cyberattacks Using AI Agents</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-ba7748e5d6-Microsoft-CEO-AI-Powered-Cyberattacks.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186384</post-id>	</item>
+<item>
+		<title>Hackers Exploit Quantum CatDV Zero-Day to Create Secret Administrator Accounts</title>
+		<link>https://cybersecuritynews.com/quantum-catdv-zero-day-exploited/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 11:29:48 +0000</pubDate>
+				<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[Zero-Day]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186090</guid>
+
+					<description><![CDATA[<p>A Quantum CatDV Server zero-day was exploited to create unauthorized administrator accounts and access a customer&#8217;s media management system. Quantum confirmed the incident involved a customer running CatDV Server 10.8.0. The fix is version 10.8.1 or later, but customers also need to check whether anyone created administrator accounts before the update. In its December 2026 [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/quantum-catdv-zero-day-exploited/">Hackers Exploit Quantum CatDV Zero-Day to Create Secret Administrator Accounts</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">A Quantum CatDV Server <a href="https://cybersecuritynews.com/exchange-zero-day-remains-unfixed/" rel="noreferrer noopener" target="_blank">zero-day was exploited</a> to create unauthorized administrator accounts and access a customer&#8217;s media management system.</p>
+
+
+
+<p class="wp-block-paragraph">Quantum confirmed the incident involved a customer running CatDV Server 10.8.0. The fix is version 10.8.1 or later, but customers also need to check whether anyone created administrator accounts before the update.</p>
+
+
+
+<p class="wp-block-paragraph">In its <a href="https://www.quantum.com/en/service-support/security-bulletins/" rel="noreferrer noopener nofollow" target="_blank">December 2026 security bulletin</a>, Quantum said it identified previously unknown flaws while investigating the incident. The company found that the attackers used the accounts they created to gain authenticated access to CatDV.</p>
+
+
+
+<p class="wp-block-paragraph">The bulletin describes one confirmed customer incident. It does not say how long the attackers had access, whether they copied data, or whether other customers were affected.</p>
+
+
+
+<p class="wp-block-paragraph">The<a href="https://cybersecuritynews.com/microsoft-365-copilot-0-click-flaws/" rel="noreferrer noopener" target="_blank"> account creation flaw</a>, tracked as CVE-2026-156441, has a critical severity score of 9.1 out of 10, according to Rapid7’s vulnerability database.</p>
+
+
+
+<p class="wp-block-paragraph">Versions before 10.8.1 did not properly restrict who could create accounts. A remote attacker could create an administrator account without already having a login, then sign in using that new account.</p>
+
+
+
+<p class="wp-block-paragraph">That sequence matters when reviewing logs. A successful sign-in may look routine if the account already exists by the time the attacker uses it.</p>
+
+
+
+<p class="wp-block-paragraph">Account creation records and changes to user roles can help investigators determine whether an approved administrator set up the account or whether it appeared without authorization.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-quantum-catdv-zero-day-exploit"><strong>Quantum CatDV Zero-Day Exploit</strong></h2>
+
+
+
+<p class="wp-block-paragraph">A second flaw, CVE-2026-156442, affects the same versions. It is an<a href="https://cybersecuritynews.com/proftpds-sql-injection-vulnerability/" rel="noreferrer noopener" target="_blank"> SQL injection vulnerability</a>, which means the application can be made to treat user input as part of a database command.</p>
+
+
+
+<p class="wp-block-paragraph">Unlike the account creation flaw, it requires the attacker to be signed in. The CVE record says the flaw was exploited in December 2026. Quantum’s public summary does not explain whether the attackers used both flaws in sequence.</p>
+
+
+
+<p class="wp-block-paragraph">Cyber Security News has documented rogue administrator accounts in separate attacks involving a <a href="https://cybersecuritynews.com/hackers-exploit-fortinet-fortiweb-flaw/" rel="noopener" target="_blank">Fortinet FortiWeb vulnerability</a> and a <a href="https://cybersecuritynews.com/fortinet-zero-day-vulnerability-cve-2024-55591/" rel="noopener" target="_blank">FortiOS and FortiProxy zero-day</a>. Neither case is linked to CatDV. Both show why defenders should review newly created accounts alongside login activity.</p>
+
+
+
+<p class="wp-block-paragraph">Organizations should identify every CatDV Server installation, prioritize systems reachable from the internet, and verify that each one is running version 10.8.1 or later after the update. Patching closes the vulnerability, but administrators should not assume it removes accounts that attackers already created.</p>
+
+
+
+<p class="wp-block-paragraph">Compare the current administrator list with approved accounts and review available logs for unexpected account creation, privilege changes, and sign-ins.</p>
+
+
+
+<p class="wp-block-paragraph">For any unfamiliar account, check when it first appeared and what it accessed. Preserve relevant records before removing accounts confirmed to be unauthorized, and terminate their active sessions as part of the incident response.</p>
+
+
+
+<p class="wp-block-paragraph">If the logs show that a rogue account signed in, trace what it did after login. That evidence can help distinguish an account that was created but never used from one that gave an attacker access to media records or application settings, and guide whether the investigation needs to extend beyond CatDV.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/quantum-catdv-zero-day-exploited/">Hackers Exploit Quantum CatDV Zero-Day to Create Secret Administrator Accounts</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://cybersecuritynews.com/wp-content/uploads/2026/12/Hackers-Exploit-Quantum-CatDV-Zero-Day-to-Create-Secret-Administrator-Accounts.webp" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186090</post-id>	</item>
+<item>
+		<title>Microsoft Warns Untested Drivers Are Reaching Windows PCs, Tightens Security Rules</title>
+		<link>https://cybersecuritynews.com/microsoft-untested-drivers-reaching-windows/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 11:27:29 +0000</pubDate>
+				<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Microsoft]]></category>
+		<category><![CDATA[Windows]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186060</guid>
+
+					<description><![CDATA[<p>Microsoft says Windows drivers that skipped its certification tests are reaching consumer PCs through channels outside Windows Update. In its December 18 announcement, the company said new drivers intended for retail Windows devices must pass Hardware Lab Kit (HLK) tests and be signed through the Windows Hardware Compatibility Program (WHCP) starting in the second half [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/microsoft-untested-drivers-reaching-windows/">Microsoft Warns Untested Drivers Are Reaching Windows PCs, Tightens Security Rules</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Microsoft says Windows drivers that skipped its certification tests are reaching consumer PCs through channels outside Windows Update.</p>
+
+
+
+<p class="wp-block-paragraph">In its December 18 announcement, the company said new drivers intended for retail Windows devices must pass Hardware Lab Kit (HLK) tests and be signed through the <a href="https://cybersecuritynews.com/threat-actors-abusing-signed-drivers/" rel="noreferrer noopener" target="_blank">Windows Hardware Compatibility Program (WHCP)</a> starting in the second half of 2027. The change applies to new signing submissions and will not invalidate drivers that are already signed and installed.</p>
+
+
+
+<p class="wp-block-paragraph">Microsoft introduced attestation signing to give developers a faster way to test drivers before release. An attestation signature confirms who published the driver and that the package has not been altered.</p>
+
+
+
+<p class="wp-block-paragraph">It does not show that the driver passed Microsoft’s checks for compatibility, reliability, and security. A vendor may have tested the driver itself, but that is not the same as Windows certification.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://cybersecuritynews.com/windows-11-usb-c-notification-issues/" rel="noreferrer noopener" target="_blank">Microsoft already bars attestation-signed drivers</a> from reaching retail users through Windows Update. The problem is that Windows Update is not the only way drivers reach customers.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-microsoft-blocks-untested-drivers-on-windows"><strong>Microsoft Blocks Untested Drivers on Windows</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Microsoft says these packages still arrive through other distribution channels, turning a testing-only signing option into a path to release drivers without Microsoft’s certification checks.</p>
+
+
+
+<p class="wp-block-paragraph">That gap matters because some drivers run in the Windows kernel, the core of the operating system. A bug at that level can affect the whole PC, and a valid signature does not make a driver safe.</p>
+
+
+
+<p class="wp-block-paragraph">In September, Cybersecurity News reported on a <a href="https://cybersecuritynews.com/signed-driver-disable-security-tools-and-passwords/" rel="noopener" target="_blank">campaign that used a Microsoft-attested driver to turn off security tools</a>. The new certification rules address what gets signed for retail release, while Microsoft’s vulnerable driver blocklist helps stop known risky drivers from loading.</p>
+
+
+
+<p class="wp-block-paragraph">Attestation signing will remain available for testing and pre-release checks. Developers can use approved channels such as the Windows Insider Program to test drivers with more users, but they will need WHCP signing before distributing those drivers to retail customers.</p>
+
+
+
+<p class="wp-block-paragraph">Microsoft says vendors should also plan to certify urgent security and reliability fixes through WHCP. The company is working to shorten test runs and improve how it handles test exceptions for urgent fixes.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://techcommunity.microsoft.com/blog/hardware-dev-center/driver-certification-requirements-are-changing-attestation-signing-for-testing-w/4583417" rel="noreferrer noopener nofollow" target="_blank">Microsoft also plans to phase out attestation signing</a> for software drivers that are not tied to Plug and Play hardware. These include antivirus drivers, file system and storage filters, and drivers used by system utilities.</p>
+
+
+
+<p class="wp-block-paragraph">New partners begin the transition in the second half of 2027, while existing partners must complete it by the first half of 2028. Microsoft wants developers to start running HLK tests now and report any problems that prevent them from completing certification.</p>
+
+
+
+<p class="wp-block-paragraph">For PC makers, the immediate job is to find attestation-signed drivers in factory Windows images and update channels, then ask suppliers when certified versions will be ready. For users, the 2027 date is not a deadline to replace working drivers.</p>
+
+
+
+<p class="wp-block-paragraph">Microsoft has not yet finalized how retail PCs will handle attestation-signed drivers and says it will announce those details before any change takes effect on devices. That makes this a separate move from Microsoft’s earlier <a href="https://cybersecuritynews.com/windows-11-and-server-2025-update/" rel="noopener" target="_blank">Windows policy restricting legacy cross-signed kernel drivers</a>. The new timeline tells vendors when signing rules change, not when Windows will start blocking drivers.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/microsoft-untested-drivers-reaching-windows/">Microsoft Warns Untested Drivers Are Reaching Windows PCs, Tightens Security Rules</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://cybersecuritynews.com/wp-content/uploads/2026/12/Microsoft-Warns-Untested-Drivers-Are-Reaching-Windows-PCs-Tightens-Security-Rules.webp" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186060</post-id>	</item>
+<item>
+		<title>InstallFix Campaign Uses Poisoned Bing Search Results to Spread Password-Stealing Malware</title>
+		<link>https://cybersecuritynews.com/installfix-campaign/</link>
+		
+		<dc:creator><![CDATA[Tushar Subhra Dutta]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 11:00:59 +0000</pubDate>
+				<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Threats]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186248</guid>
+
+					<description><![CDATA[<p>An InstallFix campaign is using poisoned Bing search results to steer people toward fake installation pages for Claude Code, Codex CLI, Gemini CLI and other popular tools. The pages look like official setup guides, but some replace legitimate instructions with commands that download and run attacker-controlled scripts. In the Windows infection chain examined by researchers, [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/installfix-campaign/">InstallFix Campaign Uses Poisoned Bing Search Results to Spread Password-Stealing Malware</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">An InstallFix campaign is using poisoned Bing search results to steer people toward fake installation pages for Claude Code, Codex CLI, Gemini CLI and other popular tools. </p>
+
+
+
+<p class="wp-block-paragraph">The pages look like official setup guides, but some replace legitimate instructions with commands that download and run attacker-controlled scripts. </p>
+
+
+
+<p class="wp-block-paragraph">In the Windows infection chain examined by researchers, the malware targeted saved passwords, browser sessions and credentials that developers use to access other systems.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/98d49d73-66e5-493b-953b-85d8ad74e8bb/InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE22JTURKU%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T104723Z&amp;X-Amz-Expires=2580&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEsaCXVzLWVhc3QtMSJIMEYCIQD2QRin1FT8m%2FeP8y6EGVglidfg%2BBZoJlntDzE%2FmtzyBgIhAIhVsW3HAPgA%2Fi5Lf7GHIG3LpqEdytyawRK8cgTPZ%2BWxKoAFCBMQARoMNjk5NzUzMzA5NzA1Igwd67e8BxK5rsFxDUoq3QR2m0nrE5nFlFs%2F3QMTf5osDE%2BEeTUcQ7l%2FOfwYpyhHfHj%2BYaXdOA4Qs%2Ba5BA3qYYnj0Y0pseQn78Ne8UzlibKf9ksvrjTdpDhlkByemt9lGjpPrl97HHcyeVcUerEx4LIHbQ9fZvGKpppkaA7AqdSnKqu%2B%2F3pntfxe0VvwFGuKKjbIL0uvqllecmLA%2FbH4kd0CEBu%2B8rlXYGOw49MHI%2Be7R0dqtbVUgM3WrKKRLOWe%2F%2FinYFnuExP4fuIqYLeXm9I3hc%2FsmotjXTmB2zAkBFCV%2Fq1NeHMFxbQOkR10wZiKTLYYKExta%2FXZugx%2Bf6FYKfJ7QNs4odsHh6%2FIklDYck1MkJQ7n2taiviUnS7DiSJZZryPlYtYJkStTIiDD%2Bft2bjxKDPBAyJi67TXfJ%2BKHFcOrw%2BUiqrVh1WuJX0J%2BlXjgARrDz9s7B5rmKDcf5QOOKWe43APT7HrpwxWP7F1OhBYZ9skxqlDm1gPAsLtmt0nZse90I098kASl5eP6zm%2FFrCIfjIaxrUzfUGfdlwau%2FwgUAvEvD4G4E6HUIzCJXJ0j5ZdEMjNVu4OAJzI8ChH6K7e%2BFbAmxNA3FR43DIzhFBqEdKlkZPIqA0vBg%2FuNUOMDMCF1Kl16hW2A7G%2Bpd%2F2gxQkbihk1S%2BtHMXYJ95caeM%2FFHgN4bUcKbYd%2Bd%2FyuYZMEXaF%2FsHTgea%2FXzOl6AuycP5PmrbzeboPOB4ym%2BpaZTLxtLxB64HI%2BZWFvSa2fgmHq%2BlWXkGhwfyBKeKPvs1wIbm3qx9O0JTiLLvwN1WQOeV6UOi1ab0AZizaQW%2FIbjD8%2F6PZBjqXASMvPkM9AFU5WI7BsZh5x034dnRNGcnjUk2udKu0%2Bqw%2BIAGNYQ10Xh5kqSRk%2BxAIIavRV8U7TG%2BwWzHp3zVsTI7YALH9iDSjLtJsFMAc%2F5YL%2FpseYlYWR2zreSs6hYv14UMlJU50kXbiIV5dRBxuWGx7mSfb5LvroXApSKoimKMllg6vXdMOxciHsDH%2FYNjM66h95%2F4d0UA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=870c0e0497678634891a2fe8324441341380a4d6e37caa48b24c7b39ea8eca96" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">The campaign stood out because its links appeared in unpaid search results, not sponsored ads. On December 10, 2026, a campaign domain ranked first for “hermes agent,” ahead of Nous Research and the project’s GitHub repository. </p>
+
+
+
+<p class="wp-block-paragraph">Another ranked first for “codex installer,” above OpenAI’s own pages, using a title that made the result look like official developer documentation.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/98d49d73-66e5-493b-953b-85d8ad74e8bb/InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE22JTURKU%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T104723Z&amp;X-Amz-Expires=2580&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEsaCXVzLWVhc3QtMSJIMEYCIQD2QRin1FT8m%2FeP8y6EGVglidfg%2BBZoJlntDzE%2FmtzyBgIhAIhVsW3HAPgA%2Fi5Lf7GHIG3LpqEdytyawRK8cgTPZ%2BWxKoAFCBMQARoMNjk5NzUzMzA5NzA1Igwd67e8BxK5rsFxDUoq3QR2m0nrE5nFlFs%2F3QMTf5osDE%2BEeTUcQ7l%2FOfwYpyhHfHj%2BYaXdOA4Qs%2Ba5BA3qYYnj0Y0pseQn78Ne8UzlibKf9ksvrjTdpDhlkByemt9lGjpPrl97HHcyeVcUerEx4LIHbQ9fZvGKpppkaA7AqdSnKqu%2B%2F3pntfxe0VvwFGuKKjbIL0uvqllecmLA%2FbH4kd0CEBu%2B8rlXYGOw49MHI%2Be7R0dqtbVUgM3WrKKRLOWe%2F%2FinYFnuExP4fuIqYLeXm9I3hc%2FsmotjXTmB2zAkBFCV%2Fq1NeHMFxbQOkR10wZiKTLYYKExta%2FXZugx%2Bf6FYKfJ7QNs4odsHh6%2FIklDYck1MkJQ7n2taiviUnS7DiSJZZryPlYtYJkStTIiDD%2Bft2bjxKDPBAyJi67TXfJ%2BKHFcOrw%2BUiqrVh1WuJX0J%2BlXjgARrDz9s7B5rmKDcf5QOOKWe43APT7HrpwxWP7F1OhBYZ9skxqlDm1gPAsLtmt0nZse90I098kASl5eP6zm%2FFrCIfjIaxrUzfUGfdlwau%2FwgUAvEvD4G4E6HUIzCJXJ0j5ZdEMjNVu4OAJzI8ChH6K7e%2BFbAmxNA3FR43DIzhFBqEdKlkZPIqA0vBg%2FuNUOMDMCF1Kl16hW2A7G%2Bpd%2F2gxQkbihk1S%2BtHMXYJ95caeM%2FFHgN4bUcKbYd%2Bd%2FyuYZMEXaF%2FsHTgea%2FXzOl6AuycP5PmrbzeboPOB4ym%2BpaZTLxtLxB64HI%2BZWFvSa2fgmHq%2BlWXkGhwfyBKeKPvs1wIbm3qx9O0JTiLLvwN1WQOeV6UOi1ab0AZizaQW%2FIbjD8%2F6PZBjqXASMvPkM9AFU5WI7BsZh5x034dnRNGcnjUk2udKu0%2Bqw%2BIAGNYQ10Xh5kqSRk%2BxAIIavRV8U7TG%2BwWzHp3zVsTI7YALH9iDSjLtJsFMAc%2F5YL%2FpseYlYWR2zreSs6hYv14UMlJU50kXbiIV5dRBxuWGx7mSfb5LvroXApSKoimKMllg6vXdMOxciHsDH%2FYNjM66h95%2F4d0UA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=870c0e0497678634891a2fe8324441341380a4d6e37caa48b24c7b39ea8eca96" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph"><a data-id="https://pushsecurity.com/blog/installfix-campaign-teardown-fake-install-pages-bing-seo-poisoning" data-type="link" href="https://pushsecurity.com/blog/installfix-campaign-teardown-fake-install-pages-bing-seo-poisoning" rel="noreferrer noopener nofollow" target="_blank">Researchers from Push Security identified</a> the password-stealing malware while investigating the fake Codex CLI installer. </p>
+
+
+
+<p class="wp-block-paragraph">Their December 18 campaign report traced fake pages to April 1, 2026, and related domains to mid-March. The team documented impersonation of at least 12 developer and AI tools, including everyday utilities such as Cyberduck and Joplin.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/98d49d73-66e5-493b-953b-85d8ad74e8bb/InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE22JTURKU%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T104723Z&amp;X-Amz-Expires=2580&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEsaCXVzLWVhc3QtMSJIMEYCIQD2QRin1FT8m%2FeP8y6EGVglidfg%2BBZoJlntDzE%2FmtzyBgIhAIhVsW3HAPgA%2Fi5Lf7GHIG3LpqEdytyawRK8cgTPZ%2BWxKoAFCBMQARoMNjk5NzUzMzA5NzA1Igwd67e8BxK5rsFxDUoq3QR2m0nrE5nFlFs%2F3QMTf5osDE%2BEeTUcQ7l%2FOfwYpyhHfHj%2BYaXdOA4Qs%2Ba5BA3qYYnj0Y0pseQn78Ne8UzlibKf9ksvrjTdpDhlkByemt9lGjpPrl97HHcyeVcUerEx4LIHbQ9fZvGKpppkaA7AqdSnKqu%2B%2F3pntfxe0VvwFGuKKjbIL0uvqllecmLA%2FbH4kd0CEBu%2B8rlXYGOw49MHI%2Be7R0dqtbVUgM3WrKKRLOWe%2F%2FinYFnuExP4fuIqYLeXm9I3hc%2FsmotjXTmB2zAkBFCV%2Fq1NeHMFxbQOkR10wZiKTLYYKExta%2FXZugx%2Bf6FYKfJ7QNs4odsHh6%2FIklDYck1MkJQ7n2taiviUnS7DiSJZZryPlYtYJkStTIiDD%2Bft2bjxKDPBAyJi67TXfJ%2BKHFcOrw%2BUiqrVh1WuJX0J%2BlXjgARrDz9s7B5rmKDcf5QOOKWe43APT7HrpwxWP7F1OhBYZ9skxqlDm1gPAsLtmt0nZse90I098kASl5eP6zm%2FFrCIfjIaxrUzfUGfdlwau%2FwgUAvEvD4G4E6HUIzCJXJ0j5ZdEMjNVu4OAJzI8ChH6K7e%2BFbAmxNA3FR43DIzhFBqEdKlkZPIqA0vBg%2FuNUOMDMCF1Kl16hW2A7G%2Bpd%2F2gxQkbihk1S%2BtHMXYJ95caeM%2FFHgN4bUcKbYd%2Bd%2FyuYZMEXaF%2FsHTgea%2FXzOl6AuycP5PmrbzeboPOB4ym%2BpaZTLxtLxB64HI%2BZWFvSa2fgmHq%2BlWXkGhwfyBKeKPvs1wIbm3qx9O0JTiLLvwN1WQOeV6UOi1ab0AZizaQW%2FIbjD8%2F6PZBjqXASMvPkM9AFU5WI7BsZh5x034dnRNGcnjUk2udKu0%2Bqw%2BIAGNYQ10Xh5kqSRk%2BxAIIavRV8U7TG%2BwWzHp3zVsTI7YALH9iDSjLtJsFMAc%2F5YL%2FpseYlYWR2zreSs6hYv14UMlJU50kXbiIV5dRBxuWGx7mSfb5LvroXApSKoimKMllg6vXdMOxciHsDH%2FYNjM66h95%2F4d0UA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=870c0e0497678634891a2fe8324441341380a4d6e37caa48b24c7b39ea8eca96" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-installfix-campaign-uses-poisoned-bing-search-results"><strong>InstallFix Campaign Uses Poisoned Bing Search Results</strong></h2>
+
+
+
+<p class="wp-block-paragraph">InstallFix borrows from ClickFix, a social engineering technique that gets people to run a command themselves. Instead of asking users to solve a fake CAPTCHA or repair an error, InstallFix offers what looks like a normal setup step. </p>
+
+
+
+<p class="wp-block-paragraph">Earlier coverage of <a href="https://cybersecuritynews.com/hackers-using-fake-claude-ai-installer-pages/" rel="noopener" target="_blank">fake Claude installer pages</a> documented a similar lure delivered through paid Google ads. In this campaign, Push observed the malicious listings in organic Bing results.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/98d49d73-66e5-493b-953b-85d8ad74e8bb/InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE22JTURKU%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T104723Z&amp;X-Amz-Expires=2580&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEsaCXVzLWVhc3QtMSJIMEYCIQD2QRin1FT8m%2FeP8y6EGVglidfg%2BBZoJlntDzE%2FmtzyBgIhAIhVsW3HAPgA%2Fi5Lf7GHIG3LpqEdytyawRK8cgTPZ%2BWxKoAFCBMQARoMNjk5NzUzMzA5NzA1Igwd67e8BxK5rsFxDUoq3QR2m0nrE5nFlFs%2F3QMTf5osDE%2BEeTUcQ7l%2FOfwYpyhHfHj%2BYaXdOA4Qs%2Ba5BA3qYYnj0Y0pseQn78Ne8UzlibKf9ksvrjTdpDhlkByemt9lGjpPrl97HHcyeVcUerEx4LIHbQ9fZvGKpppkaA7AqdSnKqu%2B%2F3pntfxe0VvwFGuKKjbIL0uvqllecmLA%2FbH4kd0CEBu%2B8rlXYGOw49MHI%2Be7R0dqtbVUgM3WrKKRLOWe%2F%2FinYFnuExP4fuIqYLeXm9I3hc%2FsmotjXTmB2zAkBFCV%2Fq1NeHMFxbQOkR10wZiKTLYYKExta%2FXZugx%2Bf6FYKfJ7QNs4odsHh6%2FIklDYck1MkJQ7n2taiviUnS7DiSJZZryPlYtYJkStTIiDD%2Bft2bjxKDPBAyJi67TXfJ%2BKHFcOrw%2BUiqrVh1WuJX0J%2BlXjgARrDz9s7B5rmKDcf5QOOKWe43APT7HrpwxWP7F1OhBYZ9skxqlDm1gPAsLtmt0nZse90I098kASl5eP6zm%2FFrCIfjIaxrUzfUGfdlwau%2FwgUAvEvD4G4E6HUIzCJXJ0j5ZdEMjNVu4OAJzI8ChH6K7e%2BFbAmxNA3FR43DIzhFBqEdKlkZPIqA0vBg%2FuNUOMDMCF1Kl16hW2A7G%2Bpd%2F2gxQkbihk1S%2BtHMXYJ95caeM%2FFHgN4bUcKbYd%2Bd%2FyuYZMEXaF%2FsHTgea%2FXzOl6AuycP5PmrbzeboPOB4ym%2BpaZTLxtLxB64HI%2BZWFvSa2fgmHq%2BlWXkGhwfyBKeKPvs1wIbm3qx9O0JTiLLvwN1WQOeV6UOi1ab0AZizaQW%2FIbjD8%2F6PZBjqXASMvPkM9AFU5WI7BsZh5x034dnRNGcnjUk2udKu0%2Bqw%2BIAGNYQ10Xh5kqSRk%2BxAIIavRV8U7TG%2BwWzHp3zVsTI7YALH9iDSjLtJsFMAc%2F5YL%2FpseYlYWR2zreSs6hYv14UMlJU50kXbiIV5dRBxuWGx7mSfb5LvroXApSKoimKMllg6vXdMOxciHsDH%2FYNjM66h95%2F4d0UA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=870c0e0497678634891a2fe8324441341380a4d6e37caa48b24c7b39ea8eca96" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/hackers-using-fake-claude-ai-installer-pages/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">The page indexed by the search engine was not the same page users saw. Push found that search crawlers received ordinary-looking articles, while people clicking through from search were sent to a separate host and then to a fake installation guide. </p>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-large"><img decoding="async" alt="Bing results for &apos;hermes agent&apos; (Source - Push Security)" src="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-217fb05f02-Bing-results-for-_hermes-agent_-_Source---Push-Security_.webp/Featuredimage"><figcaption class="wp-element-caption">Bing results for &#8216;hermes agent&#8217; (Source &#8211; Push Security)</figcaption></figure>
+</div>
+
+
+<p class="wp-block-paragraph">Opening the redirect URL directly could return a 404 error. That difference matters for incident responders: a URL may appear dead when checked directly even though it worked when the employee clicked it.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/98d49d73-66e5-493b-953b-85d8ad74e8bb/InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE22JTURKU%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T104723Z&amp;X-Amz-Expires=2580&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEsaCXVzLWVhc3QtMSJIMEYCIQD2QRin1FT8m%2FeP8y6EGVglidfg%2BBZoJlntDzE%2FmtzyBgIhAIhVsW3HAPgA%2Fi5Lf7GHIG3LpqEdytyawRK8cgTPZ%2BWxKoAFCBMQARoMNjk5NzUzMzA5NzA1Igwd67e8BxK5rsFxDUoq3QR2m0nrE5nFlFs%2F3QMTf5osDE%2BEeTUcQ7l%2FOfwYpyhHfHj%2BYaXdOA4Qs%2Ba5BA3qYYnj0Y0pseQn78Ne8UzlibKf9ksvrjTdpDhlkByemt9lGjpPrl97HHcyeVcUerEx4LIHbQ9fZvGKpppkaA7AqdSnKqu%2B%2F3pntfxe0VvwFGuKKjbIL0uvqllecmLA%2FbH4kd0CEBu%2B8rlXYGOw49MHI%2Be7R0dqtbVUgM3WrKKRLOWe%2F%2FinYFnuExP4fuIqYLeXm9I3hc%2FsmotjXTmB2zAkBFCV%2Fq1NeHMFxbQOkR10wZiKTLYYKExta%2FXZugx%2Bf6FYKfJ7QNs4odsHh6%2FIklDYck1MkJQ7n2taiviUnS7DiSJZZryPlYtYJkStTIiDD%2Bft2bjxKDPBAyJi67TXfJ%2BKHFcOrw%2BUiqrVh1WuJX0J%2BlXjgARrDz9s7B5rmKDcf5QOOKWe43APT7HrpwxWP7F1OhBYZ9skxqlDm1gPAsLtmt0nZse90I098kASl5eP6zm%2FFrCIfjIaxrUzfUGfdlwau%2FwgUAvEvD4G4E6HUIzCJXJ0j5ZdEMjNVu4OAJzI8ChH6K7e%2BFbAmxNA3FR43DIzhFBqEdKlkZPIqA0vBg%2FuNUOMDMCF1Kl16hW2A7G%2Bpd%2F2gxQkbihk1S%2BtHMXYJ95caeM%2FFHgN4bUcKbYd%2Bd%2FyuYZMEXaF%2FsHTgea%2FXzOl6AuycP5PmrbzeboPOB4ym%2BpaZTLxtLxB64HI%2BZWFvSa2fgmHq%2BlWXkGhwfyBKeKPvs1wIbm3qx9O0JTiLLvwN1WQOeV6UOi1ab0AZizaQW%2FIbjD8%2F6PZBjqXASMvPkM9AFU5WI7BsZh5x034dnRNGcnjUk2udKu0%2Bqw%2BIAGNYQ10Xh5kqSRk%2BxAIIavRV8U7TG%2BwWzHp3zVsTI7YALH9iDSjLtJsFMAc%2F5YL%2FpseYlYWR2zreSs6hYv14UMlJU50kXbiIV5dRBxuWGx7mSfb5LvroXApSKoimKMllg6vXdMOxciHsDH%2FYNjM66h95%2F4d0UA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=870c0e0497678634891a2fe8324441341380a4d6e37caa48b24c7b39ea8eca96" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">The fake guides could also show different instructions depending on the visitor’s operating system. Push saw malicious Windows instructions on an OpenCode page that showed the genuine command to Linux visitors. </p>
+
+
+
+<p class="wp-block-paragraph">A fake Qwen Code page did the reverse, showing the genuine command on Windows and the malicious one on Linux. That contrast shows why <a href="https://cybersecuritynews.com/hackers-are-turning-claude-chatgpt/" rel="noopener" target="_blank">AI software impersonation campaigns</a> cannot be assessed from a single screenshot or a visit from one device.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/98d49d73-66e5-493b-953b-85d8ad74e8bb/InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE22JTURKU%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T104723Z&amp;X-Amz-Expires=2580&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEsaCXVzLWVhc3QtMSJIMEYCIQD2QRin1FT8m%2FeP8y6EGVglidfg%2BBZoJlntDzE%2FmtzyBgIhAIhVsW3HAPgA%2Fi5Lf7GHIG3LpqEdytyawRK8cgTPZ%2BWxKoAFCBMQARoMNjk5NzUzMzA5NzA1Igwd67e8BxK5rsFxDUoq3QR2m0nrE5nFlFs%2F3QMTf5osDE%2BEeTUcQ7l%2FOfwYpyhHfHj%2BYaXdOA4Qs%2Ba5BA3qYYnj0Y0pseQn78Ne8UzlibKf9ksvrjTdpDhlkByemt9lGjpPrl97HHcyeVcUerEx4LIHbQ9fZvGKpppkaA7AqdSnKqu%2B%2F3pntfxe0VvwFGuKKjbIL0uvqllecmLA%2FbH4kd0CEBu%2B8rlXYGOw49MHI%2Be7R0dqtbVUgM3WrKKRLOWe%2F%2FinYFnuExP4fuIqYLeXm9I3hc%2FsmotjXTmB2zAkBFCV%2Fq1NeHMFxbQOkR10wZiKTLYYKExta%2FXZugx%2Bf6FYKfJ7QNs4odsHh6%2FIklDYck1MkJQ7n2taiviUnS7DiSJZZryPlYtYJkStTIiDD%2Bft2bjxKDPBAyJi67TXfJ%2BKHFcOrw%2BUiqrVh1WuJX0J%2BlXjgARrDz9s7B5rmKDcf5QOOKWe43APT7HrpwxWP7F1OhBYZ9skxqlDm1gPAsLtmt0nZse90I098kASl5eP6zm%2FFrCIfjIaxrUzfUGfdlwau%2FwgUAvEvD4G4E6HUIzCJXJ0j5ZdEMjNVu4OAJzI8ChH6K7e%2BFbAmxNA3FR43DIzhFBqEdKlkZPIqA0vBg%2FuNUOMDMCF1Kl16hW2A7G%2Bpd%2F2gxQkbihk1S%2BtHMXYJ95caeM%2FFHgN4bUcKbYd%2Bd%2FyuYZMEXaF%2FsHTgea%2FXzOl6AuycP5PmrbzeboPOB4ym%2BpaZTLxtLxB64HI%2BZWFvSa2fgmHq%2BlWXkGhwfyBKeKPvs1wIbm3qx9O0JTiLLvwN1WQOeV6UOi1ab0AZizaQW%2FIbjD8%2F6PZBjqXASMvPkM9AFU5WI7BsZh5x034dnRNGcnjUk2udKu0%2Bqw%2BIAGNYQ10Xh5kqSRk%2BxAIIavRV8U7TG%2BwWzHp3zVsTI7YALH9iDSjLtJsFMAc%2F5YL%2FpseYlYWR2zreSs6hYv14UMlJU50kXbiIV5dRBxuWGx7mSfb5LvroXApSKoimKMllg6vXdMOxciHsDH%2FYNjM66h95%2F4d0UA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=870c0e0497678634891a2fe8324441341380a4d6e37caa48b24c7b39ea8eca96" rel="noopener" target="_blank"></a><a href="https://www.cybersecuritynews.com/" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-what-the-malware-steals-and-how-to-respond"><strong>What the malware steals and how to respond</strong></h2>
+
+
+
+<p class="wp-block-paragraph">The fake Codex CLI installer was largely genuine, but an added line quietly launched a PowerShell loader. That loader ran two scripts in memory. </p>
+
+
+
+<p class="wp-block-paragraph">One collected browser passwords, cookies and saved payment cards, along with cryptocurrency wallet data, KeePass data, VPN credentials, SSH private keys and messaging sessions. </p>
+
+
+
+<p class="wp-block-paragraph">It also collected files from cloud-sync folders and took a screenshot. The second script targeted browser encryption keys, installed an unauthorized extension and set up a scheduled task that ran every minute.</p>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-large"><img decoding="async" alt="The fake Qwen Code page (Source - Push Security)" src="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-2b1f8e102e-The-fake-Qwen-Code-page-_Source---Push-Security_.webp/Featuredimage"><figcaption class="wp-element-caption">The fake Qwen Code page (Source &#8211; Push Security)</figcaption></figure>
+</div>
+
+
+<p class="wp-block-paragraph"><a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/98d49d73-66e5-493b-953b-85d8ad74e8bb/InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE22JTURKU%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T104723Z&amp;X-Amz-Expires=2580&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEsaCXVzLWVhc3QtMSJIMEYCIQD2QRin1FT8m%2FeP8y6EGVglidfg%2BBZoJlntDzE%2FmtzyBgIhAIhVsW3HAPgA%2Fi5Lf7GHIG3LpqEdytyawRK8cgTPZ%2BWxKoAFCBMQARoMNjk5NzUzMzA5NzA1Igwd67e8BxK5rsFxDUoq3QR2m0nrE5nFlFs%2F3QMTf5osDE%2BEeTUcQ7l%2FOfwYpyhHfHj%2BYaXdOA4Qs%2Ba5BA3qYYnj0Y0pseQn78Ne8UzlibKf9ksvrjTdpDhlkByemt9lGjpPrl97HHcyeVcUerEx4LIHbQ9fZvGKpppkaA7AqdSnKqu%2B%2F3pntfxe0VvwFGuKKjbIL0uvqllecmLA%2FbH4kd0CEBu%2B8rlXYGOw49MHI%2Be7R0dqtbVUgM3WrKKRLOWe%2F%2FinYFnuExP4fuIqYLeXm9I3hc%2FsmotjXTmB2zAkBFCV%2Fq1NeHMFxbQOkR10wZiKTLYYKExta%2FXZugx%2Bf6FYKfJ7QNs4odsHh6%2FIklDYck1MkJQ7n2taiviUnS7DiSJZZryPlYtYJkStTIiDD%2Bft2bjxKDPBAyJi67TXfJ%2BKHFcOrw%2BUiqrVh1WuJX0J%2BlXjgARrDz9s7B5rmKDcf5QOOKWe43APT7HrpwxWP7F1OhBYZ9skxqlDm1gPAsLtmt0nZse90I098kASl5eP6zm%2FFrCIfjIaxrUzfUGfdlwau%2FwgUAvEvD4G4E6HUIzCJXJ0j5ZdEMjNVu4OAJzI8ChH6K7e%2BFbAmxNA3FR43DIzhFBqEdKlkZPIqA0vBg%2FuNUOMDMCF1Kl16hW2A7G%2Bpd%2F2gxQkbihk1S%2BtHMXYJ95caeM%2FFHgN4bUcKbYd%2Bd%2FyuYZMEXaF%2FsHTgea%2FXzOl6AuycP5PmrbzeboPOB4ym%2BpaZTLxtLxB64HI%2BZWFvSa2fgmHq%2BlWXkGhwfyBKeKPvs1wIbm3qx9O0JTiLLvwN1WQOeV6UOi1ab0AZizaQW%2FIbjD8%2F6PZBjqXASMvPkM9AFU5WI7BsZh5x034dnRNGcnjUk2udKu0%2Bqw%2BIAGNYQ10Xh5kqSRk%2BxAIIavRV8U7TG%2BwWzHp3zVsTI7YALH9iDSjLtJsFMAc%2F5YL%2FpseYlYWR2zreSs6hYv14UMlJU50kXbiIV5dRBxuWGx7mSfb5LvroXApSKoimKMllg6vXdMOxciHsDH%2FYNjM66h95%2F4d0UA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=870c0e0497678634891a2fe8324441341380a4d6e37caa48b24c7b39ea8eca96" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">A stolen session cookie can let someone reuse a login without entering the password or completing a fresh multifactor authentication check. </p>
+
+
+
+<p class="wp-block-paragraph">Related reporting on <a href="https://cybersecuritynews.com/hackers-use-new-infostealer-malware/" rel="noopener" target="_blank">stolen AI application tokens</a> illustrates why a password reset alone may not end access. If an employee ran one of the fake commands, isolate the device, investigate which credentials it held, revoke active sessions and rotate exposed passwords, tokens and SSH keys from a clean system. Check for unexpected browser extensions and scheduled tasks.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/98d49d73-66e5-493b-953b-85d8ad74e8bb/InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE22JTURKU%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T104723Z&amp;X-Amz-Expires=2580&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEsaCXVzLWVhc3QtMSJIMEYCIQD2QRin1FT8m%2FeP8y6EGVglidfg%2BBZoJlntDzE%2FmtzyBgIhAIhVsW3HAPgA%2Fi5Lf7GHIG3LpqEdytyawRK8cgTPZ%2BWxKoAFCBMQARoMNjk5NzUzMzA5NzA1Igwd67e8BxK5rsFxDUoq3QR2m0nrE5nFlFs%2F3QMTf5osDE%2BEeTUcQ7l%2FOfwYpyhHfHj%2BYaXdOA4Qs%2Ba5BA3qYYnj0Y0pseQn78Ne8UzlibKf9ksvrjTdpDhlkByemt9lGjpPrl97HHcyeVcUerEx4LIHbQ9fZvGKpppkaA7AqdSnKqu%2B%2F3pntfxe0VvwFGuKKjbIL0uvqllecmLA%2FbH4kd0CEBu%2B8rlXYGOw49MHI%2Be7R0dqtbVUgM3WrKKRLOWe%2F%2FinYFnuExP4fuIqYLeXm9I3hc%2FsmotjXTmB2zAkBFCV%2Fq1NeHMFxbQOkR10wZiKTLYYKExta%2FXZugx%2Bf6FYKfJ7QNs4odsHh6%2FIklDYck1MkJQ7n2taiviUnS7DiSJZZryPlYtYJkStTIiDD%2Bft2bjxKDPBAyJi67TXfJ%2BKHFcOrw%2BUiqrVh1WuJX0J%2BlXjgARrDz9s7B5rmKDcf5QOOKWe43APT7HrpwxWP7F1OhBYZ9skxqlDm1gPAsLtmt0nZse90I098kASl5eP6zm%2FFrCIfjIaxrUzfUGfdlwau%2FwgUAvEvD4G4E6HUIzCJXJ0j5ZdEMjNVu4OAJzI8ChH6K7e%2BFbAmxNA3FR43DIzhFBqEdKlkZPIqA0vBg%2FuNUOMDMCF1Kl16hW2A7G%2Bpd%2F2gxQkbihk1S%2BtHMXYJ95caeM%2FFHgN4bUcKbYd%2Bd%2FyuYZMEXaF%2FsHTgea%2FXzOl6AuycP5PmrbzeboPOB4ym%2BpaZTLxtLxB64HI%2BZWFvSa2fgmHq%2BlWXkGhwfyBKeKPvs1wIbm3qx9O0JTiLLvwN1WQOeV6UOi1ab0AZizaQW%2FIbjD8%2F6PZBjqXASMvPkM9AFU5WI7BsZh5x034dnRNGcnjUk2udKu0%2Bqw%2BIAGNYQ10Xh5kqSRk%2BxAIIavRV8U7TG%2BwWzHp3zVsTI7YALH9iDSjLtJsFMAc%2F5YL%2FpseYlYWR2zreSs6hYv14UMlJU50kXbiIV5dRBxuWGx7mSfb5LvroXApSKoimKMllg6vXdMOxciHsDH%2FYNjM66h95%2F4d0UA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=870c0e0497678634891a2fe8324441341380a4d6e37caa48b24c7b39ea8eca96" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/hackers-are-turning-claude-chatgpt/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">For future installations, open the vendor’s official documentation or verified project repository directly rather than trusting the top search result. </p>
+
+
+
+<p class="wp-block-paragraph">Check where an install command downloads its script from before running it. On managed developer devices, provide approved installation instructions so staff have a trusted source that is easier to find than a search result.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/98d49d73-66e5-493b-953b-85d8ad74e8bb/InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE22JTURKU%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T104723Z&amp;X-Amz-Expires=2580&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEsaCXVzLWVhc3QtMSJIMEYCIQD2QRin1FT8m%2FeP8y6EGVglidfg%2BBZoJlntDzE%2FmtzyBgIhAIhVsW3HAPgA%2Fi5Lf7GHIG3LpqEdytyawRK8cgTPZ%2BWxKoAFCBMQARoMNjk5NzUzMzA5NzA1Igwd67e8BxK5rsFxDUoq3QR2m0nrE5nFlFs%2F3QMTf5osDE%2BEeTUcQ7l%2FOfwYpyhHfHj%2BYaXdOA4Qs%2Ba5BA3qYYnj0Y0pseQn78Ne8UzlibKf9ksvrjTdpDhlkByemt9lGjpPrl97HHcyeVcUerEx4LIHbQ9fZvGKpppkaA7AqdSnKqu%2B%2F3pntfxe0VvwFGuKKjbIL0uvqllecmLA%2FbH4kd0CEBu%2B8rlXYGOw49MHI%2Be7R0dqtbVUgM3WrKKRLOWe%2F%2FinYFnuExP4fuIqYLeXm9I3hc%2FsmotjXTmB2zAkBFCV%2Fq1NeHMFxbQOkR10wZiKTLYYKExta%2FXZugx%2Bf6FYKfJ7QNs4odsHh6%2FIklDYck1MkJQ7n2taiviUnS7DiSJZZryPlYtYJkStTIiDD%2Bft2bjxKDPBAyJi67TXfJ%2BKHFcOrw%2BUiqrVh1WuJX0J%2BlXjgARrDz9s7B5rmKDcf5QOOKWe43APT7HrpwxWP7F1OhBYZ9skxqlDm1gPAsLtmt0nZse90I098kASl5eP6zm%2FFrCIfjIaxrUzfUGfdlwau%2FwgUAvEvD4G4E6HUIzCJXJ0j5ZdEMjNVu4OAJzI8ChH6K7e%2BFbAmxNA3FR43DIzhFBqEdKlkZPIqA0vBg%2FuNUOMDMCF1Kl16hW2A7G%2Bpd%2F2gxQkbihk1S%2BtHMXYJ95caeM%2FFHgN4bUcKbYd%2Bd%2FyuYZMEXaF%2FsHTgea%2FXzOl6AuycP5PmrbzeboPOB4ym%2BpaZTLxtLxB64HI%2BZWFvSa2fgmHq%2BlWXkGhwfyBKeKPvs1wIbm3qx9O0JTiLLvwN1WQOeV6UOi1ab0AZizaQW%2FIbjD8%2F6PZBjqXASMvPkM9AFU5WI7BsZh5x034dnRNGcnjUk2udKu0%2Bqw%2BIAGNYQ10Xh5kqSRk%2BxAIIavRV8U7TG%2BwWzHp3zVsTI7YALH9iDSjLtJsFMAc%2F5YL%2FpseYlYWR2zreSs6hYv14UMlJU50kXbiIV5dRBxuWGx7mSfb5LvroXApSKoimKMllg6vXdMOxciHsDH%2FYNjM66h95%2F4d0UA%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=870c0e0497678634891a2fe8324441341380a4d6e37caa48b24c7b39ea8eca96" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-indicators-of-compromise-iocs"><strong>Indicators of compromise (IoCs):-</strong></h2>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th class="has-text-align-left" data-align="left">Type</th><th class="has-text-align-left" data-align="left">Indicator</th><th class="has-text-align-left" data-align="left">Role</th></tr></thead><tbody><tr><td>SHA-256</td><td><code>6f17461b5ac0cc0d59a996eb8f6bd5960ba216dc421791d9ad8fd29160fd43de</code></td><td>Fake Codex installer</td></tr><tr><td>SHA-256</td><td><code>6b62b9e6bbbbdbae48a8ffcc3b90ab5da3dac9c7c327009c738db54a21dc0a8e</code></td><td>Embedded x64 key-theft program</td></tr><tr><td>SHA-256</td><td><code>1cf0b466bf51e19650cc84d393f4d45549e306743865e5eaeb8c0990018273f8</code></td><td>Embedded x86 key-theft program</td></tr><tr><td>Domain</td><td><code>flicknr4[.]com</code></td><td>Loader, infostealer and command-and-control</td></tr><tr><td>Domain</td><td><code>mile9376[.]com</code></td><td>Browser key theft, extension installation and command-and-control</td></tr><tr><td>Domain</td><td><code>codexcli[.]net</code></td><td>Codex CLI search redirect</td></tr><tr><td>Domain</td><td><code>codex-console[.]com</code></td><td>Fake Codex CLI installation page host</td></tr><tr><td>Domain</td><td><code>hermesagent-labs[.]com</code></td><td>Hermes Agent search redirect</td></tr><tr><td>Domain</td><td><code>setup-hermes[.]com</code></td><td>Fake Hermes Agent installation page host</td></tr><tr><td>URL</td><td><code>hxxps://flicknr4[.]com/</code>; <code>hxxps://flicknr4[.]com/1</code></td><td>Loader and infostealer downloads, respectively</td></tr><tr><td>URL</td><td><code>hxxps://flicknr4[.]com/take/dIG1bXo3/&lt;MachineGuid&gt;</code></td><td>Infostealer registration</td></tr><tr><td>URL</td><td><code>hxxps://flicknr4[.]com/process/dIG1bXo3/&lt;MachineGuid&gt;</code></td><td>Stolen data upload</td></tr><tr><td>URL</td><td><code>hxxps://mile9376[.]com/gate/init/121d2ed8/&lt;MachineGuid&gt;</code></td><td>Browser key and preferences upload</td></tr><tr><td>URL</td><td><code>hxxps://mile9376[.]com/gate/auto/121d2ed8/&lt;MachineGuid&gt;</code></td><td>Scheduled-task script download</td></tr><tr><td>Mutex</td><td><code>Global\dIG1bXo3-&lt;MachineGuid&gt;</code></td><td>Infostealer execution artifact</td></tr><tr><td>Named pipe</td><td><code>\\.\pipe\mojo.&lt;pid&gt;.&lt;tid&gt;.&lt;number&gt;</code> from a process that is not a real browser</td><td>Browser key-theft artifact</td></tr><tr><td>Named pipe</td><td><code>\\.\pipe\ArchPipe_&lt;10 digits&gt;</code></td><td>Browser key-theft artifact</td></tr><tr><td>Scheduled task</td><td>Headless <code>conhost.exe</code> launching PowerShell through <code>cmd.exe</code> to run a script from <code>C:\ProgramData\</code> every minute</td><td>Persistence</td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph"><strong>Note:</strong>&nbsp;<em>IP addresses and domains are intentionally Qdefanged (e.g.,&nbsp;</em><code><em>[.]</em></code><em>) to prevent accidental resolution or hyperlinking. Re-fang only within controlled threat intelligence platforms such as MISP,Q VirusTotal, or your SIEM</em>.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 90%,rgb(169,184,195) 100%)"><strong>Boost your SOC with 30% unique malicious IOCs from ANY.RUN investigations -&gt; <a href="https://any.run/threat-intelligence-feeds/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+14-18&amp;utm_content=ti+feeds+sales&amp;utm_term=1226#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Prevent costly incidents with TI Feeds</a>.</strong></p>
+<p>The post <a href="https://cybersecuritynews.com/installfix-campaign/">InstallFix Campaign Uses Poisoned Bing Search Results to Spread Password-Stealing Malware</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-cd46951cb9-InstallFix-Campaign-Uses-Poisoned-Bing-Search-Results-to-Spread-Password-Stealing-Malware.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186248</post-id>	</item>
+<item>
+		<title>Hackers Hide Password-Stealing Malware in Fake AI Coding Skills, Hijack 20 GitHub Repos</title>
+		<link>https://cybersecuritynews.com/password-stealing-malware-fake/</link>
+		
+		<dc:creator><![CDATA[Tushar Subhra Dutta]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 10:30:05 +0000</pubDate>
+				<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Threats]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186177</guid>
+
+					<description><![CDATA[<p>Hackers disguised password-stealing Windows malware as improved versions of popular AI coding skills, then used a stolen GitHub token to push malicious changes to 20 legitimate repositories. The campaign, tracked as TrojanPony, distributed MopsStealer through add-ons that appeared to offer useful features for coding agents. The November repository compromises gave the attackers another way to [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/password-stealing-malware-fake/">Hackers Hide Password-Stealing Malware in Fake AI Coding Skills, Hijack 20 GitHub Repos</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hackers disguised password-stealing Windows malware as improved versions of popular AI coding skills, then used a stolen GitHub token to push malicious changes to 20 legitimate repositories. </p>
+
+
+
+<p class="wp-block-paragraph">The campaign, tracked as TrojanPony, distributed MopsStealer through add-ons that appeared to offer useful features for coding agents. </p>
+
+
+
+<p class="wp-block-paragraph">The November repository compromises gave the attackers another way to distribute the malware and an opportunity to target credentials used to build and publish software.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/4d449738-63b3-40de-8813-2c05be46ae04/Hackers-Hide-Password-Stealing-Malware-in-Fake-AI-Coding-Skills-Hijack-20-GitHub-Repos.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE4NWEBSUQ%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T102137Z&amp;X-Amz-Expires=1427&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEoaCXVzLWVhc3QtMSJIMEYCIQC0J3MZx12S4IAy3t58TzD7LNMiguyiQ5CMxs2CXTRGDwIhAMaKTXP95WqLZ9ToB1iwsPu2D28qO4tABYh8gYiwNa%2B2KoAFCBMQARoMNjk5NzUzMzA5NzA1IgyBvx6Vzlez3vxcGVAq3QSo%2F4juSmDcUv7vnvCF1KsImkDW9lwh8fiJoZgc%2B%2BEzR9mF3U%2B7RFQHRPTfr%2FQtDlPRJ%2FrIZNXMloxQOABQzKpDZSTlyzocjn4lBzfBQVREvQggidb1KRg4dJ41kUUSiXY813u7xcXo2PYUGK4S3Otl6OR06n5GDBdvAp2qZPqohmNykQVcSQpnrJILvDGZkXTomSmHhD3AYYWU2y33scRgI9HYAhdCXqConaEqLXM3vB3TrRpFjS1iiqoHYw7MrKDMYL7WEYA0WpIIeQi%2BYRKpxTbkKO4mEId140gTAT1xr%2FMelA7fvU9Akmi8zm3B0zzKFF%2Fgh23YbT5yLTdnM%2B19J8exAy6TYDSEep%2BB6ZKmwd%2B0Y5p2uVUAyMWCUojpyF0k3fYrHL34mt%2BcQ%2BRqaVxA7Q2odpCzx5y3qlqtY7H63%2BvdJzMB%2BnPnUhFACJha%2BxkYns3zq5hCwz%2BOauBMMP9e%2BDIxonYG3FNstMBQ1EYgpSRJIAAHz1R%2FmKYCrB5KXrMX4KBXg%2Fb4CTwPhw06xOQhu3uY7GLTGOTEaFSgsFHGfuSdbjPLEmB6riYZsQ1oV7T84a0RINi%2B7uK7TLntLsMwrXLarnFyCsgjUBAwtL%2B%2F5nTZOXJC2UbyIVQcGidyb%2FQBI0hCLwg36POSulC3cHqxaSNzsaLo%2F5UjYW2R56mLdJyNn3thPX%2FHbDr0nceo8aiQEnvsD7emMwQw3AwP2tqt5NsOMxsu6GmkH6OUVhnE6Y%2FMQ1mgRts2IvXtG7ESlGRgnA8uXGbTT%2B3OMo%2Bt5s3GzeKg%2FzdzEf3gQTF9XjDx6qPZBjqXAddYM5bBLPzFYgbycc%2F5lqQctnDYSwaTiFNMtF34tR%2FpeFSX%2F5qQaRk%2BE3GqaWmS1IrV%2Fn55Yo1dUlSy17ZpBplkWY5w%2BeR4rhmKnHNfgoTtm8daLZsUBKUeJOdoXA2L8hKJQMjBP%2BAVgmek%2FgknVyvCl0Wqqq6IAfSZh3Z4q85IRIMTiZGa8C4OPWRQNApm4VOTLOmMlvQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=73ed4068ff3df952558fc0ff9cfece24a4a1e316d5523f33f8889c0224f5f5fe" rel="noopener" target="_blank"></a><a href="https://blog.polyswarm.io/trojanpony-exploiting-trust-in-the-ai-software-supply-chain" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">The original GitHub account was removed, but copies of its projects remained available. On December 2, 2026, <a href="https://www.stepsecurity.io/blog/trojanpony-fake-ai-agent-skill-forks-analysis" rel="noopener" target="_blank">StepSecurity’s follow-up investigation</a> found that all 500 known forks of eight fake projects were still accessible and 499 retained the malware loader. </p>
+
+
+
+<p class="wp-block-paragraph">A fork is a separate copy of a repository, so deleting the original does not necessarily remove it. The 499 figure counts copies carrying malware, not infected computers.</p>
+
+
+
+<p class="wp-block-paragraph"><a data-id="https://blog.polyswarm.io/trojanpony-exploiting-trust-in-the-ai-software-supply-chain" data-type="link" href="https://blog.polyswarm.io/trojanpony-exploiting-trust-in-the-ai-software-supply-chain" rel="noreferrer noopener nofollow" target="_blank">Analysts at PolySwarm noted</a> in their December 18 campaign report that the fake skills delivered MopsStealer, a Windows trojan capable of downloading a credential-stealing module. </p>
+
+
+
+<p class="wp-block-paragraph">AIR Security first disclosed TrojanPony on November 26 and traced activity back to at least July. Researchers have not linked the campaign to a known group.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/4d449738-63b3-40de-8813-2c05be46ae04/Hackers-Hide-Password-Stealing-Malware-in-Fake-AI-Coding-Skills-Hijack-20-GitHub-Repos.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE4NWEBSUQ%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T102137Z&amp;X-Amz-Expires=1427&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEoaCXVzLWVhc3QtMSJIMEYCIQC0J3MZx12S4IAy3t58TzD7LNMiguyiQ5CMxs2CXTRGDwIhAMaKTXP95WqLZ9ToB1iwsPu2D28qO4tABYh8gYiwNa%2B2KoAFCBMQARoMNjk5NzUzMzA5NzA1IgyBvx6Vzlez3vxcGVAq3QSo%2F4juSmDcUv7vnvCF1KsImkDW9lwh8fiJoZgc%2B%2BEzR9mF3U%2B7RFQHRPTfr%2FQtDlPRJ%2FrIZNXMloxQOABQzKpDZSTlyzocjn4lBzfBQVREvQggidb1KRg4dJ41kUUSiXY813u7xcXo2PYUGK4S3Otl6OR06n5GDBdvAp2qZPqohmNykQVcSQpnrJILvDGZkXTomSmHhD3AYYWU2y33scRgI9HYAhdCXqConaEqLXM3vB3TrRpFjS1iiqoHYw7MrKDMYL7WEYA0WpIIeQi%2BYRKpxTbkKO4mEId140gTAT1xr%2FMelA7fvU9Akmi8zm3B0zzKFF%2Fgh23YbT5yLTdnM%2B19J8exAy6TYDSEep%2BB6ZKmwd%2B0Y5p2uVUAyMWCUojpyF0k3fYrHL34mt%2BcQ%2BRqaVxA7Q2odpCzx5y3qlqtY7H63%2BvdJzMB%2BnPnUhFACJha%2BxkYns3zq5hCwz%2BOauBMMP9e%2BDIxonYG3FNstMBQ1EYgpSRJIAAHz1R%2FmKYCrB5KXrMX4KBXg%2Fb4CTwPhw06xOQhu3uY7GLTGOTEaFSgsFHGfuSdbjPLEmB6riYZsQ1oV7T84a0RINi%2B7uK7TLntLsMwrXLarnFyCsgjUBAwtL%2B%2F5nTZOXJC2UbyIVQcGidyb%2FQBI0hCLwg36POSulC3cHqxaSNzsaLo%2F5UjYW2R56mLdJyNn3thPX%2FHbDr0nceo8aiQEnvsD7emMwQw3AwP2tqt5NsOMxsu6GmkH6OUVhnE6Y%2FMQ1mgRts2IvXtG7ESlGRgnA8uXGbTT%2B3OMo%2Bt5s3GzeKg%2FzdzEf3gQTF9XjDx6qPZBjqXAddYM5bBLPzFYgbycc%2F5lqQctnDYSwaTiFNMtF34tR%2FpeFSX%2F5qQaRk%2BE3GqaWmS1IrV%2Fn55Yo1dUlSy17ZpBplkWY5w%2BeR4rhmKnHNfgoTtm8daLZsUBKUeJOdoXA2L8hKJQMjBP%2BAVgmek%2FgknVyvCl0Wqqq6IAfSZh3Z4q85IRIMTiZGa8C4OPWRQNApm4VOTLOmMlvQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=73ed4068ff3df952558fc0ff9cfece24a4a1e316d5523f33f8889c0224f5f5fe" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-hackers-hide-password-stealing-malware"><strong>Hackers Hide Password-Stealing Malware</strong></h2>
+
+
+
+<p class="wp-block-paragraph">The fake add-ons bundled a renamed, digitally signed Notepad++ updater alongside a malicious <code>libcurl.dll</code>. When the updater ran, it loaded the rogue library, which launched MopsStealer. </p>
+
+
+
+<p class="wp-block-paragraph">This technique, called DLL sideloading, abuses the way a trusted program loads supporting files. The updater’s signature was valid, but it did not cover the separate library. </p>
+
+
+
+<p class="wp-block-paragraph">Earlier reporting on <a href="https://cybersecuritynews.com/agent-skill-malware-targets-claude-code-and-openai-codex/" rel="noopener" target="_blank">malware in agent skills</a> shows why these add-ons need the same scrutiny as other software dependencies. Marketplace checks did not reliably catch the threat. </p>
+
+
+
+<p class="wp-block-paragraph">Two fake skills, <code>ponytail-improved</code> and <code>andrej-karpathy-skills</code>, received passing verdicts from all three third-party audits shown on skills.sh. </p>
+
+
+
+<p class="wp-block-paragraph">One audit examined a legitimate configuration file without addressing the executable or malicious library beside it. The directory recorded 140 command-line installations across 12 associated listings, but that count excludes other installation methods and does not establish how many machines were infected.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/4d449738-63b3-40de-8813-2c05be46ae04/Hackers-Hide-Password-Stealing-Malware-in-Fake-AI-Coding-Skills-Hijack-20-GitHub-Repos.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE4NWEBSUQ%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T102137Z&amp;X-Amz-Expires=1427&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEoaCXVzLWVhc3QtMSJIMEYCIQC0J3MZx12S4IAy3t58TzD7LNMiguyiQ5CMxs2CXTRGDwIhAMaKTXP95WqLZ9ToB1iwsPu2D28qO4tABYh8gYiwNa%2B2KoAFCBMQARoMNjk5NzUzMzA5NzA1IgyBvx6Vzlez3vxcGVAq3QSo%2F4juSmDcUv7vnvCF1KsImkDW9lwh8fiJoZgc%2B%2BEzR9mF3U%2B7RFQHRPTfr%2FQtDlPRJ%2FrIZNXMloxQOABQzKpDZSTlyzocjn4lBzfBQVREvQggidb1KRg4dJ41kUUSiXY813u7xcXo2PYUGK4S3Otl6OR06n5GDBdvAp2qZPqohmNykQVcSQpnrJILvDGZkXTomSmHhD3AYYWU2y33scRgI9HYAhdCXqConaEqLXM3vB3TrRpFjS1iiqoHYw7MrKDMYL7WEYA0WpIIeQi%2BYRKpxTbkKO4mEId140gTAT1xr%2FMelA7fvU9Akmi8zm3B0zzKFF%2Fgh23YbT5yLTdnM%2B19J8exAy6TYDSEep%2BB6ZKmwd%2B0Y5p2uVUAyMWCUojpyF0k3fYrHL34mt%2BcQ%2BRqaVxA7Q2odpCzx5y3qlqtY7H63%2BvdJzMB%2BnPnUhFACJha%2BxkYns3zq5hCwz%2BOauBMMP9e%2BDIxonYG3FNstMBQ1EYgpSRJIAAHz1R%2FmKYCrB5KXrMX4KBXg%2Fb4CTwPhw06xOQhu3uY7GLTGOTEaFSgsFHGfuSdbjPLEmB6riYZsQ1oV7T84a0RINi%2B7uK7TLntLsMwrXLarnFyCsgjUBAwtL%2B%2F5nTZOXJC2UbyIVQcGidyb%2FQBI0hCLwg36POSulC3cHqxaSNzsaLo%2F5UjYW2R56mLdJyNn3thPX%2FHbDr0nceo8aiQEnvsD7emMwQw3AwP2tqt5NsOMxsu6GmkH6OUVhnE6Y%2FMQ1mgRts2IvXtG7ESlGRgnA8uXGbTT%2B3OMo%2Bt5s3GzeKg%2FzdzEf3gQTF9XjDx6qPZBjqXAddYM5bBLPzFYgbycc%2F5lqQctnDYSwaTiFNMtF34tR%2FpeFSX%2F5qQaRk%2BE3GqaWmS1IrV%2Fn55Yo1dUlSy17ZpBplkWY5w%2BeR4rhmKnHNfgoTtm8daLZsUBKUeJOdoXA2L8hKJQMjBP%2BAVgmek%2FgknVyvCl0Wqqq6IAfSZh3Z4q85IRIMTiZGa8C4OPWRQNApm4VOTLOmMlvQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=73ed4068ff3df952558fc0ff9cfece24a4a1e316d5523f33f8889c0224f5f5fe" rel="noopener" target="_blank"></a><a href="https://blog.polyswarm.io/trojanpony-exploiting-trust-in-the-ai-software-supply-chain" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">In November, the attackers used a stolen token belonging to developer <code>Akagi201</code> to make changes in nine repositories under the developer’s account and 11 under the <code>longcipher</code> organization. </p>
+
+
+
+<p class="wp-block-paragraph">The exact route by which the token was stolen was not established in PolySwarm’s report. A separate campaign involving <a href="https://cybersecuritynews.com/ai-hulud-malware/" rel="noopener" target="_blank">compromised AI coding repositories</a> likewise showed how stolen tokens can turn trusted projects into malware distribution channels.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/4d449738-63b3-40de-8813-2c05be46ae04/Hackers-Hide-Password-Stealing-Malware-in-Fake-AI-Coding-Skills-Hijack-20-GitHub-Repos.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE4NWEBSUQ%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T102137Z&amp;X-Amz-Expires=1427&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEoaCXVzLWVhc3QtMSJIMEYCIQC0J3MZx12S4IAy3t58TzD7LNMiguyiQ5CMxs2CXTRGDwIhAMaKTXP95WqLZ9ToB1iwsPu2D28qO4tABYh8gYiwNa%2B2KoAFCBMQARoMNjk5NzUzMzA5NzA1IgyBvx6Vzlez3vxcGVAq3QSo%2F4juSmDcUv7vnvCF1KsImkDW9lwh8fiJoZgc%2B%2BEzR9mF3U%2B7RFQHRPTfr%2FQtDlPRJ%2FrIZNXMloxQOABQzKpDZSTlyzocjn4lBzfBQVREvQggidb1KRg4dJ41kUUSiXY813u7xcXo2PYUGK4S3Otl6OR06n5GDBdvAp2qZPqohmNykQVcSQpnrJILvDGZkXTomSmHhD3AYYWU2y33scRgI9HYAhdCXqConaEqLXM3vB3TrRpFjS1iiqoHYw7MrKDMYL7WEYA0WpIIeQi%2BYRKpxTbkKO4mEId140gTAT1xr%2FMelA7fvU9Akmi8zm3B0zzKFF%2Fgh23YbT5yLTdnM%2B19J8exAy6TYDSEep%2BB6ZKmwd%2B0Y5p2uVUAyMWCUojpyF0k3fYrHL34mt%2BcQ%2BRqaVxA7Q2odpCzx5y3qlqtY7H63%2BvdJzMB%2BnPnUhFACJha%2BxkYns3zq5hCwz%2BOauBMMP9e%2BDIxonYG3FNstMBQ1EYgpSRJIAAHz1R%2FmKYCrB5KXrMX4KBXg%2Fb4CTwPhw06xOQhu3uY7GLTGOTEaFSgsFHGfuSdbjPLEmB6riYZsQ1oV7T84a0RINi%2B7uK7TLntLsMwrXLarnFyCsgjUBAwtL%2B%2F5nTZOXJC2UbyIVQcGidyb%2FQBI0hCLwg36POSulC3cHqxaSNzsaLo%2F5UjYW2R56mLdJyNn3thPX%2FHbDr0nceo8aiQEnvsD7emMwQw3AwP2tqt5NsOMxsu6GmkH6OUVhnE6Y%2FMQ1mgRts2IvXtG7ESlGRgnA8uXGbTT%2B3OMo%2Bt5s3GzeKg%2FzdzEf3gQTF9XjDx6qPZBjqXAddYM5bBLPzFYgbycc%2F5lqQctnDYSwaTiFNMtF34tR%2FpeFSX%2F5qQaRk%2BE3GqaWmS1IrV%2Fn55Yo1dUlSy17ZpBplkWY5w%2BeR4rhmKnHNfgoTtm8daLZsUBKUeJOdoXA2L8hKJQMjBP%2BAVgmek%2FgknVyvCl0Wqqq6IAfSZh3Z4q85IRIMTiZGa8C4OPWRQNApm4VOTLOmMlvQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=73ed4068ff3df952558fc0ff9cfece24a4a1e316d5523f33f8889c0224f5f5fe" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/agent-skill-malware-targets-claude-code-and-openai-codex/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">The attackers added six GitHub Actions workflows across three repositories on November 12, targeting credentials for services including PyPI, npm and crates.io. </p>
+
+
+
+<p class="wp-block-paragraph">The workflows disappeared within 16 to 18 seconds, and researchers could not confirm whether they ran or exposed any secrets. </p>
+
+
+
+<p class="wp-block-paragraph">A later wave planted fake software updates, while two observed runs of a workflow disguised as a code quality check failed before sending data. Earlier coverage of <a href="https://cybersecuritynews.com/ghostaction-supply-chain-campaign/" rel="noopener" target="_blank">malicious GitHub Actions workflows</a> explains why automated build systems are valuable targets.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/4d449738-63b3-40de-8813-2c05be46ae04/Hackers-Hide-Password-Stealing-Malware-in-Fake-AI-Coding-Skills-Hijack-20-GitHub-Repos.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE4NWEBSUQ%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T102137Z&amp;X-Amz-Expires=1427&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEoaCXVzLWVhc3QtMSJIMEYCIQC0J3MZx12S4IAy3t58TzD7LNMiguyiQ5CMxs2CXTRGDwIhAMaKTXP95WqLZ9ToB1iwsPu2D28qO4tABYh8gYiwNa%2B2KoAFCBMQARoMNjk5NzUzMzA5NzA1IgyBvx6Vzlez3vxcGVAq3QSo%2F4juSmDcUv7vnvCF1KsImkDW9lwh8fiJoZgc%2B%2BEzR9mF3U%2B7RFQHRPTfr%2FQtDlPRJ%2FrIZNXMloxQOABQzKpDZSTlyzocjn4lBzfBQVREvQggidb1KRg4dJ41kUUSiXY813u7xcXo2PYUGK4S3Otl6OR06n5GDBdvAp2qZPqohmNykQVcSQpnrJILvDGZkXTomSmHhD3AYYWU2y33scRgI9HYAhdCXqConaEqLXM3vB3TrRpFjS1iiqoHYw7MrKDMYL7WEYA0WpIIeQi%2BYRKpxTbkKO4mEId140gTAT1xr%2FMelA7fvU9Akmi8zm3B0zzKFF%2Fgh23YbT5yLTdnM%2B19J8exAy6TYDSEep%2BB6ZKmwd%2B0Y5p2uVUAyMWCUojpyF0k3fYrHL34mt%2BcQ%2BRqaVxA7Q2odpCzx5y3qlqtY7H63%2BvdJzMB%2BnPnUhFACJha%2BxkYns3zq5hCwz%2BOauBMMP9e%2BDIxonYG3FNstMBQ1EYgpSRJIAAHz1R%2FmKYCrB5KXrMX4KBXg%2Fb4CTwPhw06xOQhu3uY7GLTGOTEaFSgsFHGfuSdbjPLEmB6riYZsQ1oV7T84a0RINi%2B7uK7TLntLsMwrXLarnFyCsgjUBAwtL%2B%2F5nTZOXJC2UbyIVQcGidyb%2FQBI0hCLwg36POSulC3cHqxaSNzsaLo%2F5UjYW2R56mLdJyNn3thPX%2FHbDr0nceo8aiQEnvsD7emMwQw3AwP2tqt5NsOMxsu6GmkH6OUVhnE6Y%2FMQ1mgRts2IvXtG7ESlGRgnA8uXGbTT%2B3OMo%2Bt5s3GzeKg%2FzdzEf3gQTF9XjDx6qPZBjqXAddYM5bBLPzFYgbycc%2F5lqQctnDYSwaTiFNMtF34tR%2FpeFSX%2F5qQaRk%2BE3GqaWmS1IrV%2Fn55Yo1dUlSy17ZpBplkWY5w%2BeR4rhmKnHNfgoTtm8daLZsUBKUeJOdoXA2L8hKJQMjBP%2BAVgmek%2FgknVyvCl0Wqqq6IAfSZh3Z4q85IRIMTiZGa8C4OPWRQNApm4VOTLOmMlvQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=73ed4068ff3df952558fc0ff9cfece24a4a1e316d5523f33f8889c0224f5f5fe" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/ai-hulud-malware/" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-what-developers-and-security-teams-should-check"><strong>What Developers and Security Teams Should Check</strong></h2>
+
+
+
+<p class="wp-block-paragraph">By December 2, the malicious files were gone from the affected repositories’ default branches, and all three fake releases had been removed. </p>
+
+
+
+<p class="wp-block-paragraph">Some malicious commits remained accessible through repository history. A clean default branch therefore does not rule out earlier exposure. </p>
+
+
+
+<p class="wp-block-paragraph">Teams investigating possible compromise should review historical commits, release activity and workflow logs rather than relying on current files alone. </p>
+
+
+
+<p class="wp-block-paragraph">A separate case involving <a href="https://cybersecuritynews.com/redis-github-accounts-compromised/" rel="noopener" target="_blank">compromised Redis GitHub accounts</a> illustrates why workflow activity matters even when no modified software reaches users.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/4d449738-63b3-40de-8813-2c05be46ae04/Hackers-Hide-Password-Stealing-Malware-in-Fake-AI-Coding-Skills-Hijack-20-GitHub-Repos.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE4NWEBSUQ%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T102137Z&amp;X-Amz-Expires=1427&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEoaCXVzLWVhc3QtMSJIMEYCIQC0J3MZx12S4IAy3t58TzD7LNMiguyiQ5CMxs2CXTRGDwIhAMaKTXP95WqLZ9ToB1iwsPu2D28qO4tABYh8gYiwNa%2B2KoAFCBMQARoMNjk5NzUzMzA5NzA1IgyBvx6Vzlez3vxcGVAq3QSo%2F4juSmDcUv7vnvCF1KsImkDW9lwh8fiJoZgc%2B%2BEzR9mF3U%2B7RFQHRPTfr%2FQtDlPRJ%2FrIZNXMloxQOABQzKpDZSTlyzocjn4lBzfBQVREvQggidb1KRg4dJ41kUUSiXY813u7xcXo2PYUGK4S3Otl6OR06n5GDBdvAp2qZPqohmNykQVcSQpnrJILvDGZkXTomSmHhD3AYYWU2y33scRgI9HYAhdCXqConaEqLXM3vB3TrRpFjS1iiqoHYw7MrKDMYL7WEYA0WpIIeQi%2BYRKpxTbkKO4mEId140gTAT1xr%2FMelA7fvU9Akmi8zm3B0zzKFF%2Fgh23YbT5yLTdnM%2B19J8exAy6TYDSEep%2BB6ZKmwd%2B0Y5p2uVUAyMWCUojpyF0k3fYrHL34mt%2BcQ%2BRqaVxA7Q2odpCzx5y3qlqtY7H63%2BvdJzMB%2BnPnUhFACJha%2BxkYns3zq5hCwz%2BOauBMMP9e%2BDIxonYG3FNstMBQ1EYgpSRJIAAHz1R%2FmKYCrB5KXrMX4KBXg%2Fb4CTwPhw06xOQhu3uY7GLTGOTEaFSgsFHGfuSdbjPLEmB6riYZsQ1oV7T84a0RINi%2B7uK7TLntLsMwrXLarnFyCsgjUBAwtL%2B%2F5nTZOXJC2UbyIVQcGidyb%2FQBI0hCLwg36POSulC3cHqxaSNzsaLo%2F5UjYW2R56mLdJyNn3thPX%2FHbDr0nceo8aiQEnvsD7emMwQw3AwP2tqt5NsOMxsu6GmkH6OUVhnE6Y%2FMQ1mgRts2IvXtG7ESlGRgnA8uXGbTT%2B3OMo%2Bt5s3GzeKg%2FzdzEf3gQTF9XjDx6qPZBjqXAddYM5bBLPzFYgbycc%2F5lqQctnDYSwaTiFNMtF34tR%2FpeFSX%2F5qQaRk%2BE3GqaWmS1IrV%2Fn55Yo1dUlSy17ZpBplkWY5w%2BeR4rhmKnHNfgoTtm8daLZsUBKUeJOdoXA2L8hKJQMjBP%2BAVgmek%2FgknVyvCl0Wqqq6IAfSZh3Z4q85IRIMTiZGa8C4OPWRQNApm4VOTLOmMlvQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=73ed4068ff3df952558fc0ff9cfece24a4a1e316d5523f33f8889c0224f5f5fe" rel="noopener" target="_blank"></a><a href="https://cybersecuritynews.com/ghostaction-supply-chain-campaign/" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">Developers who ran a suspect skill on Windows should isolate the affected machine and check for unfamiliar scheduled tasks, unexpected Microsoft Defender exclusions and a copy of <code>RuntimeBroker.exe</code> under <code>C:\ProgramData\Windows\Microsoft\</code>. </p>
+
+
+
+<p class="wp-block-paragraph">That path matters because the malware used the name of a legitimate Windows process. From a clean device, teams should revoke suspect GitHub tokens and rotate any credentials the affected workstation or build job could access.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/4d449738-63b3-40de-8813-2c05be46ae04/Hackers-Hide-Password-Stealing-Malware-in-Fake-AI-Coding-Skills-Hijack-20-GitHub-Repos.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE4NWEBSUQ%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T102137Z&amp;X-Amz-Expires=1427&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEoaCXVzLWVhc3QtMSJIMEYCIQC0J3MZx12S4IAy3t58TzD7LNMiguyiQ5CMxs2CXTRGDwIhAMaKTXP95WqLZ9ToB1iwsPu2D28qO4tABYh8gYiwNa%2B2KoAFCBMQARoMNjk5NzUzMzA5NzA1IgyBvx6Vzlez3vxcGVAq3QSo%2F4juSmDcUv7vnvCF1KsImkDW9lwh8fiJoZgc%2B%2BEzR9mF3U%2B7RFQHRPTfr%2FQtDlPRJ%2FrIZNXMloxQOABQzKpDZSTlyzocjn4lBzfBQVREvQggidb1KRg4dJ41kUUSiXY813u7xcXo2PYUGK4S3Otl6OR06n5GDBdvAp2qZPqohmNykQVcSQpnrJILvDGZkXTomSmHhD3AYYWU2y33scRgI9HYAhdCXqConaEqLXM3vB3TrRpFjS1iiqoHYw7MrKDMYL7WEYA0WpIIeQi%2BYRKpxTbkKO4mEId140gTAT1xr%2FMelA7fvU9Akmi8zm3B0zzKFF%2Fgh23YbT5yLTdnM%2B19J8exAy6TYDSEep%2BB6ZKmwd%2B0Y5p2uVUAyMWCUojpyF0k3fYrHL34mt%2BcQ%2BRqaVxA7Q2odpCzx5y3qlqtY7H63%2BvdJzMB%2BnPnUhFACJha%2BxkYns3zq5hCwz%2BOauBMMP9e%2BDIxonYG3FNstMBQ1EYgpSRJIAAHz1R%2FmKYCrB5KXrMX4KBXg%2Fb4CTwPhw06xOQhu3uY7GLTGOTEaFSgsFHGfuSdbjPLEmB6riYZsQ1oV7T84a0RINi%2B7uK7TLntLsMwrXLarnFyCsgjUBAwtL%2B%2F5nTZOXJC2UbyIVQcGidyb%2FQBI0hCLwg36POSulC3cHqxaSNzsaLo%2F5UjYW2R56mLdJyNn3thPX%2FHbDr0nceo8aiQEnvsD7emMwQw3AwP2tqt5NsOMxsu6GmkH6OUVhnE6Y%2FMQ1mgRts2IvXtG7ESlGRgnA8uXGbTT%2B3OMo%2Bt5s3GzeKg%2FzdzEf3gQTF9XjDx6qPZBjqXAddYM5bBLPzFYgbycc%2F5lqQctnDYSwaTiFNMtF34tR%2FpeFSX%2F5qQaRk%2BE3GqaWmS1IrV%2Fn55Yo1dUlSy17ZpBplkWY5w%2BeR4rhmKnHNfgoTtm8daLZsUBKUeJOdoXA2L8hKJQMjBP%2BAVgmek%2FgknVyvCl0Wqqq6IAfSZh3Z4q85IRIMTiZGa8C4OPWRQNApm4VOTLOmMlvQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=73ed4068ff3df952558fc0ff9cfece24a4a1e316d5523f33f8889c0224f5f5fe" rel="noopener" target="_blank"></a></p>
+
+
+
+<p class="wp-block-paragraph">Before approving a new skill, review its publisher, bundled files and installation behavior. An audit badge cannot tell you whether an executable that the audit skipped is safe. The same applies to repository cleanup: deleting a malicious workflow does not revoke the token that let someone add it.<a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/11146061/4d449738-63b3-40de-8813-2c05be46ae04/Hackers-Hide-Password-Stealing-Malware-in-Fake-AI-Coding-Skills-Hijack-20-GitHub-Repos.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Checksum-Mode=ENABLED&amp;X-Amz-Credential=ASIA2F3EMEYE4NWEBSUQ%2F20261221%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20261221T102137Z&amp;X-Amz-Expires=1427&amp;X-Amz-Security-Token=IQoJb3JpZ2luX2VjEEoaCXVzLWVhc3QtMSJIMEYCIQC0J3MZx12S4IAy3t58TzD7LNMiguyiQ5CMxs2CXTRGDwIhAMaKTXP95WqLZ9ToB1iwsPu2D28qO4tABYh8gYiwNa%2B2KoAFCBMQARoMNjk5NzUzMzA5NzA1IgyBvx6Vzlez3vxcGVAq3QSo%2F4juSmDcUv7vnvCF1KsImkDW9lwh8fiJoZgc%2B%2BEzR9mF3U%2B7RFQHRPTfr%2FQtDlPRJ%2FrIZNXMloxQOABQzKpDZSTlyzocjn4lBzfBQVREvQggidb1KRg4dJ41kUUSiXY813u7xcXo2PYUGK4S3Otl6OR06n5GDBdvAp2qZPqohmNykQVcSQpnrJILvDGZkXTomSmHhD3AYYWU2y33scRgI9HYAhdCXqConaEqLXM3vB3TrRpFjS1iiqoHYw7MrKDMYL7WEYA0WpIIeQi%2BYRKpxTbkKO4mEId140gTAT1xr%2FMelA7fvU9Akmi8zm3B0zzKFF%2Fgh23YbT5yLTdnM%2B19J8exAy6TYDSEep%2BB6ZKmwd%2B0Y5p2uVUAyMWCUojpyF0k3fYrHL34mt%2BcQ%2BRqaVxA7Q2odpCzx5y3qlqtY7H63%2BvdJzMB%2BnPnUhFACJha%2BxkYns3zq5hCwz%2BOauBMMP9e%2BDIxonYG3FNstMBQ1EYgpSRJIAAHz1R%2FmKYCrB5KXrMX4KBXg%2Fb4CTwPhw06xOQhu3uY7GLTGOTEaFSgsFHGfuSdbjPLEmB6riYZsQ1oV7T84a0RINi%2B7uK7TLntLsMwrXLarnFyCsgjUBAwtL%2B%2F5nTZOXJC2UbyIVQcGidyb%2FQBI0hCLwg36POSulC3cHqxaSNzsaLo%2F5UjYW2R56mLdJyNn3thPX%2FHbDr0nceo8aiQEnvsD7emMwQw3AwP2tqt5NsOMxsu6GmkH6OUVhnE6Y%2FMQ1mgRts2IvXtG7ESlGRgnA8uXGbTT%2B3OMo%2Bt5s3GzeKg%2FzdzEf3gQTF9XjDx6qPZBjqXAddYM5bBLPzFYgbycc%2F5lqQctnDYSwaTiFNMtF34tR%2FpeFSX%2F5qQaRk%2BE3GqaWmS1IrV%2Fn55Yo1dUlSy17ZpBplkWY5w%2BeR4rhmKnHNfgoTtm8daLZsUBKUeJOdoXA2L8hKJQMjBP%2BAVgmek%2FgknVyvCl0Wqqq6IAfSZh3Z4q85IRIMTiZGa8C4OPWRQNApm4VOTLOmMlvQ%3D&amp;X-Amz-SignedHeaders=host&amp;x-id=GetObject&amp;X-Amz-Signature=73ed4068ff3df952558fc0ff9cfece24a4a1e316d5523f33f8889c0224f5f5fe" rel="noopener" target="_blank"></a></p>
+
+
+
+<h2 class="wp-block-heading" id="h-indicators-of-compromise-iocs"><strong>Indicators of compromise (IoCs):-</strong></h2>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th class="has-text-align-left" data-align="left">PolySwarm sample label</th><th class="has-text-align-left" data-align="left">SHA-256</th></tr></thead><tbody><tr><td>Loader</td><td><code>8b1ff2436596ada8b8102e1073a9cfab8b529618019bcc9cae899e5e0cee45ef</code></td></tr><tr><td>Outbreak</td><td><code>d7415fedc5dc8953f7010a56e334d51eda27857470f76decd447509de204e6c6</code></td></tr><tr><td>MalwareX</td><td><code>c6e25ad06f8a958a57e96662ebd9940512b0def50435a2c62dca33e3d7e0c514</code></td></tr><tr><td>Loader</td><td><code>1af1badc7e9714ad80236e5272a2474ae6be053a5edd2d6208e02fa656423072</code></td></tr><tr><td>Trojan.Win32.Agent</td><td><code>6b17049a3c165093849f37cdcfda1858248c742c0cad45a2f049eb14b7d4e24b</code></td></tr><tr><td>Trojan.Win32.Agent</td><td><code>7559c583a38c62cad5632b2e3d049821077ccd2ec27949c5860b8b2881fe2cb8</code></td></tr><tr><td>Trojan.Win32.Agent</td><td><code>af18633723e6529824d6dc2f75cf8242d41d83802f8bd924163f23028ac45c33</code></td></tr><tr><td>MopsStealer</td><td><code>d38ac892a4246ec062a7b01afd3bb9deabb73c2c5f033a3fbc2b55c7d28e4bf6</code></td></tr><tr><td>Knotweed</td><td><code>8c51bf0dbf8e71ab312020afc596dd0bdbf6d1124cc56df6d640fdba8d474d87</code></td></tr><tr><td>Knotweed</td><td><code>32481ad9e507fcc4c4238b8502177f8bcf3d731dc94ce63a974589d590d67765</code></td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph"><strong>Note:</strong>&nbsp;<em>IP addresses and domains are intentionally Qdefanged (e.g.,&nbsp;</em><code><em>[.]</em></code><em>) to prevent accidental resolution or hyperlinking. Re-fang only within controlled threat intelligence platforms such as MISP,Q VirusTotal, or your SIEM</em>.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 90%,rgb(169,184,195) 100%)"><strong>Boost your SOC with 30% unique malicious IOCs from ANY.RUN investigations -&gt; <a href="https://any.run/threat-intelligence-feeds/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+14-18&amp;utm_content=ti+feeds+sales&amp;utm_term=1226#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Prevent costly incidents with TI Feeds</a>.</strong></p>
+<p>The post <a href="https://cybersecuritynews.com/password-stealing-malware-fake/">Hackers Hide Password-Stealing Malware in Fake AI Coding Skills, Hijack 20 GitHub Repos</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-b49b6b5aed-Hackers-Hide-Password-Stealing-Malware-in-Fake-AI-Coding-Skills_-Hijack-20-GitHub-Repos.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186177</post-id>	</item>
+	</channel>
+</rss>

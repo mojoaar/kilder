@@ -52,16 +52,26 @@ export function rssFeedAdapter(options: RssAdapterOptions): SourceAdapter {
           const thumb = item.find('media\\:thumbnail').first().attr('url');
           if (thumb) imageUrl = thumb;
         }
+        let itemUrl = link;
+        try {
+          const parsedLink = new URL(link);
+          if (parsedLink.protocol === 'http:') {
+            parsedLink.protocol = 'https:';
+            itemUrl = parsedLink.toString();
+          }
+        } catch {
+          itemUrl = link;
+        }
         let section: string | null = null;
         try {
-          const segments = new URL(link).pathname.split('/').filter(Boolean);
+          const segments = new URL(itemUrl).pathname.split('/').filter(Boolean);
           section = segments[0] && segments[0] !== 'a' && segments[0] !== 'artikkel' ? segments[0] : null;
         } catch {
           section = null;
         }
         items.push({
           title,
-          url: link,
+          url: itemUrl,
           section,
           publishedAt: parsed && !Number.isNaN(parsed.getTime()) ? parsed : null,
           teaser: description || undefined,

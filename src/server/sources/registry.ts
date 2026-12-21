@@ -16,6 +16,11 @@ import { nrk } from './adapters/nrk';
 import { cnbc } from './adapters/cnbc';
 import { cnn } from './adapters/cnn';
 import { dr } from './adapters/dr';
+import { csattack } from './adapters/cs-attack';
+import { csbreaches } from './adapters/cs-breaches';
+import { csnews } from './adapters/cs-news';
+import { csthreats } from './adapters/cs-threats';
+import { csvuln } from './adapters/cs-vuln';
 import { guardian } from './adapters/guardian';
 import { reuters } from './adapters/reuters';
 import { reuterstech } from './adapters/reuters-technology';
@@ -27,6 +32,10 @@ import { techcrunch } from './adapters/techcrunch';
 import { techcrunchai } from './adapters/techcrunch-ai';
 import { tv2 } from './adapters/tv2';
 import { tv2no } from './adapters/tv2no';
+import { thn } from './adapters/thn';
+import { thnattack } from './adapters/thn-attack';
+import { thnthreat } from './adapters/thn-threat';
+import { thnvuln } from './adapters/thn-vuln';
 import { tv2ostjylland } from './adapters/tv2ostjylland';
 import { wired } from './adapters/wired';
 import { wiredsecurity } from './adapters/wired-security';
@@ -46,6 +55,11 @@ export const ADAPTERS: SourceAdapter[] = [
   bbceurope,
   cnbc,
   cnn,
+  csattack,
+  csbreaches,
+  csnews,
+  csthreats,
+  csvuln,
   dr,
   guardian,
   nettavisen,
@@ -58,6 +72,10 @@ export const ADAPTERS: SourceAdapter[] = [
   svt,
   techcrunch,
   techcrunchai,
+  thn,
+  thnattack,
+  thnthreat,
+  thnvuln,
   tv2,
   tv2no,
   tv2ostjylland,

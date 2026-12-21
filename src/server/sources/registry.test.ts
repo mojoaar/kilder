@@ -29,6 +29,15 @@ const files: Record<string, string> = {
   svt: 'svt.xml',
   techcrunch: 'techcrunch.xml',
   techcrunchai: 'techcrunchai.xml',
+  thn: 'thn.xml',
+  thnvuln: 'thnvuln.xml',
+  thnattack: 'thnattack.xml',
+  thnthreat: 'thnthreat.xml',
+  csnews: 'cs.xml',
+  csvuln: 'csvuln.xml',
+  csattack: 'csattack.xml',
+  csthreats: 'csthreats.xml',
+  csbreaches: 'csbreaches.xml',
   wired: 'wired.xml',
   wiredsecurity: 'wiredsecurity.xml',
   arstechnica: 'arstechnica.xml',
@@ -41,16 +50,16 @@ const files: Record<string, string> = {
 };
 
 describe('source adapters', () => {
-  it('registers thirty-one adapters with unique keys and https listing urls', () => {
-    expect(ADAPTERS).toHaveLength(31);
-    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(31);
+  it('registers forty adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(40);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(40);
     for (const adapter of ADAPTERS) {
       expect(adapter.url).toMatch(/^https:\/\//);
       expect(adapter.name.length).toBeGreaterThan(1);
     }
   });
 
-  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc', 'techcrunchai']) {
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc', 'techcrunchai', 'thn', 'thnvuln', 'thnattack', 'thnthreat', 'csnews', 'csvuln', 'csattack', 'csthreats', 'csbreaches']) {
     it(`${adapter} parses its fixture into clean items`, () => {
       const a = getAdapter(adapter);
       expect(a).toBeDefined();

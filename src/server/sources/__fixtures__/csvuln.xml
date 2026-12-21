@@ -1,0 +1,890 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:media="http://search.yahoo.com/mrss/"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Vulnerability Archives - Cyber Security News</title>
+	<atom:link href="https://cybersecuritynews.com/category/vulnerability/feed/" rel="self" type="application/rss+xml" />
+	<link>https://cybersecuritynews.com/category/vulnerability/</link>
+	<description>World&#039;s #1 Premier Cybersecurity and Hacking News Portal</description>
+	<lastBuildDate>Mon, 21 Dec 2026 12:49:00 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://cybersecuritynews.com/wp-content/uploads/2025/12/cropped-CSN-Favico-32x32.webp</url>
+	<title>Vulnerability Archives - Cyber Security News</title>
+	<link>https://cybersecuritynews.com/category/vulnerability/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">192061645</site>	<item>
+		<title>FrontMCP Flaw Could Let Hackers Reuse Login Tokens to Access Protected AI Servers</title>
+		<link>https://cybersecuritynews.com/frontmcp-flaw/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 12:48:59 +0000</pubDate>
+				<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186377</guid>
+
+					<description><![CDATA[<p>A high-severity flaw in FrontMCP could let someone use a valid access token issued for another application to reach protected AI tools and data. The vulnerability, tracked as CVE-2026-67532, affects FrontMCP deployments that use transparent authentication mode to verify tokens from an external identity provider. The maintainers fixed the issue in version 1.5.4 of both [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/frontmcp-flaw/">FrontMCP Flaw Could Let Hackers Reuse Login Tokens to Access Protected AI Servers</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">A high-severity flaw in FrontMCP could let someone use a valid access token issued for another application to reach protected AI tools and data.</p>
+
+
+
+<p class="wp-block-paragraph">The vulnerability, tracked as CVE-2026-67532, affects FrontMCP deployments that<a href="https://cybersecuritynews.com/hackers-use-fake-chatgpt/" rel="noreferrer noopener" target="_blank"> use transparent authentication mode</a> to verify tokens from an external identity provider. The maintainers fixed the issue in version 1.5.4 of both <code>@frontmcp/auth</code> and <code>@frontmcp/sdk</code>.</p>
+
+
+
+<p class="wp-block-paragraph">The maintainers published the FrontMCP security advisory on July 18, 2026, and credited EQSTLab with reporting the flaw. GitHub’s reviewed advisory was updated on December 11 and lists a severity score of 8.1 out of 10.</p>
+
+
+
+<p class="wp-block-paragraph">The research examined version 1.4.0, while the advisory lists versions before 1.5.4 as affected. The advisory does not report any confirmed attacks. FrontMCP helps developers build servers that use the <a href="https://cybersecuritynews.com/best-model-context-protocol-mcp-servers/" rel="noreferrer noopener" target="_blank">Model Context Protocol, or MCP,</a> to connect AI assistants to tools and data.</p>
+
+
+
+<p class="wp-block-paragraph">In transparent mode, FrontMCP checked the <a href="https://cybersecuritynews.com/jsonwebtoken-flaw/" rel="noreferrer noopener" target="_blank">digital signature on a JSON Web Token</a> using public keys from the identity provider. That check established that a trusted key signed the token. It did not establish that the provider issued the token for that particular server.</p>
+
+
+
+<p class="wp-block-paragraph">Two checks were at fault. FrontMCP let the token’s unverified issuer claim influence which issuers the server would trust. It also skipped the audience check, which tells a server whether a token was issued for it.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-frontmcp-flaw"><strong>FrontMCP Flaw</strong></h2>
+
+
+
+<p class="wp-block-paragraph">The software still checked scopes, the permissions listed in the token, but a matching scope could not make up for the missing audience check. <a href="https://www.ragbleed.com/case/261-frontmcp-transparent-auth-token-iss-appended-to-issuer-allowlist-audience-unchecked" rel="noreferrer noopener nofollow" target="_blank">According to Ragbleed,</a> the flaw mainly affected environments where multiple apps shared one identity provider, allowing FrontMCP servers to accept tokens issued for other apps or APIs if they had the required scopes.</p>
+
+
+
+<p class="wp-block-paragraph">What someone could do next depended on the tools and data the server exposed. Cyber Security News previously covered a similar missing audience check in the <a href="https://cybersecuritynews.com/mcp-security-flaws/" rel="noopener" target="_blank">AWS API MCP Server flaw</a>.</p>
+
+
+
+<p class="wp-block-paragraph">Administrators should upgrade both FrontMCP packages to 1.5.4 or later. The maintainers’ patch limits accepted issuers to those explicitly trusted in the configuration and adds the missing audience check.</p>
+
+
+
+<p class="wp-block-paragraph">Set <code>auth.expectedAudience</code> for each server, or configure <code>FRONTMCP_PUBLIC_URL</code> so the expected value does not depend on the incoming request’s Host header. Register each server as a separate resource with the identity provider so its access tokens carry a distinct audience.</p>
+
+
+
+<p class="wp-block-paragraph">Where several apps share an identity provider, review successful requests from before the upgrade for tokens whose recorded audience points to another service. If logs show a mismatch, check which tools ran and what data they accessed.</p>
+
+
+
+<p class="wp-block-paragraph">A mismatch warrants investigation, but it does not by itself prove a breach. For teams reviewing more than one deployment, our <a href="https://cybersecuritynews.com/mcp-server-security/" rel="noopener" target="_blank">MCP server security guide</a> explains how to pair token checks with limits on what each tool can access.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/frontmcp-flaw/">FrontMCP Flaw Could Let Hackers Reuse Login Tokens to Access Protected AI Servers</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-479cdabb47-FrontMCP-Flaw-Could-Let-Hackers-Reuse-Login-Tokens-to-Access-Protected-AI-Servers.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186377</post-id>	</item>
+<item>
+		<title>Hackers Exploit Quantum CatDV Zero-Day to Create Secret Administrator Accounts</title>
+		<link>https://cybersecuritynews.com/quantum-catdv-zero-day-exploited/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 11:29:48 +0000</pubDate>
+				<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[Zero-Day]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186090</guid>
+
+					<description><![CDATA[<p>A Quantum CatDV Server zero-day was exploited to create unauthorized administrator accounts and access a customer&#8217;s media management system. Quantum confirmed the incident involved a customer running CatDV Server 10.8.0. The fix is version 10.8.1 or later, but customers also need to check whether anyone created administrator accounts before the update. In its December 2026 [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/quantum-catdv-zero-day-exploited/">Hackers Exploit Quantum CatDV Zero-Day to Create Secret Administrator Accounts</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">A Quantum CatDV Server <a href="https://cybersecuritynews.com/exchange-zero-day-remains-unfixed/" rel="noreferrer noopener" target="_blank">zero-day was exploited</a> to create unauthorized administrator accounts and access a customer&#8217;s media management system.</p>
+
+
+
+<p class="wp-block-paragraph">Quantum confirmed the incident involved a customer running CatDV Server 10.8.0. The fix is version 10.8.1 or later, but customers also need to check whether anyone created administrator accounts before the update.</p>
+
+
+
+<p class="wp-block-paragraph">In its <a href="https://www.quantum.com/en/service-support/security-bulletins/" rel="noreferrer noopener nofollow" target="_blank">December 2026 security bulletin</a>, Quantum said it identified previously unknown flaws while investigating the incident. The company found that the attackers used the accounts they created to gain authenticated access to CatDV.</p>
+
+
+
+<p class="wp-block-paragraph">The bulletin describes one confirmed customer incident. It does not say how long the attackers had access, whether they copied data, or whether other customers were affected.</p>
+
+
+
+<p class="wp-block-paragraph">The<a href="https://cybersecuritynews.com/microsoft-365-copilot-0-click-flaws/" rel="noreferrer noopener" target="_blank"> account creation flaw</a>, tracked as CVE-2026-156441, has a critical severity score of 9.1 out of 10, according to Rapid7’s vulnerability database.</p>
+
+
+
+<p class="wp-block-paragraph">Versions before 10.8.1 did not properly restrict who could create accounts. A remote attacker could create an administrator account without already having a login, then sign in using that new account.</p>
+
+
+
+<p class="wp-block-paragraph">That sequence matters when reviewing logs. A successful sign-in may look routine if the account already exists by the time the attacker uses it.</p>
+
+
+
+<p class="wp-block-paragraph">Account creation records and changes to user roles can help investigators determine whether an approved administrator set up the account or whether it appeared without authorization.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-quantum-catdv-zero-day-exploit"><strong>Quantum CatDV Zero-Day Exploit</strong></h2>
+
+
+
+<p class="wp-block-paragraph">A second flaw, CVE-2026-156442, affects the same versions. It is an<a href="https://cybersecuritynews.com/proftpds-sql-injection-vulnerability/" rel="noreferrer noopener" target="_blank"> SQL injection vulnerability</a>, which means the application can be made to treat user input as part of a database command.</p>
+
+
+
+<p class="wp-block-paragraph">Unlike the account creation flaw, it requires the attacker to be signed in. The CVE record says the flaw was exploited in December 2026. Quantum’s public summary does not explain whether the attackers used both flaws in sequence.</p>
+
+
+
+<p class="wp-block-paragraph">Cyber Security News has documented rogue administrator accounts in separate attacks involving a <a href="https://cybersecuritynews.com/hackers-exploit-fortinet-fortiweb-flaw/" rel="noopener" target="_blank">Fortinet FortiWeb vulnerability</a> and a <a href="https://cybersecuritynews.com/fortinet-zero-day-vulnerability-cve-2024-55591/" rel="noopener" target="_blank">FortiOS and FortiProxy zero-day</a>. Neither case is linked to CatDV. Both show why defenders should review newly created accounts alongside login activity.</p>
+
+
+
+<p class="wp-block-paragraph">Organizations should identify every CatDV Server installation, prioritize systems reachable from the internet, and verify that each one is running version 10.8.1 or later after the update. Patching closes the vulnerability, but administrators should not assume it removes accounts that attackers already created.</p>
+
+
+
+<p class="wp-block-paragraph">Compare the current administrator list with approved accounts and review available logs for unexpected account creation, privilege changes, and sign-ins.</p>
+
+
+
+<p class="wp-block-paragraph">For any unfamiliar account, check when it first appeared and what it accessed. Preserve relevant records before removing accounts confirmed to be unauthorized, and terminate their active sessions as part of the incident response.</p>
+
+
+
+<p class="wp-block-paragraph">If the logs show that a rogue account signed in, trace what it did after login. That evidence can help distinguish an account that was created but never used from one that gave an attacker access to media records or application settings, and guide whether the investigation needs to extend beyond CatDV.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/quantum-catdv-zero-day-exploited/">Hackers Exploit Quantum CatDV Zero-Day to Create Secret Administrator Accounts</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://cybersecuritynews.com/wp-content/uploads/2026/12/Hackers-Exploit-Quantum-CatDV-Zero-Day-to-Create-Secret-Administrator-Accounts.webp" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186090</post-id>	</item>
+<item>
+		<title>Critical Keycloak Flaw Could Let Hackers Hijack Admin Accounts Without Passwords or MFA</title>
+		<link>https://cybersecuritynews.com/critical-keycloak-flaw/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 10:28:18 +0000</pubDate>
+				<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<category><![CDATA[vulnerability]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186207</guid>
+
+					<description><![CDATA[<p>Red Hat released a critical security update for its Keycloak build on OpenShift. The update fixes a flaw that could let a remote attacker take over a realm administrator account without the victim’s password or multi-factor authentication (MFA). Tracked as CVE-2026-127227, the flaw has a CVSS severity score of 9.6. The attacker still needs a [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/critical-keycloak-flaw/">Critical Keycloak Flaw Could Let Hackers Hijack Admin Accounts Without Passwords or MFA</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Red Hat released a critical security update for its Keycloak build on OpenShift. The update fixes a flaw that could let a remote attacker take over a realm administrator account without the victim’s password or<a href="https://cybersecuritynews.com/best-mfa-solutions-2026/" rel="noreferrer noopener" target="_blank"> multi-factor authentication (MFA)</a>.</p>
+
+
+
+<p class="wp-block-paragraph">Tracked as CVE-2026-127227, the flaw has a CVSS severity score of 9.6. The attacker still needs a valid account that signs in through an external identity provider. The victim does not need to click a link, approve a prompt, or take any other action.</p>
+
+
+
+<p class="wp-block-paragraph">Keycloak lets organizations manage sign-ins for multiple apps from one place. Through a feature called <a href="https://cybersecuritynews.com/red-hat-satellite-vulnerability/" rel="noreferrer noopener" target="_blank">identity brokering</a>, it can also let users sign in through an external identity provider, such as a company’s existing login service.</p>
+
+
+
+<p class="wp-block-paragraph">Red Hat says Keycloak recorded this sign-in process as complete without tying the record to the user who completed it. As a result, proof that one user had signed in could be accepted for a different account.</p>
+
+
+
+<p class="wp-block-paragraph">The flaw puts local accounts at risk, including those held by realm administrators. A realm is a separate area in Keycloak with its own users, applications, and sign-in settings. What an attacker could do after taking over an account depends on the victim’s permissions.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-critical-keycloak-flaw"><strong>Critical Keycloak Flaw</strong></h2>
+
+
+
+<p class="wp-block-paragraph">With a realm administrator’s access, an attacker could view sensitive account data or change settings for that realm. Red Hat’s advisory does not report active exploitation.</p>
+
+
+
+<p class="wp-block-paragraph">The update also fixes a separate account takeover flaw, CVE-2026-114461, in Keycloak’s WebAuthn passwordless sign-in feature. Red Hat says a low-privileged attacker could bypass MFA in that case as well, without any action from the victim.</p>
+
+
+
+<p class="wp-block-paragraph">These are separate issues from the <a href="https://cybersecuritynews.com/red-hat-keycloak-flaw/" rel="noopener" target="_blank">Keycloak password recovery flaw</a> and the <a href="https://cybersecuritynews.com/keycloak-vulnerability/" rel="noopener" target="_blank">Keycloak admin data exposure</a> that Cyber Security News previously covered.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://access.redhat.com/errata/RHSA-2026:115616" rel="noreferrer noopener nofollow" target="_blank">Red Hat issued security advisory RHSA-2026:115616</a> on December 15, 2026. It provides updated images for the Red Hat build of Keycloak 26.4.19 and its Operator, which manages Keycloak deployments on OpenShift.</p>
+
+
+
+<p class="wp-block-paragraph">Red Hat’s CVE record also rates the brokered sign-in flaw Critical for Red Hat Single Sign-On. The OpenShift images are intended for the deployments covered by the advisory, so teams running a different product or release should check their own update guidance.</p>
+
+
+
+<p class="wp-block-paragraph">Red Hat does not list a workaround that meets its criteria for the brokered login flaw. Teams running affected deployments should prioritize applying the vendor’s fix rather than relying on MFA alone.</p>
+
+
+
+<p class="wp-block-paragraph">Before updating, Red Hat recommends backing up the installation, including applications, configuration files, databases, and database settings. After the rollout, teams can check that the running Keycloak and Operator images match those listed for their platform in the advisory.</p>
+
+
+
+<p class="wp-block-paragraph">For teams using external identity providers, the patch and the investigation serve different purposes. The patch closes the known flaw. Reviewing available sign-in and admin logs can help teams look for unexpected access to privileged accounts or changes to realm settings before the fix went live.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/critical-keycloak-flaw/">Critical Keycloak Flaw Could Let Hackers Hijack Admin Accounts Without Passwords or MFA</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/20261221-3b595f1db2-Critical-Keycloak-Flaw.webp/Featuredimage" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186207</post-id>	</item>
+<item>
+		<title>Google Gemini Flaw Let Anyone See Other Users&#8217; Private Chat Titles Without Login</title>
+		<link>https://cybersecuritynews.com/google-gemini-chat-titles-vulnerability/</link>
+		
+		<dc:creator><![CDATA[Guru Baran]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 08:45:52 +0000</pubDate>
+				<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[Vulnerability News]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<category><![CDATA[vulnerability]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186199</guid>
+
+					<description><![CDATA[<p>Google fixed a privacy vulnerability in its Gemini web app that let people see titles from other users’ private chats without signing in. Security researcher Paul Koeck found that Gemini’s live task notifications carried conversation titles across accounts, sometimes before a task had finished. The exposure did not require a victim to click a link [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/google-gemini-chat-titles-vulnerability/">Google Gemini Flaw Let Anyone See Other Users&#8217; Private Chat Titles Without Login</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Google fixed a privacy vulnerability in its Gemini web app that let people see titles from other users’ private chats without signing in.</p>
+
+
+
+<p class="wp-block-paragraph">Security researcher Paul Koeck found that Gemini’s live task notifications carried conversation titles across accounts, sometimes before a task had finished. The exposure did not require a victim to click a link or share a conversation. It did not reveal full prompts, Gemini’s replies, or chat histories.</p>
+
+
+
+<p class="wp-block-paragraph">In his <a href="https://paul.koeck.dev/writeups/gemini-chat-titles">December 19 disclosure</a>, Koeck said Google marked the issue as fixed on November 19, 2026. A follow-up test nine days later produced no conversation updates while he was signed out. The disclosure does not establish how many accounts were affected, how long the feed exposed titles, or whether anyone else collected them.</p>
+
+
+
+<h2 id="h-google-gemini-chat-titles-vulnerability" class="wp-block-heading"><strong>Google Gemini Chat Titles Vulnerability</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Gemini uses a Google service called Punctual to notify the browser when a task changes status. That lets the web app show progress without requiring users to refresh the page. Punctual had a working access check for records marked private, but Gemini had classified its per-user notifications as public. Those notifications included the titles Gemini generated from users’ prompts.</p>
+
+
+
+<p class="wp-block-paragraph">An account identifier helped the service route updates, but it did not decide who was allowed to receive them. That distinction separates this case from the <a href="https://cybersecuritynews.com/google-api-keys-gemini/">Gemini API key exposure</a> previously covered by Cyber Security News.</p>
+
+
+
+<p class="wp-block-paragraph">That issue concerned access to files and cached data through the developer API. Koeck’s finding involved the web app’s notification feed and did not give recipients access to the conversations themselves.</p>
+
+
+
+<p class="wp-block-paragraph">The updates included a stable identifier that could link several titles to the same user without revealing their name. They also carried conversation and turn identifiers, task status, and timing information.</p>
+
+
+
+<p class="wp-block-paragraph">Koeck used fictional examples about train travel, salary, and a notice period to show how separate titles might suggest someone was considering a move or a job change. Those examples were not real user chats.</p>
+
+
+
+<p class="wp-block-paragraph">Only chats that generated a title-bearing update on the affected feed could appear. A single conversation could produce more than one update, so the number of notifications would not necessarily reflect the number of conversations exposed.</p>
+
+
+
+<p class="wp-block-paragraph">Separately, <a href="https://support.google.com/gemini/answer/13594961">Google’s Gemini Apps Privacy Hub</a> advises users not to enter login or payment information or confidential material they would not want a reviewer to see. That guidance describes how Google handles data, not what the notification feed exposed.</p>
+
+
+
+<p class="wp-block-paragraph">Koeck reported the issue on September 7, and Google accepted it on September 10. He said Google’s Vulnerability Reward Program confirmed a $31,337 reward on December 3. Cyber Security News previously reported that <a href="https://cybersecuritynews.com/googles-bug-bounty-program-high-reward/">Google paid more than $17 million in vulnerability rewards</a> across its programs in 2025.</p>
+
+
+
+<p class="wp-block-paragraph">Google’s internal changes were not described in the disclosure. The notification subscription still opened in Koeck’s signed-out retest, but it no longer delivered conversation updates.</p>
+
+
+
+<p class="wp-block-paragraph">For teams building similar systems, that difference matters: an empty feed shows that an unauthorized browser received nothing during the test, but it does not prove that the chat owner still received the update. A stronger test checks both outcomes. Private data needs the same access controls in a notification as it does in the chat itself.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" target="_blank" rel="noreferrer noopener nofollow">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop&nbsp;Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/google-gemini-chat-titles-vulnerability/">Google Gemini Flaw Let Anyone See Other Users&#8217; Private Chat Titles Without Login</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://imagedelivery.net/UTUutcta8Gy226BTDjWHNQ/dcf72845-02b8-48b1-2a87-6b367e52da00/public" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186199</post-id>	</item>
+<item>
+		<title>Wireshark 5.0.1 Addresses 17 Vulnerabilities, Including Code Execution and NTLM Credential Leaks</title>
+		<link>https://cybersecuritynews.com/wireshark-5-0-1-addresses-17-vulnerabilities/</link>
+		
+		<dc:creator><![CDATA[Guru Baran]]></dc:creator>
+		<pubDate>Sun, 20 Dec 2026 16:42:57 +0000</pubDate>
+				<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[Vulnerability News]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<category><![CDATA[vulnerability]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=186035</guid>
+
+					<description><![CDATA[<p>Wireshark 5.0.1 fixes 17 security vulnerabilities in the open-source network protocol analyzer, including an issue that could let the application run untrusted code and another that could expose Windows NTLM authentication credentials. The project published its Wireshark 5.0.1 release notes alongside security advisories dated December 16, 2026. Users running Wireshark 5.0.0 should upgrade to 5.0.1 [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/wireshark-5-0-1-addresses-17-vulnerabilities/">Wireshark 5.0.1 Addresses 17 Vulnerabilities, Including Code Execution and NTLM Credential Leaks</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Wireshark 5.0.1 fixes 17 security vulnerabilities in the open-source network protocol analyzer, including an issue that could let the application run untrusted code and another that could expose Windows NTLM authentication credentials.</p>
+
+
+
+<p class="wp-block-paragraph">The project published its <a href="https://www.wireshark.org/docs/relnotes/wireshark-5.0.1.html" target="_blank" rel="noreferrer noopener nofollow">Wireshark 5.0.1 release notes</a> alongside security advisories dated December 16, 2026. Users running Wireshark 5.0.0 should upgrade to 5.0.1 or later. Those on versions 4.6.0 through 4.6.10 can move to 4.6.11 or later without switching release branches.</p>
+
+
+
+<p class="wp-block-paragraph">The update follows <a href="https://cybersecuritynews.com/wireshark-5-0-released/" target="_blank" rel="noreferrer noopener">Wireshark 5.0’s debut</a>, which added the ability to show which local application or service sent or received a packet when that information was recorded.</p>
+
+
+
+<p class="wp-block-paragraph">Wireshark attributed the number of fixes in this update to an internal review and a recent increase in AI-assisted vulnerability reports from outside researchers. The 17 advisories cover problems in the application interface, packet decoding, and capture file handling.</p>
+
+
+
+<h2 id="h-wireshark-5-0-1-addresses-17-vulnerabilities" class="wp-block-heading"><strong>Wireshark 5.0.1 Addresses 17 Vulnerabilities</strong></h2>
+
+
+
+<p class="wp-block-paragraph">CVE-2026-152831 affects the Preview feature in the Export Objects dialog. That dialog lets analysts inspect objects recovered from captured network traffic. According to the <a href="https://www.wireshark.org/security/wnpa-sec-2026-165" target="_blank" rel="noreferrer noopener nofollow">code execution advisory</a>, previewing an object from a malformed capture could cause Wireshark to execute untrusted code. The preview step is an important distinction.</p>
+
+
+
+<div class="wp-block-columns are-vertically-aligned-top is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex">
+<div class="wp-block-column is-vertically-aligned-top is-layout-flow wp-block-column-is-layout-flow" style="flex-basis:100%">
+<figure class="wp-block-table is-style-stripes"><table class="has-fixed-layout"><thead><tr><th class="has-text-align-left" data-align="left">#</th><th class="has-text-align-left" data-align="left">CVE ID</th><th class="has-text-align-left" data-align="left">Affected component</th><th class="has-text-align-left" data-align="left">Potential impact</th></tr></thead><tbody><tr><td class="has-text-align-left" data-align="left">1</td><td class="has-text-align-left" data-align="left">CVE-2026-152845</td><td class="has-text-align-left" data-align="left">XMPP protocol dissector</td><td class="has-text-align-left" data-align="left">Memory leak</td></tr><tr><td class="has-text-align-left" data-align="left">2</td><td class="has-text-align-left" data-align="left">CVE-2026-152844</td><td class="has-text-align-left" data-align="left">TCPCL protocol dissector</td><td class="has-text-align-left" data-align="left">Application crash</td></tr><tr><td class="has-text-align-left" data-align="left">3</td><td class="has-text-align-left" data-align="left">CVE-2026-152843</td><td class="has-text-align-left" data-align="left">Multiple protocol dissectors</td><td class="has-text-align-left" data-align="left">Application crashes</td></tr><tr><td class="has-text-align-left" data-align="left">4</td><td class="has-text-align-left" data-align="left">CVE-2026-152842</td><td class="has-text-align-left" data-align="left">Multiple protocol dissectors</td><td class="has-text-align-left" data-align="left">Application hangs and memory leaks</td></tr><tr><td class="has-text-align-left" data-align="left">5</td><td class="has-text-align-left" data-align="left">CVE-2026-152841</td><td class="has-text-align-left" data-align="left">TTL capture file parser</td><td class="has-text-align-left" data-align="left">Memory exhaustion</td></tr><tr><td class="has-text-align-left" data-align="left">6</td><td class="has-text-align-left" data-align="left">CVE-2026-152840</td><td class="has-text-align-left" data-align="left">Multiple protocol dissectors</td><td class="has-text-align-left" data-align="left">Application crashes</td></tr><tr><td class="has-text-align-left" data-align="left">7</td><td class="has-text-align-left" data-align="left">CVE-2026-152839</td><td class="has-text-align-left" data-align="left">Multiple protocol dissectors</td><td class="has-text-align-left" data-align="left">Application crashes</td></tr><tr><td class="has-text-align-left" data-align="left">8</td><td class="has-text-align-left" data-align="left">CVE-2026-152838</td><td class="has-text-align-left" data-align="left">Multiple protocol dissectors</td><td class="has-text-align-left" data-align="left">Application crashes and infinite loops</td></tr><tr><td class="has-text-align-left" data-align="left">9</td><td class="has-text-align-left" data-align="left">CVE-2026-152836</td><td class="has-text-align-left" data-align="left">Multiple protocol dissectors</td><td class="has-text-align-left" data-align="left">Memory leaks and memory exhaustion</td></tr><tr><td class="has-text-align-left" data-align="left">10</td><td class="has-text-align-left" data-align="left">CVE-2026-152837</td><td class="has-text-align-left" data-align="left">Multiple protocol dissectors</td><td class="has-text-align-left" data-align="left">Application crashes</td></tr><tr><td class="has-text-align-left" data-align="left">11</td><td class="has-text-align-left" data-align="left">CVE-2026-152830</td><td class="has-text-align-left" data-align="left">Multiple protocol dissectors</td><td class="has-text-align-left" data-align="left">Application crashes</td></tr><tr><td class="has-text-align-left" data-align="left">12</td><td class="has-text-align-left" data-align="left">CVE-2026-152834</td><td class="has-text-align-left" data-align="left">ESP protocol dissector</td><td class="has-text-align-left" data-align="left">Application crash</td></tr><tr><td class="has-text-align-left" data-align="left">13</td><td class="has-text-align-left" data-align="left">CVE-2026-152835</td><td class="has-text-align-left" data-align="left">Multiple protocol dissectors</td><td class="has-text-align-left" data-align="left">Infinite loops</td></tr><tr><td class="has-text-align-left" data-align="left">14</td><td class="has-text-align-left" data-align="left">CVE-2026-152833</td><td class="has-text-align-left" data-align="left">SPDY and IMF protocol dissectors</td><td class="has-text-align-left" data-align="left">Application crashes</td></tr><tr><td class="has-text-align-left" data-align="left">15</td><td class="has-text-align-left" data-align="left">CVE-2026-152832</td><td class="has-text-align-left" data-align="left">SMPP protocol dissector</td><td class="has-text-align-left" data-align="left">Infinite loop</td></tr><tr><td class="has-text-align-left" data-align="left">16</td><td class="has-text-align-left" data-align="left">CVE-2026-152831</td><td class="has-text-align-left" data-align="left">Export Objects dialog’s Preview feature</td><td class="has-text-align-left" data-align="left">Potential execution of untrusted code</td></tr><tr><td class="has-text-align-left" data-align="left">17</td><td class="has-text-align-left" data-align="left">CVE-2026-153957</td><td class="has-text-align-left" data-align="left">Capture File Properties dialog on Windows</td><td class="has-text-align-left" data-align="left">Potential disclosure of NTLM authentication credentials</td></tr></tbody></table></figure>
+</div>
+</div>
+
+
+
+<p class="wp-block-paragraph">The advisory does not say that simply opening a capture file triggers code execution. Wireshark said it was unaware of any exploits for the issue when it published the advisory.</p>
+
+
+
+<p class="wp-block-paragraph">The second vulnerability, CVE-2026-153957, affects the Capture File Properties dialog on Windows. The <a href="https://www.wireshark.org/security/wnpa-sec-2026-166">credential disclosure advisory</a> credits researcher Digant Prajapati and says the dialog could disclose NTLM authentication credentials.</p>
+
+
+
+<p class="wp-block-paragraph">NTLM is a Windows authentication protocol. The advisory does not say that plaintext passwords are exposed, and the project reported no known exploits at publication. The two vulnerabilities affect different features, even though both involve how Wireshark handles data from a capture.</p>
+
+
+
+<p class="wp-block-paragraph">The other 15 advisories cover application crashes, processing loops, memory leaks, and memory exhaustion. Most involve dissectors, the components that turn raw packets into readable protocol fields.</p>
+
+
+
+<p class="wp-block-paragraph">The XMPP dissector could leak memory, the ESP dissector could crash, and the SMPP dissector could get stuck in an endless loop. A separate issue, CVE-2026-152841, could cause the TTL capture file parser to exhaust available memory.</p>
+
+
+
+<p class="wp-block-paragraph">For analysts working through an incident, these failures can interrupt an investigation even when no code runs and no credentials are exposed.</p>
+
+
+
+<p class="wp-block-paragraph">Teams that installed <a href="https://cybersecuritynews.com/wireshark-4-6-10-released/" target="_blank" rel="noreferrer noopener">Wireshark 4.6.10</a> for its 39 security fixes still need the newer update. Wireshark 5.0.1 also fixes problems with SIP REGISTER summaries, incorrect SMB2 response timing, and a macOS issue where the sshdump utility used nearly an entire CPU core without producing capture data. The release updates support for the pcapng capture format but adds no new protocols.</p>
+
+
+
+<p class="wp-block-paragraph">Security teams should prioritize updating workstations that open captures from customers, public repositories, or incident investigations, as well as systems that analyze live traffic.</p>
+
+
+
+<p class="wp-block-paragraph">Until patched, avoid previewing exported objects from untrusted captures and defer opening those files on affected systems where possible. Windows and macOS users can get installers from the <a href="https://www.wireshark.org/download.html" target="_blank" rel="noreferrer noopener nofollow">official Wireshark download page</a>.</p>
+
+
+
+<p class="wp-block-paragraph">Linux and Unix users should check their distribution’s package manager or security notices for a patched build. After updating, check Help → About Wireshark to confirm which version is running.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" target="_blank" rel="noreferrer noopener nofollow">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop&nbsp;Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/wireshark-5-0-1-addresses-17-vulnerabilities/">Wireshark 5.0.1 Addresses 17 Vulnerabilities, Including Code Execution and NTLM Credential Leaks</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://cybersecuritynews.com/wp-content/uploads/2026/12/Wireshark-5.0.1-Addresses-17-Vulnerabilities.webp" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">186035</post-id>	</item>
+<item>
+		<title>Critical Vite Flaw Exploited to Steal Claude Code, Codex and Cloud Credentials</title>
+		<link>https://cybersecuritynews.com/critical-vite-flaw-exploited/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Sun, 20 Dec 2026 06:07:55 +0000</pubDate>
+				<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=185226</guid>
+
+					<description><![CDATA[<p>A critical Vite flaw is being exploited to deploy a backdoor targeting Claude Code, OpenAI Codex, and cloud credentials. Lupovis detected the first attack request on December 12, 2026, and observed three attack-kit versions within seven hours. The malware hid in the Vite development server and searched for AI coding tool logins and other secrets. [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/critical-vite-flaw-exploited/">Critical Vite Flaw Exploited to Steal Claude Code, Codex and Cloud Credentials</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">A critical Vite flaw is being exploited to deploy a backdoor targeting Claude Code, OpenAI Codex, and cloud credentials. Lupovis detected the first attack request on December 12, 2026, and observed three attack-kit versions within seven hours.</p>
+
+
+
+<p class="wp-block-paragraph">The malware hid in the Vite development server and <a href="https://cybersecuritynews.com/alibaba-to-ban-claude-code/" rel="noreferrer noopener" target="_blank">searched for AI coding tool logins</a> and other secrets. The flaw, tracked as CVE-2026-140097, lets attackers read files outside the project or run code with the permissions of the account running Vite.</p>
+
+
+
+<p class="wp-block-paragraph">No login or developer interaction is required, but the attacker must be able to reach the development server. Vite listens only on localhost by default, though a reverse proxy or tunnel can still expose it. Sites serving only the finished static files are not affected.</p>
+
+
+
+<p class="wp-block-paragraph">Fixed releases reached npm on November 9. Lupovis saw a separate backdoor family, LILITH_VITE_V3, targeting its sensors on November 15.</p>
+
+
+
+<p class="wp-block-paragraph">As Cyber Security News reported in its <a href="https://cybersecuritynews.com/vite-improper-encoding-rce-vulnerability/" rel="noopener" target="_blank">coverage of CISA’s Vite warning</a>, the agency added the flaw to its Known Exploited Vulnerabilities catalog on December 11, nearly four weeks after those first sightings.</p>
+
+
+
+<p class="wp-block-paragraph">Censys found 40,176 internet-facing web properties serving Vite development servers on December 15 and 16. Of those, 54% answered on HTTPS port 443, while only 4% used Vite’s default port, 5173.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-critical-vite-flaw-exploited"><strong>Critical Vite Flaw Exploited</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Censys counted hostname and port combinations, not individual machines, and could not tell which versions were running. The figure measures exposure, not confirmed breaches.</p>
+
+
+
+<p class="wp-block-paragraph">According to Lupovis, the backdoor searched for Claude Code credentials, including macOS Keychain entries, as well as Codex, Google Antigravity, and Gemini CLI tokens. It also targeted <a href="https://cybersecuritynews.com/vite-servers-under-attack/" rel="noreferrer noopener" target="_blank">AWS and Google Cloud credentials</a>, Kubernetes configurations, <code>.env</code> files, and private SSH keys.</p>
+
+
+
+<p class="wp-block-paragraph">Unlike the separate <a href="https://cybersecuritynews.com/ai-hulud-malware/" rel="noopener" target="_blank">AI Hulud campaign</a>, which planted malicious settings in GitHub repositories, this attack starts with a reachable development server.</p>
+
+
+
+<p class="wp-block-paragraph">StepSecurity’s npm review found that the advisory’s listed Vite 8.2.5 release was never published to npm. Use 8.2.6 or later on that line. The other fixed releases are 6.4.6, 7.3.8, 8.1.7, and 8.3.7, plus vite-plus 1.5.1.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://blog.barrack.ai/vite-cve-2026-140097-dev-server-ai-credential-theft/" rel="noreferrer noopener nofollow" target="_blank">Barrack recommended that Vite 4 and 5 users upgrade </a>to patched versions immediately. Vite 8 users should verify patched Rolldown releases in their lockfiles, rebuild containers, and refresh CI caches to remove outdated dependencies.</p>
+
+
+
+<p class="wp-block-paragraph">If an unpatched server was reachable, take it offline and investigate before returning it to service. Review proxy logs for POST requests ending in /_sw_rpc, and check for unfamiliar authorized SSH keys, new sudo rules, and unexpected privileged containers.</p>
+
+
+
+<p class="wp-block-paragraph">From a clean device, revoke AI coding sessions and tokens, then rotate exposed cloud credentials, SSH keys, and project secrets. Patching closes the entry point, but it does not invalidate stolen credentials or remove access an attacker already set up.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/critical-vite-flaw-exploited/">Critical Vite Flaw Exploited to Steal Claude Code, Codex and Cloud Credentials</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://cybersecuritynews.com/wp-content/uploads/2026/12/Critical-Vite-Flaw-Exploited-to-Steal-Claude-Code-Codex-and-Cloud-Credentials.webp" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">185226</post-id>	</item>
+<item>
+		<title>CISA Warns of Three Actively Exploited Flaws Affecting Barracuda, Ping Identity and Drupal</title>
+		<link>https://cybersecuritynews.com/cisa-warns-of-three-actively-exploited-flaws/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 09:36:40 +0000</pubDate>
+				<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerabilities]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<category><![CDATA[vulnerability]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=185126</guid>
+
+					<description><![CDATA[<p>The U.S. Cybersecurity and Infrastructure Security Agency (CISA) added three actively exploited flaws to its Known Exploited Vulnerabilities (KEV) Catalog on December 17, 2026. The CISA alert covers Barracuda Email Security Gateway, Ping Identity PingAM and Drupal core. Federal civilian agencies face a December 20 remediation deadline for all three flaws. CISA also recommends that [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/cisa-warns-of-three-actively-exploited-flaws/">CISA Warns of Three Actively Exploited Flaws Affecting Barracuda, Ping Identity and Drupal</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">The U.S. Cybersecurity and Infrastructure Security Agency (CISA) added three actively exploited flaws to its Known Exploited Vulnerabilities (KEV) Catalog on December 17, 2026.</p>
+
+
+
+<p class="wp-block-paragraph">The CISA alert covers Barracuda Email Security Gateway, Ping Identity PingAM and Drupal core. Federal civilian agencies face a December 20 remediation deadline for all three flaws. CISA also recommends that private organizations prioritize fixes, though the federal deadline does not apply to them.</p>
+
+
+
+<p class="wp-block-paragraph">As detailed in our <a href="https://cybersecuritynews.com/barracuda-email-security-0-day/?utm_source=chatgpt.com" rel="noreferrer noopener" target="_blank">Barracuda zero-day coverage, CVE-2026-151754</a> is an OS command injection vulnerability in Barracuda Email Security Gateway. It allows remote attackers to execute system commands without authentication through the appliance’s web interface, potentially gaining root access.</p>
+
+
+
+<p class="wp-block-paragraph">Barracuda confirmed attacks against a limited number of appliances and released patch BNSF-40690 for affected 9.2.x, 9.3.x, and 9.4.x firmware branches. The fixed build is 9.4.0.033. Appliances running 9.1.x or earlier must upgrade to this version. The November patches do not fix this vulnerability.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-exploited-barracuda-pingam-and-drupal-flaws"><strong>Exploited Barracuda, PingAM and Drupal Flaws</strong></h2>
+
+
+
+<p class="wp-block-paragraph">CVE-2026-133146 affects certain self-hosted Ping Identity PingAM deployments. The flaw stems from incomplete checks on input that the software should reject.</p>
+
+
+
+<p class="wp-block-paragraph">In vulnerable setups that expose self-service registration at the top level, an attacker can <a href="https://cybersecuritynews.com/pingam-java-agent-vulnerability/" rel="noreferrer noopener" target="_blank">gain temporary elevated privileges</a> without an existing account.</p>
+
+
+
+<p class="wp-block-paragraph">Affected releases span several 7.x and 8.x branches, including 8.0.0 through 8.0.2 and 8.1.0 through 8.1.1. Administrators should check their installed release and follow Ping Identity’s guidance for that branch rather than assume one update fits every deployment.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://cybersecuritynews.com/critical-drupal-flaw-expose/" rel="noreferrer noopener" target="_blank">CVE-2026-154269</a> is a missing permission check in Drupal core’s JSON: API module, which makes site data available through web services.</p>
+
+
+
+<p class="wp-block-paragraph">The flaw can expose some restricted data to visitors who have not signed in. Sites without the module installed are not affected. The Drupal security advisory lists fixes in 10.6.24, 11.4.15, 11.5.1 and 12.0.1.</p>
+
+
+
+<p class="wp-block-paragraph">Sites that cannot update immediately can uninstall JSON: API until they can patch. Drupal issued an exception for the unsupported 10.x branch and urges those sites to move to Drupal 11.4 or later as soon as possible.</p>
+
+
+
+<figure class="wp-block-table is-style-stripes"><table class="has-fixed-layout"><tbody><tr><th>CVE</th><th>Affected product</th><th>Vulnerability </th></tr><tr><td><strong>CVE-2026-151754</strong></td><td>Barracuda ESG</td><td>Command injection </td></tr><tr><td><strong>CVE-2026-133146</strong></td><td>PingAM</td><td>Input validation flaw </td></tr><tr><td><strong>CVE-2026-154269</strong></td><td>Drupal Core</td><td>Missing permission checks </td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph">Under Binding Operational Directive 26-04, federal civilian agencies must assess which affected systems are reachable from the internet and follow CISA’s remediation and investigation requirements.</p>
+
+
+
+<p class="wp-block-paragraph">As our <a href="https://cybersecuritynews.com/cisa-patch-vulnerabilities-3-days/" rel="noopener" target="_blank">coverage of CISA’s federal patching rule</a> explains, the fastest response window applies when known exploitation, public exposure and the potential for total system control put an asset at higher risk.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://www.cisa.gov/news-events/alerts/2026/12/17/cisa-adds-three-known-exploited-vulnerabilities-catalog" rel="noreferrer noopener nofollow" target="_blank">CISA urged forensic checks</a> for the Barracuda and PingAM flaws to detect possible intrusions. Security teams should identify affected internet-facing systems, apply vendor fixes or mitigations, and verify the updates.</p>
+
+
+
+<p class="wp-block-paragraph">Preserve available logs and review them for suspicious activity from before the update, especially on exposed Barracuda and PingAM systems. A successful update closes the flaw. It does not show whether anyone exploited it before the patch went on.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/cisa-warns-of-three-actively-exploited-flaws/">CISA Warns of Three Actively Exploited Flaws Affecting Barracuda, Ping Identity and Drupal</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://cybersecuritynews.com/wp-content/uploads/2026/12/CISA-Warns-of-Three-Actively-Exploited-Flaws-Affecting-Barracuda-Ping-Identity-and-Drupal.webp" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">185126</post-id>	</item>
+<item>
+		<title>Critical ServiceNow AI Platform Flaw Could Let Unauthenticated Hackers Execute Arbitrary Code</title>
+		<link>https://cybersecuritynews.com/critical-servicenow-ai-platform-flaw/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 09:28:13 +0000</pubDate>
+				<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=185066</guid>
+
+					<description><![CDATA[<p>ServiceNow has fixed a critical vulnerability in its AI Platform that could let attackers run code on an affected instance without signing in. The flaw, tracked as CVE-2026-138442, carries a CVSS 4.0 score of 9.3 out of 10. ServiceNow deployed a fix to hosted instances and made the update available to partners and self-hosted customers. [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/critical-servicenow-ai-platform-flaw/">Critical ServiceNow AI Platform Flaw Could Let Unauthenticated Hackers Execute Arbitrary Code</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">ServiceNow has fixed a critical vulnerability in its AI Platform that could let attackers <a href="https://cybersecuritynews.com/servicenow-remote-malicious-code/" rel="noreferrer noopener" target="_blank">run code on an affected instance</a> without signing in.</p>
+
+
+
+<p class="wp-block-paragraph">The flaw, tracked as CVE-2026-138442, carries a CVSS 4.0 score of 9.3 out of 10. ServiceNow deployed a fix to hosted instances and made the update available to partners and self-hosted customers.</p>
+
+
+
+<p class="wp-block-paragraph">ServiceNow’s public disclosures disagree on whether attackers used the flaw before it was fixed. The official CVE record, published on December 17, says ServiceNow detected limited exploitation before remediation and directly notified customers it identified as affected.</p>
+
+
+
+<p class="wp-block-paragraph">But the company’s December security advisory says it found no evidence of malicious exploitation related to the three flaws in the update. The CVE record does not say how many customers were affected.</p>
+
+
+
+<p class="wp-block-paragraph">A script sandbox limits what code can do when it runs inside the platform. This flaw lets an <a href="https://cybersecuritynews.com/critical-servicenow-vulnerabilities/" rel="noreferrer noopener" target="_blank">unauthenticated attacker bypass</a> those limits and run code of their choosing on the affected instance.</p>
+
+
+
+<p class="wp-block-paragraph">The CVE record rates the flaw as exploitable over a network without an account or any action by another user. It also rates the potential impact on data privacy, data integrity, and service availability as high. Those ratings describe what exploitation could do, not what happened in the cases ServiceNow reported.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-critical-servicenow-ai-platform-flaw"><strong>Critical ServiceNow AI Platform Flaw</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Cyber Security News previously covered a <a href="https://cybersecuritynews.com/servicenow-ai-platform-vulnerability/" rel="noopener" target="_blank">separate ServiceNow AI Platform code execution flaw</a> disclosed in February and <a href="https://cybersecuritynews.com/servicenow-fixes-critical-flaws/" rel="noopener" target="_blank">another round of critical ServiceNow fixes</a> in August. Those reports cover different CVEs and should not be used to determine whether an instance has the December fixes.</p>
+
+
+
+<p class="wp-block-paragraph">The December release also fixes an access control flaw, CVE-2026-133518, rated 6.9. Under certain conditions, someone without an account could create, change, or delete instance data beyond what the platform intended.</p>
+
+
+
+<p class="wp-block-paragraph">The other flaw, CVE-2026-129922, is a cross-site scripting issue rated 8.7. It could let an attacker run a script in another user’s browser when that user visits an affected page. Unlike the sandbox escape, the script runs in the visitor’s browser rather than on the instance itself.</p>
+
+
+
+<p class="wp-block-paragraph">Customers in ServiceNow’s November Patching Program received Zurich Patch 12a W48 or Australia Patch 5b W48. <a href="https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB3241765" rel="noreferrer noopener nofollow" target="_blank">The December advisory lists KB3241765 </a>and other builds that fix all three flaws, including Zurich Patch 12 W46 and later builds, and Australia Patch 5b W46 and later builds.</p>
+
+
+
+<p class="wp-block-paragraph">Brazil Patch 2 W46 and later builds of that patch. The full list includes other patch lines, so administrators should match the release, patch number, and build against the advisory rather than checking the release name alone.</p>
+
+
+
+<p class="wp-block-paragraph">ServiceNow says customers already running a build listed in the December advisory do not need to take further patching action for these three flaws.</p>
+
+
+
+<p class="wp-block-paragraph">Self-hosted customers who have not updated should apply the appropriate patch or upgrade promptly. Administrators who cannot confirm their patch status can open a ServiceNow support case with the subject “December 2026 Batched CVE Release.”</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/critical-servicenow-ai-platform-flaw/">Critical ServiceNow AI Platform Flaw Could Let Unauthenticated Hackers Execute Arbitrary Code</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://cybersecuritynews.com/wp-content/uploads/2026/12/Critical-ServiceNow-AI-Platform-Flaw-Could-Let-Unauthenticated-Hackers-Execute-Arbitrary-Code.webp" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">185066</post-id>	</item>
+<item>
+		<title>Google Chrome Flaw Exposes Users to Remote Code Execution Through Crafted HTML Pages</title>
+		<link>https://cybersecuritynews.com/google-chrome-rce-vulnerability-2/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 08:57:13 +0000</pubDate>
+				<category><![CDATA[Chrome]]></category>
+		<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Google]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=185089</guid>
+
+					<description><![CDATA[<p>Google has patched a critical Chrome vulnerability that could let a remote attacker run malicious code outside the browser’s sandbox when a user opens a specially crafted HTML page. The flaw, tracked as CVE-2026-155242, affects desktop Chrome versions older than 159.0.8154.112. Google began rolling out the fix to Windows, macOS, and Linux on December 17, [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/google-chrome-rce-vulnerability-2/">Google Chrome Flaw Exposes Users to Remote Code Execution Through Crafted HTML Pages</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Google has patched a critical Chrome vulnerability that could let a remote attacker <a href="https://cybersecuritynews.com/fake-googletranslate-chrome-extension/" rel="noreferrer noopener" target="_blank">run malicious code outside the browser’s sandbox</a> when a user opens a specially crafted HTML page.</p>
+
+
+
+<p class="wp-block-paragraph">The flaw, tracked as CVE-2026-155242, affects desktop Chrome versions older than 159.0.8154.112. Google began rolling out the fix to Windows, macOS, and Linux on December 17, 2026, as part of a Stable channel update that addresses 16 security flaws.</p>
+
+
+
+<p class="wp-block-paragraph">The <a href="https://cybersecuritynews.com/google-fixes-52-chrome-security-flaws/" rel="noreferrer noopener" target="_blank">bug affects FileAPI,</a> the part of Chrome that supports how web pages work with files. Google classifies it as a use-after-free flaw. That means the browser tries to use memory after it has already released it.</p>
+
+
+
+<p class="wp-block-paragraph">The Tenable vulnerability entry says a <a href="https://cybersecuritynews.com/chrome-memory-corruption-flaw/" rel="noreferrer noopener" target="_blank">crafted HTML page can trigger the flaw</a> and allow an attacker to run code of their choice outside the sandbox.</p>
+
+
+
+<p class="wp-block-paragraph">Chrome’s sandbox limits what browser processes can access on a device. Running code outside that boundary is more serious than running it inside, where those limits still apply. It does not, however, mean an attacker automatically gains administrator rights or full control of the computer.</p>
+
+
+
+<p class="wp-block-paragraph">Cyber Security News covered a <a href="https://cybersecuritynews.com/critical-google-chrome-flaw/" rel="noopener" target="_blank">separate Chrome flaw with a similar impact</a> in November. Google credited Xinyang Ge of Anthropic with reporting the FileAPI flaw on November 23.</p>
+
+
+
+<h2 id="h-google-chrome-rce-vulnerability" class="wp-block-heading"><strong>Google Chrome RCE Vulnerability</strong></h2>
+
+
+
+<p class="wp-block-paragraph">The Chrome release advisory does not say that attackers have used the bug in the wild. Google also says it may limit access to bug details until most users have installed the fix.</p>
+
+
+
+<p class="wp-block-paragraph">In other words, <a href="https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01147941507.html" rel="noreferrer noopener nofollow" target="_blank">the release notes document the ability</a> to run code outside the sandbox, but they do not confirm active attacks. The FileAPI bug is the only issue Google rated critical in this release. The other fixes cover 13 high-severity flaws, one medium-severity flaw, and one low-severity flaw.</p>
+
+
+
+<p class="wp-block-paragraph">They include separate use-after-free bugs in XML, Paint, and FileSystem, a buffer overflow in Media, and a flaw in how Chrome checks permissions in Downloads. This release follows an <a href="https://cybersecuritynews.com/google-chrome-159-security-update/" rel="noopener" target="_blank">earlier Chrome 159 security update</a> on December 15.</p>
+
+
+
+<p class="wp-block-paragraph">Google is rolling out Chrome 159.0.8154.112 or 159.0.8154.113 for Windows and macOS, and 159.0.8154.112 for Linux. On Windows or macOS, open Chrome’s three-dot menu and go to Help &gt; About Google Chrome.</p>
+
+
+
+<p class="wp-block-paragraph">The browser checks for an update when you open that page. If it offers a Relaunch button, save your work and click it. Linux users who installed Chrome through their system’s package manager should check for the update there, then restart the browser.</p>
+
+
+
+<p class="wp-block-paragraph">After restarting, return to About Google Chrome and check the full version number, not just whether it says Chrome 159. Earlier builds in the same release series don&#8217;t include this fix.</p>
+
+
+
+<p class="wp-block-paragraph">Google says the rollout may take days or weeks, so check again if your device has not received it yet. For IT teams, the same check applies across managed devices. Downloading an update isn&#8217;t enough if Chrome is still running the older build.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/google-chrome-rce-vulnerability-2/">Google Chrome Flaw Exposes Users to Remote Code Execution Through Crafted HTML Pages</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://cybersecuritynews.com/wp-content/uploads/2026/12/Google-Chrome-Flaw-Exposes-Users-to-Remote-Code-Execution-Through-Crafted-HTML-Pages.webp" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">185089</post-id>	</item>
+<item>
+		<title>Critical SonicWall Authentication Bypass  Vulnerability Actively Exploited in Attacks</title>
+		<link>https://cybersecuritynews.com/sonicwall-authentication-bypass-vulnerability-exploited/</link>
+		
+		<dc:creator><![CDATA[Abinaya]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 08:50:19 +0000</pubDate>
+				<category><![CDATA[Cyber Security]]></category>
+		<category><![CDATA[Cyber Security News]]></category>
+		<category><![CDATA[Vulnerability]]></category>
+		<category><![CDATA[cyber security]]></category>
+		<category><![CDATA[cyber security news]]></category>
+		<guid isPermaLink="false">https://cybersecuritynews.com/?p=185076</guid>
+
+					<description><![CDATA[<p>SonicWall has warned of suspected attempts to exploit a critical authentication bypass vulnerability in its Secure Mobile Access (SMA) 1000 Series appliances. The flaw, tracked as CVE-2026-152654, has a severity score of 9.8 out of 10. SonicWall has not confirmed that any customer systems were compromised, but it urges administrators to update affected appliances immediately. [&#8230;]</p>
+<p>The post <a href="https://cybersecuritynews.com/sonicwall-authentication-bypass-vulnerability-exploited/">Critical SonicWall Authentication Bypass  Vulnerability Actively Exploited in Attacks</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">SonicWall has warned of suspected attempts to exploit a critical <a href="https://cybersecuritynews.com/sonicwall-patches-sma1000-flaws/" rel="noreferrer noopener" target="_blank">authentication bypass vulnerability</a> in its Secure Mobile Access (SMA) 1000 Series appliances.</p>
+
+
+
+<p class="wp-block-paragraph">The flaw, tracked as CVE-2026-152654, has a severity score of 9.8 out of 10. SonicWall has not confirmed that any customer systems were compromised, but it urges administrators to update affected appliances immediately.</p>
+
+
+
+<p class="wp-block-paragraph">The flaw affects the management console’s REST API, which software uses to read and change appliance settings. A remote attacker who can reach the management interface can view the appliance’s configuration and change security settings without signing in.</p>
+
+
+
+<p class="wp-block-paragraph">The attack requires no valid credentials or user action. If the appliance’s<a href="https://cybersecuritynews.com/rdp-vs-ssh/" rel="noreferrer noopener" target="_blank"> Secure Shell (SSH)</a> service is also reachable, the attacker may be able to take control of its operating system.</p>
+
+
+
+<p class="wp-block-paragraph">The December 17 security advisory, tracked as <a href="https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024" rel="noreferrer noopener nofollow" target="_blank">SNWLID-2026-0024</a>, covers SMA 6210, 7210, and 8200v appliances running platform hotfix 12.4.3-03670 or older releases in the 12.4.x branch.</p>
+
+
+
+<h2 class="wp-block-heading" id="h-sonicwall-critical-flaw-exploited"><strong>SonicWall Critical Flaw Exploited</strong></h2>
+
+
+
+<p class="wp-block-paragraph">SonicWall lists platform hotfix 12.4.3-04052 and later releases as fixed. The same models on the 12.5.x branch are not affected by this flaw. It also does not affect the SMA 100 Series or SSL VPN services on SonicWall firewalls.</p>
+
+
+
+<p class="wp-block-paragraph">Administrators who installed 12.4.3-03670 after <a href="https://cybersecuritynews.com/critical-sonicwall-vulnerability-exploited/" rel="noopener" target="_blank">October’s SonicWall SMA 1000 attacks</a> should check their firmware again. That build fixed a separate flaw but is affected by the new authentication bypass.</p>
+
+
+
+<p class="wp-block-paragraph">Cyber Security News also covered <a href="https://cybersecuritynews.com/sonicwall-vulnerabilities-actively-exploited/" rel="noopener" target="_blank">two SMA 1000 flaws exploited in September</a>. Those earlier cases involved different vulnerabilities and do not confirm successful exploitation of CVE-2026-152654.</p>
+
+
+
+<p class="wp-block-paragraph">Until the update is installed, SonicWall recommends using a firewall in front of the appliance or an access control list to limit management access on TCP port 8443 to trusted administrative networks.</p>
+
+
+
+<p class="wp-block-paragraph">The management console should never be reachable from the internet. This does not mean shutting down public VPN access. SonicWall’s network hardening guide explains how to keep administrative services private while leaving the services that VPN users need available.</p>
+
+
+
+<p class="wp-block-paragraph">SonicWall also recommends blocking inbound SSH on TCP port 22 at the firewall. If administrators need SSH, they should allow it only from specific administrator IP addresses.</p>
+
+
+
+<p class="wp-block-paragraph">The restriction should sit outside the appliance because an attacker who bypasses authentication could change the appliance’s own SSH settings. These controls reduce exposure, but only the <a href="https://cybersecuritynews.com/sonicos-sslvpn-vulnerability-exploited/" rel="noreferrer noopener" target="_blank">firmware update fixes the vulnerability</a>.</p>
+
+
+
+<p class="wp-block-paragraph">Security teams should review appliance and centrally collected logs, especially if the management interface were ever reachable from an untrusted network.</p>
+
+
+
+<p class="wp-block-paragraph">Look for successful <a href="https://cybersecuritynews.com/best-api-security-tools/" rel="noreferrer noopener" target="_blank">management API requests </a>from outside approved networks with no matching administrator login, as well as unexpected configuration exports.</p>
+
+
+
+<p class="wp-block-paragraph">Other warning signs include changes to SSH settings or allowed addresses, unfamiliar authorized SSH keys, and SSH logins from unknown addresses, particularly to the root account.</p>
+
+
+
+<p class="wp-block-paragraph">Check for new or changed accounts, scheduled tasks, and startup scripts. Installing the update closes the flaw, but it does not tell administrators whether someone accessed the appliance before it was patched.</p>
+
+
+
+<p class="has-text-align-center has-background wp-block-paragraph" style="background:linear-gradient(180deg,rgb(238,238,238) 83%,rgb(169,184,195) 100%)"><strong><strong><a href="https://any.run/threat-intelligence-lookup/?utm_source=csn&amp;utm_medium=link+placement&amp;utm_campaign=week+26-31&amp;utm_content=ti+lookup+sales&amp;utm_term=1026#contact-sales" rel="noreferrer noopener nofollow" target="_blank">Provide SOC With the Latest Threat Context from 16K Sources to Quickly Stop Incidents</a></strong></strong></p>
+<p>The post <a href="https://cybersecuritynews.com/sonicwall-authentication-bypass-vulnerability-exploited/">Critical SonicWall Authentication Bypass  Vulnerability Actively Exploited in Attacks</a> appeared first on <a href="https://cybersecuritynews.com">Cyber Security News</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<media:content url="https://cybersecuritynews.com/wp-content/uploads/2026/12/Critical-SonicWall-authentication-bypass-Vulnerability-Actively-Exploited-in-Attacks.webp" medium="image"></media:content>
+<post-id xmlns="com-wordpress:feed-additions:1">185076</post-id>	</item>
+	</channel>
+</rss>
