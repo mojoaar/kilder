@@ -1,24 +1,29 @@
+'use client';
+
+import { useState } from 'react';
 import { formatDateTime, toIsoDate } from '@/lib/datetime';
 import type { ItemView } from '@/server/items/service';
 
 export function ItemCard({ item }: { item: ItemView }) {
   const when = new Date(item.publishedAt ?? item.firstSeenAt);
+  const [broken, setBroken] = useState(false);
 
   return (
     <article className="k-card flex flex-col gap-3 sm:flex-row sm:gap-4">
-      {item.imageUrl ? (
+      {item.imageUrl && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={item.imageUrl}
           alt=""
           loading="lazy"
           decoding="async"
+          onError={() => setBroken(true)}
           className="h-40 w-full rounded object-cover sm:h-24 sm:w-36 sm:shrink-0"
         />
       ) : (
         <div
           aria-hidden="true"
-          className="flex h-24 w-full items-center justify-center rounded border border-border bg-surface-2 px-2 text-center font-mono text-[11px] leading-tight font-bold tracking-wide text-muted uppercase sm:h-24 sm:w-36 sm:shrink-0"
+          className="flex h-40 w-full items-center justify-center rounded border border-border bg-surface-2 px-2 text-center font-mono text-[11px] leading-tight font-bold tracking-wide text-muted uppercase sm:h-24 sm:w-36 sm:shrink-0"
         >
           <span className="line-clamp-2">{item.sourceName}</span>
         </div>
