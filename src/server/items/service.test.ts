@@ -1,0 +1,133 @@
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { closeDb, db } from '@/server/db';
+import { items, sources } from '@/server/db/schema';
+import { resetDb } from '@/test/db';
+import { runMigrations } from '@/server/db/migrate';
+import { upsertSubscription } from '../subscriptions/service';
+import { ApiError } from '../api/http';
+import { getItem, listFeedItems, listItems } from './service';
+
+const USER = 'user-1';
+
+describe('items service', () => {
+  beforeEach(async () => {
+    await runMigrations();
+    await resetDb();
+  });
+  afterAll(async () => {
+    await closeDb();
+  });
+
+  async function setup() {
+    const [dr, tv2] = await db
+      .insert(sources)
+      .values([
+        { key: 'dr', name: 'DR', url: 'https://dr.dk' },
+        { key: 'tv2', name: 'TV2', url: 'https://tv2.dk' },
+      ])
+      .returning();
+    const base = new Date('2026-12-20T10:00:00Z').getTime();
+    const rows = await db
+      .insert(items)
+      .values([
+        { sourceId: dr!.id, title: 'Danish climate news', url: 'https://dr.dk/1', canonicalUrl: 'https://dr.dk/1', teaser: 'A teaser', imageKey: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp', firstSeenAt: new Date(base + 3000) },
+        { sourceId: dr!.id, title: 'Second DR story', url: 'https://dr.dk/2', canonicalUrl: 'https://dr.dk/2', firstSeenAt: new Date(base + 2000) },
+        { sourceId: dr!.id, title: 'Third DR story', url: 'https://dr.dk/3', canonicalUrl: 'https://dr.dk/3', firstSeenAt: new Date(base + 1000) },
+        { sourceId: tv2!.id, title: 'TV2 weather', url: 'https://tv2.dk/1', canonicalUrl: 'https://tv2.dk/1', teaser: 'Rain expected', firstSeenAt: new Date(base + 1500) },
+        { sourceId: tv2!.id, title: 'TV2 sport', url: 'https://tv2.dk/2', canonicalUrl: 'https://tv2.dk/2', firstSeenAt: new Date(base) },
+      ])
+      .returning();
+    return { dr: dr!, tv2: tv2!, rows };
+  }
+
+  it('lists only items from sources the user subscribes to, newest first', async () => {
+    const { dr, rows } = await setup();
+    await upsertSubscription(USER, dr.id);
+    const result = await listItems({ userId: USER });
+    expect(result.data.map((i) => i.id)).toEqual([rows[0]!.id, rows[1]!.id, rows[2]!.id]);
+    expect(result.nextCursor).toBeNull();
+    expect(result.data[0]).toMatchObject({
+      sourceKey: 'dr',
+      sourceName: 'DR',
+      displayMode: 'headline',
+      imageUrl: `${process.env.APP_URL}/api/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp`,
+    });
+    expect(typeof result.data[0]!.firstSeenAt).toBe('string');
+  });
+
+  it('applies displayMode per subscription', async () => {
+    const { dr } = await setup();
+    await upsertSubscription(USER, dr.id, 'teaser');
+    const result = await listItems({ userId: USER, sourceKey: 'dr' });
+    expect(result.data.every((i) => i.displayMode === 'teaser')).toBe(true);
+  });
+
+  it('filters by source, q and since', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+
+    const tv2Items = await listItems({ userId: USER, sourceKey: 'tv2' });
+    expect(tv2Items.data.map((i) => i.title)).toEqual(['TV2 weather', 'TV2 sport']);
+
+    const climate = await listItems({ userId: USER, q: 'CLIMATE' });
+    expect(climate.data.map((i) => i.title)).toEqual(['Danish climate news']);
+
+    const teaserMatch = await listItems({ userId: USER, q: 'rain' });
+    expect(teaserMatch.data.map((i) => i.title)).toEqual(['TV2 weather']);
+
+    const since = await listItems({ userId: USER, since: new Date('2026-12-20T10:00:01.500Z') });
+    expect(since.data.map((i) => i.title)).toEqual(['Danish climate news', 'Second DR story', 'TV2 weather']);
+  });
+
+  it('returns an empty list for unsubscribed or unknown sources', async () => {
+    const { dr } = await setup();
+    await upsertSubscription(USER, dr.id);
+    expect((await listItems({ userId: USER, sourceKey: 'tv2' })).data).toEqual([]);
+    expect((await listItems({ userId: USER, sourceKey: 'nope' })).data).toEqual([]);
+  });
+
+  it('paginates with a cursor without duplicates until nextCursor is null', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    let pages = 0;
+    for (;;) {
+      const page = await listItems({ userId: USER, limit: 2, cursor });
+      seen.push(...page.data.map((i) => i.id));
+      pages++;
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    expect(pages).toBe(3);
+    expect(seen).toHaveLength(5);
+    expect(new Set(seen).size).toBe(5);
+  });
+
+  it('rejects an invalid cursor with ApiError 400', async () => {
+    await setup();
+    await expect(listItems({ userId: USER, cursor: 'garbage' })).rejects.toMatchObject({
+      status: 400,
+      code: 'invalid_cursor',
+    });
+    await expect(listItems({ userId: USER, cursor: 'garbage' })).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('getItem returns an item only when its source is subscribed', async () => {
+    const { dr, rows } = await setup();
+    await upsertSubscription(USER, dr.id);
+    expect((await getItem(USER, rows[0]!.id))?.title).toBe('Danish climate news');
+    expect(await getItem(USER, rows[3]!.id)).toBeNull();
+    expect(await getItem(USER, 'not-a-uuid')).toBeNull();
+    expect(await getItem('someone-else', rows[0]!.id)).toBeNull();
+  });
+
+  it('listFeedItems returns items from subscribed sources', async () => {
+    const { tv2 } = await setup();
+    await upsertSubscription(USER, tv2.id);
+    const feed = await listFeedItems(USER);
+    expect(feed.map((i) => i.title)).toEqual(['TV2 weather', 'TV2 sport']);
+  });
+});

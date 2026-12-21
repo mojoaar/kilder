@@ -114,5 +114,32 @@
       "action": "Choose a new password",
       "ignore": "If you did not ask for this, you can ignore this email."
     }
+  },
+  "sources": {
+    "title": "Sources",
+    "lead": "Pick the news sources you want in your overview.",
+    "visit": "Open site",
+    "subscribe": "Subscribe",
+    "unsubscribe": "Unsubscribe",
+    "mode": "Card style",
+    "modeHeadline": "Headline",
+    "modeTeaser": "Headline + teaser",
+    "stale": "No recent updates",
+    "disabled": "Disabled",
+    "open": "Open"
+  },
+  "overview": {
+    "eyebrow": "Overview",
+    "title": "Your news",
+    "all": "All sources",
+    "emptyTitle": "Nothing here yet",
+    "emptyNoSubs": "You are not subscribed to any sources yet. Pick a few to fill your overview.",
+    "emptyNoItems": "No articles match yet. Try another source or come back after the next scrape.",
+    "pickSources": "Pick sources",
+    "staleNote": "Some sources have not updated recently."
+  },
+  "items": {
+    "published": "Published",
+    "from": "From"
   }
 }

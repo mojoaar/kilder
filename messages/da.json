@@ -114,5 +114,32 @@
       "action": "Vælg en ny adgangskode",
       "ignore": "Hvis du ikke har bedt om dette, kan du se bort fra denne e-mail."
     }
+  },
+  "sources": {
+    "title": "Kilder",
+    "lead": "Vælg de nyhedskilder, du vil have i dit overblik.",
+    "visit": "Åbn side",
+    "subscribe": "Abonnér",
+    "unsubscribe": "Afmeld",
+    "mode": "Kortstil",
+    "modeHeadline": "Overskrift",
+    "modeTeaser": "Overskrift + resumé",
+    "stale": "Ingen nye opdateringer",
+    "disabled": "Deaktiveret",
+    "open": "Åbn"
+  },
+  "overview": {
+    "eyebrow": "Overblik",
+    "title": "Dine nyheder",
+    "all": "Alle kilder",
+    "emptyTitle": "Intet her endnu",
+    "emptyNoSubs": "Du abonnerer ikke på nogen kilder endnu. Vælg et par stykker for at fylde dit overblik.",
+    "emptyNoItems": "Ingen artikler matcher endnu. Prøv en anden kilde, eller kom tilbage efter næste skrabning.",
+    "pickSources": "Vælg kilder",
+    "staleNote": "Nogle kilder er ikke blevet opdateret for nylig."
+  },
+  "items": {
+    "published": "Udgivet",
+    "from": "Fra"
   }
 }

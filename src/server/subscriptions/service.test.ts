@@ -1,0 +1,71 @@
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { closeDb, db } from '@/server/db';
+import { sources } from '@/server/db/schema';
+import { resetDb } from '@/test/db';
+import { runMigrations } from '@/server/db/migrate';
+import {
+  getSubscribedSourceIds,
+  getSubscription,
+  listSubscriptions,
+  removeSubscription,
+  setSubscriptionDisplayMode,
+  upsertSubscription,
+} from './service';
+
+describe('subscriptions service', () => {
+  beforeEach(async () => {
+    await runMigrations();
+    await resetDb();
+  });
+  afterAll(async () => {
+    await closeDb();
+  });
+
+  async function makeSource(key: string, name: string) {
+    const [row] = await db
+      .insert(sources)
+      .values({ key, name, url: `https://${key}.example` })
+      .returning();
+    return row;
+  }
+
+  it('subscribes with headline as the default display mode', async () => {
+    const dr = await makeSource('dr', 'DR');
+    await upsertSubscription('user-1', dr.id);
+    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'headline' });
+    const list = await listSubscriptions('user-1');
+    expect(list).toEqual([
+      expect.objectContaining({ sourceId: dr.id, sourceKey: 'dr', sourceName: 'DR', displayMode: 'headline' }),
+    ]);
+    expect(list[0]!.createdAt).toBeInstanceOf(Date);
+  });
+
+  it('keeps the existing mode when upserting without a mode', async () => {
+    const dr = await makeSource('dr', 'DR');
+    await upsertSubscription('user-1', dr.id, 'teaser');
+    await upsertSubscription('user-1', dr.id);
+    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'teaser' });
+    await upsertSubscription('user-1', dr.id, 'headline');
+    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'headline' });
+  });
+
+  it('changes display mode only for existing subscriptions', async () => {
+    const dr = await makeSource('dr', 'DR');
+    expect(await setSubscriptionDisplayMode('user-1', dr.id, 'teaser')).toBe(false);
+    await upsertSubscription('user-1', dr.id);
+    expect(await setSubscriptionDisplayMode('user-1', dr.id, 'teaser')).toBe(true);
+    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'teaser' });
+  });
+
+  it('removes subscriptions and lists subscribed source ids', async () => {
+    const dr = await makeSource('dr', 'DR');
+    const tv2 = await makeSource('tv2', 'TV2');
+    await upsertSubscription('user-1', dr.id);
+    await upsertSubscription('user-1', tv2.id);
+    expect((await getSubscribedSourceIds('user-1')).sort()).toEqual([dr.id, tv2.id].sort());
+    expect(await removeSubscription('user-1', dr.id)).toBe(true);
+    expect(await removeSubscription('user-1', dr.id)).toBe(false);
+    expect(await getSubscribedSourceIds('user-1')).toEqual([tv2.id]);
+    expect(await getSubscription('user-1', dr.id)).toBeNull();
+  });
+});

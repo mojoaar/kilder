@@ -1,0 +1,37 @@
+import { useFormatter, useTranslations } from 'next-intl';
+import type { ItemView } from '@/server/items/service';
+
+export function ItemCard({ item }: { item: ItemView }) {
+  const format = useFormatter();
+  const when = new Date(item.publishedAt ?? item.firstSeenAt);
+
+  return (
+    <article className="k-card flex gap-4">
+      {item.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={item.imageUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-20 w-28 shrink-0 rounded object-cover sm:h-24 sm:w-36"
+        />
+      ) : null}
+      <div className="min-w-0 space-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          <span className="font-mono uppercase tracking-wide text-accent">{item.sourceName}</span>
+          <span aria-hidden="true">·</span>
+          <time dateTime={when.toISOString()}>{format.relativeTime(when, new Date())}</time>
+        </div>
+        <h2 className="font-mono text-base leading-snug font-bold">
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+            {item.title}
+          </a>
+        </h2>
+        {item.displayMode === 'teaser' && item.teaser ? (
+          <p className="text-sm text-muted">{item.teaser}</p>
+        ) : null}
+      </div>
+    </article>
+  );
+}
