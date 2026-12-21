@@ -1,0 +1,88 @@
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { closeDb, db } from '@/server/db';
+import { sources } from '@/server/db/schema';
+import { resetDb } from '@/test/db';
+import { runMigrations } from '@/server/db/migrate';
+import { dueSourceIds } from './health';
+import { startScheduler, stopScheduler, tick } from './scheduler';
+
+const now = new Date('2026-12-21T12:00:00Z');
+const minutesAgo = (m: number) => new Date(now.getTime() - m * 60_000);
+
+async function makeSource(key: string, extra: Partial<typeof sources.$inferInsert> = {}) {
+  const [row] = await db
+    .insert(sources)
+    .values({ key, name: key.toUpperCase(), url: `https://${key}.example`, ...extra })
+    .returning();
+  return row;
+}
+
+describe('scheduler', () => {
+  beforeEach(async () => {
+    await runMigrations();
+    await resetDb();
+  });
+  afterAll(async () => {
+    await stopScheduler();
+    await closeDb();
+  });
+
+  it('picks only enabled sources that are due', async () => {
+    const due = await makeSource('due', { lastRunAt: minutesAgo(11) });
+    await makeSource('fresh', { lastRunAt: minutesAgo(5) });
+    await makeSource('never');
+    await makeSource('off', { enabled: false });
+    const ids = await dueSourceIds(now, 10);
+    expect(ids).toContain(due.id);
+    expect(ids).toContain((await db.select().from(sources).where(eq(sources.key, 'never')))[0]!.id);
+    expect(ids).toHaveLength(2);
+  });
+
+  it('runs due sources through the runner and skips them on the next tick', async () => {
+    const a = await makeSource('a');
+    const b = await makeSource('b');
+    await makeSource('c', { enabled: false });
+    const ran: string[] = [];
+    const runner = async (id: string) => {
+      ran.push(id);
+      await db.update(sources).set({ lastRunAt: now }).where(eq(sources.id, id));
+      return { sourceId: id, status: 'ok' as const, itemCount: 1, newCount: 1, error: null };
+    };
+
+    const first = await tick(now, { intervalMinutes: 10, runner });
+    expect(first).toHaveLength(2);
+    expect(ran.sort()).toEqual([a.id, b.id].sort());
+
+    const second = await tick(now, { intervalMinutes: 10, runner });
+    expect(second).toHaveLength(0);
+
+    const later = await tick(new Date(now.getTime() + 61_000), { intervalMinutes: 1, runner });
+    expect(later).toHaveLength(2);
+  });
+
+  it('catches a throwing runner and keeps going', async () => {
+    await makeSource('a');
+    await makeSource('b');
+    const results = await tick(now, {
+      intervalMinutes: 10,
+      runner: async (id) => {
+        if (id) throw new Error('boom');
+        throw new Error('unreachable');
+      },
+    });
+    expect(results).toHaveLength(2);
+    expect(results.every((r) => r.status === 'failed')).toBe(true);
+  });
+
+  it('startScheduler is idempotent and stopScheduler clears the timer', async () => {
+    const g = globalThis as { __kilderScheduler?: { timer: unknown } };
+    startScheduler();
+    const timer = g.__kilderScheduler?.timer;
+    expect(timer).toBeTruthy();
+    startScheduler();
+    expect(g.__kilderScheduler?.timer).toBe(timer);
+    await stopScheduler();
+    expect(g.__kilderScheduler?.timer).toBeNull();
+  });
+});
