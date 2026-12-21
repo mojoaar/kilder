@@ -40,7 +40,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   const mfaEnabled = Boolean((user as { twoFactorEnabled?: boolean }).twoFactorEnabled);
 
   const sections = [
-    { key: 'profile', title: t('profile.title'), body: <ProfileForm name={user.name} /> },
+    {
+      key: 'profile',
+      title: t('profile.title'),
+      body: <ProfileForm name={user.name} image={(user as { image?: string | null }).image ?? null} />,
+    },
     { key: 'password', title: t('password.title'), body: <PasswordForm /> },
     {
       key: 'mfa',

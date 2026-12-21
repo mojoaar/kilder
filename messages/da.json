@@ -11,7 +11,8 @@
     "signIn": "Log ind",
     "signUp": "Opret konto",
     "signOut": "Log ud",
-    "menu": "Menu"
+    "menu": "Menu",
+    "account": "Kontomenu"
   },
   "common": {
     "loading": "Indlæser…",
@@ -393,7 +394,15 @@
       "name": "Vist navn",
       "save": "Gem profil",
       "saved": "Profil gemt.",
-      "error": "Kunne ikke gemme profilen."
+      "error": "Kunne ikke gemme profilen.",
+      "avatar": "Profilbillede",
+      "avatarHint": "PNG, JPG eller WebP op til 5 MB. Vises som et kvadratisk udsnit.",
+      "upload": "Upload profilbillede",
+      "remove": "Fjern profilbillede",
+      "avatarSaving": "Uploader…",
+      "avatarSaved": "Profilbillede opdateret.",
+      "avatarRemoved": "Profilbillede fjernet.",
+      "avatarError": "Kunne ikke gemme billedet."
     },
     "password": {
       "title": "Adgangskode",

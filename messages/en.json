@@ -11,7 +11,8 @@
     "signIn": "Sign in",
     "signUp": "Create account",
     "signOut": "Sign out",
-    "menu": "Menu"
+    "menu": "Menu",
+    "account": "Account menu"
   },
   "common": {
     "loading": "Loading…",
@@ -393,7 +394,15 @@
       "name": "Display name",
       "save": "Save profile",
       "saved": "Profile saved.",
-      "error": "Could not save profile."
+      "error": "Could not save profile.",
+      "avatar": "Avatar",
+      "avatarHint": "PNG, JPG or WebP up to 5 MB. Shown as a square crop.",
+      "upload": "Upload avatar",
+      "remove": "Remove avatar",
+      "avatarSaving": "Uploading…",
+      "avatarSaved": "Avatar updated.",
+      "avatarRemoved": "Avatar removed.",
+      "avatarError": "Could not save that image."
     },
     "password": {
       "title": "Password",

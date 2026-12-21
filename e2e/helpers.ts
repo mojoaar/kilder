@@ -61,7 +61,15 @@ export async function signIn(page: Page, email: string, password = PASSWORD): Pr
 }
 
 export async function signOut(page: Page): Promise<void> {
-  await page.getByRole('button', { name: en.nav.signOut, exact: true }).click();
+  const button = page.getByRole('button', { name: en.nav.signOut, exact: true });
+  if (!(await button.isVisible().catch(() => false))) {
+    const trigger = page
+      .locator(`header summary[aria-label="${en.nav.account}"], header summary[aria-label="${en.nav.menu}"]`)
+      .filter({ visible: true })
+      .first();
+    await trigger.click();
+  }
+  await button.click();
   await page.waitForURL(/\/login$/);
 }
 

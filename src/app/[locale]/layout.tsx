@@ -15,6 +15,8 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { ServiceWorker } from '@/components/service-worker';
+import { UserMenu } from '@/components/user-menu';
+import { UserAvatar } from '@/components/user-avatar';
 import { getCurrentUser } from '@/server/auth/session';
 import { getSettings } from '@/server/settings/service';
 import '../globals.css';
@@ -52,10 +54,6 @@ function NavLinks({ signedIn, isAdmin, labels }: { signedIn: boolean; isAdmin: b
               {labels.admin}
             </Link>
           ) : null}
-          <Link href="/settings" className={linkClass}>
-            {labels.settings}
-          </Link>
-          <SignOutButton />
         </>
       ) : (
         <>
@@ -125,6 +123,7 @@ export default async function LocaleLayout({
     siteDefaultTheme: defaultTheme,
   });
   const initialMode = initial.mode === 'light' ? 'light' : 'dark';
+  const userImage = (user as { image?: string | null } | null)?.image ?? null;
   const labels: NavLabels = {
     sources: t('sources'),
     docs: t('docs'),
@@ -157,6 +156,11 @@ export default async function LocaleLayout({
               <div className="ml-auto flex items-center gap-1 md:ml-0">
                 <LocaleSwitcher />
                 <ThemeToggle />
+                {user ? (
+                  <div className="hidden md:block">
+                    <UserMenu name={user.name} image={userImage} />
+                  </div>
+                ) : null}
                 <details className="relative md:hidden">
                   <summary
                     className="k-btn-ghost flex cursor-pointer list-none items-center px-2 py-1"
@@ -168,7 +172,26 @@ export default async function LocaleLayout({
                     className="k-card absolute right-0 z-50 mt-2 flex w-48 flex-col items-stretch gap-1 text-sm"
                     style={{ padding: '0.5rem' }}
                   >
+                    {user ? (
+                      <Link
+                        href="/settings"
+                        className="flex items-center gap-2 rounded px-2 py-1 font-mono text-sm hover:text-accent"
+                      >
+                        <UserAvatar name={user.name} image={userImage} size="sm" />
+                        <span className="truncate">{user.name}</span>
+                      </Link>
+                    ) : null}
                     <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} labels={labels} />
+                    {user ? (
+                      <>
+                        <Link href="/settings" className="rounded px-2 py-1 text-sm text-muted hover:text-text">
+                          {labels.settings}
+                        </Link>
+                        <div className="px-2 py-1 text-sm">
+                          <SignOutButton />
+                        </div>
+                      </>
+                    ) : null}
                   </div>
                 </details>
               </div>

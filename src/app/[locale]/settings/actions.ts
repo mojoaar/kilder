@@ -9,6 +9,7 @@ import { createApiToken, revokeApiToken, SCOPES, type Scope } from '@/server/api
 import { db } from '@/server/db';
 import { user } from '@/server/db/schema';
 import { regenerateFeedToken } from '@/server/feeds/tokens';
+import { deleteAvatar, MAX_AVATAR_BYTES, saveAvatar } from '@/server/media/avatar';
 
 const nameSchema = z.string().trim().min(1).max(60);
 
@@ -38,6 +39,37 @@ export async function regenerateFeedAction(): Promise<void> {
   const current = await requireUser();
   await regenerateFeedToken(current.id);
   revalidatePath('/[locale]/settings', 'page');
+}
+
+export async function uploadAvatarAction(
+  formData: FormData,
+): Promise<{ ok: true; image: string } | { error: 'invalid_file' | 'save_failed' }> {
+  const current = await requireUser();
+  const file = formData.get('avatar');
+  if (
+    !(file instanceof File) ||
+    file.size === 0 ||
+    file.size > MAX_AVATAR_BYTES ||
+    !file.type.toLowerCase().startsWith('image/')
+  ) {
+    return { error: 'invalid_file' };
+  }
+  const saved = await saveAvatar(current.id, Buffer.from(await file.arrayBuffer()));
+  if (!saved) return { error: 'save_failed' };
+  const image = `/api/avatar/${current.id}?v=${Date.now()}`;
+  await db.update(user).set({ image, updatedAt: new Date() }).where(eq(user.id, current.id));
+  revalidatePath('/[locale]', 'layout');
+  revalidatePath('/[locale]/settings', 'page');
+  return { ok: true, image };
+}
+
+export async function removeAvatarAction(): Promise<{ ok: true }> {
+  const current = await requireUser();
+  await deleteAvatar(current.id);
+  await db.update(user).set({ image: null, updatedAt: new Date() }).where(eq(user.id, current.id));
+  revalidatePath('/[locale]', 'layout');
+  revalidatePath('/[locale]/settings', 'page');
+  return { ok: true };
 }
 
 export async function setAppearanceAction(formData: FormData): Promise<void> {
