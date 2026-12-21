@@ -84,6 +84,7 @@ export default async function AdminPage({
                 <Link
                   key={item.key}
                   href={{ pathname: '/admin', query: item.value ? { runStatus: item.value } : {} }}
+                  scroll={false}
                   className={
                     active
                       ? 'rounded-full border border-accent px-3 py-1 font-mono text-xs text-accent'
