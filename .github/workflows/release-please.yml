@@ -7,12 +7,23 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v4
+        id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # Tags/releases created with GITHUB_TOKEN do not trigger other workflows,
+      # so dispatch the image build explicitly for the new tag.
+      - name: Trigger release image build
+        if: ${{ steps.release.outputs.release_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run release.yml --ref main -f tag="${{ steps.release.outputs.tag_name }}"
+
