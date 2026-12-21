@@ -2,6 +2,8 @@ import { and, eq, lt, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { items, scrapeRuns, sources } from '../db/schema';
 import { getSettings } from '../settings/service';
+import { deleteMedia } from '../media/store';
+import { enrichItems } from './enrich';
 import { fetchText } from './fetch';
 import { ADAPTERS, getAdapter } from './registry';
 import { pruneSource } from './retention';
@@ -151,13 +153,15 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
     );
 
   const settings = await getSettings();
-  await pruneSource(
+  const pruned = await pruneSource(
     sourceId,
     { retentionDays: settings.retentionDays, retentionMaxItems: settings.retentionMaxItems },
     now,
   );
+  for (const key of pruned.imageKeys) await deleteMedia(key);
 
-  if (inserted.length > 0 && opts.afterInsert) await opts.afterInsert(inserted);
+  const afterInsert = opts.afterInsert ?? enrichItems;
+  if (inserted.length > 0) await afterInsert(inserted);
 
   return {
     sourceId,
