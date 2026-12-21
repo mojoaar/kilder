@@ -1,5 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { closeDb } from '@/server/db';
+import { eq } from 'drizzle-orm';
+import { closeDb, db } from '@/server/db';
+import { user } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import { getFeedToken, regenerateFeedToken, resolveFeedToken } from './tokens';
@@ -8,6 +10,7 @@ describe('feed tokens', () => {
   beforeEach(async () => {
     await runMigrations();
     await resetDb();
+    await db.insert(user).values({ id: 'user-1', name: 'User 1', email: 'u1@example.test' });
   });
   afterAll(async () => {
     await closeDb();
@@ -26,6 +29,14 @@ describe('feed tokens', () => {
     expect(second).not.toBe(first);
     expect(await resolveFeedToken(first)).toBeNull();
     expect(await resolveFeedToken(second)).toBe('user-1');
+  });
+
+  it('rejects tokens for banned or deleted users', async () => {
+    const token = await getFeedToken('user-1');
+    await db.update(user).set({ banned: true }).where(eq(user.id, 'user-1'));
+    expect(await resolveFeedToken(token)).toBeNull();
+    await db.delete(user).where(eq(user.id, 'user-1'));
+    expect(await resolveFeedToken(token)).toBeNull();
   });
 
   it('rejects garbage, tampered and empty tokens', async () => {

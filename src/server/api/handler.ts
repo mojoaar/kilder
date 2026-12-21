@@ -69,7 +69,7 @@ export function defineRoute<Input = undefined, Output = void>(config: RouteConfi
           } catch {
             throw new ApiError(400, 'invalid_json', 'Malformed JSON body');
           }
-          input = config.input.parse(body ?? {});
+          input = config.input.parse(body);
         }
       }
 

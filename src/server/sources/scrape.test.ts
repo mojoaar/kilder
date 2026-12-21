@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
@@ -6,6 +6,7 @@ import { closeDb, db } from '@/server/db';
 import { items, scrapeRuns, sources } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
+import { updateSettings } from '@/server/settings/service';
 import { runSource, seedSources } from './scrape';
 import { listSources } from './service';
 
@@ -93,6 +94,57 @@ describe('scrape', () => {
     const runs = await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id));
     expect(runs).toHaveLength(1);
     expect(runs[0].status).toBe('failed');
+  });
+
+  it('enriches before pruning so thumbnails for pruned items are deleted', async () => {
+    const id = await sourceId('dr');
+    await updateSettings({ retentionMaxItems: 1 });
+    const mediaDir = path.resolve(process.env.MEDIA_DIR ?? 'tmp/test-media');
+    mkdirSync(mediaDir, { recursive: true });
+    const insertedIds: string[] = [];
+    const afterInsert = async (inserted: { id: string }[]) => {
+      for (const row of inserted) {
+        insertedIds.push(row.id);
+        writeFileSync(path.join(mediaDir, `${row.id}.webp`), 'x');
+        await db.update(items).set({ imageKey: `${row.id}.webp` }).where(eq(items.id, row.id));
+      }
+    };
+    try {
+      const res = await runSource(id, { fetcher: okFetcher, afterInsert });
+      expect(res.status).toBe('ok');
+      const stored = await db.select().from(items).where(eq(items.sourceId, id));
+      expect(stored).toHaveLength(1);
+      const files = readdirSync(mediaDir);
+      for (const rowId of insertedIds) {
+        if (rowId === stored[0]!.id) expect(files).toContain(`${rowId}.webp`);
+        else expect(files).not.toContain(`${rowId}.webp`);
+      }
+    } finally {
+      for (const rowId of insertedIds) rmSync(path.join(mediaDir, `${rowId}.webp`), { force: true });
+    }
+  });
+
+  it('resolves relative links against the post-redirect URL', async () => {
+    const id = await sourceId('dr');
+    const res = await runSource(id, {
+      fetcher: async () => ({ text: drFixture, finalUrl: 'https://moved.dr.example/nyheder' }),
+      afterInsert: async () => {},
+    });
+    expect(res.status).toBe('ok');
+    const stored = await db.select().from(items).where(eq(items.sourceId, id));
+    expect(stored.length).toBeGreaterThan(0);
+    expect(stored.every((row) => row.url.startsWith('https://moved.dr.example/'))).toBe(true);
+  });
+
+  it('records the real completion time and duration', async () => {
+    const id = await sourceId('dr');
+    const start = new Date('2026-12-21T12:00:00Z');
+    let calls = 0;
+    const clock = () => new Date(start.getTime() + (calls++ === 0 ? 0 : 500));
+    await runSource(id, { clock, fetcher: okFetcher, afterInsert: async () => {} });
+    const [run] = await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id));
+    expect(run!.finishedAt!.getTime() - run!.startedAt.getTime()).toBe(500);
+    expect(run!.durationMs).toBe(500);
   });
 
   it('refuses disabled and unknown sources without recording a run', async () => {

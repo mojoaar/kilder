@@ -115,6 +115,19 @@ describe('items service', () => {
     await expect(listItems({ userId: USER, cursor: 'garbage' })).rejects.toBeInstanceOf(ApiError);
   });
 
+  it('rejects crafted UUID-shaped cursors, non-canonical dates and empty cursors with 400', async () => {
+    await setup();
+    const crafted = Buffer.from('2026-12-21T00:00:00.000Z|------------------------------------').toString('base64url');
+    const looseDate = Buffer.from('2026-12-21T00:00:00Z|00000000-0000-0000-0000-000000000000').toString('base64url');
+    const notDate = Buffer.from('not-a-date|00000000-0000-0000-0000-000000000000').toString('base64url');
+    for (const cursor of [crafted, looseDate, notDate, '']) {
+      await expect(listItems({ userId: USER, cursor })).rejects.toMatchObject({
+        status: 400,
+        code: 'invalid_cursor',
+      });
+    }
+  });
+
   it('getItem returns an item only when its source is subscribed', async () => {
     const { dr, rows } = await setup();
     await upsertSubscription(USER, dr.id);

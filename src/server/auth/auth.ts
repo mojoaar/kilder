@@ -56,6 +56,10 @@ function createAuth() {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // Role changes go through setUserRoleByAdmin so the last-admin rule always applies.
+        if (ctx.path.startsWith('/admin/')) {
+          throw new APIError('FORBIDDEN', { message: 'Role changes go through the admin dashboard' });
+        }
         if (ctx.path === '/sign-up/email') {
           const settings = await getSettings();
           if (!settings.registrationOpen) {

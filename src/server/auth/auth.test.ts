@@ -90,6 +90,22 @@ describe('auth', () => {
     expect(row.role).toBe('admin');
   });
 
+  it('blocks direct Better Auth admin role changes so the last admin cannot be demoted', async () => {
+    await signUp('admin@example.test');
+    await verifyLatest();
+    const signin = await signIn('admin@example.test');
+    const cookie = cookieFrom(signin);
+    const [adminRow] = await db.select().from(user).where(eq(user.email, 'admin@example.test'));
+    const res = await call('/api/auth/admin/set-role', {
+      method: 'POST',
+      headers: { cookie },
+      body: JSON.stringify({ userId: adminRow!.id, role: 'user' }),
+    });
+    expect(res.status).toBe(403);
+    const [after] = await db.select().from(user).where(eq(user.id, adminRow!.id));
+    expect(after!.role).toBe('admin');
+  });
+
   it('rejects signup when registration is closed', async () => {
     await updateSettings({ registrationOpen: false });
     const res = await signUp('closed@example.test');

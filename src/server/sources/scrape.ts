@@ -24,6 +24,7 @@ export type AfterInsert = (
 
 type RunOptions = {
   now?: Date;
+  clock?: () => Date;
   fetcher?: typeof fetchText;
   afterInsert?: AfterInsert;
 };
@@ -44,7 +45,7 @@ async function recordFailure(
   sourceId: string,
   startedAt: Date,
   error: string,
-  now: Date,
+  finishedAt: Date,
 ): Promise<ScrapeResult> {
   const message = error.slice(0, 500);
   await db
@@ -52,24 +53,25 @@ async function recordFailure(
     .set({
       lastError: message,
       consecutiveFailures: sql`${sources.consecutiveFailures} + 1`,
-      updatedAt: now,
+      updatedAt: finishedAt,
     })
     .where(eq(sources.id, sourceId));
   await db.insert(scrapeRuns).values({
     sourceId,
     startedAt,
-    finishedAt: now,
+    finishedAt,
     status: 'failed',
     error: message,
-    durationMs: Math.max(0, now.getTime() - startedAt.getTime()),
+    durationMs: Math.max(0, finishedAt.getTime() - startedAt.getTime()),
   });
   return { sourceId, status: 'failed', itemCount: 0, newCount: 0, error: message };
 }
 
 export async function runSource(sourceId: string, opts: RunOptions = {}): Promise<ScrapeResult> {
-  const now = opts.now ?? new Date();
+  const clock = opts.clock ?? (() => new Date());
+  const startedAt = opts.now ?? clock();
+  const finish = () => (opts.clock ? opts.clock() : (opts.now ?? new Date()));
   const fetcher = opts.fetcher ?? fetchText;
-  const startedAt = now;
 
   const [source] = await db.select().from(sources).where(eq(sources.id, sourceId));
   if (!source || !source.enabled) {
@@ -87,18 +89,18 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
     .where(eq(sources.id, sourceId));
 
   const adapter = getAdapter(source.key);
-  if (!adapter) return recordFailure(sourceId, startedAt, `Unknown adapter: ${source.key}`, now);
+  if (!adapter) return recordFailure(sourceId, startedAt, `Unknown adapter: ${source.key}`, finish());
 
   let validated;
   try {
-    const { text } = await fetcher(adapter.url);
-    validated = validateItems(adapter.parse(text), adapter.url);
+    const { text, finalUrl } = await fetcher(adapter.url);
+    validated = validateItems(adapter.parse(text), finalUrl || adapter.url);
   } catch (error) {
     return recordFailure(
       sourceId,
       startedAt,
       error instanceof Error ? error.message : String(error),
-      now,
+      finish(),
     );
   }
 
@@ -111,7 +113,7 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
     publishedAt: item.publishedAt instanceof Date ? item.publishedAt : null,
     teaser: item.teaser ?? null,
     imageKey: null,
-    firstSeenAt: now,
+    firstSeenAt: startedAt,
   }));
 
   const inserted = await db
@@ -125,43 +127,45 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
       imageKey: items.imageKey,
     });
 
+  const finishedAt = finish();
   await db
     .update(sources)
     .set({
-      lastOkAt: now,
+      lastOkAt: finishedAt,
       lastError: null,
       consecutiveFailures: 0,
-      updatedAt: now,
+      updatedAt: finishedAt,
     })
     .where(eq(sources.id, sourceId));
   await db.insert(scrapeRuns).values({
     sourceId,
     startedAt,
-    finishedAt: now,
+    finishedAt,
     status: 'ok',
     itemCount: validated.length,
     newCount: inserted.length,
-    durationMs: Math.max(0, now.getTime() - startedAt.getTime()),
+    durationMs: Math.max(0, finishedAt.getTime() - startedAt.getTime()),
   });
   await db
     .delete(scrapeRuns)
     .where(
       and(
         eq(scrapeRuns.sourceId, sourceId),
-        lt(scrapeRuns.startedAt, new Date(now.getTime() - RUN_RETENTION_DAYS * 86_400_000)),
+        lt(scrapeRuns.startedAt, new Date(finishedAt.getTime() - RUN_RETENTION_DAYS * 86_400_000)),
       ),
     );
+
+  // Enrich before pruning so newly saved thumbnails are seen and deleted with pruned items.
+  const afterInsert = opts.afterInsert ?? enrichItems;
+  if (inserted.length > 0) await afterInsert(inserted);
 
   const settings = await getSettings();
   const pruned = await pruneSource(
     sourceId,
     { retentionDays: settings.retentionDays, retentionMaxItems: settings.retentionMaxItems },
-    now,
+    finishedAt,
   );
   for (const key of pruned.imageKeys) await deleteMedia(key);
-
-  const afterInsert = opts.afterInsert ?? enrichItems;
-  if (inserted.length > 0) await afterInsert(inserted);
 
   return {
     sourceId,

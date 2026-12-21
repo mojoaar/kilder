@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseThemeCookie, resolveMode, serializeThemeCookie } from './theme';
+import { chooseInitialAppearance, parseThemeCookie, resolveMode, serializeThemeCookie } from './theme';
 
 describe('theme', () => {
   it('resolves system mode from prefers-color-scheme', () => {
@@ -21,5 +21,33 @@ describe('theme', () => {
   it('round-trips a serialized cookie', () => {
     const value = serializeThemeCookie({ theme: 'ravn', mode: 'light' });
     expect(parseThemeCookie(value)).toEqual({ theme: 'ravn', mode: 'light' });
+  });
+
+  it('chooses cookie, then saved profile preference, then site default', () => {
+    const cookie = serializeThemeCookie({ theme: 'ravn', mode: 'dark' });
+    expect(
+      chooseInitialAppearance({
+        cookie,
+        preferred: { theme: 'nordlys', mode: 'light' },
+        siteDefaultTheme: 'skumring',
+      }),
+    ).toEqual({ theme: 'ravn', mode: 'dark' });
+    expect(
+      chooseInitialAppearance({
+        cookie: undefined,
+        preferred: { theme: 'nordlys', mode: 'light' },
+        siteDefaultTheme: 'skumring',
+      }),
+    ).toEqual({ theme: 'nordlys', mode: 'light' });
+    expect(
+      chooseInitialAppearance({
+        cookie: undefined,
+        preferred: { theme: 'nope', mode: 'nope' },
+        siteDefaultTheme: 'skumring',
+      }),
+    ).toEqual({ theme: 'skumring', mode: 'system' });
+    expect(
+      chooseInitialAppearance({ cookie: undefined, preferred: null, siteDefaultTheme: 'bogus' }),
+    ).toEqual({ theme: 'fjord', mode: 'system' });
   });
 });

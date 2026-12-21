@@ -73,13 +73,18 @@ function encodeCursor(row: { firstSeenAt: Date; id: string }): string {
   return Buffer.from(`${row.firstSeenAt.toISOString()}|${row.id}`, 'utf8').toString('base64url');
 }
 
+const ISO_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
 function decodeCursor(cursor: string): { firstSeenAt: Date; id: string } {
-  const match = Buffer.from(cursor, 'base64url').toString('utf8').match(/^([^|]+)\|([0-9a-f-]{36})$/i);
-  const date = match ? new Date(match[1]!) : null;
-  if (!match || !date || Number.isNaN(date.getTime())) {
+  const decoded = Buffer.from(cursor, 'base64url').toString('utf8');
+  const separator = decoded.indexOf('|');
+  const stamp = separator > 0 ? decoded.slice(0, separator) : '';
+  const id = separator > 0 ? decoded.slice(separator + 1) : '';
+  const date = ISO_PATTERN.test(stamp) ? new Date(stamp) : null;
+  if (!date || Number.isNaN(date.getTime()) || date.toISOString() !== stamp || !UUID_PATTERN.test(id)) {
     throw new ApiError(400, 'invalid_cursor', 'Invalid cursor');
   }
-  return { firstSeenAt: date, id: match[2]! };
+  return { firstSeenAt: date, id };
 }
 
 export type ListItemsParams = {
@@ -103,7 +108,7 @@ export async function listItems(
     const needle = `%${params.q.replace(/[\\%_]/g, '\\$&')}%`;
     conditions.push(or(ilike(items.title, needle), ilike(items.teaser, needle))!);
   }
-  if (params.cursor) {
+  if (params.cursor !== undefined) {
     const cursor = decodeCursor(params.cursor);
     conditions.push(
       or(

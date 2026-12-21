@@ -1,4 +1,4 @@
-import { count, eq } from 'drizzle-orm';
+import { count, eq, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { user } from '../db/auth-schema';
 import type { Role } from '../db/schema';
@@ -14,12 +14,17 @@ export async function setUserRoleByAdmin(
   targetUserId: string,
   role: Role,
 ): Promise<void> {
-  const [actor] = await db.select().from(user).where(eq(user.id, actorUserId));
-  if (!actor || actor.role !== 'admin') throw new Error('forbidden');
-  const [target] = await db.select().from(user).where(eq(user.id, targetUserId));
-  if (!target) throw new Error('not_found');
-  if (target.role === 'admin' && role !== 'admin' && (await countAdmins()) <= 1) {
-    throw new Error('last_admin');
-  }
-  await db.update(user).set({ role, updatedAt: new Date() }).where(eq(user.id, targetUserId));
+  await db.transaction(async (tx) => {
+    // Serialize role changes so two concurrent demotions cannot both see two admins.
+    await tx.execute(sql`select pg_advisory_xact_lock(724311)`);
+    const [actor] = await tx.select().from(user).where(eq(user.id, actorUserId));
+    if (!actor || actor.role !== 'admin') throw new Error('forbidden');
+    const [target] = await tx.select().from(user).where(eq(user.id, targetUserId));
+    if (!target) throw new Error('not_found');
+    if (target.role === 'admin' && role !== 'admin') {
+      const [row] = await tx.select({ value: count() }).from(user).where(eq(user.role, 'admin'));
+      if (Number(row?.value ?? 0) <= 1) throw new Error('last_admin');
+    }
+    await tx.update(user).set({ role, updatedAt: new Date() }).where(eq(user.id, targetUserId));
+  });
 }

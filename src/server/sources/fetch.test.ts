@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { fetchBytes, isPrivateIp, ScrapeError } from './fetch';
+import { assertFetchableUrl, fetchBytes, isPrivateIp, pinnedLookup, ScrapeError } from './fetch';
 
-const publicLookup = async () => ({ address: '93.184.216.34' });
+const publicLookup = async () => [{ address: '93.184.216.34' }];
 
 function fakeRequest(handler: (url: string) => Response | Promise<Response>): typeof fetch {
   return (async (input: string | URL | Request) => handler(String(input))) as typeof fetch;
@@ -22,6 +22,11 @@ describe('isPrivateIp', () => {
       'fd12::1',
       'fe80::1',
       '::ffff:127.0.0.1',
+      '::ffff:7f00:1',
+      '::ffff:a00:1',
+      '::ffff:a9fe:a9fe',
+      '0:0:0:0:0:ffff:7f00:1',
+      '::7f00:1',
     ]) {
       expect(isPrivateIp(ip), ip).toBe(true);
     }
@@ -51,14 +56,52 @@ describe('fetchBytes', () => {
     }
   });
 
+  it('rejects canonical IPv4-mapped IPv6 URLs before fetching', async () => {
+    const request = fakeRequest(() => {
+      throw new Error('should not fetch');
+    });
+    for (const raw of ['http://[::ffff:127.0.0.1]/', 'http://[::ffff:a9fe:a9fe]/', 'http://[::ffff:10.1.2.3]/']) {
+      await expect(
+        assertFetchableUrl(new URL(raw), publicLookup),
+      ).rejects.toThrow(/private/i);
+      await expect(fetchBytes(raw, { lookup: publicLookup, request })).rejects.toThrow(/private/i);
+    }
+  });
+
   it('rejects a hostname that resolves to a private address', async () => {
     const request = fakeRequest(() => new Response('ok'));
     await expect(
       fetchBytes('https://evil.example/', {
-        lookup: async () => ({ address: '169.254.169.254' }),
+        lookup: async () => [{ address: '169.254.169.254' }],
         request,
       }),
     ).rejects.toThrow(/private/i);
+  });
+
+  it('rejects when any resolved address is private', async () => {
+    const request = fakeRequest(() => new Response('ok'));
+    await expect(
+      fetchBytes('https://mixed.example/', {
+        lookup: async () => [{ address: '93.184.216.34' }, { address: '::1' }],
+        request,
+      }),
+    ).rejects.toThrow(/private/i);
+  });
+
+  it('pins the connection lookup to the validated addresses only', () => {
+    const pinned = pinnedLookup(['93.184.216.34']);
+    let all: unknown;
+    pinned('rebind.example', { all: true }, (err: unknown, addresses: unknown) => {
+      expect(err).toBeNull();
+      all = addresses;
+    });
+    expect(all).toEqual([{ address: '93.184.216.34', family: 4 }]);
+    let single: unknown;
+    pinned('rebind.example', {}, (err: unknown, address: unknown, family: unknown) => {
+      expect(err).toBeNull();
+      single = { address, family };
+    });
+    expect(single).toEqual({ address: '93.184.216.34', family: 4 });
   });
 
   it('blocks a redirect to loopback', async () => {

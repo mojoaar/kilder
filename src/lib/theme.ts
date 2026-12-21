@@ -39,6 +39,27 @@ export function parseThemeCookie(value: string | undefined): ThemeChoice {
   }
 }
 
+export type AppearanceInput = {
+  cookie: string | undefined;
+  preferred: { theme?: unknown; mode?: unknown } | null;
+  siteDefaultTheme?: unknown;
+};
+
+/** Cookie → saved user preference → site default theme. */
+export function chooseInitialAppearance({ cookie, preferred, siteDefaultTheme }: AppearanceInput): ThemeChoice {
+  if (cookie) return parseThemeCookie(cookie);
+  if (preferred && (isTheme(preferred.theme) || isMode(preferred.mode))) {
+    return {
+      theme: isTheme(preferred.theme) ? preferred.theme : DEFAULT_THEME,
+      mode: isMode(preferred.mode) ? preferred.mode : DEFAULT_MODE,
+    };
+  }
+  return {
+    theme: isTheme(siteDefaultTheme) ? siteDefaultTheme : DEFAULT_THEME,
+    mode: DEFAULT_MODE,
+  };
+}
+
 export function serializeThemeCookie(choice: ThemeChoice): string {
   return JSON.stringify({ theme: choice.theme, mode: choice.mode });
 }

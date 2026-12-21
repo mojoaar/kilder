@@ -14,12 +14,25 @@ Requires Docker with Compose.
 cp .env.example .env
 # edit .env: set APP_URL, POSTGRES_PASSWORD, DATABASE_URL and BETTER_AUTH_SECRET
 # (generate a secret with: openssl rand -base64 32)
+# set ADMIN_EMAIL to the address that should become the first admin
 docker compose up -d
 ```
 
-Open `http://localhost:3000`, sign up, verify your email (with
-`EMAIL_TRANSPORT=file` the mail is written to `MAIL_DIR`), and pick your
-sources. The first account signing up with `ADMIN_EMAIL` becomes admin.
+Open `http://localhost:3000`, sign up with your `ADMIN_EMAIL` address and
+verify the account. The first account signing up with `ADMIN_EMAIL` becomes
+admin; without `ADMIN_EMAIL` nobody can reach `/admin`.
+
+The example `.env` uses `EMAIL_TRANSPORT=file`, which needs no external
+service: each mail (verification, password reset) is written as JSON to
+`MAIL_DIR` (`/data/mail` inside the container). Read the latest one with:
+
+```bash
+docker compose exec web sh -c 'ls -t /data/mail/*.json | head -1 | xargs cat'
+```
+
+The verification link in that JSON points at `APP_URL`; open it in your
+browser. For real delivery set `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`
+and a verified `EMAIL_FROM`.
 
 Migrations and the scraper scheduler run automatically when the app starts.
 

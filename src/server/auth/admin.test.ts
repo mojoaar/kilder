@@ -59,4 +59,20 @@ describe('admin role management', () => {
     const admin = await makeUser('admin');
     await expect(setUserRoleByAdmin(admin, randomUUID(), 'user')).rejects.toThrow('not_found');
   });
+
+  it('never leaves zero admins when two demotions race', async () => {
+    const a = await makeUser('admin');
+    const b = await makeUser('admin');
+    const results = await Promise.allSettled([
+      setUserRoleByAdmin(a, b, 'user'),
+      setUserRoleByAdmin(b, a, 'user'),
+    ]);
+    const fulfilled = results.filter((r) => r.status === 'fulfilled');
+    const rejected = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    // The loser sees either the last-admin rule or that its actor was already demoted.
+    expect(String(rejected[0]!.reason?.message ?? rejected[0]!.reason)).toMatch(/last_admin|forbidden/);
+    expect(await countAdmins()).toBe(1);
+  });
 });

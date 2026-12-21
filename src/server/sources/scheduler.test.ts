@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
 import { sources } from '@/server/db/schema';
@@ -73,6 +73,31 @@ describe('scheduler', () => {
     });
     expect(results).toHaveLength(2);
     expect(results.every((r) => r.status === 'failed')).toBe(true);
+  });
+
+  it('skips a scheduled tick while the previous tick is still running', async () => {
+    vi.useFakeTimers();
+    try {
+      let calls = 0;
+      let release: (() => void) | null = null;
+      const runTick = () => {
+        calls++;
+        return new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      };
+      startScheduler({ tickMs: 1000, runTick });
+      await vi.advanceTimersByTimeAsync(3500);
+      expect(calls).toBe(1);
+      release!();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(calls).toBe(2);
+      release!();
+      await vi.advanceTimersByTimeAsync(0);
+      await stopScheduler();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('startScheduler is idempotent and stopScheduler clears the timer', async () => {

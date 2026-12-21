@@ -63,6 +63,13 @@ describe('REST API v1 endpoints', () => {
     return (await createApiToken('user-1', 'Test', scopes)).raw;
   }
 
+  it('rejects a JSON null body with 400 invalid_input', async () => {
+    const raw = await token(['write:subscriptions']);
+    const res = await put('/api/v1/subscriptions/dr', raw, 'null', 'dr');
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: { code: 'invalid_input' } });
+  });
+
   it('rejects requests without a token or with a bad scope', async () => {
     const res = await getMe.handler(req('/api/v1/me', null));
     expect(res.status).toBe(401);

@@ -43,17 +43,27 @@ export async function tick(
   return results;
 }
 
+export type SchedulerOptions = { tickMs?: number; runTick?: () => Promise<unknown> };
+
 /** Starts the single in-process scheduler loop (idempotent across dev hot reloads). */
-export function startScheduler(): void {
+export function startScheduler(opts: SchedulerOptions = {}): void {
   const s = state();
   if (s.timer) return;
+  const tickMs = opts.tickMs ?? TICK_MS;
+  const runTick = opts.runTick ?? (() => tick());
   const run = () => {
-    s.running = tick().catch((error: unknown) => log.error({ err: error }, 'scheduler tick failed'));
+    if (s.running) return;
+    const current = runTick()
+      .catch((error: unknown) => log.error({ err: error }, 'scheduler tick failed'))
+      .finally(() => {
+        if (s.running === current) s.running = null;
+      });
+    s.running = current;
   };
   run();
-  s.timer = setInterval(run, TICK_MS);
+  s.timer = setInterval(run, tickMs);
   s.timer.unref();
-  log.info({ tickMs: TICK_MS }, 'scheduler started');
+  log.info({ tickMs }, 'scheduler started');
 }
 
 export async function stopScheduler(): Promise<void> {

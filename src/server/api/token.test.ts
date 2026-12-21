@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
-import { apiTokens } from '@/server/db/schema';
+import { apiTokens, user } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import {
@@ -12,6 +12,10 @@ import {
   resolveApiToken,
   revokeApiToken,
 } from './token';
+
+async function makeUser(id: string, extra: Partial<typeof user.$inferInsert> = {}) {
+  await db.insert(user).values({ id, name: id, email: `${id}@example.test`, role: 'user', ...extra });
+}
 
 describe('api tokens', () => {
   beforeEach(async () => {
@@ -33,6 +37,7 @@ describe('api tokens', () => {
   });
 
   it('lists tokens without hashes and resolves valid tokens', async () => {
+    await makeUser('user-1');
     const created = await createApiToken('user-1', 'Kinfolk', ['read:me']);
     const list = await listApiTokens('user-1');
     expect(list).toHaveLength(1);
@@ -44,6 +49,7 @@ describe('api tokens', () => {
   });
 
   it('rejects unknown and revoked tokens', async () => {
+    await makeUser('user-1');
     const created = await createApiToken('user-1', 'Kinfolk', ['read:me']);
     expect(await resolveApiToken('kilder_pat_nope')).toBeNull();
     expect(await resolveApiToken('')).toBeNull();
@@ -53,7 +59,17 @@ describe('api tokens', () => {
     expect((await listApiTokens('user-1'))[0]!.revokedAt).toBeInstanceOf(Date);
   });
 
+  it('rejects tokens of deleted or banned users', async () => {
+    await makeUser('user-1');
+    const created = await createApiToken('user-1', 'Kinfolk', ['read:me']);
+    await db.update(user).set({ banned: true }).where(eq(user.id, 'user-1'));
+    expect(await resolveApiToken(created.raw)).toBeNull();
+    await db.delete(user).where(eq(user.id, 'user-1'));
+    expect(await resolveApiToken(created.raw)).toBeNull();
+  });
+
   it('updates lastUsedAt at most once per minute', async () => {
+    await makeUser('user-1');
     const created = await createApiToken('user-1', 'Kinfolk', ['read:me']);
     await resolveApiToken(created.raw);
     const [first] = await db.select().from(apiTokens).where(eq(apiTokens.id, created.id));

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { db } from '../db';
 import { apiTokens } from '../db/schema';
+import { user } from '../db/auth-schema';
 
 import { TOKEN_PREFIX } from '../../lib/scopes';
 import type { Scope } from '../../lib/scopes';
@@ -70,14 +71,17 @@ export async function resolveApiToken(
   raw: string,
 ): Promise<{ tokenId: string; userId: string; scopes: Scope[] } | null> {
   if (!raw || !raw.startsWith(TOKEN_PREFIX)) return null;
-  const [row] = await db
-    .select()
+  const [joined] = await db
+    .select({ token: apiTokens, banned: user.banned, banExpires: user.banExpires })
     .from(apiTokens)
+    .innerJoin(user, eq(user.id, apiTokens.userId))
     .where(eq(apiTokens.tokenHash, hashToken(raw)))
     .limit(1);
-  if (!row || row.revokedAt) return null;
+  if (!joined || joined.token.revokedAt) return null;
 
   const now = new Date();
+  if (joined.banned && (!joined.banExpires || joined.banExpires.getTime() > now.getTime())) return null;
+  const row = joined.token;
   if (!row.lastUsedAt || now.getTime() - row.lastUsedAt.getTime() > LAST_USED_THROTTLE_MS) {
     await db.update(apiTokens).set({ lastUsedAt: now }).where(eq(apiTokens.id, row.id));
   }

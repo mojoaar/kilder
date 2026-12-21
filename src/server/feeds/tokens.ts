@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { feedTokens } from '../db/schema';
+import { user } from '../db/auth-schema';
 import { getEnv } from '../env';
 
 function sign(userId: string, version: number): string {
@@ -50,6 +51,15 @@ export async function resolveFeedToken(token: string): Promise<string | null> {
   const expected = Buffer.from(sign(userId, row.version));
   const given = Buffer.from(signature);
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+
+  const [owner] = await db
+    .select({ banned: user.banned, banExpires: user.banExpires })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1);
+  if (!owner) return null;
+  const now = new Date();
+  if (owner.banned && (!owner.banExpires || owner.banExpires.getTime() > now.getTime())) return null;
   return userId;
 }
 

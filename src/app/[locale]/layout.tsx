@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { brand } from '@/config/brand';
 import { APP_VERSION } from '@/lib/version';
-import { parseThemeCookie, THEME_COOKIE } from '@/lib/theme';
+import { chooseInitialAppearance, THEME_COOKIE } from '@/lib/theme';
 import { env } from '@/server/env';
 import { ThemeScript } from '@/components/theme-script';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -16,6 +16,7 @@ import { LocaleSwitcher } from '@/components/locale-switcher';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { ServiceWorker } from '@/components/service-worker';
 import { getCurrentUser } from '@/server/auth/session';
+import { getSettings } from '@/server/settings/service';
 import '../globals.css';
 
 export const viewport: Viewport = {
@@ -115,10 +116,15 @@ export default async function LocaleLayout({
   const tf = await getTranslations('footer');
   const tc = await getTranslations('common');
   const cookieStore = await cookies();
-  const initial = parseThemeCookie(cookieStore.get(THEME_COOKIE)?.value);
   const nonce = (await headers()).get('x-nonce') ?? undefined;
-  const initialMode = initial.mode === 'light' ? 'light' : 'dark';
   const user = await getCurrentUser();
+  const { defaultTheme } = await getSettings();
+  const initial = chooseInitialAppearance({
+    cookie: cookieStore.get(THEME_COOKIE)?.value,
+    preferred: user ? { theme: user.theme, mode: user.themeMode } : null,
+    siteDefaultTheme: defaultTheme,
+  });
+  const initialMode = initial.mode === 'light' ? 'light' : 'dark';
   const labels: NavLabels = {
     sources: t('sources'),
     docs: t('docs'),

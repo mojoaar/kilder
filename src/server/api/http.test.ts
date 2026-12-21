@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { closeDb } from '@/server/db';
+import { closeDb, db } from '@/server/db';
+import { user } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import { createApiToken } from './token';
@@ -14,6 +15,7 @@ describe('http helpers', () => {
   beforeEach(async () => {
     await runMigrations();
     await resetDb();
+    await db.insert(user).values({ id: 'user-1', name: 'Test', email: 'http@example.test' });
     resetRateLimits();
   });
   afterAll(async () => {
