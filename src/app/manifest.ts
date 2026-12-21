@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { getSettings } from '@/server/settings/service';
 
+export const dynamic = 'force-dynamic';
+
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const settings = await getSettings();
   return {

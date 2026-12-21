@@ -71,7 +71,7 @@ export type SnapshotOptions = { cgroupRoot?: string; mediaDir?: string; sampleMs
 
 export async function collectContainerSnapshot(opts: SnapshotOptions = {}): Promise<ContainerSnapshot> {
   const cgroupRoot = opts.cgroupRoot ?? process.env.CGROUP_ROOT ?? DEFAULT_CGROUP_ROOT;
-  const mediaDir = path.resolve(opts.mediaDir ?? getEnv().MEDIA_DIR);
+  const mediaDir = path.resolve(/*turbopackIgnore: true*/ opts.mediaDir ?? getEnv().MEDIA_DIR);
   const sampleMs = opts.sampleMs ?? 120;
   const wantAt = Date.now();
   const cpuA = await readCgroupCpuUsec(cgroupRoot);
