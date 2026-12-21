@@ -16,10 +16,24 @@ export function extractMetadata(
     $('meta[property="og:description"]').attr('content') ??
     $('meta[name="description"]').attr('content') ??
     '';
-  const rawImage =
+  let rawImage =
     $('meta[property="og:image"]').attr('content') ??
     $('meta[name="twitter:image"]').attr('content') ??
     '';
+  if (!rawImage) {
+    $('img').each((_, el) => {
+      const $el = $(el);
+      const src = $el.attr('src') ?? $el.attr('data-src') ?? '';
+      if (!src || src.startsWith('data:')) return;
+      const width = Number($el.attr('width'));
+      if (Number.isFinite(width) && width > 0 && width < 300) return;
+      const hint = `${src} ${$el.attr('alt') ?? ''} ${$el.attr('class') ?? ''}`.toLowerCase();
+      if (/logo|icon|sprite|pixel|avatar|fallback|placeholder/.test(hint)) return;
+      if (/\.svg(\?|$)/.test(src)) return;
+      rawImage = src;
+      return false;
+    });
+  }
 
   let imageUrl: string | null = null;
   if (rawImage) {

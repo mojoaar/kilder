@@ -31,6 +31,17 @@ describe('extractMetadata', () => {
     expect(meta.imageUrl).toBe('https://cdn.example/t.png');
   });
 
+  it('falls back to the first content image when no og or twitter image exists', () => {
+    const html = `<html><body>
+      <img src="/img/logo.svg" class="site-logo" width="120">
+      <img src="/img/tiny.png" width="40" height="40">
+      <img src="/img/asset/hero.jpeg?fm=jpg&w=2048" alt="" width="2048" height="1200">
+      <img src="/img/asset/second.jpeg" width="1200" height="800">
+    </body></html>`;
+    const meta = extractMetadata(html, 'https://www.tv2ostjylland.dk/norddjurs/story');
+    expect(meta.imageUrl).toBe('https://www.tv2ostjylland.dk/img/asset/hero.jpeg?fm=jpg&w=2048');
+  });
+
   it('ignores unsafe image urls and returns nulls when nothing is present', () => {
     const html = `<html><head><meta property="og:image" content="javascript:alert(1)"></head></html>`;
     expect(extractMetadata(html, 'https://news.example/')).toEqual({ teaser: null, imageUrl: null });
