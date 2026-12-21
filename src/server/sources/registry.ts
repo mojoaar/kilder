@@ -15,6 +15,7 @@ import { bbceurope } from './adapters/bbceurope';
 import { nettavisen } from './adapters/nettavisen';
 import { nrk } from './adapters/nrk';
 import { cnbc } from './adapters/cnbc';
+import { computerworld } from './adapters/computerworld';
 import { cnn } from './adapters/cnn';
 import { dr } from './adapters/dr';
 import { csattack } from './adapters/cs-attack';
@@ -57,6 +58,7 @@ export const ADAPTERS: SourceAdapter[] = [
   bleepingcve,
   cnbc,
   cnn,
+  computerworld,
   csattack,
   csbreaches,
   csnews,
