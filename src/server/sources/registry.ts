@@ -5,6 +5,7 @@ import { apnews } from './adapters/apnews';
 import { apdenmark } from './adapters/apnews-denmark';
 import { apworld } from './adapters/apnews-world';
 import { apus } from './adapters/apnews-us';
+import { avisen } from './adapters/avisen';
 import { bbc } from './adapters/bbc';
 import { nettavisen } from './adapters/nettavisen';
 import { nrk } from './adapters/nrk';
@@ -24,6 +25,7 @@ export const ADAPTERS: SourceAdapter[] = [
   apnews,
   apus,
   apworld,
+  avisen,
   bbc,
   cnn,
   dr,
