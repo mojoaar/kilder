@@ -1,0 +1,48 @@
+import { z } from 'zod';
+import { db } from '@/server/db';
+import { settings } from '@/server/db/schema';
+import { THEMES } from '@/lib/theme';
+
+export const settingsSchema = z.object({
+  siteName: z.string().trim().min(1).max(60),
+  registrationOpen: z.boolean(),
+  scrapeIntervalMinutes: z.number().int().min(1).max(1440),
+  retentionDays: z.number().int().min(1).max(365),
+  retentionMaxItems: z.number().int().min(1).max(1000),
+  defaultTheme: z.enum(THEMES),
+});
+
+export type Settings = z.infer<typeof settingsSchema>;
+
+export const DEFAULT_SETTINGS: Settings = {
+  siteName: 'Kilder',
+  registrationOpen: true,
+  scrapeIntervalMinutes: 10,
+  retentionDays: 7,
+  retentionMaxItems: 50,
+  defaultTheme: 'fjord',
+};
+
+/** Defaults merged with stored rows; a corrupted stored value falls back to its default. */
+export async function getSettings(): Promise<Settings> {
+  const rows = await db.select().from(settings);
+  const merged: Record<string, unknown> = { ...DEFAULT_SETTINGS };
+  for (const row of rows) {
+    if (!(row.key in settingsSchema.shape)) continue;
+    const result = settingsSchema.shape[row.key as keyof Settings].safeParse(row.value);
+    if (result.success) merged[row.key] = result.data;
+  }
+  return merged as Settings;
+}
+
+export async function updateSettings(patch: Partial<Settings>): Promise<Settings> {
+  const parsed = settingsSchema.partial().parse(patch);
+  const entries = Object.entries(parsed).filter(([, value]) => value !== undefined);
+  for (const [key, value] of entries) {
+    await db
+      .insert(settings)
+      .values({ key, value })
+      .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+  }
+  return getSettings();
+}
