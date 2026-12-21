@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0](https://github.com/mojoaar/kilder/compare/v1.1.0...v1.2.0) (2026-12-21)
+
+
+### Features
+
+* add worker container, feed polish, metrics endpoint, pino logging and queue-all action ([480e107](https://github.com/mojoaar/kilder/commit/480e1073b8fc85f17a0e3dd1ebc44dff40cef366))
+
 ## [1.1.0](https://github.com/mojoaar/kilder/compare/v1.0.2...v1.1.0) (2026-12-21)
 
 
