@@ -30,6 +30,7 @@ jobs:
       EMAIL_TRANSPORT: file
       MAIL_DIR: tmp/e2e-mail
       MEDIA_DIR: tmp/e2e-media
+      AUTH_RATE_LIMIT: 'false'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

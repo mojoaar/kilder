@@ -19,6 +19,7 @@ function createAuth() {
     baseURL: env.APP_URL,
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.APP_URL],
+    rateLimit: { enabled: env.NODE_ENV === 'production' && process.env.AUTH_RATE_LIMIT !== 'false' },
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: {

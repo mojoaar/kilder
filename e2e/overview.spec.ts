@@ -1,0 +1,56 @@
+import { expect, test } from '@playwright/test';
+import { createVerifiedUser, signOut, en, da } from './helpers';
+
+test('subscribe, card modes, filter, locale, theme and mobile menu', async ({ page }) => {
+  await createVerifiedUser(page, 'overview');
+
+  // New account starts empty with a prompt to pick sources.
+  await expect(page.getByRole('heading', { name: en.overview.emptyTitle })).toBeVisible();
+  await page.getByRole('link', { name: en.overview.pickSources }).click();
+  await page.waitForURL(/\/sources$/);
+
+  const drRow = page.locator('li', { has: page.getByRole('heading', { name: 'DR', exact: true }) });
+  const tv2Row = page.locator('li', { has: page.getByRole('heading', { name: 'TV2', exact: true }) });
+  await drRow.getByRole('button', { name: en.sources.subscribe }).click();
+  await expect(drRow.getByRole('button', { name: en.sources.unsubscribe })).toBeVisible();
+  await tv2Row.getByRole('button', { name: en.sources.subscribe }).click();
+  await expect(tv2Row.getByRole('button', { name: en.sources.unsubscribe })).toBeVisible();
+
+  // Teaser mode for DR only.
+  await drRow.getByRole('combobox').selectOption('teaser');
+  await expect(drRow.getByRole('combobox')).toHaveValue('teaser');
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'DR: First test headline' })).toBeVisible();
+  await expect(page.getByText('DR teaser one')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'TV2: First test headline' })).toBeVisible();
+  await expect(page.getByText('TV2 teaser one')).toHaveCount(0);
+
+  // Source filter chip.
+  await page.getByRole('link', { name: 'TV2', exact: true }).click();
+  await page.waitForURL(/source=tv2/);
+  await expect(page.getByRole('heading', { name: 'TV2: First test headline' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'DR: First test headline' })).toHaveCount(0);
+
+  // Danish locale.
+  await page.goto('/da');
+  await expect(page.getByRole('heading', { name: da.overview.title })).toBeVisible();
+
+  // Theme toggle persists across reload.
+  await page.goto('/');
+  const html = page.locator('html');
+  const before = await html.getAttribute('data-k-mode');
+  const after = before === 'dark' ? 'light' : 'dark';
+  await page.getByRole('button', { name: en.theme.label }).click();
+  await expect(html).toHaveAttribute('data-k-mode', after);
+  await page.reload();
+  await expect(html).toHaveAttribute('data-k-mode', after);
+
+  // Mobile menu opens at phone width.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator(`summary[aria-label="${en.nav.menu}"]`).click();
+  await expect(page.getByRole('link', { name: en.nav.sources, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: en.nav.settings, exact: true })).toBeVisible();
+  await signOut(page);
+});

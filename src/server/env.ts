@@ -14,11 +14,13 @@ const schema = z
     EMAIL_TRANSPORT: z.enum(['resend', 'file']).optional(),
     MAIL_DIR: z.string().default('./tmp/mail'),
     MEDIA_DIR: z.string().default('./data/media'),
+    SCHEDULER_ENABLED: z.enum(['true', 'false']).optional(),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   })
   .transform((v) => ({
     ...v,
     EMAIL_TRANSPORT: v.EMAIL_TRANSPORT ?? (v.RESEND_API_KEY ? ('resend' as const) : ('file' as const)),
+    SCHEDULER_ENABLED: v.SCHEDULER_ENABLED !== 'false',
   }));
 
 export type Env = z.infer<typeof schema>;
