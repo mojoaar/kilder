@@ -35,7 +35,7 @@ export default async function AdminPage({
   const { runStatus: rawRunStatus } = await searchParams;
   const runStatus = rawRunStatus === 'ok' || rawRunStatus === 'failed' ? rawRunStatus : undefined;
   setRequestLocale(locale);
-  await requireAdmin();
+  const admin = await requireAdmin();
   const t = await getTranslations('admin');
   const [stats, sourceRows, runs, settings, systemSnapshot, dbStats, resourceSamples] = await Promise.all([
     getAdminStats(),
@@ -152,6 +152,7 @@ export default async function AdminPage({
         <SiteSettingsForm
           settings={{ ...settings, resendApiKey: '' }}
           hasResendKey={Boolean(settings.resendApiKey || process.env.RESEND_API_KEY)}
+          testEmail={admin.email}
         />
       </article>
     </section>

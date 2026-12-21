@@ -505,7 +505,14 @@
       "emailFrom": "From address",
       "resendApiKey": "Resend API key",
       "resendApiKeySet": "A key is configured - leave blank to keep it",
-      "resendApiKeyHint": "Used when transport is Resend. Stored in the settings table."
+      "resendApiKeyHint": "Used when transport is Resend. Stored in the settings table.",
+      "testEmailTitle": "Test email",
+      "testEmailTo": "Send test to",
+      "testEmailSend": "Send test email",
+      "testEmailSending": "Sending...",
+      "testEmailSent": "Test email sent. Check the inbox.",
+      "testEmailError": "Test email failed:",
+      "testEmailHint": "Save settings first so the test uses your latest transport, sender and key."
     },
     "system": {
       "title": "System & resource trends",

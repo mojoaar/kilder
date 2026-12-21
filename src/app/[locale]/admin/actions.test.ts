@@ -17,7 +17,7 @@ vi.mock('@/server/sources/scrape', async (importOriginal) => ({
   runSource: (...args: unknown[]) => runSource(...args),
 }));
 
-const { runSourceAction, setRoleAction, setSourceEnabledAction, updateSettingsAction } = await import(
+const { runSourceAction, setRoleAction, setSourceEnabledAction, updateSettingsAction, sendTestEmailAction } = await import(
   './actions'
 );
 
@@ -123,6 +123,13 @@ describe('admin actions', () => {
     runSource.mockResolvedValue({ sourceId: source!.id, status: 'ok', itemCount: 5, newCount: 2, error: null });
     expect(await runSourceAction(form({ sourceId: source!.id }))).toEqual({ ok: true });
     expect(runSource).toHaveBeenCalledWith(source!.id);
+  });
+
+  it('sends a test email and validates the recipient', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    expect(await sendTestEmailAction(form({ to: 'not-an-email' }))).toEqual({ error: 'invalid_email' });
+    expect(await sendTestEmailAction(form({ to: 'owner@example.test' }))).toEqual({ ok: true });
   });
 
   it('toggles a source enabled flag', async () => {

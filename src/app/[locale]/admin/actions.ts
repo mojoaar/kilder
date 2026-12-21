@@ -10,6 +10,7 @@ import { sources } from '@/server/db/schema';
 import { user as userTable } from '@/server/db/auth-schema';
 import { getSettings, settingsSchema, updateSettings } from '@/server/settings/service';
 import { runSource } from '@/server/sources/scrape';
+import { sendEmail } from '@/server/email/send';
 
 type ActionResult = { ok: true } | { error: string };
 
@@ -86,6 +87,23 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   revalidatePath('/[locale]', 'layout');
   revalidateAdmin();
   return { ok: true };
+}
+
+export async function sendTestEmailAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = z.email().safeParse(String(formData.get('to') ?? '').trim());
+  if (!parsed.success) return { error: 'invalid_email' };
+  try {
+    await sendEmail({
+      to: parsed.data,
+      subject: 'Kilder test email',
+      text: 'This is a test email from Kilder. If you can read this, your email settings work.',
+      html: '<p>This is a test email from Kilder. If you can read this, your email settings work.</p>',
+    });
+    return { ok: true };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message.slice(0, 200) : 'send_failed' };
+  }
 }
 
 export async function setSourceEnabledAction(formData: FormData): Promise<ActionResult> {

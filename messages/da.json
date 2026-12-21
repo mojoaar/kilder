@@ -505,7 +505,14 @@
       "emailFrom": "Afsenderadresse",
       "resendApiKey": "Resend API-nøgle",
       "resendApiKeySet": "Der er konfigureret en nøgle - lad feltet stå tomt for at beholde den",
-      "resendApiKeyHint": "Bruges når transporten er Resend. Gemmes i settings-tabellen."
+      "resendApiKeyHint": "Bruges når transporten er Resend. Gemmes i settings-tabellen.",
+      "testEmailTitle": "Testmail",
+      "testEmailTo": "Send test til",
+      "testEmailSend": "Send testmail",
+      "testEmailSending": "Sender...",
+      "testEmailSent": "Testmail sendt. Tjek indbakken.",
+      "testEmailError": "Testmail fejlede:",
+      "testEmailHint": "Gem indstillingerne først, så testen bruger din nyeste transport, afsender og nøgle."
     },
     "system": {
       "title": "System og ressourceudvikling",

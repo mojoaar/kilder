@@ -3,16 +3,39 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { updateSettingsAction } from '@/app/[locale]/admin/actions';
+import { sendTestEmailAction, updateSettingsAction } from '@/app/[locale]/admin/actions';
 import { THEMES } from '@/lib/theme';
 import type { Settings } from '@/server/settings/service';
 
-export function SiteSettingsForm({ settings, hasResendKey = false }: { settings: Settings; hasResendKey?: boolean }) {
+export function SiteSettingsForm({
+  settings,
+  hasResendKey = false,
+  testEmail,
+}: {
+  settings: Settings;
+  hasResendKey?: boolean;
+  testEmail: string;
+}) {
   const t = useTranslations('admin.settings');
   const tThemes = useTranslations('settings.appearance.themes');
   const router = useRouter();
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [busy, setBusy] = useState(false);
+  const [testStatus, setTestStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [testError, setTestError] = useState('');
+
+  async function onTestEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setTestStatus('sending');
+    setTestError('');
+    const result = await sendTestEmailAction(new FormData(event.currentTarget));
+    if ('error' in result) {
+      setTestStatus('error');
+      setTestError(result.error);
+    } else {
+      setTestStatus('sent');
+    }
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,6 +55,7 @@ export function SiteSettingsForm({ settings, hasResendKey = false }: { settings:
   }
 
   return (
+    <>
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm sm:col-span-2">
@@ -121,6 +145,15 @@ export function SiteSettingsForm({ settings, hasResendKey = false }: { settings:
           />
           <span>{t('registrationOpen')}</span>
         </label>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm">
+          <input
+            name="showTags"
+            type="checkbox"
+            defaultChecked={settings.showTags}
+            className="h-4 w-4 accent-[var(--k-accent)]"
+          />
+          <span>{t('showTags')}</span>
+        </label>
         <label className="block text-sm">
           <span className="text-muted">{t('emailTransport')}</span>
           <select name="emailTransport" defaultValue={settings.emailTransport} className="k-input mt-1 w-full">
@@ -152,15 +185,6 @@ export function SiteSettingsForm({ settings, hasResendKey = false }: { settings:
           />
           <span className="mt-1 block text-xs text-muted">{t('resendApiKeyHint')}</span>
         </label>
-        <label className="flex items-center gap-2 self-end pb-2 text-sm">
-          <input
-            name="showTags"
-            type="checkbox"
-            defaultChecked={settings.showTags}
-            className="h-4 w-4 accent-[var(--k-accent)]"
-          />
-          <span>{t('showTags')}</span>
-        </label>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="k-btn px-3 py-1.5 text-sm" disabled={busy}>
@@ -170,5 +194,31 @@ export function SiteSettingsForm({ settings, hasResendKey = false }: { settings:
         {status === 'error' ? <span className="text-sm text-danger">{t('error')}</span> : null}
       </div>
     </form>
+    <form onSubmit={onTestEmail} className="mt-5 space-y-2 border-t border-border pt-4">
+      <p className="font-mono text-xs tracking-wide text-muted uppercase">{t('testEmailTitle')}</p>
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="block text-sm">
+          <span className="text-muted">{t('testEmailTo')}</span>
+          <input
+            name="to"
+            type="email"
+            defaultValue={testEmail}
+            className="k-input mt-1 w-64"
+            required
+          />
+        </label>
+        <button type="submit" className="k-btn-ghost px-3 py-1.5 text-sm" disabled={testStatus === 'sending'}>
+          {testStatus === 'sending' ? t('testEmailSending') : t('testEmailSend')}
+        </button>
+        {testStatus === 'sent' ? <span className="text-sm text-success">{t('testEmailSent')}</span> : null}
+        {testStatus === 'error' ? (
+          <span className="text-sm text-danger break-words">
+            {t('testEmailError')} {testError}
+          </span>
+        ) : null}
+      </div>
+      <p className="text-xs text-muted">{t('testEmailHint')}</p>
+    </form>
+    </>
   );
 }
