@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1](https://github.com/mojoaar/kilder/compare/v1.0.0...v1.0.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* show tags toggle, role select revert, unknown source guard and API tag/order parity ([b3a10f0](https://github.com/mojoaar/kilder/commit/b3a10f098459d6f3348b46bea0820401a32251ad))
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
