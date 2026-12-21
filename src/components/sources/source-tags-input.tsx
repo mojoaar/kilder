@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { setTagsAction } from '@/app/[locale]/sources/actions';
 
@@ -9,8 +9,24 @@ export function SourceTagsInput({ sourceId, tags }: { sourceId: string; tags: st
   const [value, setValue] = useState(tags.join(', '));
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [pending, startTransition] = useTransition();
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    },
+    [],
+  );
+
+  function clearHideTimer() {
+    if (hideTimer.current) {
+      clearTimeout(hideTimer.current);
+      hideTimer.current = null;
+    }
+  }
 
   function submit() {
+    clearHideTimer();
     setStatus('idle');
     const formData = new FormData();
     formData.set('sourceId', sourceId);
@@ -19,6 +35,8 @@ export function SourceTagsInput({ sourceId, tags }: { sourceId: string; tags: st
       try {
         await setTagsAction(formData);
         setStatus('saved');
+        clearHideTimer();
+        hideTimer.current = setTimeout(() => setStatus('idle'), 5000);
       } catch {
         setStatus('error');
       }
@@ -40,6 +58,7 @@ export function SourceTagsInput({ sourceId, tags }: { sourceId: string; tags: st
           value={value}
           onChange={(event) => {
             setValue(event.target.value);
+            clearHideTimer();
             setStatus('idle');
           }}
           placeholder={t('tagsPlaceholder')}
