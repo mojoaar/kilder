@@ -14,6 +14,10 @@ import { cnn } from './adapters/cnn';
 import { dr } from './adapters/dr';
 import { guardian } from './adapters/guardian';
 import { reuters } from './adapters/reuters';
+import { reuterstech } from './adapters/reuters-technology';
+import { reutersuk } from './adapters/reuters-uk';
+import { reutersworld } from './adapters/reuters-world';
+import { reutersworldeurope } from './adapters/reuters-world-europe';
 import { svt } from './adapters/svt';
 import { tv2 } from './adapters/tv2';
 import { tv2no } from './adapters/tv2no';
@@ -35,6 +39,10 @@ export const ADAPTERS: SourceAdapter[] = [
   nettavisen,
   nrk,
   reuters,
+  reuterstech,
+  reutersuk,
+  reutersworld,
+  reutersworldeurope,
   svt,
   tv2,
   tv2no,
