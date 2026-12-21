@@ -170,12 +170,12 @@
           "purpose": "Stateless MCP-server over Streamable HTTP med seks værktøjer."
         },
         "feeds": {
-          "route": "/feeds/<token>/rss.xml | atom.xml",
+          "route": "/feeds/[token]/rss.xml | atom.xml",
           "access": "Hemmelig URL",
           "purpose": "Personlige RSS 2.0- og Atom 1.0-feeds; roter token i Indstillinger."
         },
         "media": {
-          "route": "/api/media/<key>",
+          "route": "/api/media/[key]",
           "access": "Offentlig, ugættelig nøgle",
           "purpose": "Immutable-cachede WebP-miniaturer; manglende filer giver 404 og selvheler."
         },

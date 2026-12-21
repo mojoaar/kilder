@@ -170,12 +170,12 @@
           "purpose": "Stateless MCP server over Streamable HTTP with six tools."
         },
         "feeds": {
-          "route": "/feeds/<token>/rss.xml | atom.xml",
+          "route": "/feeds/[token]/rss.xml | atom.xml",
           "access": "Secret URL",
           "purpose": "Personal RSS 2.0 and Atom 1.0 feeds; rotate the token in Settings."
         },
         "media": {
-          "route": "/api/media/<key>",
+          "route": "/api/media/[key]",
           "access": "Public, unguessable key",
           "purpose": "Immutable-cached WebP thumbnails; missing files return 404 and self-heal."
         },
