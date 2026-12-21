@@ -11,6 +11,8 @@ import { parseThemeCookie, THEME_COOKIE } from '@/lib/theme';
 import { ThemeScript } from '@/components/theme-script';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { SignOutButton } from '@/components/auth/sign-out-button';
+import { getCurrentUser } from '@/server/auth/session';
 import '../globals.css';
 
 export function generateStaticParams() {
@@ -48,6 +50,7 @@ export default async function LocaleLayout({
   const initial = parseThemeCookie(cookieStore.get(THEME_COOKIE)?.value);
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const initialMode = initial.mode === 'light' ? 'light' : 'dark';
+  const user = await getCurrentUser();
 
   return (
     <html
@@ -65,16 +68,38 @@ export default async function LocaleLayout({
                 <span className="text-accent">~/</span>
                 {brand.slug}
               </Link>
-              <nav className="ml-auto flex items-center gap-1 text-sm" aria-label="Main">
-                <Link href="/sources" className="rounded px-2 py-1 text-muted hover:text-text">
-                  {t('sources')}
-                </Link>
-                <Link href="/docs" className="rounded px-2 py-1 text-muted hover:text-text">
-                  {t('docs')}
-                </Link>
-                <Link href="/settings" className="rounded px-2 py-1 text-muted hover:text-text">
-                  {t('settings')}
-                </Link>
+              <nav className="ml-auto flex flex-wrap items-center justify-end gap-1 text-sm" aria-label="Main">
+                {user ? (
+                  <>
+                    <Link href="/sources" className="rounded px-2 py-1 text-muted hover:text-text">
+                      {t('sources')}
+                    </Link>
+                    <Link href="/docs" className="rounded px-2 py-1 text-muted hover:text-text">
+                      {t('docs')}
+                    </Link>
+                    {user.role === 'admin' ? (
+                      <Link href="/admin" className="rounded px-2 py-1 text-muted hover:text-text">
+                        {t('admin')}
+                      </Link>
+                    ) : null}
+                    <Link href="/settings" className="rounded px-2 py-1 text-muted hover:text-text">
+                      {t('settings')}
+                    </Link>
+                    <SignOutButton />
+                  </>
+                ) : (
+                  <>
+                    <Link href="/docs" className="rounded px-2 py-1 text-muted hover:text-text">
+                      {t('docs')}
+                    </Link>
+                    <Link href="/login" className="rounded px-2 py-1 text-muted hover:text-text">
+                      {t('signIn')}
+                    </Link>
+                    <Link href="/signup" className="rounded px-2 py-1 text-accent hover:underline">
+                      {t('signUp')}
+                    </Link>
+                  </>
+                )}
                 <LocaleSwitcher />
                 <ThemeToggle />
               </nav>
