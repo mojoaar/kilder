@@ -5,6 +5,7 @@ import { THEMES } from '../../lib/theme';
 
 export const settingsSchema = z.object({
   siteName: z.string().trim().min(1).max(60),
+  siteDescription: z.string().trim().min(1).max(300),
   registrationOpen: z.boolean(),
   scrapeIntervalMinutes: z.number().int().min(1).max(1440),
   retentionDays: z.number().int().min(1).max(365),
@@ -18,6 +19,7 @@ export type Settings = z.infer<typeof settingsSchema>;
 
 export const DEFAULT_SETTINGS: Settings = {
   siteName: 'Kilder',
+  siteDescription: 'News from the sources you follow, in one place.',
   registrationOpen: true,
   scrapeIntervalMinutes: 10,
   retentionDays: 7,

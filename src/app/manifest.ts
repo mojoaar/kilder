@@ -1,12 +1,12 @@
 import type { MetadataRoute } from 'next';
-import { brand } from '@/config/brand';
-import { translate } from '@/i18n/messages';
+import { getSettings } from '@/server/settings/service';
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const settings = await getSettings();
   return {
-    name: brand.name,
-    short_name: brand.name,
-    description: await translate('en', 'seo.description'),
+    name: settings.siteName,
+    short_name: settings.siteName,
+    description: settings.siteDescription,
     start_url: '/',
     display: 'standalone',
     background_color: '#0e1620',

@@ -1,3 +1,4 @@
+import Script from 'next/script';
 import { THEME_STORAGE_KEY } from '@/lib/theme';
 
 const script = `(function(){try{
@@ -20,5 +21,9 @@ d.style.colorScheme=dark?'dark':'light';
 
 /** Applies the stored theme before first paint so there is no flash. */
 export function ThemeScript({ nonce }: { nonce?: string }) {
-  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />;
+  return (
+    <Script id="kilder-theme" strategy="beforeInteractive" nonce={nonce}>
+      {script}
+    </Script>
+  );
 }

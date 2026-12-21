@@ -486,7 +486,7 @@
     "settings": {
       "title": "Indstillinger for siden",
       "lead": "Standardværdier for skrabning, opbevaring og udseende.",
-      "siteName": "Sidens navn",
+      "siteName": "Sidenavn (header og titel)",
       "registrationOpen": "Åben for tilmelding",
       "scrapeIntervalMinutes": "Skrabeinterval (minutter)",
       "retentionDays": "Opbevaring (dage)",
@@ -496,7 +496,8 @@
       "saved": "Indstillinger gemt.",
       "error": "Kunne ikke gemme indstillingerne. Tjek værdierne.",
       "showTags": "Vis tags på artikelkort",
-      "pageSize": "Artikler pr. side (5-200)"
+      "pageSize": "Artikler pr. side (5-200)",
+      "siteDescription": "Sitebeskrivelse (SEO)"
     },
     "system": {
       "title": "System og ressourceudvikling",

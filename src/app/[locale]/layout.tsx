@@ -7,6 +7,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { brand } from '@/config/brand';
+import { siteSlug } from '@/lib/site';
 import { APP_VERSION } from '@/lib/version';
 import { chooseInitialAppearance, THEME_COOKIE } from '@/lib/theme';
 import { env } from '@/server/env';
@@ -82,19 +83,19 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : 'en', namespace: 'brand' });
+  const settings = await getSettings();
   return {
     metadataBase: new URL(env.APP_URL),
-    title: { default: brand.name, template: `%s - ${brand.name}` },
-    description: t('tagline'),
-    applicationName: brand.name,
+    title: { default: settings.siteName, template: `%s - ${settings.siteName}` },
+    description: settings.siteDescription,
+    applicationName: settings.siteName,
     manifest: '/manifest.webmanifest',
-    appleWebApp: { capable: true, title: brand.name, statusBarStyle: 'black-translucent' },
+    appleWebApp: { capable: true, title: settings.siteName, statusBarStyle: 'black-translucent' },
     icons: {
       icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
       apple: [{ url: '/icons/apple-icon.png', sizes: '180x180' }],
     },
-    openGraph: { siteName: brand.name, type: 'website' },
+    openGraph: { siteName: settings.siteName, type: 'website' },
     twitter: { card: 'summary_large_image' },
   };
 }
@@ -115,7 +116,8 @@ export default async function LocaleLayout({
   const cookieStore = await cookies();
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const user = await getCurrentUser();
-  const { defaultTheme } = await getSettings();
+  const settings = await getSettings();
+  const { defaultTheme } = settings;
   const initial = chooseInitialAppearance({
     cookie: cookieStore.get(THEME_COOKIE)?.value,
     preferred: user ? { theme: user.theme, mode: user.themeMode } : null,
@@ -155,7 +157,7 @@ export default async function LocaleLayout({
             <div className="k-shell mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-3">
               <Link href="/" className="font-mono text-sm font-bold tracking-tight">
                 <span className="text-accent">~/</span>
-                {brand.slug}
+                {siteSlug(settings.siteName)}
               </Link>
               <nav className="ml-auto hidden items-center gap-1 text-sm md:flex" aria-label="Main">
                 <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} labels={labels} />

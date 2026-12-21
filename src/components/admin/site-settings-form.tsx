@@ -34,6 +34,16 @@ export function SiteSettingsForm({ settings }: { settings: Settings }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm sm:col-span-2">
+          <span className="text-muted">{t('siteDescription')}</span>
+          <textarea
+            name="siteDescription"
+            defaultValue={settings.siteDescription}
+            className="k-input mt-1 min-h-16 w-full"
+            maxLength={300}
+            required
+          />
+        </label>
         <label className="block text-sm">
           <span className="text-muted">{t('siteName')}</span>
           <input

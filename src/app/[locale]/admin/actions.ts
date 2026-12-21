@@ -66,6 +66,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const pageSizeRaw = formData.get('pageSize');
   const parsed = settingsSchema.safeParse({
     siteName: formData.get('siteName'),
+    siteDescription: formData.get('siteDescription') || 'News from the sources you follow, in one place.',
     registrationOpen: registration === 'true' || registration === 'on' || registration === '1',
     scrapeIntervalMinutes: Number(formData.get('scrapeIntervalMinutes')),
     retentionDays: Number(formData.get('retentionDays')),

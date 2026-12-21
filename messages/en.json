@@ -486,7 +486,7 @@
     "settings": {
       "title": "Site settings",
       "lead": "Defaults for scraping, retention and appearance.",
-      "siteName": "Site name",
+      "siteName": "Site name (header and title)",
       "registrationOpen": "Registration open",
       "scrapeIntervalMinutes": "Scrape interval (minutes)",
       "retentionDays": "Retention (days)",
@@ -496,7 +496,8 @@
       "saved": "Settings saved.",
       "error": "Could not save settings. Check the values.",
       "showTags": "Show tags on article cards",
-      "pageSize": "Articles per page (5-200)"
+      "pageSize": "Articles per page (5-200)",
+      "siteDescription": "Site description (SEO)"
     },
     "system": {
       "title": "System & resource trends",
