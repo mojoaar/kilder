@@ -32,7 +32,7 @@ export default async function HomePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ source?: string; sort?: string }>;
+  searchParams: Promise<{ source?: string; sort?: string; page?: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -90,15 +90,26 @@ export default async function HomePage({
     );
   }
 
-  const { source, sort: rawSort } = await searchParams;
+  const { source, sort: rawSort, page: rawPage } = await searchParams;
   const sort = rawSort === 'asc' ? 'asc' : 'desc';
+  const parsedPage = Number.parseInt(rawPage ?? '1', 10);
+  const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+  const pageSize = 30;
   const subscriptions = await listSubscriptions(user.id);
   const activeSource =
     source && subscriptions.some((sub) => sub.sourceKey === source) ? source : undefined;
-  const items =
+  const result =
     subscriptions.length > 0
-      ? (await listItems({ userId: user.id, sourceKey: activeSource, order: sort })).data
-      : [];
+      ? await listItems({
+          userId: user.id,
+          sourceKey: activeSource,
+          order: sort,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
+        })
+      : { data: [], nextCursor: null };
+  const items = result.data;
+  const hasMore = result.nextCursor !== null;
   const t = await getTranslations('overview');
 
   return (
@@ -106,7 +117,14 @@ export default async function HomePage({
       <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
       <h1 className="mt-2 font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
       <div className="mt-6">
-        <Overview items={items} subscriptions={subscriptions} activeSource={activeSource} sort={sort} />
+        <Overview
+          items={items}
+          subscriptions={subscriptions}
+          activeSource={activeSource}
+          sort={sort}
+          page={page}
+          hasMore={hasMore}
+        />
       </div>
     </section>
   );

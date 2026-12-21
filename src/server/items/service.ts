@@ -99,6 +99,7 @@ export type ListItemsParams = {
   q?: string;
   cursor?: string;
   limit?: number;
+  offset?: number;
   order?: 'asc' | 'desc';
 };
 
@@ -138,7 +139,8 @@ export async function listItems(
     .innerJoin(sources, eq(sources.id, items.sourceId))
     .where(and(...conditions))
     .orderBy(...(ascending ? [asc(sortTime), asc(items.id)] : [desc(sortTime), desc(items.id)]))
-    .limit(limit + 1);
+    .limit(limit + 1)
+    .offset(params.cursor === undefined ? Math.max(0, params.offset ?? 0) : 0);
 
   const hasMore = rows.length > limit;
   const page = hasMore ? rows.slice(0, limit) : rows;

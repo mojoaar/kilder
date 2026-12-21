@@ -9,6 +9,8 @@ type Props = {
   subscriptions: SubscriptionView[];
   activeSource?: string;
   sort?: 'asc' | 'desc';
+  page?: number;
+  hasMore?: boolean;
 };
 
 function chipClass(active: boolean): string {
@@ -17,7 +19,14 @@ function chipClass(active: boolean): string {
     : 'rounded-full border border-border px-3 py-1 font-mono text-xs text-muted hover:text-text';
 }
 
-export async function Overview({ items, subscriptions, activeSource, sort = 'desc' }: Props) {
+export async function Overview({
+  items,
+  subscriptions,
+  activeSource,
+  sort = 'desc',
+  page = 1,
+  hasMore = false,
+}: Props) {
   const t = await getTranslations('overview');
 
   if (subscriptions.length === 0) {
@@ -68,11 +77,42 @@ export async function Overview({ items, subscriptions, activeSource, sort = 'des
       {items.length === 0 ? (
         <p className="text-sm text-muted">{t('emptyNoItems')}</p>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          {items.map((item) => (
-            <ItemCard key={item.id} item={item} />
-          ))}
-        </div>
+        <>
+          <div className="grid gap-3 md:grid-cols-2">
+            {items.map((item) => (
+              <ItemCard key={item.id} item={item} />
+            ))}
+          </div>
+          {page > 1 || hasMore ? (
+            <nav className="flex flex-wrap items-center gap-3 pt-1" aria-label={t('paginationAria')}>
+              {page > 1 ? (
+                <Link
+                  href={{
+                    pathname: '/',
+                    query: { ...sourceQuery, ...sortQuery, ...(page > 2 ? { page: String(page - 1) } : {}) },
+                  }}
+                  className={chipClass(false)}
+                >
+                  {t('previous')}
+                </Link>
+              ) : null}
+              <span className="font-mono text-xs text-muted">
+                {t('pageLabel', { page })}
+              </span>
+              {hasMore ? (
+                <Link
+                  href={{
+                    pathname: '/',
+                    query: { ...sourceQuery, ...sortQuery, page: String(page + 1) },
+                  }}
+                  className={chipClass(false)}
+                >
+                  {t('next')}
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
+        </>
       )}
     </div>
   );

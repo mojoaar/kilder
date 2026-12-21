@@ -159,6 +159,20 @@ describe('items service', () => {
     expect(page3.nextCursor).toBeNull();
   });
 
+  it('supports offset pagination for page links', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    const all = await listItems({ userId: USER });
+    const page1 = await listItems({ userId: USER, limit: 2, offset: 0 });
+    const page2 = await listItems({ userId: USER, limit: 2, offset: 2 });
+    const page3 = await listItems({ userId: USER, limit: 2, offset: 4 });
+    expect(page1.data.map((i) => i.id)).toEqual(all.data.slice(0, 2).map((i) => i.id));
+    expect(page2.data.map((i) => i.id)).toEqual(all.data.slice(2, 4).map((i) => i.id));
+    expect(page3.data.map((i) => i.id)).toEqual(all.data.slice(4).map((i) => i.id));
+    expect(page3.nextCursor).toBeNull();
+  });
+
   it('rejects an invalid cursor with ApiError 400', async () => {
     await setup();
     await expect(listItems({ userId: USER, cursor: 'garbage' })).rejects.toMatchObject({
