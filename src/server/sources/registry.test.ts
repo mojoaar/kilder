@@ -25,19 +25,20 @@ const files: Record<string, string> = {
   svt: 'svt.xml',
   aftonbladet: 'aftonbladet.xml',
   avisen: 'avisen.xml',
+  bbceurope: 'bbceurope.html',
 };
 
 describe('source adapters', () => {
-  it('registers eighteen adapters with unique keys and https listing urls', () => {
-    expect(ADAPTERS).toHaveLength(18);
-    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(18);
+  it('registers nineteen adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(19);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(19);
     for (const adapter of ADAPTERS) {
       expect(adapter.url).toMatch(/^https:\/\//);
       expect(adapter.name.length).toBeGreaterThan(1);
     }
   });
 
-  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen']) {
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope']) {
     it(`${adapter} parses its fixture into clean items`, () => {
       const a = getAdapter(adapter);
       expect(a).toBeDefined();
