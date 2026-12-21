@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2](https://github.com/mojoaar/kilder/compare/v1.0.1...v1.0.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* reject banned sessions, preserve RSS CDATA, localize test email and tighten CSP ([48d9009](https://github.com/mojoaar/kilder/commit/48d90092d409dba596f4a231dc55d321ace86c4d))
+
+
+### Performance Improvements
+
+* cache request lookups and index item sort and resource samples ([1ce9e1a](https://github.com/mojoaar/kilder/commit/1ce9e1ade9fba9dee0cfec99e912db094cbcb38b))
+
 ## [1.0.1](https://github.com/mojoaar/kilder/compare/v1.0.0...v1.0.1) (2026-12-21)
 
 
