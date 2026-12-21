@@ -120,6 +120,8 @@ describe('auth', () => {
   });
 
   it('rate limits repeated failed sign-in attempts per IP', async () => {
+    const previous = process.env.AUTH_RATE_LIMIT;
+    process.env.AUTH_RATE_LIMIT = 'true';
     const attempt = () =>
       getAuth().handler(
         new Request(new URL('/api/auth/sign-in/email', APP), {
@@ -138,6 +140,8 @@ describe('auth', () => {
     }
     const limited = await attempt();
     expect(limited.status).toBe(429);
+    if (previous === undefined) delete process.env.AUTH_RATE_LIMIT;
+    else process.env.AUTH_RATE_LIMIT = previous;
   });
 
   it('rejects signup when registration is closed', async () => {
