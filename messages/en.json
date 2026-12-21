@@ -141,5 +141,8 @@
   "items": {
     "published": "Published",
     "from": "From"
+  },
+  "feeds": {
+    "description": "Latest news from the sources you follow on {siteName}."
   }
 }

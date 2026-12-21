@@ -1,8 +1,21 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Overview } from '@/components/news/overview';
 import { getCurrentUser } from '@/server/auth/session';
 import { listItems } from '@/server/items/service';
 import { listSubscriptions } from '@/server/subscriptions/service';
+import { feedUrls, getFeedToken } from '@/server/feeds/tokens';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const user = await getCurrentUser();
+  if (!user) return {};
+  const urls = feedUrls(await getFeedToken(user.id));
+  return {
+    alternates: {
+      types: { 'application/rss+xml': urls.rss, 'application/atom+xml': urls.atom },
+    },
+  };
+}
 
 export default async function HomePage({
   params,

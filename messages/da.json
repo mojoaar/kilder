@@ -141,5 +141,8 @@
   "items": {
     "published": "Udgivet",
     "from": "Fra"
+  },
+  "feeds": {
+    "description": "Seneste nyheder fra de kilder, du følger på {siteName}."
   }
 }
