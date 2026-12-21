@@ -521,7 +521,8 @@
       "connections": "Forbindelser",
       "table": "Tabel",
       "rows": "Rækker (est.)",
-      "size": "Størrelse"
+      "size": "Størrelse",
+      "cpuProcess": "Proces-CPU"
     },
     "navOverview": "Overblik",
     "navUsers": "Brugere"

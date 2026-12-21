@@ -61,7 +61,7 @@ export async function SystemPanel({
   const cards = [
     {
       key: 'cpu',
-      label: t('cpu'),
+      label: snapshot.cpuSource === 'process' ? t('cpuProcess') : t('cpu'),
       value: snapshot.cpuPercent !== null ? `${snapshot.cpuPercent.toFixed(1)}%` : t('unavailable'),
     },
     {

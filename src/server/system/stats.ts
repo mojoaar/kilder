@@ -8,6 +8,7 @@ import { getEnv } from '../env';
 
 export type ContainerSnapshot = {
   available: boolean;
+  cpuSource: 'container' | 'process' | null;
   cpuPercent: number | null;
   memUsed: number;
   memLimit: number | null;
@@ -26,6 +27,8 @@ export type ContainerSnapshot = {
 const DEFAULT_CGROUP_ROOT = '/sys/fs/cgroup';
 const SAMPLE_RETENTION_DAYS = 7;
 const SAMPLE_INTERVAL_MS = 60_000;
+
+let previousCgroupCpu: { root: string; usage: number; at: number } | null = null;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -70,21 +73,47 @@ export async function collectContainerSnapshot(opts: SnapshotOptions = {}): Prom
   const cgroupRoot = opts.cgroupRoot ?? process.env.CGROUP_ROOT ?? DEFAULT_CGROUP_ROOT;
   const mediaDir = path.resolve(opts.mediaDir ?? getEnv().MEDIA_DIR);
   const sampleMs = opts.sampleMs ?? 120;
+  const wantAt = Date.now();
   const cpuA = await readCgroupCpuUsec(cgroupRoot);
+  const procA = process.cpuUsage();
+  let cpuPercent: number | null = null;
+  let cpuSource: ContainerSnapshot['cpuSource'] = null;
+  const canUsePrevious =
+    cpuA !== null &&
+    previousCgroupCpu !== null &&
+    previousCgroupCpu.root === cgroupRoot &&
+    cpuA >= (previousCgroupCpu?.usage ?? 0) &&
+    wantAt - (previousCgroupCpu?.at ?? wantAt) >= 500;
+  if (canUsePrevious && cpuA !== null && previousCgroupCpu) {
+    const elapsed = wantAt - previousCgroupCpu.at;
+    cpuPercent = (100 * (cpuA - previousCgroupCpu.usage)) / (elapsed * 1000);
+    cpuSource = 'container';
+    previousCgroupCpu = { root: cgroupRoot, usage: cpuA, at: wantAt };
+  }
   await sleep(sampleMs);
   const cpuB = await readCgroupCpuUsec(cgroupRoot);
-  let cpuPercent: number | null = null;
-  if (cpuA !== null && cpuB !== null && cpuB >= cpuA) {
+  const procB = process.cpuUsage(procA);
+  if (cpuSource === null && cpuA !== null && cpuB !== null && cpuB >= cpuA) {
     cpuPercent = (100 * (cpuB - cpuA)) / (sampleMs * 1000);
+    cpuSource = 'container';
+  }
+  if (cpuA !== null && cpuB !== null) {
+    previousCgroupCpu = { root: cgroupRoot, usage: cpuB, at: Date.now() };
+  }
+  if (cpuSource === null) {
+    // cgroup not available (e.g. macOS dev): report the Node process CPU instead of a fake 0.
+    cpuPercent = (100 * (procB.user + procB.system)) / (sampleMs * 1000);
+    cpuSource = 'process';
   }
   const memUsed = await readCgroupNumber(cgroupRoot, 'memory.current');
   const memLimitRaw = await readCgroupNumber(cgroupRoot, 'memory.max');
   const memLimit = memLimitRaw && memLimitRaw < 1e15 ? memLimitRaw : null;
-  const available = cpuPercent !== null || memUsed !== null;
+  const available = cpuSource === 'container' || memUsed !== null;
   const memory = process.memoryUsage();
   const disk = await readDisk(mediaDir);
   return {
     available,
+    cpuSource,
     cpuPercent,
     memUsed: memUsed ?? memory.rss,
     memLimit,

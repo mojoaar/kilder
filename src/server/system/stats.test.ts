@@ -31,6 +31,13 @@ describe('system stats', () => {
     expect(snapshot.rss).toBeGreaterThan(0);
   });
 
+  it('falls back to process CPU when cgroup stats are unavailable', async () => {
+    const snapshot = await collectContainerSnapshot({ cgroupRoot: '/nonexistent-cgroup-root', sampleMs: 5 });
+    expect(snapshot.available).toBe(false);
+    expect(snapshot.cpuSource).toBe('process');
+    expect(snapshot.cpuPercent).not.toBeNull();
+  });
+
   it('collects database size, connections and table stats', async () => {
     const stats = await collectDbStats();
     expect(stats.sizeBytes).toBeGreaterThan(0);

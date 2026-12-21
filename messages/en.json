@@ -521,7 +521,8 @@
       "connections": "Connections",
       "table": "Table",
       "rows": "Rows (est.)",
-      "size": "Size"
+      "size": "Size",
+      "cpuProcess": "Process CPU"
     },
     "navOverview": "Overview",
     "navUsers": "Users"
