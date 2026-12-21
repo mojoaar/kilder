@@ -1,0 +1,53 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { isMode, isTheme, type Mode, type Theme } from '@/lib/theme';
+import { requireUser } from '@/server/auth/guard';
+import { createApiToken, revokeApiToken, SCOPES, type Scope } from '@/server/api/token';
+import { db } from '@/server/db';
+import { user } from '@/server/db/schema';
+import { regenerateFeedToken } from '@/server/feeds/tokens';
+
+const nameSchema = z.string().trim().min(1).max(60);
+
+export async function createTokenAction(
+  formData: FormData,
+): Promise<{ raw: string; prefix: string } | { error: string }> {
+  const current = await requireUser();
+  const parsedName = nameSchema.safeParse(formData.get('name'));
+  if (!parsedName.success) return { error: 'invalid_name' };
+  const scopes = formData
+    .getAll('scopes')
+    .filter((scope): scope is Scope => (SCOPES as readonly string[]).includes(String(scope)));
+  if (scopes.length === 0) return { error: 'invalid_scopes' };
+  const created = await createApiToken(current.id, parsedName.data, scopes);
+  revalidatePath('/[locale]/settings', 'page');
+  return { raw: created.raw, prefix: created.prefix };
+}
+
+export async function revokeTokenAction(formData: FormData): Promise<void> {
+  const current = await requireUser();
+  const id = z.uuid().parse(formData.get('id'));
+  await revokeApiToken(current.id, id);
+  revalidatePath('/[locale]/settings', 'page');
+}
+
+export async function regenerateFeedAction(): Promise<void> {
+  const current = await requireUser();
+  await regenerateFeedToken(current.id);
+  revalidatePath('/[locale]/settings', 'page');
+}
+
+export async function setAppearanceAction(formData: FormData): Promise<void> {
+  const current = await requireUser();
+  const theme = formData.get('theme');
+  const mode = formData.get('mode');
+  if (!isTheme(theme) || !isMode(mode)) throw new Error('invalid_appearance');
+  await db
+    .update(user)
+    .set({ theme: theme satisfies Theme, themeMode: mode satisfies Mode })
+    .where(eq(user.id, current.id));
+  revalidatePath('/[locale]/settings', 'page');
+}

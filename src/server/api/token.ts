@@ -3,9 +3,9 @@ import { and, desc, eq, isNull } from 'drizzle-orm';
 import { db } from '../db';
 import { apiTokens } from '../db/schema';
 
-export const TOKEN_PREFIX = 'kilder_pat_';
-export const SCOPES = ['read:me', 'read:sources', 'read:items', 'write:subscriptions'] as const;
-export type Scope = (typeof SCOPES)[number];
+import { TOKEN_PREFIX } from '../../lib/scopes';
+import type { Scope } from '../../lib/scopes';
+export { SCOPES, TOKEN_PREFIX, type Scope } from '../../lib/scopes';
 
 const LAST_USED_THROTTLE_MS = 60_000;
 

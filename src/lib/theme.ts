@@ -42,3 +42,18 @@ export function parseThemeCookie(value: string | undefined): ThemeChoice {
 export function serializeThemeCookie(choice: ThemeChoice): string {
   return JSON.stringify({ theme: choice.theme, mode: choice.mode });
 }
+
+/** Applies a theme choice to the live document and persists it in localStorage + cookie. Client only. */
+export function applyThemeChoice(choice: ThemeChoice): void {
+  const root = document.documentElement;
+  root.setAttribute('data-k-theme', choice.theme);
+  root.setAttribute('data-k-mode', resolveMode(choice.mode, window.matchMedia('(prefers-color-scheme: dark)').matches));
+  root.style.colorScheme = root.getAttribute('data-k-mode') ?? 'dark';
+  const serialized = serializeThemeCookie(choice);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, serialized);
+  } catch {
+    // storage can be unavailable in private mode; the cookie still works
+  }
+  document.cookie = `${THEME_COOKIE}=${encodeURIComponent(serialized)}; path=/; max-age=31536000; samesite=lax`;
+}

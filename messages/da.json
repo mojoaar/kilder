@@ -144,5 +144,98 @@
   },
   "feeds": {
     "description": "Seneste nyheder fra de kilder, du følger på {siteName}."
+  },
+  "settings": {
+    "eyebrow": "Indstillinger",
+    "title": "Indstillinger",
+    "lead": "Administrer din profil, sikkerhed, API-tokens, feeds og udseende.",
+    "profile": {
+      "title": "Profil",
+      "name": "Vist navn",
+      "save": "Gem profil",
+      "saved": "Profil gemt.",
+      "error": "Kunne ikke gemme profilen."
+    },
+    "password": {
+      "title": "Adgangskode",
+      "current": "Nuværende adgangskode",
+      "new": "Ny adgangskode",
+      "save": "Skift adgangskode",
+      "saved": "Adgangskoden er ændret.",
+      "error": "Kunne ikke ændre adgangskoden."
+    },
+    "mfa": {
+      "title": "To-faktor-godkendelse",
+      "lead": "Tilføj en authenticator-app som et ekstra trin ved login.",
+      "statusOn": "To-faktor-godkendelse er slået til.",
+      "statusOff": "To-faktor-godkendelse er slået fra.",
+      "enable": "Slå to-faktor-godkendelse til",
+      "disable": "Slå to-faktor-godkendelse fra",
+      "passwordPrompt": "Bekræft din adgangskode for at fortsætte.",
+      "scan": "Scan denne QR-kode med din authenticator-app, eller indtast nøglen manuelt.",
+      "secret": "Manuel nøgle",
+      "code": "Kode fra din app",
+      "activate": "Aktivér",
+      "backupTitle": "Backup-koder",
+      "backupLead": "Opbevar dem et sikkert sted. Hver kode virker kun én gang.",
+      "regenerate": "Nye backup-koder",
+      "done": "Færdig",
+      "error": "Kunne ikke opdatere to-faktor-godkendelsen."
+    },
+    "tokens": {
+      "title": "API-tokens",
+      "lead": "Brug tokens til REST API og MCP. Behandl dem som adgangskoder.",
+      "name": "Token-navn",
+      "scopes": "Scopes",
+      "create": "Opret token",
+      "created": "Kopiér dit nye token nu. Det vises ikke igen.",
+      "revoke": "Tilbagekald",
+      "revoked": "Tilbagekaldt",
+      "empty": "Ingen API-tokens endnu.",
+      "lastUsed": "Sidst brugt",
+      "never": "Aldrig",
+      "createdAt": "Oprettet",
+      "copy": "Kopiér",
+      "copied": "Kopieret",
+      "errors": {
+        "invalid_name": "Indtast et navn til tokenet.",
+        "invalid_scopes": "Vælg mindst én scope."
+      },
+      "scopesLabels": {
+        "read:me": "Læs profil og abonnementer",
+        "read:sources": "Læs kilder",
+        "read:items": "Læs nyheder",
+        "write:subscriptions": "Administrer abonnementer"
+      }
+    },
+    "feeds": {
+      "title": "RSS- og Atom-feeds",
+      "lead": "Abonnér i din feed-læser. Alle med disse URL-adresser kan læse dit feed.",
+      "rss": "RSS",
+      "atom": "Atom",
+      "regenerate": "Generér URL-adresser igen",
+      "regenerateWarning": "Gamle feed-URL-adresser holder op med at virke med det samme.",
+      "copy": "Kopiér",
+      "copied": "Kopieret"
+    },
+    "appearance": {
+      "title": "Udseende",
+      "lead": "Vælg et tema og lyst eller mørkt udseende.",
+      "theme": "Tema",
+      "mode": "Tilstand",
+      "save": "Gem udseende",
+      "saved": "Udseende gemt.",
+      "modes": {
+        "light": "Lyst",
+        "dark": "Mørkt",
+        "system": "System"
+      },
+      "themes": {
+        "fjord": "Fjord",
+        "nordlys": "Nordlys",
+        "ravn": "Ravn",
+        "skumring": "Skumring"
+      }
+    }
   }
 }

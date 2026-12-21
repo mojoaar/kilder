@@ -144,5 +144,98 @@
   },
   "feeds": {
     "description": "Latest news from the sources you follow on {siteName}."
+  },
+  "settings": {
+    "eyebrow": "Settings",
+    "title": "Settings",
+    "lead": "Manage your profile, security, API tokens, feeds and appearance.",
+    "profile": {
+      "title": "Profile",
+      "name": "Display name",
+      "save": "Save profile",
+      "saved": "Profile saved.",
+      "error": "Could not save profile."
+    },
+    "password": {
+      "title": "Password",
+      "current": "Current password",
+      "new": "New password",
+      "save": "Change password",
+      "saved": "Password changed.",
+      "error": "Could not change password."
+    },
+    "mfa": {
+      "title": "Two-factor authentication",
+      "lead": "Add an authenticator app as a second sign-in step.",
+      "statusOn": "Two-factor authentication is on.",
+      "statusOff": "Two-factor authentication is off.",
+      "enable": "Enable two-factor authentication",
+      "disable": "Disable two-factor authentication",
+      "passwordPrompt": "Confirm your password to continue.",
+      "scan": "Scan this QR code with your authenticator app, or enter the key manually.",
+      "secret": "Manual key",
+      "code": "Code from your app",
+      "activate": "Activate",
+      "backupTitle": "Backup codes",
+      "backupLead": "Store these somewhere safe. Each code works once.",
+      "regenerate": "New backup codes",
+      "done": "Done",
+      "error": "Could not update two-factor authentication."
+    },
+    "tokens": {
+      "title": "API tokens",
+      "lead": "Use tokens for the REST API and MCP. Treat them like passwords.",
+      "name": "Token name",
+      "scopes": "Scopes",
+      "create": "Create token",
+      "created": "Copy your new token now. It will not be shown again.",
+      "revoke": "Revoke",
+      "revoked": "Revoked",
+      "empty": "No API tokens yet.",
+      "lastUsed": "Last used",
+      "never": "Never",
+      "createdAt": "Created",
+      "copy": "Copy",
+      "copied": "Copied",
+      "errors": {
+        "invalid_name": "Enter a name for the token.",
+        "invalid_scopes": "Pick at least one scope."
+      },
+      "scopesLabels": {
+        "read:me": "Read profile and subscriptions",
+        "read:sources": "Read sources",
+        "read:items": "Read items",
+        "write:subscriptions": "Manage subscriptions"
+      }
+    },
+    "feeds": {
+      "title": "RSS and Atom feeds",
+      "lead": "Subscribe in your feed reader. Anyone with these URLs can read your feed.",
+      "rss": "RSS",
+      "atom": "Atom",
+      "regenerate": "Regenerate URLs",
+      "regenerateWarning": "Old feed URLs stop working immediately.",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "lead": "Choose a theme and light or dark mode.",
+      "theme": "Theme",
+      "mode": "Mode",
+      "save": "Save appearance",
+      "saved": "Appearance saved.",
+      "modes": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+      },
+      "themes": {
+        "fjord": "Fjord",
+        "nordlys": "Nordlys",
+        "ravn": "Ravn",
+        "skumring": "Skumring"
+      }
+    }
   }
 }
