@@ -283,7 +283,10 @@
     "saveTags": "Save",
     "stale": "No recent updates",
     "disabled": "Disabled",
-    "open": "Open"
+    "open": "Open",
+    "savingTags": "Saving…",
+    "tagsSaved": "Saved",
+    "tagsError": "Could not save tags"
   },
   "overview": {
     "eyebrow": "Overview",

@@ -283,7 +283,10 @@
     "saveTags": "Gem",
     "stale": "Ingen nye opdateringer",
     "disabled": "Deaktiveret",
-    "open": "Åbn"
+    "open": "Åbn",
+    "savingTags": "Gemmer…",
+    "tagsSaved": "Gemt",
+    "tagsError": "Kunne ikke gemme tags"
   },
   "overview": {
     "eyebrow": "Overblik",

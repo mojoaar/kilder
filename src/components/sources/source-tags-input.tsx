@@ -7,14 +7,21 @@ import { setTagsAction } from '@/app/[locale]/sources/actions';
 export function SourceTagsInput({ sourceId, tags }: { sourceId: string; tags: string[] }) {
   const t = useTranslations('sources');
   const [value, setValue] = useState(tags.join(', '));
-  const [, startTransition] = useTransition();
+  const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
+  const [pending, startTransition] = useTransition();
 
   function submit() {
+    setStatus('idle');
     const formData = new FormData();
     formData.set('sourceId', sourceId);
     formData.set('tags', value);
     startTransition(async () => {
-      await setTagsAction(formData);
+      try {
+        await setTagsAction(formData);
+        setStatus('saved');
+      } catch {
+        setStatus('error');
+      }
     });
   }
 
@@ -31,14 +38,27 @@ export function SourceTagsInput({ sourceId, tags }: { sourceId: string; tags: st
         <input
           name="tags"
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setStatus('idle');
+          }}
           placeholder={t('tagsPlaceholder')}
           className="k-input w-32 py-1 text-xs"
         />
       </label>
-      <button type="submit" className="k-btn-ghost px-2 py-1 text-xs">
-        {t('saveTags')}
+      <button type="submit" className="k-btn-ghost px-2 py-1 text-xs" disabled={pending}>
+        {pending ? t('savingTags') : t('saveTags')}
       </button>
+      {status === 'saved' ? (
+        <span className="text-xs text-success" role="status">
+          {t('tagsSaved')}
+        </span>
+      ) : null}
+      {status === 'error' ? (
+        <span className="text-xs text-danger" role="alert">
+          {t('tagsError')}
+        </span>
+      ) : null}
     </form>
   );
 }
