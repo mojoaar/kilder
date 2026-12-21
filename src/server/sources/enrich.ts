@@ -21,18 +21,37 @@ export function extractMetadata(
     $('meta[name="twitter:image"]').attr('content') ??
     '';
   if (!rawImage) {
-    $('img').each((_, el) => {
-      const $el = $(el);
-      const src = $el.attr('src') ?? $el.attr('data-src') ?? '';
-      if (!src || src.startsWith('data:')) return;
-      const width = Number($el.attr('width'));
-      if (Number.isFinite(width) && width > 0 && width < 300) return;
-      const hint = `${src} ${$el.attr('alt') ?? ''} ${$el.attr('class') ?? ''}`.toLowerCase();
-      if (/logo|icon|sprite|pixel|avatar|fallback|placeholder/.test(hint)) return;
-      if (/\.svg(\?|$)/.test(src)) return;
-      rawImage = src;
-      return false;
-    });
+    const findImage = (container: ReturnType<typeof $>) => {
+      let found = '';
+      container.find('img').each((_, el) => {
+        if (found) return false;
+        const $el = $(el);
+        const src = $el.attr('src') ?? $el.attr('data-src') ?? '';
+        if (!src || src.startsWith('data:')) return;
+        const width = Number($el.attr('width'));
+        if (Number.isFinite(width) && width > 0 && width < 300) return;
+        const hint = `${src} ${$el.attr('alt') ?? ''} ${$el.attr('class') ?? ''}`.toLowerCase();
+        if (/logo|icon|sprite|pixel|avatar|fallback|placeholder/.test(hint)) return;
+        if (/\.svg(\?|$)/.test(src)) return;
+        found = src;
+        return false;
+      });
+      return found;
+    };
+    const ogTitle = $('meta[property="og:title"]').attr('content')?.replace(/\s+/g, ' ').trim() ?? '';
+    let scoped: ReturnType<typeof $> | null = null;
+    if (ogTitle) {
+      $('article').each((_, el) => {
+        if (scoped) return false;
+        const article = $(el);
+        const heading = article.find('h1, h2').first().text().replace(/\s+/g, ' ').trim();
+        if (heading && (heading === ogTitle || ogTitle.endsWith(heading) || ogTitle.startsWith(heading))) {
+          scoped = article;
+          return false;
+        }
+      });
+    }
+    rawImage = scoped ? findImage(scoped) : findImage($.root());
   }
 
   let imageUrl: string | null = null;

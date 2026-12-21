@@ -42,6 +42,20 @@ describe('extractMetadata', () => {
     expect(meta.imageUrl).toBe('https://www.tv2ostjylland.dk/img/asset/hero.jpeg?fm=jpg&w=2048');
   });
 
+  it('does not borrow images from unrelated articles when the main article has none', () => {
+    const html = `<html><head>
+      <meta property="og:title" content="Main story">
+    </head><body>
+      <article><h1>Main story</h1><p>Text only.</p></article>
+      <article><h2>Other story</h2><img src="/img/sidebar.jpeg" width="1200"></article>
+    </body></html>`;
+    expect(extractMetadata(html, 'https://news.example/a').imageUrl).toBeNull();
+    const withImage = html.replace('<p>Text only.</p>', '<img src="/img/main.jpeg" width="1200">');
+    expect(extractMetadata(withImage, 'https://news.example/a').imageUrl).toBe(
+      'https://news.example/img/main.jpeg',
+    );
+  });
+
   it('ignores unsafe image urls and returns nulls when nothing is present', () => {
     const html = `<html><head><meta property="og:image" content="javascript:alert(1)"></head></html>`;
     expect(extractMetadata(html, 'https://news.example/')).toEqual({ teaser: null, imageUrl: null });
