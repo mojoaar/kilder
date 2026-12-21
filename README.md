@@ -66,7 +66,13 @@ npm run dev
 In-app documentation lives at `/docs` (Danish at `/da/docs`): API reference,
 MCP setup, feeds and self-hosting.
 
+## Support
+
+If Kilder is useful to you, you can [buy me a coffee](https://www.buymeacoffee.com/mojoaar).
+
 ## License
+
+Kilder is released under the [MIT License](LICENSE).
 
 The theme tokens in `src/app/themes/` come from
 [rimfrost](https://github.com/mojoaar/rimfrost) (MIT).

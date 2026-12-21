@@ -270,7 +270,8 @@
   },
   "footer": {
     "note": "Kilder - dine kilder ét sted.",
-    "builtWith": "Bygget med ❤️ & 🤖 af"
+    "builtWith": "Bygget med ❤️ & 🤖 af",
+    "buyMeCoffee": "Køb en kop kaffe"
   },
   "fields": {
     "name": "Navn",

@@ -231,6 +231,14 @@ export default async function LocaleLayout({
                 </a>
                 )
               </span>
+              <a
+                href="https://www.buymeacoffee.com/mojoaar"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-accent"
+              >
+                ☕ {tf('buyMeCoffee')}
+              </a>
             </div>
           </footer>
         </NextIntlClientProvider>
