@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test';
+import { createVerifiedUser, signOut, en } from './helpers';
+import { totp } from './totp';
+
+test('API tokens: create, list and revoke', async ({ page }) => {
+  await createVerifiedUser(page, 'settings-tokens');
+  await page.goto('/settings');
+  const section = page.locator('#tokens');
+
+  await section.locator('input[type="checkbox"]').evaluateAll((boxes) => {
+    for (const box of boxes) {
+      if (!(box as HTMLInputElement).checked) (box as HTMLInputElement).click();
+    }
+  });
+  await section.locator('input:not([type="checkbox"])').first().fill('E2E token');
+  await section.getByRole('button', { name: en.settings.tokens.create }).click();
+
+  const raw = await section.locator('code.break-all').textContent();
+  expect(raw).toMatch(/^kilder_pat_/);
+  await expect(section.getByText('E2E token')).toBeVisible();
+  await expect(section.getByText('read:items', { exact: true })).toBeVisible();
+
+  await section.getByRole('button', { name: en.settings.tokens.revoke }).click();
+  await expect(section.getByText(en.settings.tokens.revoked)).toBeVisible();
+  await expect(section.getByRole('button', { name: en.settings.tokens.revoke })).toHaveCount(0);
+});
+
+test('feed URLs rotate and the old URL stops working', async ({ page, request }) => {
+  await createVerifiedUser(page, 'settings-feeds');
+  await page.goto('/settings');
+  const section = page.locator('#feeds');
+  const rssInput = section.locator('input').first();
+  const oldUrl = await rssInput.inputValue();
+  expect(oldUrl).toMatch(/\/feeds\/kf_[^/]+\/rss\.xml$/);
+
+  const oldResponse = await request.get(oldUrl);
+  expect(oldResponse.status()).toBe(200);
+  expect(await oldResponse.text()).toContain('<rss');
+
+  await section.getByRole('button', { name: en.settings.feeds.regenerate }).click();
+  await expect(rssInput).not.toHaveValue(oldUrl);
+  const newUrl = await rssInput.inputValue();
+  expect(newUrl).not.toBe(oldUrl);
+
+  expect((await request.get(oldUrl)).status()).toBe(404);
+  const newResponse = await request.get(newUrl);
+  expect(newResponse.status()).toBe(200);
+  expect(await newResponse.text()).toContain('<rss');
+});
+
+test('MFA: enable, sign in with backup code and TOTP, appearance persists', async ({ page }) => {
+  const { email, password } = await createVerifiedUser(page, 'settings-mfa');
+  await page.goto('/settings');
+  const mfa = page.locator('#mfa');
+
+  await mfa.getByRole('button', { name: en.settings.mfa.enable }).click();
+  await mfa.locator('input[type="password"]').fill(password);
+  await mfa.getByRole('button', { name: en.settings.mfa.enable }).click();
+
+  const secret = (await mfa.locator('code.select-all').textContent())?.trim() ?? '';
+  expect(secret.length).toBeGreaterThan(10);
+  await mfa.locator('input[autocomplete="one-time-code"]').fill(totp(secret));
+  await mfa.getByRole('button', { name: en.settings.mfa.activate }).click();
+  await expect(mfa.getByRole('heading', { name: en.settings.mfa.backupTitle })).toBeVisible();
+  const backupCodes = await mfa.locator('ul li').allTextContents();
+  expect(backupCodes.length).toBeGreaterThan(0);
+  await mfa.getByRole('button', { name: en.settings.mfa.done }).click();
+  await expect(mfa.getByText(en.settings.mfa.statusOn)).toBeVisible();
+
+  // Appearance persists in the profile.
+  const appearance = page.locator('#appearance');
+  await appearance.getByLabel(en.settings.appearance.theme).selectOption('nordlys');
+  await appearance.getByLabel(en.settings.appearance.mode).selectOption('light');
+  await appearance.getByRole('button', { name: en.settings.appearance.save }).click();
+  await expect(appearance.getByText(en.settings.appearance.saved)).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#appearance').getByLabel(en.settings.appearance.theme)).toHaveValue('nordlys');
+  await expect(page.locator('#appearance').getByLabel(en.settings.appearance.mode)).toHaveValue('light');
+
+  // Sign in with a backup code.
+  await signOut(page);
+  await page.getByLabel(en.fields.email, { exact: true }).fill(email);
+  await page.getByLabel(en.fields.password, { exact: true }).fill(password);
+  await page.getByRole('button', { name: en.auth.login.submit, exact: true }).click();
+  await expect(page.getByRole('heading', { name: en.auth.login.mfaTitle })).toBeVisible();
+  await page.getByRole('button', { name: en.auth.login.backupLink }).click();
+  await page.getByLabel(en.fields.code, { exact: true }).fill(backupCodes[0]!.trim());
+  await page.getByRole('button', { name: en.auth.login.backupSubmit }).click();
+  await page.waitForURL((url) => new URL(url).pathname === '/');
+
+  // Sign in with a TOTP code from the next window to avoid replay rejection.
+  await signOut(page);
+  await page.getByLabel(en.fields.email, { exact: true }).fill(email);
+  await page.getByLabel(en.fields.password, { exact: true }).fill(password);
+  await page.getByRole('button', { name: en.auth.login.submit, exact: true }).click();
+  await expect(page.getByRole('heading', { name: en.auth.login.mfaTitle })).toBeVisible();
+  await page.getByLabel(en.fields.code, { exact: true }).fill(totp(secret, Date.now() + 30_000));
+  await page.getByRole('button', { name: en.auth.login.verify }).click();
+  await page.waitForURL((url) => new URL(url).pathname === '/');
+  await expect(page.getByRole('heading', { name: en.overview.title })).toBeVisible();
+});

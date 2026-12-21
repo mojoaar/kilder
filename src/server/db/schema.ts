@@ -1,0 +1,121 @@
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+export type Role = 'user' | 'admin';
+export type DisplayMode = 'headline' | 'teaser';
+
+const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
+
+export const sources = pgTable('sources', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  key: text('key').notNull().unique(),
+  name: text('name').notNull(),
+  url: text('url').notNull(),
+  enabled: boolean('enabled').notNull().default(true),
+  lastRunAt: ts('last_run_at'),
+  lastOkAt: ts('last_ok_at'),
+  lastError: text('last_error'),
+  consecutiveFailures: integer('consecutive_failures').notNull().default(0),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  updatedAt: ts('updated_at').notNull().defaultNow(),
+});
+
+export const items = pgTable(
+  'items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sourceId: uuid('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    url: text('url').notNull(),
+    canonicalUrl: text('canonical_url').notNull(),
+    section: text('section'),
+    publishedAt: ts('published_at'),
+    teaser: text('teaser'),
+    imageKey: text('image_key'),
+    firstSeenAt: ts('first_seen_at').notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('items_source_canonical_idx').on(t.sourceId, t.canonicalUrl),
+    index('items_source_seen_idx').on(t.sourceId, t.firstSeenAt),
+  ],
+);
+
+export const subscriptions = pgTable(
+  'subscriptions',
+  {
+    userId: text('user_id').notNull(),
+    sourceId: uuid('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    displayMode: text('display_mode').$type<DisplayMode>().notNull().default('headline'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.sourceId] })],
+);
+
+export const apiTokens = pgTable(
+  'api_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    prefix: text('prefix').notNull(),
+    scopes: text('scopes').array().notNull(),
+    lastUsedAt: ts('last_used_at'),
+    revokedAt: ts('revoked_at'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('api_tokens_user_idx').on(t.userId)],
+);
+
+export const feedTokens = pgTable('feed_tokens', {
+  userId: text('user_id').primaryKey(),
+  version: integer('version').notNull().default(0),
+  rotatedAt: ts('rotated_at').notNull().defaultNow(),
+});
+
+export const settings = pgTable('settings', {
+  key: text('key').primaryKey(),
+  value: jsonb('value').notNull(),
+  updatedAt: ts('updated_at').notNull().defaultNow(),
+});
+
+export const scrapeRuns = pgTable(
+  'scrape_runs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sourceId: uuid('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    startedAt: ts('started_at').notNull(),
+    finishedAt: ts('finished_at'),
+    status: text('status').notNull(),
+    itemCount: integer('item_count').notNull().default(0),
+    newCount: integer('new_count').notNull().default(0),
+    error: text('error'),
+    durationMs: integer('duration_ms'),
+  },
+  (t) => [index('scrape_runs_source_started_idx').on(t.sourceId, t.startedAt)],
+);
+
+export type Source = typeof sources.$inferSelect;
+export type Item = typeof items.$inferSelect;
+export type NewItem = typeof items.$inferInsert;
+export type Subscription = typeof subscriptions.$inferSelect;
+export type ApiToken = typeof apiTokens.$inferSelect;
+export type ScrapeRun = typeof scrapeRuns.$inferSelect;
+
+export * from './auth-schema';

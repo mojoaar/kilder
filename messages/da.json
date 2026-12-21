@@ -1,0 +1,482 @@
+{
+  "brand": {
+    "tagline": "Ét overblik over de nyheder, du følger."
+  },
+  "nav": {
+    "overview": "Overblik",
+    "sources": "Kilder",
+    "docs": "Dokumentation",
+    "settings": "Indstillinger",
+    "admin": "Admin",
+    "signIn": "Log ind",
+    "signUp": "Opret konto",
+    "signOut": "Log ud",
+    "menu": "Menu"
+  },
+  "common": {
+    "loading": "Indlæser…",
+    "version": "Version",
+    "language": "Sprog",
+    "error": "Noget gik galt. Prøv igen."
+  },
+  "theme": {
+    "label": "Skift mellem lyst og mørkt tema",
+    "light": "Lyst",
+    "dark": "Mørkt",
+    "system": "System"
+  },
+  "home": {
+    "title": "Kilder",
+    "lead": "Indsaml én gang, læs overalt.",
+    "getStarted": "Kom i gang"
+  },
+  "landing": {
+    "eyebrow": "kilder",
+    "prompt": "$ kilder --sources",
+    "title": "Alle dine kilder i ét rent overblik.",
+    "lead": "Kilder skraber de nyhedssider, du følger, holder en ryddig liste over det nye og giver dig det som webapp, RSS- og Atom-feeds, et REST-API og en MCP-server til dine egne værktøjer.",
+    "ctaSignup": "Opret konto",
+    "ctaDocs": "Læs dokumentationen",
+    "featuresTitle": "Det får du",
+    "features": {
+      "feeds": {
+        "title": "Feeds",
+        "body": "Personlige RSS 2.0- og Atom-feeds for de kilder, du abonnerer på. Sæt adressen ind i din feedlæser."
+      },
+      "api": {
+        "title": "REST-API",
+        "body": "Et dokumenteret JSON-API med personlige tokens, scopes og hastighedsgrænser, beskrevet med OpenAPI 3.1."
+      },
+      "mcp": {
+        "title": "MCP-server",
+        "body": "Lad AI-assistenter og dine egne agenter liste kilder, læse artikler og styre abonnementer via Model Context Protocol."
+      },
+      "pwa": {
+        "title": "Installerbar PWA",
+        "body": "Responsiv, mobilvenlig og installerbar på telefon eller computer med lyse og mørke temaer."
+      },
+      "i18n": {
+        "title": "To sprog",
+        "body": "Engelsk og dansk i brugerflade, e-mails og dokumentation."
+      }
+    },
+    "stepsTitle": "Sådan virker det",
+    "steps": {
+      "one": {
+        "title": "Abonnér",
+        "body": "Opret en konto, bekræft din e-mail og vælg de kilder, du vil følge."
+      },
+      "two": {
+        "title": "Skrab",
+        "body": "Kilder tjekker hver kilde efter en fast plan, gemmer teasere og miniaturer og markerer kilder, der holder op med at virke."
+      },
+      "three": {
+        "title": "Læs overalt",
+        "body": "Åbn dit overblik eller hent de samme artikler i din feedlæser, en API-klient eller en MCP-klient."
+      }
+    }
+  },
+  "docs": {
+    "nav": {
+      "overview": "Overblik",
+      "api": "REST-API",
+      "mcp": "MCP",
+      "feeds": "Feeds",
+      "selfHosting": "Selvhosting",
+      "adapters": "Kilder"
+    },
+    "overview": {
+      "title": "Dokumentation",
+      "lead": "Alt du behøver for at køre, bruge og udvide Kilder.",
+      "intro": "Kilder er en selvhostet nyhedsaggregator. Én skraber samler artikler fra mange udgivere; hver bruger abonnerer på de kilder, de vil følge, og læser dem i webappen, via personlige feeds, REST-API'et eller MCP.",
+      "sectionsTitle": "Sådan hænger det sammen",
+      "sections": {
+        "sources": {
+          "title": "Kilder og artikler",
+          "body": "Hver kilde er en udgiver med en adapter, der læser dens listeside. Artikler dedupliceres pr. kilde, gemmes i opbevaringsperioden og ryddes sammen med deres miniaturer. Kilder, der fejler eller holder op med at give artikler, markeres som fejlende eller forældede."
+        },
+        "subscriptions": {
+          "title": "Abonnementer",
+          "body": "Abonnementer hører til en bruger. Hvert abonnement har en kortstil: overskrift viser kun titlen, teaser viser også resuméteksten."
+        },
+        "access": {
+          "title": "Måder at læse på",
+          "body": "Weboverblikket, RSS- og Atom-feeds, REST-API'et og MCP-serveren læser alle de samme artikler begrænset til dine abonnementer."
+        }
+      }
+    },
+    "api": {
+      "title": "REST-API",
+      "lead": "Et JSON-API til dine abonnementer og artikler.",
+      "authTitle": "Godkendelse",
+      "authBody": "Opret et personligt token under Indstillinger → API-tokens. Send det som Bearer-token i Authorization-headeren. Hvert token har scopes, der begrænser, hvad det kan.",
+      "openapiTitle": "OpenAPI",
+      "openapiBody": "Den fulde maskinlæsbare beskrivelse findes som OpenAPI 3.1.",
+      "openapiLink": "Åbn /api/openapi.json",
+      "endpointsTitle": "Endpoints",
+      "scope": "Scope",
+      "params": "Query-parametre",
+      "noParams": "Ingen parametre",
+      "errorsTitle": "Fejl og grænser",
+      "errorsBody": "Fejl har formen { error: { code, message } }. Der er højst 60 forespørgsler pr. minut pr. token; svarene indeholder headerne X-RateLimit-Limit, X-RateLimit-Remaining og X-RateLimit-Reset.",
+      "curlTitle": "Eksempel"
+    },
+    "mcp": {
+      "title": "MCP-server",
+      "lead": "Forbind en MCP-klient til Kilder og lad den arbejde med dine nyheder.",
+      "authTitle": "Godkendelse",
+      "authBody": "Brug samme personlige API-token som til REST-API'et. Serveren er stateless Streamable HTTP på /api/mcp og tjekker tokenets scopes ved hvert værktøjskald.",
+      "configTitle": "Klientopsætning",
+      "configNote": "Tilføj dette til din MCP-klients konfiguration, og erstat URL og token.",
+      "toolsTitle": "Værktøjer",
+      "tools": {
+        "list_sources": "List alle kilder med nøgle, navn og tilstand.",
+        "list_subscriptions": "List den aktuelle brugers abonnementer og kortstile.",
+        "subscribe_source": "Abonnér på en kilde via nøgle, eventuelt med kortstilen overskrift eller teaser.",
+        "unsubscribe_source": "Fjern et abonnement via kildens nøgle.",
+        "list_items": "List artikler fra abonnerede kilder med valgfrie filtre for kilde, tekst, dato og cursor.",
+        "get_item": "Hent en enkelt artikel via id."
+      }
+    },
+    "feeds": {
+      "title": "Feeds",
+      "lead": "Personlige RSS- og Atom-feeds for de kilder, du abonnerer på.",
+      "urlsTitle": "Dine feed-adresser",
+      "urlsBody": "Hver konto har et privat feed-token. RSS- og Atom-adresserne vises under Indstillinger → Feeds og tilføjes som autodiscovery-links i dit overblik.",
+      "privacyTitle": "Hold adressen hemmelig",
+      "privacyBody": "Alle med feed-adressen kan læse dine abonnementer, så behandl den som en adgangskode.",
+      "regenerateTitle": "Generér nye",
+      "regenerateBody": "Brug Generér under Indstillinger → Feeds for at ugyldiggøre de gamle adresser og få nye. Feeds indeholder op til 100 af de nyeste artikler med titel, teaser og miniature."
+    },
+    "selfHosting": {
+      "title": "Selvhosting",
+      "lead": "Kør Kilder med Docker Compose og en Postgres-database.",
+      "composeTitle": "Hurtig start",
+      "composeNote": "Kopiér .env.example til .env, sæt mindst DATABASE_URL, BETTER_AUTH_SECRET og APP_URL, og start derefter stakken.",
+      "envTitle": "Miljøvariabler",
+      "env": {
+        "DATABASE_URL": "Postgres-forbindelsesstreng.",
+        "BETTER_AUTH_SECRET": "Hemmelighed på mindst 32 tegn til sessioner og feed-tokens.",
+        "APP_URL": "Appens offentlige basis-URL.",
+        "APP_NAME": "Valgfrit visningsnavn.",
+        "ADMIN_EMAIL": "E-mailadresse, der gøres til administrator ved tilmelding.",
+        "RESEND_API_KEY": "Resend API-nøgle til bekræftelses- og nulstillingsmails.",
+        "EMAIL_FROM": "Afsenderadresse til e-mails.",
+        "EMAIL_TRANSPORT": "resend eller file. Standard er resend, når en Resend-nøgle er sat, ellers file.",
+        "MAIL_DIR": "Mappe til mails med file-transport i udvikling og tests.",
+        "MEDIA_DIR": "Mappe til gemte miniaturer."
+      },
+      "volumesTitle": "Volumes og data",
+      "volumesBody": "Postgres-volumet gemmer brugere, kilder, artikler og kørsler. Medie-volumet gemmer WebP-miniaturer. Tag backup af begge. Migreringer kører automatisk ved opstart.",
+      "upgradeTitle": "Opgradering",
+      "upgradeBody": "Hent det nye image-tag, genstart stakken og behold volumenerne. Udgivelser følger semantisk versionering; se changelog for ændringer."
+    },
+    "adapters": {
+      "title": "Kilder",
+      "lead": "De udgivere, Kilder har adaptere til.",
+      "name": "Kilde",
+      "url": "URL",
+      "howTitle": "Sådan skrabes der",
+      "howBody": "Hver adapter henter en listeside eller et feed, læser det efter en medfølgende HTML- eller XML-fixture og validerer resultatet. En kørsel uden artikler eller med forkert struktur registreres som fejlet. Berigelse henter artikelsider for manglende teasere og miniaturer uden at kørslen fejler."
+    }
+  },
+  "footer": {
+    "note": "Kilder — dine kilder ét sted."
+  },
+  "fields": {
+    "name": "Navn",
+    "email": "E-mail",
+    "password": "Adgangskode",
+    "newPassword": "Ny adgangskode",
+    "currentPassword": "Nuværende adgangskode",
+    "code": "Kode"
+  },
+  "auth": {
+    "login": {
+      "title": "Log ind",
+      "lead": "Log ind for at se dit nyhedsoverblik.",
+      "submit": "Log ind",
+      "noAccount": "Har du ikke en konto?",
+      "forgot": "Glemt adgangskode?",
+      "mfaTitle": "To-faktor-kode",
+      "mfaLead": "Indtast koden fra din autentificeringsapp.",
+      "verify": "Bekræft",
+      "backupLink": "Brug en backup-kode i stedet",
+      "backupTitle": "Backup-kode",
+      "backupLead": "Indtast en af dine gendannelseskoder.",
+      "backupSubmit": "Brug backup-kode",
+      "error": "Forkert e-mail eller adgangskode, eller kontoen er ikke bekræftet endnu.",
+      "mfaError": "Koden blev ikke accepteret."
+    },
+    "signup": {
+      "title": "Opret konto",
+      "lead": "Vælg dine kilder og læs dem ét sted.",
+      "submit": "Opret konto",
+      "haveAccount": "Har du allerede en konto?",
+      "closed": "Tilmelding er i øjeblikket lukket.",
+      "successTitle": "Tjek din indbakke",
+      "successLead": "Vi har sendt et bekræftelseslink til din e-mail. Åbn det for at aktivere din konto.",
+      "backToLogin": "Til log ind"
+    },
+    "verify": {
+      "title": "Bekræft e-mail",
+      "verified": "Din e-mail er bekræftet",
+      "verifiedLead": "Din konto er klar.",
+      "failed": "Bekræftelsen mislykkedes",
+      "failedLead": "Linket er ugyldigt eller udløbet. Log ind for at anmode om et nyt.",
+      "goToLogin": "Gå til log ind"
+    },
+    "forgot": {
+      "title": "Glemt adgangskode",
+      "lead": "Vi sender dig et link, hvor du kan vælge en ny adgangskode.",
+      "submit": "Send nulstillingslink",
+      "sentTitle": "Tjek din indbakke",
+      "sentLead": "Hvis adressen hører til en konto, er et nulstillingslink på vej.",
+      "backToLogin": "Til log ind"
+    },
+    "reset": {
+      "title": "Vælg en ny adgangskode",
+      "lead": "Indtast en ny adgangskode til din konto.",
+      "submit": "Gem adgangskode",
+      "doneTitle": "Adgangskoden er opdateret",
+      "doneLead": "Du kan nu logge ind med din nye adgangskode.",
+      "invalid": "Nulstillingslinket er ugyldigt eller udløbet.",
+      "goToLogin": "Gå til log ind"
+    },
+    "logout": "Log ud"
+  },
+  "validation": {
+    "required": "Feltet er påkrævet.",
+    "email": "Indtast en gyldig e-mailadresse.",
+    "passwordMin": "Adgangskoden skal være mindst 8 tegn.",
+    "mismatch": "Adgangskoderne er ikke ens."
+  },
+  "emails": {
+    "verify": {
+      "subject": "Bekræft din Kilder-konto",
+      "body": "Bekræft din e-mailadresse for at aktivere din Kilder-konto.",
+      "action": "Bekræft e-mail",
+      "ignore": "Hvis du ikke har oprettet en konto, kan du se bort fra denne e-mail."
+    },
+    "reset": {
+      "subject": "Nulstil din Kilder-adgangskode",
+      "body": "Vi har modtaget en anmodning om at nulstille din Kilder-adgangskode.",
+      "action": "Vælg en ny adgangskode",
+      "ignore": "Hvis du ikke har bedt om dette, kan du se bort fra denne e-mail."
+    }
+  },
+  "sources": {
+    "title": "Kilder",
+    "lead": "Vælg de nyhedskilder, du vil have i dit overblik.",
+    "visit": "Åbn side",
+    "subscribe": "Abonnér",
+    "unsubscribe": "Afmeld",
+    "mode": "Kortstil",
+    "modeHeadline": "Overskrift",
+    "modeTeaser": "Overskrift + resumé",
+    "stale": "Ingen nye opdateringer",
+    "disabled": "Deaktiveret",
+    "open": "Åbn"
+  },
+  "overview": {
+    "eyebrow": "Overblik",
+    "title": "Dine nyheder",
+    "all": "Alle kilder",
+    "emptyTitle": "Intet her endnu",
+    "emptyNoSubs": "Du abonnerer ikke på nogen kilder endnu. Vælg et par stykker for at fylde dit overblik.",
+    "emptyNoItems": "Ingen artikler matcher endnu. Prøv en anden kilde, eller kom tilbage efter næste skrabning.",
+    "pickSources": "Vælg kilder",
+    "staleNote": "Nogle kilder er ikke blevet opdateret for nylig."
+  },
+  "items": {
+    "published": "Udgivet",
+    "from": "Fra"
+  },
+  "feeds": {
+    "description": "Seneste nyheder fra de kilder, du følger på {siteName}."
+  },
+  "admin": {
+    "eyebrow": "Admin",
+    "title": "Admin",
+    "lead": "Overvåg scrapere, administrer brugere og juster sidens indstillinger.",
+    "runError": "Kørslen fejlede: {error}",
+    "stats": {
+      "users": "Brugere",
+      "admins": "{count} administratorer",
+      "sources": "Kilder",
+      "enabled": "{count} aktive",
+      "items": "Artikler",
+      "items24h": "{count} det seneste døgn",
+      "runs24h": "Kørsler (24 t)",
+      "runsBreakdown": "{ok} ok, {failed} fejlet"
+    },
+    "health": {
+      "title": "Kildernes tilstand",
+      "lead": "Hver aktiv kilde skrabes med det valgte interval. En kilde med fejl eller uden nylig succes markeres.",
+      "status": "Status",
+      "source": "Kilde",
+      "lastOk": "Seneste succes",
+      "lastError": "Seneste fejl",
+      "failures": "Fejl",
+      "items": "Artikler",
+      "actions": "Handlinger",
+      "statusOk": "OK",
+      "statusFailing": "Fejler",
+      "statusStale": "Forældet",
+      "statusPending": "Afventer",
+      "runNow": "Kør nu",
+      "never": "Aldrig",
+      "enable": "Aktivér",
+      "disable": "Deaktivér",
+      "enabled": "Aktiv",
+      "disabled": "Deaktiveret"
+    },
+    "runs": {
+      "title": "Seneste kørsler",
+      "lead": "De nyeste skrabekørsler på tværs af alle kilder.",
+      "source": "Kilde",
+      "status": "Status",
+      "started": "Startet",
+      "items": "Artikler",
+      "new": "Nye",
+      "duration": "Varighed",
+      "error": "Fejl",
+      "empty": "Ingen skrabekørsler endnu.",
+      "ok": "OK",
+      "failed": "Fejlet"
+    },
+    "users": {
+      "title": "Brugere",
+      "lead": "Forfrem eller nedgradér brugere. Den sidste administrator kan ikke nedgraderes.",
+      "name": "Navn",
+      "email": "E-mail",
+      "role": "Rolle",
+      "mfa": "MFA",
+      "yes": "Til",
+      "no": "Fra",
+      "roleAdmin": "Admin",
+      "roleUser": "Bruger",
+      "errors": {
+        "last_admin": "Den sidste administrator kan ikke nedgraderes.",
+        "not_found": "Brugeren blev ikke fundet.",
+        "forbidden": "Ikke tilladt.",
+        "invalid_input": "Ugyldigt input."
+      }
+    },
+    "settings": {
+      "title": "Indstillinger for siden",
+      "lead": "Standardværdier for skrabning, opbevaring og udseende.",
+      "siteName": "Sidens navn",
+      "registrationOpen": "Åben for tilmelding",
+      "scrapeIntervalMinutes": "Skrabeinterval (minutter)",
+      "retentionDays": "Opbevaring (dage)",
+      "retentionMaxItems": "Maks. artikler pr. kilde",
+      "defaultTheme": "Standardtema",
+      "save": "Gem indstillinger",
+      "saved": "Indstillinger gemt.",
+      "error": "Kunne ikke gemme indstillingerne. Tjek værdierne."
+    }
+  },
+  "settings": {
+    "eyebrow": "Indstillinger",
+    "title": "Indstillinger",
+    "lead": "Administrer din profil, sikkerhed, API-tokens, feeds og udseende.",
+    "profile": {
+      "title": "Profil",
+      "name": "Vist navn",
+      "save": "Gem profil",
+      "saved": "Profil gemt.",
+      "error": "Kunne ikke gemme profilen."
+    },
+    "password": {
+      "title": "Adgangskode",
+      "current": "Nuværende adgangskode",
+      "new": "Ny adgangskode",
+      "save": "Skift adgangskode",
+      "saved": "Adgangskoden er ændret.",
+      "error": "Kunne ikke ændre adgangskoden."
+    },
+    "mfa": {
+      "title": "To-faktor-godkendelse",
+      "lead": "Tilføj en authenticator-app som et ekstra trin ved login.",
+      "statusOn": "To-faktor-godkendelse er slået til.",
+      "statusOff": "To-faktor-godkendelse er slået fra.",
+      "enable": "Slå to-faktor-godkendelse til",
+      "disable": "Slå to-faktor-godkendelse fra",
+      "passwordPrompt": "Bekræft din adgangskode for at fortsætte.",
+      "scan": "Scan denne QR-kode med din authenticator-app, eller indtast nøglen manuelt.",
+      "secret": "Manuel nøgle",
+      "code": "Kode fra din app",
+      "activate": "Aktivér",
+      "backupTitle": "Backup-koder",
+      "backupLead": "Opbevar dem et sikkert sted. Hver kode virker kun én gang.",
+      "regenerate": "Nye backup-koder",
+      "done": "Færdig",
+      "error": "Kunne ikke opdatere to-faktor-godkendelsen."
+    },
+    "tokens": {
+      "title": "API-tokens",
+      "lead": "Brug tokens til REST API og MCP. Behandl dem som adgangskoder.",
+      "name": "Token-navn",
+      "scopes": "Scopes",
+      "create": "Opret token",
+      "created": "Kopiér dit nye token nu. Det vises ikke igen.",
+      "revoke": "Tilbagekald",
+      "revoked": "Tilbagekaldt",
+      "empty": "Ingen API-tokens endnu.",
+      "lastUsed": "Sidst brugt",
+      "never": "Aldrig",
+      "createdAt": "Oprettet",
+      "copy": "Kopiér",
+      "copied": "Kopieret",
+      "errors": {
+        "invalid_name": "Indtast et navn til tokenet.",
+        "invalid_scopes": "Vælg mindst én scope."
+      },
+      "scopesLabels": {
+        "read:me": "Læs profil og abonnementer",
+        "read:sources": "Læs kilder",
+        "read:items": "Læs nyheder",
+        "write:subscriptions": "Administrer abonnementer"
+      }
+    },
+    "feeds": {
+      "title": "RSS- og Atom-feeds",
+      "lead": "Abonnér i din feed-læser. Alle med disse URL-adresser kan læse dit feed.",
+      "rss": "RSS",
+      "atom": "Atom",
+      "regenerate": "Generér URL-adresser igen",
+      "regenerateWarning": "Gamle feed-URL-adresser holder op med at virke med det samme.",
+      "copy": "Kopiér",
+      "copied": "Kopieret"
+    },
+    "appearance": {
+      "title": "Udseende",
+      "lead": "Vælg et tema og lyst eller mørkt udseende.",
+      "theme": "Tema",
+      "mode": "Tilstand",
+      "save": "Gem udseende",
+      "saved": "Udseende gemt.",
+      "modes": {
+        "light": "Lyst",
+        "dark": "Mørkt",
+        "system": "System"
+      },
+      "themes": {
+        "fjord": "Fjord",
+        "nordlys": "Nordlys",
+        "ravn": "Ravn",
+        "skumring": "Skumring"
+      }
+    }
+  },
+  "pwa": {
+    "offlineEyebrow": "offline",
+    "offlineTitle": "Du er offline",
+    "offlineBody": "Kilder kunne ikke få forbindelse til netværket. Tjek din forbindelse og prøv igen.",
+    "offlineHome": "Tilbage til overblikket"
+  },
+  "seo": {
+    "description": "Ét overblik over de nyheder, du følger. Kilder skraber dine kilder og leverer dem som webapp, RSS- og Atom-feeds, et REST-API og MCP."
+  }
+}

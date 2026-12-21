@@ -1,0 +1,83 @@
+import { and, asc, eq } from 'drizzle-orm';
+import { db } from '../db';
+import { sources, subscriptions, type DisplayMode } from '../db/schema';
+
+export type SubscriptionView = {
+  sourceId: string;
+  sourceKey: string;
+  sourceName: string;
+  displayMode: DisplayMode;
+  createdAt: Date;
+};
+
+export async function listSubscriptions(userId: string): Promise<SubscriptionView[]> {
+  return db
+    .select({
+      sourceId: subscriptions.sourceId,
+      sourceKey: sources.key,
+      sourceName: sources.name,
+      displayMode: subscriptions.displayMode,
+      createdAt: subscriptions.createdAt,
+    })
+    .from(subscriptions)
+    .innerJoin(sources, eq(sources.id, subscriptions.sourceId))
+    .where(eq(subscriptions.userId, userId))
+    .orderBy(asc(sources.name));
+}
+
+export async function getSubscription(
+  userId: string,
+  sourceId: string,
+): Promise<{ displayMode: DisplayMode } | null> {
+  const [row] = await db
+    .select({ displayMode: subscriptions.displayMode })
+    .from(subscriptions)
+    .where(and(eq(subscriptions.userId, userId), eq(subscriptions.sourceId, sourceId)));
+  return row ?? null;
+}
+
+/** Subscribes the user, defaulting to headline and keeping an existing mode when omitted. */
+export async function upsertSubscription(
+  userId: string,
+  sourceId: string,
+  displayMode?: DisplayMode,
+): Promise<void> {
+  const existing = await getSubscription(userId, sourceId);
+  if (existing) {
+    if (displayMode) await setSubscriptionDisplayMode(userId, sourceId, displayMode);
+    return;
+  }
+  await db
+    .insert(subscriptions)
+    .values({ userId, sourceId, displayMode: displayMode ?? 'headline' })
+    .onConflictDoNothing();
+}
+
+export async function setSubscriptionDisplayMode(
+  userId: string,
+  sourceId: string,
+  displayMode: DisplayMode,
+): Promise<boolean> {
+  const updated = await db
+    .update(subscriptions)
+    .set({ displayMode })
+    .where(and(eq(subscriptions.userId, userId), eq(subscriptions.sourceId, sourceId)))
+    .returning({ sourceId: subscriptions.sourceId });
+  return updated.length > 0;
+}
+
+export async function removeSubscription(userId: string, sourceId: string): Promise<boolean> {
+  const deleted = await db
+    .delete(subscriptions)
+    .where(and(eq(subscriptions.userId, userId), eq(subscriptions.sourceId, sourceId)))
+    .returning({ sourceId: subscriptions.sourceId });
+  return deleted.length > 0;
+}
+
+export async function getSubscribedSourceIds(userId: string): Promise<string[]> {
+  const rows = await db
+    .select({ sourceId: subscriptions.sourceId })
+    .from(subscriptions)
+    .where(eq(subscriptions.userId, userId));
+  return rows.map((row) => row.sourceId);
+}

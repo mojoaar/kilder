@@ -1,0 +1,112 @@
+import type { Metadata } from 'next';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Overview } from '@/components/news/overview';
+import { Link } from '@/i18n/navigation';
+import { buildPageMetadata } from '@/lib/seo';
+import { getCurrentUser } from '@/server/auth/session';
+import { listItems } from '@/server/items/service';
+import { listSubscriptions } from '@/server/subscriptions/service';
+import { feedUrls, getFeedToken } from '@/server/feeds/tokens';
+
+const FEATURES = ['feeds', 'api', 'mcp', 'pwa', 'i18n'] as const;
+const STEPS = ['one', 'two', 'three'] as const;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const user = await getCurrentUser();
+  if (!user) {
+    const t = await getTranslations({ locale, namespace: 'landing' });
+    return buildPageMetadata({ locale, path: '/', title: t('title'), description: t('lead') });
+  }
+  const urls = feedUrls(await getFeedToken(user.id));
+  return {
+    robots: { index: false, follow: false },
+    alternates: {
+      types: { 'application/rss+xml': urls.rss, 'application/atom+xml': urls.atom },
+    },
+  };
+}
+
+export default async function HomePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ source?: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const user = await getCurrentUser();
+
+  if (!user) {
+    const t = await getTranslations('landing');
+    return (
+      <div className="space-y-10">
+        <section className="space-y-4">
+          <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
+          <h1 className="max-w-2xl font-mono text-3xl font-bold sm:text-4xl">{t('title')}</h1>
+          <div className="k-card inline-block font-mono text-sm">
+            <span className="text-accent">{t('prompt')}</span>
+          </div>
+          <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">{t('lead')}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/signup" className="k-btn px-4 py-2 text-sm">
+              {t('ctaSignup')}
+            </Link>
+            <Link href="/docs" className="k-btn-ghost px-4 py-2 text-sm">
+              {t('ctaDocs')}
+            </Link>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-mono text-base font-bold">{t('featuresTitle')}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((key, index) => (
+              <article key={key} className="k-card space-y-1">
+                <span className="font-mono text-xs text-accent">{String(index + 1).padStart(2, '0')}</span>
+                <h3 className="font-mono text-sm font-bold">{t(`features.${key}.title`)}</h3>
+                <p className="text-sm leading-relaxed text-muted">{t(`features.${key}.body`)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-mono text-base font-bold">{t('stepsTitle')}</h2>
+          <ol className="space-y-3">
+            {STEPS.map((key, index) => (
+              <li key={key} className="flex gap-3">
+                <span className="font-mono text-sm text-accent">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className="font-mono text-sm font-bold">{t(`steps.${key}.title`)}</h3>
+                  <p className="mt-1 max-w-prose text-sm text-muted">{t(`steps.${key}.body`)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    );
+  }
+
+  const { source } = await searchParams;
+  const subscriptions = await listSubscriptions(user.id);
+  const activeSource =
+    source && subscriptions.some((sub) => sub.sourceKey === source) ? source : undefined;
+  const items =
+    subscriptions.length > 0
+      ? (await listItems({ userId: user.id, sourceKey: activeSource })).data
+      : [];
+  const t = await getTranslations('overview');
+
+  return (
+    <section>
+      <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
+      <h1 className="mt-2 font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
+      <div className="mt-6">
+        <Overview items={items} subscriptions={subscriptions} activeSource={activeSource} />
+      </div>
+    </section>
+  );
+}

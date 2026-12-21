@@ -1,0 +1,106 @@
+import { betterAuth } from 'better-auth';
+import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { admin, twoFactor } from 'better-auth/plugins';
+import { nextCookies } from 'better-auth/next-js';
+import { eq } from 'drizzle-orm';
+import { db } from '../db';
+import * as authSchema from '../db/auth-schema';
+import { user as userTable } from '../db/auth-schema';
+import { getEnv } from '../env';
+import { getSettings } from '../settings/service';
+import { toLocale } from '../../i18n/routing';
+import { sendEmail } from '../email/send';
+import { renderResetEmail, renderVerificationEmail } from '../email/templates';
+
+function createAuth() {
+  const env = getEnv();
+  return betterAuth({
+    baseURL: env.APP_URL,
+    secret: env.BETTER_AUTH_SECRET,
+    trustedOrigins: [env.APP_URL],
+    rateLimit: { enabled: env.NODE_ENV === 'production' && process.env.AUTH_RATE_LIMIT !== 'false' },
+    database: drizzleAdapter(db, {
+      provider: 'pg',
+      schema: {
+        user: authSchema.user,
+        session: authSchema.session,
+        account: authSchema.account,
+        verification: authSchema.verification,
+        twoFactor: authSchema.twoFactor,
+      },
+    }),
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: true,
+      minPasswordLength: 8,
+      sendResetPassword: async ({ user, url }) => {
+        const mail = await renderResetEmail(toLocale((user as { locale?: string }).locale), url);
+        await sendEmail({ to: user.email, ...mail });
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: async ({ user, url }) => {
+        const mail = await renderVerificationEmail(toLocale((user as { locale?: string }).locale), url);
+        await sendEmail({ to: user.email, ...mail });
+      },
+    },
+    user: {
+      additionalFields: {
+        locale: { type: 'string', required: false, defaultValue: 'en', input: true },
+        theme: { type: 'string', required: false, defaultValue: 'fjord', input: true },
+        themeMode: { type: 'string', required: false, defaultValue: 'system', input: true },
+      },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        // Role changes go through setUserRoleByAdmin so the last-admin rule always applies.
+        if (ctx.path.startsWith('/admin/')) {
+          throw new APIError('FORBIDDEN', { message: 'Role changes go through the admin dashboard' });
+        }
+        if (ctx.path === '/sign-up/email') {
+          const settings = await getSettings();
+          if (!settings.registrationOpen) {
+            throw new APIError('FORBIDDEN', { message: 'Registration is closed' });
+          }
+        }
+      }),
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (created) => {
+            if (env.ADMIN_EMAIL && created.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase()) {
+              await db
+                .update(userTable)
+                .set({ role: 'admin', updatedAt: new Date() })
+                .where(eq(userTable.id, created.id));
+            }
+          },
+        },
+      },
+    },
+    plugins: [twoFactor({ issuer: 'Kilder' }), admin({ defaultRole: 'user', adminRoles: ['admin'] }), nextCookies()],
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+export type AuthSession = Auth['$Infer']['Session'];
+
+let instance: Auth | null = null;
+
+/** Built on first use so `next build` without runtime secrets does not fail. */
+export function getAuth(): Auth {
+  instance ??= createAuth();
+  return instance;
+}
+
+export const auth: Auth = new Proxy({} as Auth, {
+  get(_target, prop) {
+    const real = getAuth();
+    const value = Reflect.get(real, prop, real);
+    return typeof value === 'function' ? value.bind(real) : value;
+  },
+});

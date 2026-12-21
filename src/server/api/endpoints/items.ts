@@ -1,0 +1,40 @@
+import { getItem, listItems } from '@/server/items/service';
+import { defineRoute } from '../handler';
+import { ApiError } from '../http';
+import { itemSchema, itemsQuerySchema, itemsResponseSchema } from '../schemas';
+
+export const getItems = defineRoute({
+  method: 'GET',
+  path: '/api/v1/items',
+  summary: 'List items from the caller subscriptions',
+  scope: 'read:items',
+  input: itemsQuerySchema,
+  output: itemsResponseSchema,
+  handler: async ({ identity, input }) => {
+    const result = await listItems({
+      userId: identity.userId,
+      sourceKey: input.source,
+      since: input.since ? new Date(input.since) : undefined,
+      q: input.q,
+      cursor: input.cursor,
+      limit: input.limit,
+    });
+    return {
+      data: result.data,
+      page: { nextCursor: result.nextCursor, hasMore: result.nextCursor !== null },
+    };
+  },
+});
+
+export const getItemById = defineRoute({
+  method: 'GET',
+  path: '/api/v1/items/[id]',
+  summary: 'Get a single item',
+  scope: 'read:items',
+  output: itemSchema,
+  handler: async ({ identity, params }) => {
+    const item = await getItem(identity.userId, params.id!);
+    if (!item) throw new ApiError(404, 'not_found', 'Item not found');
+    return item;
+  },
+});
