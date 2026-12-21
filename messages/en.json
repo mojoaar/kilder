@@ -497,7 +497,15 @@
       "error": "Could not save settings. Check the values.",
       "showTags": "Show tags on article cards",
       "pageSize": "Articles per page (5-200)",
-      "siteDescription": "Site description (SEO)"
+      "siteDescription": "Site description (SEO)",
+      "emailTransport": "Email transport",
+      "emailTransportAuto": "Auto (environment / Resend key)",
+      "emailTransportResend": "Resend",
+      "emailTransportFile": "File (development)",
+      "emailFrom": "From address",
+      "resendApiKey": "Resend API key",
+      "resendApiKeySet": "A key is configured - leave blank to keep it",
+      "resendApiKeyHint": "Used when transport is Resend. Stored in the settings table."
     },
     "system": {
       "title": "System & resource trends",

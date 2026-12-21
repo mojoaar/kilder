@@ -149,7 +149,10 @@ export default async function AdminPage({
           <h2 className="font-mono text-base font-bold">{t('settings.title')}</h2>
           <p className="mt-1 max-w-prose text-sm text-muted">{t('settings.lead')}</p>
         </header>
-        <SiteSettingsForm settings={settings} />
+        <SiteSettingsForm
+          settings={{ ...settings, resendApiKey: '' }}
+          hasResendKey={Boolean(settings.resendApiKey || process.env.RESEND_API_KEY)}
+        />
       </article>
     </section>
   );

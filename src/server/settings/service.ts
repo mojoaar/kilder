@@ -13,6 +13,9 @@ export const settingsSchema = z.object({
   defaultTheme: z.enum(THEMES),
   showTags: z.boolean(),
   pageSize: z.number().int().min(5).max(200),
+  emailTransport: z.enum(['auto', 'resend', 'file']),
+  emailFrom: z.string().trim().min(1).max(200),
+  resendApiKey: z.string().trim().max(200),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -27,6 +30,9 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultTheme: 'fjord',
   showTags: true,
   pageSize: 30,
+  emailTransport: 'auto',
+  emailFrom: 'Kilder <noreply@localhost>',
+  resendApiKey: '',
 };
 
 /** Defaults merged with stored rows; a corrupted stored value falls back to its default. */

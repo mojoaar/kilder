@@ -7,7 +7,7 @@ import { updateSettingsAction } from '@/app/[locale]/admin/actions';
 import { THEMES } from '@/lib/theme';
 import type { Settings } from '@/server/settings/service';
 
-export function SiteSettingsForm({ settings }: { settings: Settings }) {
+export function SiteSettingsForm({ settings, hasResendKey = false }: { settings: Settings; hasResendKey?: boolean }) {
   const t = useTranslations('admin.settings');
   const tThemes = useTranslations('settings.appearance.themes');
   const router = useRouter();
@@ -120,6 +120,37 @@ export function SiteSettingsForm({ settings }: { settings: Settings }) {
             className="h-4 w-4 accent-[var(--k-accent)]"
           />
           <span>{t('registrationOpen')}</span>
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('emailTransport')}</span>
+          <select name="emailTransport" defaultValue={settings.emailTransport} className="k-input mt-1 w-full">
+            <option value="auto">{t('emailTransportAuto')}</option>
+            <option value="resend">{t('emailTransportResend')}</option>
+            <option value="file">{t('emailTransportFile')}</option>
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('emailFrom')}</span>
+          <input
+            name="emailFrom"
+            type="text"
+            defaultValue={settings.emailFrom}
+            className="k-input mt-1 w-full"
+            maxLength={200}
+            required
+          />
+        </label>
+        <label className="block text-sm sm:col-span-2">
+          <span className="text-muted">{t('resendApiKey')}</span>
+          <input
+            name="resendApiKey"
+            type="password"
+            autoComplete="off"
+            placeholder={hasResendKey ? t('resendApiKeySet') : 're_...'}
+            className="k-input mt-1 w-full"
+            maxLength={200}
+          />
+          <span className="mt-1 block text-xs text-muted">{t('resendApiKeyHint')}</span>
         </label>
         <label className="flex items-center gap-2 self-end pb-2 text-sm">
           <input

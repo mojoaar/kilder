@@ -497,7 +497,15 @@
       "error": "Kunne ikke gemme indstillingerne. Tjek værdierne.",
       "showTags": "Vis tags på artikelkort",
       "pageSize": "Artikler pr. side (5-200)",
-      "siteDescription": "Sitebeskrivelse (SEO)"
+      "siteDescription": "Sitebeskrivelse (SEO)",
+      "emailTransport": "Mailtransport",
+      "emailTransportAuto": "Auto (miljø / Resend-nøgle)",
+      "emailTransportResend": "Resend",
+      "emailTransportFile": "Fil (udvikling)",
+      "emailFrom": "Afsenderadresse",
+      "resendApiKey": "Resend API-nøgle",
+      "resendApiKeySet": "Der er konfigureret en nøgle - lad feltet stå tomt for at beholde den",
+      "resendApiKeyHint": "Bruges når transporten er Resend. Gemmes i settings-tabellen."
     },
     "system": {
       "title": "System og ressourceudvikling",

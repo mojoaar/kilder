@@ -8,7 +8,7 @@ import { setUserRoleByAdmin } from '@/server/auth/admin';
 import { db } from '@/server/db';
 import { sources } from '@/server/db/schema';
 import { user as userTable } from '@/server/db/auth-schema';
-import { settingsSchema, updateSettings } from '@/server/settings/service';
+import { getSettings, settingsSchema, updateSettings } from '@/server/settings/service';
 import { runSource } from '@/server/sources/scrape';
 
 type ActionResult = { ok: true } | { error: string };
@@ -64,6 +64,8 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const registration = formData.get('registrationOpen');
   const showTagsRaw = formData.get('showTags');
   const pageSizeRaw = formData.get('pageSize');
+  const current = await getSettings();
+  const rawKey = formData.get('resendApiKey');
   const parsed = settingsSchema.safeParse({
     siteName: formData.get('siteName'),
     siteDescription: formData.get('siteDescription') || 'News from the sources you follow, in one place.',
@@ -75,6 +77,9 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
     showTags:
       showTagsRaw === null ? true : showTagsRaw === 'true' || showTagsRaw === 'on' || showTagsRaw === '1',
     pageSize: pageSizeRaw === null ? 30 : Number(pageSizeRaw),
+    emailTransport: formData.get('emailTransport') ?? current.emailTransport,
+    emailFrom: formData.get('emailFrom') ?? current.emailFrom,
+    resendApiKey: typeof rawKey === 'string' && rawKey.trim() ? rawKey.trim() : current.resendApiKey,
   });
   if (!parsed.success) return { error: 'invalid_input' };
   await updateSettings(parsed.data);
