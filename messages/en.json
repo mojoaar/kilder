@@ -276,6 +276,9 @@
     "mode": "Card style",
     "modeHeadline": "Headline",
     "modeTeaser": "Headline + teaser",
+    "tags": "Tags",
+    "tagsPlaceholder": "europe, denmark",
+    "saveTags": "Save",
     "stale": "No recent updates",
     "disabled": "Disabled",
     "open": "Open"

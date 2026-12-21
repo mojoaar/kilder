@@ -8,7 +8,6 @@ import { setUserRoleByAdmin } from '@/server/auth/admin';
 import { db } from '@/server/db';
 import { sources } from '@/server/db/schema';
 import { settingsSchema, updateSettings } from '@/server/settings/service';
-import { parseTags } from '@/lib/tags';
 import { runSource } from '@/server/sources/scrape';
 
 type ActionResult = { ok: true } | { error: string };
@@ -58,20 +57,6 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   });
   if (!parsed.success) return { error: 'invalid_input' };
   await updateSettings(parsed.data);
-  revalidatePath('/[locale]', 'layout');
-  revalidateAdmin();
-  return { ok: true };
-}
-
-export async function setSourceTagsAction(formData: FormData): Promise<ActionResult> {
-  await requireAdmin();
-  const sourceId = sourceIdSchema.safeParse(formData.get('sourceId'));
-  if (!sourceId.success) return { error: 'invalid_input' };
-  const tags = parseTags(String(formData.get('tags') ?? ''));
-  await db
-    .update(sources)
-    .set({ tags, updatedAt: new Date() })
-    .where(eq(sources.id, sourceId.data));
   revalidatePath('/[locale]', 'layout');
   revalidateAdmin();
   return { ok: true };

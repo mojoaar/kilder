@@ -23,7 +23,6 @@ export const sources = pgTable('sources', {
   name: text('name').notNull(),
   url: text('url').notNull(),
   enabled: boolean('enabled').notNull().default(true),
-  tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
   lastRunAt: ts('last_run_at'),
   lastOkAt: ts('last_ok_at'),
   lastError: text('last_error'),
@@ -62,6 +61,7 @@ export const subscriptions = pgTable(
       .notNull()
       .references(() => sources.id, { onDelete: 'cascade' }),
     displayMode: text('display_mode').$type<DisplayMode>().notNull().default('headline'),
+    tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.sourceId] })],

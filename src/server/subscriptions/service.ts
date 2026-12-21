@@ -18,7 +18,7 @@ export async function listSubscriptions(userId: string): Promise<SubscriptionVie
       sourceKey: sources.key,
       sourceName: sources.name,
       displayMode: subscriptions.displayMode,
-      tags: sources.tags,
+      tags: subscriptions.tags,
       createdAt: subscriptions.createdAt,
     })
     .from(subscriptions)
@@ -63,6 +63,19 @@ export async function setSubscriptionDisplayMode(
   const updated = await db
     .update(subscriptions)
     .set({ displayMode })
+    .where(and(eq(subscriptions.userId, userId), eq(subscriptions.sourceId, sourceId)))
+    .returning({ sourceId: subscriptions.sourceId });
+  return updated.length > 0;
+}
+
+export async function setSubscriptionTags(
+  userId: string,
+  sourceId: string,
+  tags: string[],
+): Promise<boolean> {
+  const updated = await db
+    .update(subscriptions)
+    .set({ tags })
     .where(and(eq(subscriptions.userId, userId), eq(subscriptions.sourceId, sourceId)))
     .returning({ sourceId: subscriptions.sourceId });
   return updated.length > 0;

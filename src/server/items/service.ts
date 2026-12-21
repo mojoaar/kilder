@@ -111,7 +111,7 @@ export async function listItems(
   const limit = params.limit ?? 30;
   const conditions = [eq(subscriptions.userId, params.userId)];
   if (params.sourceKey) conditions.push(eq(sources.key, params.sourceKey));
-  if (params.tag) conditions.push(sql`${params.tag} = ANY(${sources.tags})`);
+  if (params.tag) conditions.push(sql`${params.tag} = ANY(${subscriptions.tags})`);
   if (params.since) conditions.push(gte(items.firstSeenAt, params.since));
   if (params.q) {
     const needle = `%${params.q.replace(/[\\%_]/g, '\\$&')}%`;

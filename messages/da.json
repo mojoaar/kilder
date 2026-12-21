@@ -276,6 +276,9 @@
     "mode": "Kortstil",
     "modeHeadline": "Overskrift",
     "modeTeaser": "Overskrift + resumé",
+    "tags": "Tags",
+    "tagsPlaceholder": "europa, danmark",
+    "saveTags": "Gem",
     "stale": "Ingen nye opdateringer",
     "disabled": "Deaktiveret",
     "open": "Åbn"

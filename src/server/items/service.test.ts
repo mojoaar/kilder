@@ -4,7 +4,7 @@ import { closeDb, db } from '@/server/db';
 import { items, sources } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
-import { upsertSubscription } from '../subscriptions/service';
+import { setSubscriptionTags, upsertSubscription } from '../subscriptions/service';
 import { ApiError } from '../api/http';
 import { getItem, listFeedItems, listItems } from './service';
 
@@ -176,10 +176,10 @@ describe('items service', () => {
 
   it('filters items by source tag', async () => {
     const { dr, tv2 } = await setup();
-    await db.update(sources).set({ tags: ['denmark'] }).where(eq(sources.id, dr.id));
-    await db.update(sources).set({ tags: ['weather'] }).where(eq(sources.id, tv2.id));
     await upsertSubscription(USER, dr.id);
     await upsertSubscription(USER, tv2.id);
+    await setSubscriptionTags(USER, dr.id, ['denmark']);
+    await setSubscriptionTags(USER, tv2.id, ['weather']);
     expect((await listItems({ userId: USER, tag: 'denmark' })).data.map((i) => i.title)).toEqual([
       'Danish climate news',
       'Second DR story',

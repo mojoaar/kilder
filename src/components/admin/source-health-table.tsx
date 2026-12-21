@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { runSourceAction, setSourceEnabledAction, setSourceTagsAction } from '@/app/[locale]/admin/actions';
+import { runSourceAction, setSourceEnabledAction } from '@/app/[locale]/admin/actions';
 import { formatDateTime } from '@/lib/datetime';
 import type { SourceHealthView } from '@/server/sources/health';
 
@@ -44,27 +44,6 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
                     {t('disabled')}
                   </span>
                 ) : null}
-                <form
-                  action={async (formData) => {
-                    'use server';
-                    await setSourceTagsAction(formData);
-                  }}
-                  className="mt-1 flex items-center gap-1"
-                >
-                  <input type="hidden" name="sourceId" value={source.id} />
-                  <label className="flex items-center gap-1 text-xs text-muted">
-                    <span>{t('tags')}</span>
-                    <input
-                      name="tags"
-                      defaultValue={source.tags.join(', ')}
-                      placeholder={t('tagsPlaceholder')}
-                      className="k-input w-28 py-0.5 text-xs"
-                    />
-                  </label>
-                  <button type="submit" className="k-btn-ghost px-2 py-0.5 text-xs">
-                    {t('saveTags')}
-                  </button>
-                </form>
               </td>
               <td className="py-2 pr-3">
                 <span className={`rounded border px-1.5 py-0.5 text-xs ${pill[source.status]}`}>

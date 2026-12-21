@@ -4,6 +4,7 @@ import type { Source } from '@/server/db/schema';
 import { isSourceStale } from '@/server/sources/health';
 import type { SubscriptionView } from '@/server/subscriptions/service';
 import { SourceModeSelect } from './source-mode-select';
+import { SourceTagsInput } from './source-tags-input';
 
 type Props = {
   sources: Source[];
@@ -52,6 +53,7 @@ export async function SourceList({ sources, subscriptions, intervalMinutes }: Pr
             <div className="flex flex-wrap items-center gap-2">
               {sub ? (
                 <>
+                  <SourceTagsInput sourceId={source.id} tags={sub.tags} />
                   <SourceModeSelect sourceId={source.id} displayMode={sub.displayMode} />
                   <form action={unsubscribeAction}>
                     <input type="hidden" name="sourceId" value={source.id} />

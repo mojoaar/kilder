@@ -2,10 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { parseTags } from '@/lib/tags';
 import { requireUser } from '@/server/auth/guard';
 import {
   removeSubscription,
   setSubscriptionDisplayMode,
+  setSubscriptionTags,
   upsertSubscription,
 } from '@/server/subscriptions/service';
 
@@ -29,6 +31,14 @@ export async function setDisplayModeAction(formData: FormData): Promise<void> {
   const sourceId = sourceIdSchema.parse(formData.get('sourceId'));
   const displayMode = modeSchema.parse(formData.get('displayMode'));
   await setSubscriptionDisplayMode(user.id, sourceId, displayMode);
+  revalidate();
+}
+
+export async function setTagsAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const sourceId = sourceIdSchema.parse(formData.get('sourceId'));
+  const tags = parseTags(String(formData.get('tags') ?? ''));
+  await setSubscriptionTags(user.id, sourceId, tags);
   revalidate();
 }
 
