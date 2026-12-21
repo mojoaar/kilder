@@ -1,0 +1,112 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { updateSettingsAction } from '@/app/[locale]/admin/actions';
+import { THEMES } from '@/lib/theme';
+import type { Settings } from '@/server/settings/service';
+
+export function SiteSettingsForm({ settings }: { settings: Settings }) {
+  const t = useTranslations('admin.settings');
+  const tThemes = useTranslations('settings.appearance.themes');
+  const router = useRouter();
+  const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStatus('idle');
+    setBusy(true);
+    try {
+      const result = await updateSettingsAction(new FormData(event.currentTarget));
+      if ('error' in result) {
+        setStatus('error');
+        return;
+      }
+      setStatus('saved');
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm">
+          <span className="text-muted">{t('siteName')}</span>
+          <input
+            name="siteName"
+            defaultValue={settings.siteName}
+            className="k-input mt-1 w-full"
+            maxLength={60}
+            required
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('defaultTheme')}</span>
+          <select name="defaultTheme" defaultValue={settings.defaultTheme} className="k-input mt-1 w-full">
+            {THEMES.map((theme) => (
+              <option key={theme} value={theme}>
+                {tThemes(theme)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('scrapeIntervalMinutes')}</span>
+          <input
+            name="scrapeIntervalMinutes"
+            type="number"
+            min={1}
+            max={1440}
+            defaultValue={settings.scrapeIntervalMinutes}
+            className="k-input mt-1 w-full"
+            required
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('retentionDays')}</span>
+          <input
+            name="retentionDays"
+            type="number"
+            min={1}
+            max={365}
+            defaultValue={settings.retentionDays}
+            className="k-input mt-1 w-full"
+            required
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('retentionMaxItems')}</span>
+          <input
+            name="retentionMaxItems"
+            type="number"
+            min={1}
+            max={1000}
+            defaultValue={settings.retentionMaxItems}
+            className="k-input mt-1 w-full"
+            required
+          />
+        </label>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm">
+          <input
+            name="registrationOpen"
+            type="checkbox"
+            defaultChecked={settings.registrationOpen}
+            className="h-4 w-4 accent-[var(--k-accent)]"
+          />
+          <span>{t('registrationOpen')}</span>
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" className="k-btn px-3 py-1.5 text-sm" disabled={busy}>
+          {t('save')}
+        </button>
+        {status === 'saved' ? <span className="text-sm text-success">{t('saved')}</span> : null}
+        {status === 'error' ? <span className="text-sm text-danger">{t('error')}</span> : null}
+      </div>
+    </form>
+  );
+}

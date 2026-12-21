@@ -145,6 +145,88 @@
   "feeds": {
     "description": "Latest news from the sources you follow on {siteName}."
   },
+  "admin": {
+    "eyebrow": "Admin",
+    "title": "Admin",
+    "lead": "Monitor scrapers, manage users and tune site settings.",
+    "runError": "Run failed: {error}",
+    "stats": {
+      "users": "Users",
+      "admins": "{count} admins",
+      "sources": "Sources",
+      "enabled": "{count} enabled",
+      "items": "Items",
+      "items24h": "{count} in the last 24 hours",
+      "runs24h": "Runs (24h)",
+      "runsBreakdown": "{ok} ok, {failed} failed"
+    },
+    "health": {
+      "title": "Source health",
+      "lead": "Every enabled source is scraped on the configured interval. A source with failures or no recent success is flagged.",
+      "status": "Status",
+      "source": "Source",
+      "lastOk": "Last success",
+      "lastError": "Last error",
+      "failures": "Failures",
+      "items": "Items",
+      "actions": "Actions",
+      "statusOk": "OK",
+      "statusFailing": "Failing",
+      "statusStale": "Stale",
+      "statusPending": "Pending",
+      "runNow": "Run now",
+      "never": "Never",
+      "enable": "Enable",
+      "disable": "Disable",
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
+    "runs": {
+      "title": "Recent runs",
+      "lead": "The latest scrape runs across all sources.",
+      "source": "Source",
+      "status": "Status",
+      "started": "Started",
+      "items": "Items",
+      "new": "New",
+      "duration": "Duration",
+      "error": "Error",
+      "empty": "No scrape runs yet.",
+      "ok": "OK",
+      "failed": "Failed"
+    },
+    "users": {
+      "title": "Users",
+      "lead": "Promote or demote users. The last admin cannot be demoted.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "mfa": "MFA",
+      "yes": "On",
+      "no": "Off",
+      "roleAdmin": "Admin",
+      "roleUser": "User",
+      "errors": {
+        "last_admin": "The last admin cannot be demoted.",
+        "not_found": "User not found.",
+        "forbidden": "Not allowed.",
+        "invalid_input": "Invalid input."
+      }
+    },
+    "settings": {
+      "title": "Site settings",
+      "lead": "Defaults for scraping, retention and appearance.",
+      "siteName": "Site name",
+      "registrationOpen": "Registration open",
+      "scrapeIntervalMinutes": "Scrape interval (minutes)",
+      "retentionDays": "Retention (days)",
+      "retentionMaxItems": "Max items per source",
+      "defaultTheme": "Default theme",
+      "save": "Save settings",
+      "saved": "Settings saved.",
+      "error": "Could not save settings. Check the values."
+    }
+  },
   "settings": {
     "eyebrow": "Settings",
     "title": "Settings",

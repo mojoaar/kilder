@@ -145,6 +145,88 @@
   "feeds": {
     "description": "Seneste nyheder fra de kilder, du følger på {siteName}."
   },
+  "admin": {
+    "eyebrow": "Admin",
+    "title": "Admin",
+    "lead": "Overvåg scrapere, administrer brugere og juster sidens indstillinger.",
+    "runError": "Kørslen fejlede: {error}",
+    "stats": {
+      "users": "Brugere",
+      "admins": "{count} administratorer",
+      "sources": "Kilder",
+      "enabled": "{count} aktive",
+      "items": "Artikler",
+      "items24h": "{count} det seneste døgn",
+      "runs24h": "Kørsler (24 t)",
+      "runsBreakdown": "{ok} ok, {failed} fejlet"
+    },
+    "health": {
+      "title": "Kildernes tilstand",
+      "lead": "Hver aktiv kilde skrabes med det valgte interval. En kilde med fejl eller uden nylig succes markeres.",
+      "status": "Status",
+      "source": "Kilde",
+      "lastOk": "Seneste succes",
+      "lastError": "Seneste fejl",
+      "failures": "Fejl",
+      "items": "Artikler",
+      "actions": "Handlinger",
+      "statusOk": "OK",
+      "statusFailing": "Fejler",
+      "statusStale": "Forældet",
+      "statusPending": "Afventer",
+      "runNow": "Kør nu",
+      "never": "Aldrig",
+      "enable": "Aktivér",
+      "disable": "Deaktivér",
+      "enabled": "Aktiv",
+      "disabled": "Deaktiveret"
+    },
+    "runs": {
+      "title": "Seneste kørsler",
+      "lead": "De nyeste skrabekørsler på tværs af alle kilder.",
+      "source": "Kilde",
+      "status": "Status",
+      "started": "Startet",
+      "items": "Artikler",
+      "new": "Nye",
+      "duration": "Varighed",
+      "error": "Fejl",
+      "empty": "Ingen skrabekørsler endnu.",
+      "ok": "OK",
+      "failed": "Fejlet"
+    },
+    "users": {
+      "title": "Brugere",
+      "lead": "Forfrem eller nedgradér brugere. Den sidste administrator kan ikke nedgraderes.",
+      "name": "Navn",
+      "email": "E-mail",
+      "role": "Rolle",
+      "mfa": "MFA",
+      "yes": "Til",
+      "no": "Fra",
+      "roleAdmin": "Admin",
+      "roleUser": "Bruger",
+      "errors": {
+        "last_admin": "Den sidste administrator kan ikke nedgraderes.",
+        "not_found": "Brugeren blev ikke fundet.",
+        "forbidden": "Ikke tilladt.",
+        "invalid_input": "Ugyldigt input."
+      }
+    },
+    "settings": {
+      "title": "Indstillinger for siden",
+      "lead": "Standardværdier for skrabning, opbevaring og udseende.",
+      "siteName": "Sidens navn",
+      "registrationOpen": "Åben for tilmelding",
+      "scrapeIntervalMinutes": "Skrabeinterval (minutter)",
+      "retentionDays": "Opbevaring (dage)",
+      "retentionMaxItems": "Maks. artikler pr. kilde",
+      "defaultTheme": "Standardtema",
+      "save": "Gem indstillinger",
+      "saved": "Indstillinger gemt.",
+      "error": "Kunne ikke gemme indstillingerne. Tjek værdierne."
+    }
+  },
   "settings": {
     "eyebrow": "Indstillinger",
     "title": "Indstillinger",
