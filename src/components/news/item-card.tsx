@@ -15,7 +15,14 @@ export function ItemCard({ item }: { item: ItemView }) {
           decoding="async"
           className="h-40 w-full rounded object-cover sm:h-24 sm:w-36 sm:shrink-0"
         />
-      ) : null}
+      ) : (
+        <div
+          aria-hidden="true"
+          className="flex h-24 w-full items-center justify-center rounded border border-border bg-surface-2 px-2 text-center font-mono text-[11px] leading-tight font-bold tracking-wide text-muted uppercase sm:h-24 sm:w-36 sm:shrink-0"
+        >
+          <span className="line-clamp-2">{item.sourceName}</span>
+        </div>
+      )}
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
           <span className="font-mono uppercase tracking-wide text-accent">{item.sourceName}</span>
