@@ -5,11 +5,22 @@ import { routing } from '@/i18n/routing';
 
 const handleI18nRouting = createMiddleware(routing);
 
+function umamiOrigin(): string[] {
+  const raw = process.env.UMAMI_SCRIPT_URL;
+  if (!raw) return [];
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? [url.origin] : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Next 16 runs this before every page request (the old middleware.ts slot). */
 export function proxy(request: NextRequest) {
   const isProduction = process.env.NODE_ENV === 'production';
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const csp = contentSecurityPolicy(nonce, isProduction);
+  const csp = contentSecurityPolicy(nonce, isProduction, { connectOrigins: umamiOrigin() });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('content-security-policy', csp);

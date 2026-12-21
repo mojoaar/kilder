@@ -11,6 +11,8 @@ import { user as userTable } from '@/server/db/auth-schema';
 import { getSettings, settingsSchema, updateSettings } from '@/server/settings/service';
 import { runSource } from '@/server/sources/scrape';
 import { sendEmail } from '@/server/email/send';
+import { translate } from '@/i18n/messages';
+import { toLocale } from '@/i18n/routing';
 
 type ActionResult = { ok: true } | { error: string };
 
@@ -90,19 +92,18 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
 }
 
 export async function sendTestEmailAction(formData: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = z.email().safeParse(String(formData.get('to') ?? '').trim());
   if (!parsed.success) return { error: 'invalid_email' };
+  const locale = toLocale((admin as { locale?: string }).locale);
   try {
-    await sendEmail({
-      to: parsed.data,
-      subject: 'Kilder test email',
-      text: 'This is a test email from Kilder. If you can read this, your email settings work.',
-      html: '<p>This is a test email from Kilder. If you can read this, your email settings work.</p>',
-    });
+    const subject = await translate(locale, 'emails.test.subject');
+    const body = await translate(locale, 'emails.test.body');
+    await sendEmail({ to: parsed.data, subject, text: body, html: `<p>${body}</p>` });
     return { ok: true };
   } catch (error) {
-    return { error: error instanceof Error ? error.message.slice(0, 200) : 'send_failed' };
+    console.error('Test email failed', error);
+    return { error: 'send_failed' };
   }
 }
 

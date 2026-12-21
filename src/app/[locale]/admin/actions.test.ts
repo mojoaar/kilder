@@ -12,6 +12,8 @@ const requireAdmin = vi.fn();
 vi.mock('@/server/auth/guard', () => ({ requireAdmin: () => requireAdmin() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 const runSource = vi.fn();
+const sendEmail = vi.fn();
+vi.mock('@/server/email/send', () => ({ sendEmail: (...args: unknown[]) => sendEmail(...args) }));
 vi.mock('@/server/sources/scrape', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/server/sources/scrape')>()),
   runSource: (...args: unknown[]) => runSource(...args),
@@ -147,7 +149,15 @@ describe('admin actions', () => {
     const admin = await makeUser('admin');
     requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
     expect(await sendTestEmailAction(form({ to: 'not-an-email' }))).toEqual({ error: 'invalid_email' });
+    sendEmail.mockResolvedValueOnce(undefined);
     expect(await sendTestEmailAction(form({ to: 'owner@example.test' }))).toEqual({ ok: true });
+    expect(sendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'owner@example.test', subject: expect.stringContaining('Kilder') }),
+    );
+    sendEmail.mockRejectedValueOnce(new Error('provider said secret details'));
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await sendTestEmailAction(form({ to: 'owner@example.test' }))).toEqual({ error: 'send_failed' });
+    spy.mockRestore();
   });
 
   it('toggles a source enabled flag', async () => {

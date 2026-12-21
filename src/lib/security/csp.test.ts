@@ -10,6 +10,14 @@ describe('contentSecurityPolicy', () => {
     expect(csp).toContain("frame-ancestors 'none'");
   });
 
+  it('restricts images to self and connect-src to self plus configured origins', () => {
+    const csp = contentSecurityPolicy('abc', true, { connectOrigins: ['https://umami.example.com'] });
+    expect(csp).toContain("img-src 'self' data: blob:");
+    expect(csp).not.toContain('img-src \'self\' data: blob: https:');
+    expect(csp).toContain("connect-src 'self' https://umami.example.com");
+    expect(contentSecurityPolicy('abc', true)).toContain("connect-src 'self';");
+  });
+
   it('allows unsafe-eval in development', () => {
     expect(contentSecurityPolicy('abc', false)).toContain("'unsafe-eval'");
   });

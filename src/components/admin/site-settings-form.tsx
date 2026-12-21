@@ -22,16 +22,13 @@ export function SiteSettingsForm({
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [busy, setBusy] = useState(false);
   const [testStatus, setTestStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const [testError, setTestError] = useState('');
 
   async function onTestEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setTestStatus('sending');
-    setTestError('');
     const result = await sendTestEmailAction(new FormData(event.currentTarget));
     if ('error' in result) {
       setTestStatus('error');
-      setTestError(result.error);
     } else {
       setTestStatus('sent');
     }
@@ -211,11 +208,7 @@ export function SiteSettingsForm({
           {testStatus === 'sending' ? t('testEmailSending') : t('testEmailSend')}
         </button>
         {testStatus === 'sent' ? <span className="text-sm text-success">{t('testEmailSent')}</span> : null}
-        {testStatus === 'error' ? (
-          <span className="text-sm text-danger break-words">
-            {t('testEmailError')} {testError}
-          </span>
-        ) : null}
+        {testStatus === 'error' ? <span className="text-sm text-danger">{t('testEmailError')}</span> : null}
       </div>
       <p className="text-xs text-muted">{t('testEmailHint')}</p>
     </form>

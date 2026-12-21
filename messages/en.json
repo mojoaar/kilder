@@ -114,7 +114,7 @@
         },
         "admin": {
           "title": "Admin and monitoring",
-          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Tags editing, Run now and enable/disable. Recent runs show status, counts, error and duration. Users can be promoted/demoted and MFA status is shown. Site settings control site name, registration open, scrape interval, retention days/max items and default theme. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce."
+          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Run now and enable/disable. Recent runs can be filtered by All, Successful only or Failed only and show status, counts, error and duration. Users live on /admin/users: promote or demote (the last admin cannot be demoted), see MFA status and verify pending email accounts manually. Site settings control site name, SEO description, registration open, scrape interval, retention days/max items, default theme, show tags on cards, articles per page, email transport (auto/resend/file), sender address, Resend API key and a test email button. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce."
         },
         "config": {
           "title": "Configuration",
@@ -183,6 +183,11 @@
           "route": "/api/health",
           "access": "Public",
           "purpose": "Healthcheck returning status and version (used by Compose)."
+        },
+        "users": {
+          "route": "/admin/users",
+          "access": "Admin",
+          "purpose": "User list with role changes, email verification status, a Verify action for pending accounts, and MFA status."
         }
       },
       "tocTitle": "On this page",
@@ -353,6 +358,10 @@
       "body": "We received a request to reset your Kilder password.",
       "action": "Choose a new password",
       "ignore": "If you did not ask for this, you can ignore this email."
+    },
+    "test": {
+      "subject": "Kilder test email",
+      "body": "This is a test email from Kilder. If you can read this, your email settings work."
     }
   },
   "sources": {
@@ -512,7 +521,7 @@
       "testEmailSend": "Send test email",
       "testEmailSending": "Sending...",
       "testEmailSent": "Test email sent. Check the inbox.",
-      "testEmailError": "Test email failed:",
+      "testEmailError": "Test email failed.",
       "testEmailHint": "Save settings first so the test uses your latest transport, sender and key."
     },
     "system": {

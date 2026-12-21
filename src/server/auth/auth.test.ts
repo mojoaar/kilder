@@ -9,6 +9,7 @@ import { runMigrations } from '@/server/db/migrate';
 import { latestMail, mailUrl } from '@/test/mail';
 import { updateSettings } from '@/server/settings/service';
 import { getAuth } from './auth';
+import { getSessionForHeaders } from './session';
 
 const APP = 'http://localhost:3000';
 const MAIL_DIR = path.resolve(process.env.MAIL_DIR ?? 'tmp/test-mail');
@@ -104,6 +105,18 @@ describe('auth', () => {
     expect(res.status).toBe(403);
     const [after] = await db.select().from(user).where(eq(user.id, adminRow!.id));
     expect(after!.role).toBe('admin');
+  });
+
+  it('rejects an existing session after the user is banned', async () => {
+    await signUp('banned@example.test');
+    await verifyLatest();
+    const signin = await signIn('banned@example.test');
+    const cookie = cookieFrom(signin);
+    const before = await getSessionForHeaders(new Headers({ cookie }));
+    expect(before?.user.email).toBe('banned@example.test');
+    await db.update(user).set({ banned: true }).where(eq(user.email, 'banned@example.test'));
+    const after = await getSessionForHeaders(new Headers({ cookie }));
+    expect(after).toBeNull();
   });
 
   it('rejects signup when registration is closed', async () => {

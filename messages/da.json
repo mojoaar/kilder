@@ -114,7 +114,7 @@
         },
         "admin": {
           "title": "Admin og overvågning",
-          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, redigering af tags, Kør nu og aktivér/deaktivér. Seneste kørsler viser status, antal, fejl og varighed. Brugere kan forfremmes/degraderes, og MFA-status vises. Siteindstillinger styrer sidenavn, åben tilmelding, skrabeinterval, opbevaringsdage/-antal og standardtema. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen."
+          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, Kør nu og aktivér/deaktivér. Seneste kørsler kan filtreres efter Alle, Kun gennemførte eller Kun fejlede og viser status, antal, fejl og varighed. Brugere ligger på /admin/users: forfrem eller degradér (den sidste admin kan ikke degraderes), se MFA-status og bekræft afventende e-mailkonti manuelt. Siteindstillinger styrer sidenavn, SEO-beskrivelse, åben tilmelding, skrabeinterval, opbevaringsdage/-antal, standardtema, vis tags på kort, artikler pr. side, mailtransport (auto/resend/file), afsenderadresse, Resend API-nøgle og en testmail-knap. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen."
         },
         "config": {
           "title": "Konfiguration",
@@ -183,6 +183,11 @@
           "route": "/api/health",
           "access": "Offentlig",
           "purpose": "Healthcheck med status og version (bruges af Compose)."
+        },
+        "users": {
+          "route": "/admin/users",
+          "access": "Admin",
+          "purpose": "Brugerliste med rollegrundinger, e-mailbekræftelsesstatus, en Bekræft-knap til afventende konti og MFA-status."
         }
       },
       "tocTitle": "På denne side",
@@ -353,6 +358,10 @@
       "body": "Vi har modtaget en anmodning om at nulstille din Kilder-adgangskode.",
       "action": "Vælg en ny adgangskode",
       "ignore": "Hvis du ikke har bedt om dette, kan du se bort fra denne e-mail."
+    },
+    "test": {
+      "subject": "Kilder testmail",
+      "body": "Dette er en testmail fra Kilder. Hvis du kan læse den, virker dine mailindstillinger."
     }
   },
   "sources": {
@@ -512,7 +521,7 @@
       "testEmailSend": "Send testmail",
       "testEmailSending": "Sender...",
       "testEmailSent": "Testmail sendt. Tjek indbakken.",
-      "testEmailError": "Testmail fejlede:",
+      "testEmailError": "Testmail fejlede.",
       "testEmailHint": "Gem indstillingerne først, så testen bruger din nyeste transport, afsender og nøgle."
     },
     "system": {

@@ -50,6 +50,22 @@ describe('feed rendering', () => {
     };
     expect(parsed.rss.channel.title).toContain('Kilder');
     expect(parsed.rss.channel.item.title).toBe('Tom & Jerry <script>alert(1)</script>');
+
+    const withTerminator = await renderRss({
+      ...base,
+      items: [makeItem({ title: 'Edge ]]> case', teaser: 'x ]]> y' })],
+    });
+    const parsedTerminator = parser.parse(withTerminator) as {
+      rss: { channel: { item: { title: string; description: string } } };
+    };
+    expect(parsedTerminator.rss.channel.item.title).toBe('Edge ]]> case');
+    const twoTerminators = await renderRss({
+      ...base,
+      items: [makeItem({ title: 'One ]]> two ]]> three', teaser: 'ok' })],
+    });
+    const parsedTwo = parser.parse(twoTerminators) as { rss: { channel: { item: { title: string } } } };
+    expect(parsedTwo.rss.channel.item.title).toBe('One ]]> two ]]> three');
+    expect(parsedTerminator.rss.channel.item.description).toContain('x ]]&gt; y');
     expect(parsed.rss.channel.item.description).toBe(
       '<p>a &lt; b &amp; c ]]&gt;</p><img src="http://localhost:3000/api/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp" alt="">',
     );

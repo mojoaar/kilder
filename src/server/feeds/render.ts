@@ -17,8 +17,11 @@ export type FeedRenderOptions = {
 
 // The feed library wraps RSS text in CDATA and marks Atom text as type="html".
 function cdataSafe(value: string): string {
-  // xml-js mangles CDATA terminators, so drop the trailing bracket instead.
-  return value.replaceAll(']]>', ']]');
+  // xml-js already splits the first CDATA terminator itself; pre-split any later ones.
+  const first = value.indexOf(']]>');
+  if (first === -1) return value;
+  const rest = value.slice(first + 3).replaceAll(']]>', ']]]]><![CDATA[>');
+  return value.slice(0, first + 3) + rest;
 }
 
 function escapeHtml(value: string): string {
