@@ -166,7 +166,9 @@
         "EMAIL_TRANSPORT": "resend or file. Defaults to resend when a Resend key is set, otherwise file.",
         "MAIL_DIR": "Directory for file-transport emails in development and tests.",
         "MEDIA_DIR": "Directory for stored thumbnails.",
-        "TZ": "Timezone used when the server renders times in admin and token lists (default Europe/Copenhagen). Article cards use the browser's timezone."
+        "TZ": "Timezone used when the server renders times in admin and token lists (default Europe/Copenhagen). Article cards use the browser's timezone.",
+        "UMAMI_SCRIPT_URL": "Umami analytics script URL, e.g. https://umami.example.com/script.js.",
+        "UMAMI_WEBSITE_ID": "Umami website id (enables analytics when set together with the script URL)."
       },
       "volumesTitle": "Volumes and data",
       "volumesBody": "The Postgres volume stores users, sources, items and runs. The media volume stores WebP thumbnails. Back up both. Migrations run automatically at startup.",
@@ -395,6 +397,35 @@
       "save": "Save settings",
       "saved": "Settings saved.",
       "error": "Could not save settings. Check the values."
+    },
+    "system": {
+      "title": "System & resource trends",
+      "lead": "Live container/process snapshot, database footprint and 24-hour resource history (sampled each minute, kept 7 days).",
+      "cpu": "Container CPU",
+      "memory": "Container memory",
+      "disk": "Disk (media volume)",
+      "heap": "Node heap",
+      "rss": "Node RSS",
+      "uptime": "Uptime",
+      "node": "Runtime",
+      "load": "load",
+      "unavailable": "Unavailable",
+      "sampledAt": "Sampled",
+      "containerAvailable": "container cgroup stats available",
+      "containerUnavailable": "container stats unavailable (using process metrics)",
+      "trends": "Resource trends",
+      "cpuTrend": "CPU %",
+      "memoryTrend": "Memory %",
+      "memoryTrendMb": "Memory used",
+      "diskTrend": "Disk %",
+      "noSamples": "Collecting samples — trends appear after a couple of minutes.",
+      "samples": "{count} samples in the last 24h",
+      "dbTitle": "Database",
+      "dbSize": "Database size",
+      "connections": "Connections",
+      "table": "Table",
+      "rows": "Rows (est.)",
+      "size": "Size"
     }
   },
   "settings": {

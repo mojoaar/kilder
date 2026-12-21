@@ -166,7 +166,9 @@
         "EMAIL_TRANSPORT": "resend eller file. Standard er resend, når en Resend-nøgle er sat, ellers file.",
         "MAIL_DIR": "Mappe til mails med file-transport i udvikling og tests.",
         "MEDIA_DIR": "Mappe til gemte miniaturer.",
-        "TZ": "Tidszone for tider, som serveren viser i admin og tokenlister (standard Europe/Copenhagen). Artiklekort bruger browserens tidszone."
+        "TZ": "Tidszone for tider, som serveren viser i admin og tokenlister (standard Europe/Copenhagen). Artiklekort bruger browserens tidszone.",
+        "UMAMI_SCRIPT_URL": "Umami-analytics script-URL, f.eks. https://umami.example.com/script.js.",
+        "UMAMI_WEBSITE_ID": "Umami website-id (aktiverer analytics sammen med script-URL)."
       },
       "volumesTitle": "Volumes og data",
       "volumesBody": "Postgres-volumet gemmer brugere, kilder, artikler og kørsler. Medie-volumet gemmer WebP-miniaturer. Tag backup af begge. Migreringer kører automatisk ved opstart.",
@@ -395,6 +397,35 @@
       "save": "Gem indstillinger",
       "saved": "Indstillinger gemt.",
       "error": "Kunne ikke gemme indstillingerne. Tjek værdierne."
+    },
+    "system": {
+      "title": "System og ressourceudvikling",
+      "lead": "Live snapshot af container/process, databaseforbrug og 24-timers ressourcehistorik (samplet hvert minut, gemt 7 dage).",
+      "cpu": "Container-CPU",
+      "memory": "Containerhukommelse",
+      "disk": "Disk (medievolume)",
+      "heap": "Node-heap",
+      "rss": "Node-RSS",
+      "uptime": "Oppetid",
+      "node": "Runtime",
+      "load": "load",
+      "unavailable": "Utilgængelig",
+      "sampledAt": "Samplet",
+      "containerAvailable": "container-cgroup-statistik tilgængelig",
+      "containerUnavailable": "containerstatistik utilgængelig (bruger procesmålinger)",
+      "trends": "Ressourceudvikling",
+      "cpuTrend": "CPU %",
+      "memoryTrend": "Hukommelse %",
+      "memoryTrendMb": "Hukommelse brugt",
+      "diskTrend": "Disk %",
+      "noSamples": "Indsamler samples — grafer vises efter et par minutter.",
+      "samples": "{count} samples de sidste 24 timer",
+      "dbTitle": "Database",
+      "dbSize": "Databasestørrelse",
+      "connections": "Forbindelser",
+      "table": "Tabel",
+      "rows": "Rækker (est.)",
+      "size": "Størrelse"
     }
   },
   "settings": {

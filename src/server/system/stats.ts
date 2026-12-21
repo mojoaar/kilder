@@ -1,0 +1,186 @@
+import { mkdir, readFile, statfs } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { asc, gte, lt, sql } from 'drizzle-orm';
+import { db } from '../db';
+import { resourceSamples } from '../db/schema';
+import { getEnv } from '../env';
+
+export type ContainerSnapshot = {
+  available: boolean;
+  cpuPercent: number | null;
+  memUsed: number;
+  memLimit: number | null;
+  diskUsed: number;
+  diskTotal: number;
+  diskPath: string;
+  heapUsed: number;
+  heapTotal: number;
+  rss: number;
+  uptimeSeconds: number;
+  nodeVersion: string;
+  loadAvg: number[];
+  sampledAt: string;
+};
+
+const DEFAULT_CGROUP_ROOT = '/sys/fs/cgroup';
+const SAMPLE_RETENTION_DAYS = 7;
+const SAMPLE_INTERVAL_MS = 60_000;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function readCgroupNumber(root: string, file: string): Promise<number | null> {
+  try {
+    const raw = (await readFile(path.join(root, file), 'utf8')).trim();
+    if (!raw || raw === 'max') return null;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readCgroupCpuUsec(root: string): Promise<number | null> {
+  try {
+    const text = await readFile(path.join(root, 'cpu.stat'), 'utf8');
+    const match = text.match(/^usage_usec\s+(\d+)/m);
+    return match ? Number(match[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readDisk(target: string): Promise<{ used: number; total: number }> {
+  try {
+    await mkdir(target, { recursive: true });
+    const stats = await statfs(target);
+    const total = Number(stats.blocks) * Number(stats.bsize);
+    const free = Number(stats.bavail) * Number(stats.bsize);
+    return { used: Math.max(0, total - free), total };
+  } catch {
+    return { used: 0, total: 0 };
+  }
+}
+
+export type SnapshotOptions = { cgroupRoot?: string; mediaDir?: string; sampleMs?: number };
+
+export async function collectContainerSnapshot(opts: SnapshotOptions = {}): Promise<ContainerSnapshot> {
+  const cgroupRoot = opts.cgroupRoot ?? process.env.CGROUP_ROOT ?? DEFAULT_CGROUP_ROOT;
+  const mediaDir = path.resolve(opts.mediaDir ?? getEnv().MEDIA_DIR);
+  const sampleMs = opts.sampleMs ?? 120;
+  const cpuA = await readCgroupCpuUsec(cgroupRoot);
+  await sleep(sampleMs);
+  const cpuB = await readCgroupCpuUsec(cgroupRoot);
+  let cpuPercent: number | null = null;
+  if (cpuA !== null && cpuB !== null && cpuB >= cpuA) {
+    cpuPercent = (100 * (cpuB - cpuA)) / (sampleMs * 1000);
+  }
+  const memUsed = await readCgroupNumber(cgroupRoot, 'memory.current');
+  const memLimitRaw = await readCgroupNumber(cgroupRoot, 'memory.max');
+  const memLimit = memLimitRaw && memLimitRaw < 1e15 ? memLimitRaw : null;
+  const available = cpuPercent !== null || memUsed !== null;
+  const memory = process.memoryUsage();
+  const disk = await readDisk(mediaDir);
+  return {
+    available,
+    cpuPercent,
+    memUsed: memUsed ?? memory.rss,
+    memLimit,
+    diskUsed: disk.used,
+    diskTotal: disk.total,
+    diskPath: mediaDir,
+    heapUsed: memory.heapUsed,
+    heapTotal: memory.heapTotal,
+    rss: memory.rss,
+    uptimeSeconds: Math.round(process.uptime()),
+    nodeVersion: process.version,
+    loadAvg: os.loadavg(),
+    sampledAt: new Date().toISOString(),
+  };
+}
+
+export type TableStat = { name: string; sizeBytes: number; rowEstimate: number };
+export type DbStats = {
+  sizeBytes: number;
+  connections: number;
+  maxConnections: number;
+  version: string;
+  tables: TableStat[];
+};
+
+export async function collectDbStats(): Promise<DbStats> {
+  const info = (await db.execute(sql`
+    select pg_database_size(current_database())::bigint as size,
+           current_setting('server_version') as version
+  `)) as unknown as { size: string | number; version: string }[];
+  const conns = (await db.execute(sql`
+    select count(*)::int as current, current_setting('max_connections')::int as max
+    from pg_stat_activity
+    where datname = current_database()
+  `)) as unknown as { current: number; max: number }[];
+  const tables = (await db.execute(sql`
+    select relname, pg_total_relation_size(relid)::bigint as size, n_live_tup::bigint as rows
+    from pg_stat_user_tables
+    order by pg_total_relation_size(relid) desc
+    limit 10
+  `)) as unknown as { relname: string; size: string | number; rows: string | number }[];
+  const row = info[0];
+  return {
+    sizeBytes: Number(row?.size ?? 0),
+    version: row?.version ?? '',
+    connections: Number(conns[0]?.current ?? 0),
+    maxConnections: Number(conns[0]?.max ?? 0),
+    tables: tables.map((t) => ({
+      name: t.relname,
+      sizeBytes: Number(t.size),
+      rowEstimate: Number(t.rows),
+    })),
+  };
+}
+
+export type ResourceSampleRow = typeof resourceSamples.$inferSelect;
+
+export async function sampleResources(now: Date = new Date()): Promise<ContainerSnapshot> {
+  const snapshot = await collectContainerSnapshot();
+  await db.insert(resourceSamples).values({
+    sampledAt: now,
+    cpuPercent: snapshot.cpuPercent,
+    memUsed: snapshot.memUsed,
+    memLimit: snapshot.memLimit ?? 0,
+    diskUsed: snapshot.diskUsed,
+    diskTotal: snapshot.diskTotal,
+    heapUsed: snapshot.heapUsed,
+    rss: snapshot.rss,
+  });
+  const cutoff = new Date(now.getTime() - SAMPLE_RETENTION_DAYS * 86_400_000);
+  await db.delete(resourceSamples).where(lt(resourceSamples.sampledAt, cutoff));
+  return snapshot;
+}
+
+export async function listResourceSamples(hours = 24): Promise<ResourceSampleRow[]> {
+  const since = new Date(Date.now() - hours * 3_600_000);
+  return db
+    .select()
+    .from(resourceSamples)
+    .where(gte(resourceSamples.sampledAt, since))
+    .orderBy(asc(resourceSamples.sampledAt))
+    .limit(2000);
+}
+
+type SamplerState = { timer: NodeJS.Timeout | null };
+const globalStore = globalThis as typeof globalThis & { __kilderSampler?: SamplerState };
+
+export function startResourceSampler(): void {
+  const state = (globalStore.__kilderSampler ??= { timer: null });
+  if (state.timer) return;
+  const run = () => {
+    void sampleResources().catch((error: unknown) => {
+      console.error('resource sample failed', error);
+    });
+  };
+  run();
+  state.timer = setInterval(run, SAMPLE_INTERVAL_MS);
+  state.timer.unref();
+}

@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -121,3 +123,15 @@ export type ApiToken = typeof apiTokens.$inferSelect;
 export type ScrapeRun = typeof scrapeRuns.$inferSelect;
 
 export * from './auth-schema';
+
+export const resourceSamples = pgTable('resource_samples', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  sampledAt: ts('sampled_at').notNull().defaultNow(),
+  cpuPercent: doublePrecision('cpu_percent'),
+  memUsed: bigint('mem_used', { mode: 'number' }).notNull().default(0),
+  memLimit: bigint('mem_limit', { mode: 'number' }).notNull().default(0),
+  diskUsed: bigint('disk_used', { mode: 'number' }).notNull().default(0),
+  diskTotal: bigint('disk_total', { mode: 'number' }).notNull().default(0),
+  heapUsed: bigint('heap_used', { mode: 'number' }).notNull().default(0),
+  rss: bigint('rss', { mode: 'number' }).notNull().default(0),
+});

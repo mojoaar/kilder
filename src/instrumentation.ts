@@ -4,6 +4,8 @@ export async function register(): Promise<void> {
   await runMigrations();
   const { seedSources } = await import('@/server/sources/scrape');
   await seedSources();
+  const { startResourceSampler } = await import('@/server/system/stats');
+  startResourceSampler();
   if (process.env.SCHEDULER_ENABLED !== 'false') {
     const { startScheduler } = await import('@/server/sources/scheduler');
     startScheduler();

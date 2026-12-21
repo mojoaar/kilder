@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { SiteSettingsForm } from '@/components/admin/site-settings-form';
 import { SourceHealthTable } from '@/components/admin/source-health-table';
 import { StatsCards } from '@/components/admin/stats-cards';
+import { SystemPanel } from '@/components/admin/system-panel';
 import { UsersTable, type AdminUserRow } from '@/components/admin/users-table';
 import { requireAdmin } from '@/server/auth/guard';
 import { getAdminStats } from '@/server/admin/stats';
@@ -13,6 +14,7 @@ import { db } from '@/server/db';
 import { user } from '@/server/db/auth-schema';
 import { getSettings } from '@/server/settings/service';
 import { listRecentRuns, listSourcesWithHealth } from '@/server/sources/health';
+import { collectContainerSnapshot, collectDbStats, listResourceSamples } from '@/server/system/stats';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -28,7 +30,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   await requireAdmin();
   const t = await getTranslations('admin');
-  const [stats, sourceRows, runs, settings, users] = await Promise.all([
+  const [stats, sourceRows, runs, settings, users, systemSnapshot, dbStats, resourceSamples] = await Promise.all([
     getAdminStats(),
     listSourcesWithHealth(),
     listRecentRuns(20),
@@ -43,6 +45,9 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
       })
       .from(user)
       .orderBy(asc(user.createdAt)),
+    collectContainerSnapshot(),
+    collectDbStats(),
+    listResourceSamples(24),
   ]);
   const userRows: AdminUserRow[] = users.map((row) => ({
     id: row.id,
@@ -61,6 +66,8 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
       </header>
 
       <StatsCards stats={stats} />
+
+      <SystemPanel snapshot={systemSnapshot} dbStats={dbStats} samples={resourceSamples} />
 
       <article className="k-card space-y-3">
         <header>

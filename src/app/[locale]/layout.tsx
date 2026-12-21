@@ -142,6 +142,14 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-screen flex-col">
         <ThemeScript nonce={nonce} />
+        {env.UMAMI_SCRIPT_URL && env.UMAMI_WEBSITE_ID ? (
+          <script
+            defer
+            src={env.UMAMI_SCRIPT_URL}
+            data-website-id={env.UMAMI_WEBSITE_ID}
+            nonce={nonce}
+          />
+        ) : null}
         <ServiceWorker />
         <NextIntlClientProvider>
           <header className="border-b border-border">

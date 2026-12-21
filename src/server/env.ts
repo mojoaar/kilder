@@ -15,6 +15,8 @@ const schema = z
     MAIL_DIR: z.string().default('./tmp/mail'),
     MEDIA_DIR: z.string().default('./data/media'),
     SCHEDULER_ENABLED: z.enum(['true', 'false']).optional(),
+    UMAMI_SCRIPT_URL: z.url().optional(),
+    UMAMI_WEBSITE_ID: z.string().optional(),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   })
   .transform((v) => ({
