@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
 import { items, sources } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
@@ -171,6 +172,24 @@ describe('items service', () => {
     expect(page2.data.map((i) => i.id)).toEqual(all.data.slice(2, 4).map((i) => i.id));
     expect(page3.data.map((i) => i.id)).toEqual(all.data.slice(4).map((i) => i.id));
     expect(page3.nextCursor).toBeNull();
+  });
+
+  it('filters items by source tag', async () => {
+    const { dr, tv2 } = await setup();
+    await db.update(sources).set({ tags: ['denmark'] }).where(eq(sources.id, dr.id));
+    await db.update(sources).set({ tags: ['weather'] }).where(eq(sources.id, tv2.id));
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    expect((await listItems({ userId: USER, tag: 'denmark' })).data.map((i) => i.title)).toEqual([
+      'Danish climate news',
+      'Second DR story',
+      'Third DR story',
+    ]);
+    expect((await listItems({ userId: USER, tag: 'weather' })).data.map((i) => i.title)).toEqual([
+      'TV2 weather',
+      'TV2 sport',
+    ]);
+    expect((await listItems({ userId: USER, tag: 'unknown' })).data).toEqual([]);
   });
 
   it('rejects an invalid cursor with ApiError 400', async () => {

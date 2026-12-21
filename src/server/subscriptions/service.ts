@@ -7,6 +7,7 @@ export type SubscriptionView = {
   sourceKey: string;
   sourceName: string;
   displayMode: DisplayMode;
+  tags: string[];
   createdAt: Date;
 };
 
@@ -17,6 +18,7 @@ export async function listSubscriptions(userId: string): Promise<SubscriptionVie
       sourceKey: sources.key,
       sourceName: sources.name,
       displayMode: subscriptions.displayMode,
+      tags: sources.tags,
       createdAt: subscriptions.createdAt,
     })
     .from(subscriptions)

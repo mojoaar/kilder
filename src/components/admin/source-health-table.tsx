@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { runSourceAction, setSourceEnabledAction } from '@/app/[locale]/admin/actions';
+import { runSourceAction, setSourceEnabledAction, setSourceTagsAction } from '@/app/[locale]/admin/actions';
 import { formatDateTime } from '@/lib/datetime';
 import type { SourceHealthView } from '@/server/sources/health';
 
@@ -31,6 +31,7 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
             <th className="py-2 pr-3">{t('lastError')}</th>
             <th className="py-2 pr-3 text-right">{t('failures')}</th>
             <th className="py-2 pr-3 text-right">{t('items')}</th>
+            <th className="py-2 pr-3">{t('tags')}</th>
             <th className="py-2">{t('actions')}</th>
           </tr>
         </thead>
@@ -58,6 +59,27 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
               <td className="max-w-xs py-2 pr-3 text-xs text-danger break-words">{source.lastError ?? '—'}</td>
               <td className="py-2 pr-3 text-right font-mono">{source.consecutiveFailures}</td>
               <td className="py-2 pr-3 text-right font-mono">{source.itemCount}</td>
+              <td className="py-2 pr-3">
+                <form
+                  action={async (formData) => {
+                    'use server';
+                    await setSourceTagsAction(formData);
+                  }}
+                  className="flex items-center gap-1"
+                >
+                  <input type="hidden" name="sourceId" value={source.id} />
+                  <input
+                    name="tags"
+                    defaultValue={source.tags.join(', ')}
+                    placeholder={t('tagsPlaceholder')}
+                    aria-label={t('tags')}
+                    className="k-input w-32 py-1 text-xs"
+                  />
+                  <button type="submit" className="k-btn-ghost px-2 py-1 text-xs">
+                    {t('saveTags')}
+                  </button>
+                </form>
+              </td>
               <td className="py-2">
                 <div className="flex flex-wrap gap-1.5">
                   <form

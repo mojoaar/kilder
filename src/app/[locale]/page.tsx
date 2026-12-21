@@ -32,7 +32,7 @@ export default async function HomePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ source?: string; sort?: string; page?: string; cols?: string }>;
+  searchParams: Promise<{ source?: string; tag?: string; sort?: string; page?: string; cols?: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -90,7 +90,7 @@ export default async function HomePage({
     );
   }
 
-  const { source, sort: rawSort, page: rawPage, cols: rawCols } = await searchParams;
+  const { source, tag: rawTag, sort: rawSort, page: rawPage, cols: rawCols } = await searchParams;
   const sort = rawSort === 'asc' ? 'asc' : 'desc';
   const cols: ColumnCount = rawCols === '3' ? 3 : rawCols === '4' ? 4 : 2;
   const parsedPage = Number.parseInt(rawPage ?? '1', 10);
@@ -99,11 +99,14 @@ export default async function HomePage({
   const subscriptions = await listSubscriptions(user.id);
   const activeSource =
     source && subscriptions.some((sub) => sub.sourceKey === source) ? source : undefined;
+  const availableTags = [...new Set(subscriptions.flatMap((sub) => sub.tags))].sort();
+  const activeTag = rawTag && availableTags.includes(rawTag) ? rawTag : undefined;
   const result =
     subscriptions.length > 0
       ? await listItems({
           userId: user.id,
           sourceKey: activeSource,
+          tag: activeTag,
           order: sort,
           limit: pageSize,
           offset: (page - 1) * pageSize,
@@ -120,8 +123,8 @@ export default async function HomePage({
         <h1 className="font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
         {subscriptions.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <ColumnsToggle cols={cols} sort={sort} activeSource={activeSource} />
-            <SortToggle sort={sort} activeSource={activeSource} cols={cols} />
+            <ColumnsToggle cols={cols} sort={sort} activeSource={activeSource} tag={activeTag} />
+            <SortToggle sort={sort} activeSource={activeSource} cols={cols} tag={activeTag} />
           </div>
         ) : null}
       </div>
@@ -130,6 +133,8 @@ export default async function HomePage({
           items={items}
           subscriptions={subscriptions}
           activeSource={activeSource}
+          tag={activeTag}
+          tags={availableTags}
           sort={sort}
           cols={cols}
           page={page}

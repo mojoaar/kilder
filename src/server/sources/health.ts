@@ -32,6 +32,7 @@ export type SourceHealthView = {
   name: string;
   url: string;
   enabled: boolean;
+  tags: string[];
   lastRunAt: Date | null;
   lastOkAt: Date | null;
   lastError: string | null;
@@ -52,6 +53,7 @@ export async function listSourcesWithHealth(now: Date = new Date()): Promise<Sou
         name: sources.name,
         url: sources.url,
         enabled: sources.enabled,
+        tags: sources.tags,
         lastRunAt: sources.lastRunAt,
         lastOkAt: sources.lastOkAt,
         lastError: sources.lastError,

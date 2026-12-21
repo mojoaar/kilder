@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   boolean,
   index,
@@ -22,6 +23,7 @@ export const sources = pgTable('sources', {
   name: text('name').notNull(),
   url: text('url').notNull(),
   enabled: boolean('enabled').notNull().default(true),
+  tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
   lastRunAt: ts('last_run_at'),
   lastOkAt: ts('last_ok_at'),
   lastError: text('last_error'),

@@ -10,6 +10,8 @@ type Props = {
   items: ItemView[];
   subscriptions: SubscriptionView[];
   activeSource?: string;
+  tag?: string;
+  tags?: string[];
   sort?: 'asc' | 'desc';
   cols?: ColumnCount;
   page?: number;
@@ -28,11 +30,17 @@ function gridClass(cols: ColumnCount): string {
   return 'grid gap-3 md:grid-cols-2';
 }
 
-type ViewQuery = { source?: string; sort?: 'asc'; cols?: string };
+type ViewQuery = { source?: string; tag?: string; sort?: 'asc'; cols?: string };
 
-function viewQuery(activeSource?: string, sort: 'asc' | 'desc' = 'desc', cols: ColumnCount = 2): ViewQuery {
+function viewQuery(
+  activeSource?: string,
+  sort: 'asc' | 'desc' = 'desc',
+  cols: ColumnCount = 2,
+  tag?: string,
+): ViewQuery {
   return {
     ...(activeSource ? { source: activeSource } : {}),
+    ...(tag ? { tag } : {}),
     ...(sort === 'asc' ? { sort: 'asc' as const } : {}),
     ...(cols !== 2 ? { cols: String(cols) } : {}),
   };
@@ -42,19 +50,21 @@ export async function SortToggle({
   sort = 'desc',
   activeSource,
   cols = 2,
+  tag,
 }: {
   sort?: 'asc' | 'desc';
   activeSource?: string;
   cols?: ColumnCount;
+  tag?: string;
 }) {
   const t = await getTranslations('overview');
 
   return (
     <nav className="flex flex-wrap gap-2" aria-label={t('sortAria')}>
-      <Link href={{ pathname: '/', query: viewQuery(activeSource, 'desc', cols) }} className={chipClass(sort === 'desc')}>
+      <Link href={{ pathname: '/', query: viewQuery(activeSource, 'desc', cols, tag) }} className={chipClass(sort === 'desc')}>
         {t('sortNewest')}
       </Link>
-      <Link href={{ pathname: '/', query: viewQuery(activeSource, 'asc', cols) }} className={chipClass(sort === 'asc')}>
+      <Link href={{ pathname: '/', query: viewQuery(activeSource, 'asc', cols, tag) }} className={chipClass(sort === 'asc')}>
         {t('sortOldest')}
       </Link>
     </nav>
@@ -65,10 +75,12 @@ export async function ColumnsToggle({
   sort = 'desc',
   activeSource,
   cols = 2,
+  tag,
 }: {
   sort?: 'asc' | 'desc';
   activeSource?: string;
   cols?: ColumnCount;
+  tag?: string;
 }) {
   const t = await getTranslations('overview');
 
@@ -77,7 +89,7 @@ export async function ColumnsToggle({
       {([2, 3, 4] as const).map((count) => (
         <Link
           key={count}
-          href={{ pathname: '/', query: viewQuery(activeSource, sort, count) }}
+          href={{ pathname: '/', query: viewQuery(activeSource, sort, count, tag) }}
           className={chipClass(cols === count)}
           aria-label={t('columnsOption', { count })}
           title={t('columnsOption', { count })}
@@ -93,6 +105,8 @@ export async function Overview({
   items,
   subscriptions,
   activeSource,
+  tag,
+  tags = [],
   sort = 'desc',
   cols = 2,
   page = 1,
@@ -112,17 +126,14 @@ export async function Overview({
     );
   }
 
-  const current = viewQuery(activeSource, sort, cols);
-  const sourceQuery = activeSource ? { source: activeSource } : {};
-  const sortQuery = sort === 'asc' ? { sort: 'asc' as const } : {};
-  const colsQuery = cols !== 2 ? { cols: String(cols) } : {};
-  const preserved = { ...sourceQuery, ...sortQuery, ...colsQuery };
+  const current = viewQuery(activeSource, sort, cols, tag);
+  const preserved = viewQuery(activeSource, sort, cols, tag);
 
   return (
     <div className="space-y-4">
       <nav className="flex flex-wrap gap-2" aria-label={t('title')}>
         <Link
-          href={{ pathname: '/', query: viewQuery(undefined, sort, cols) }}
+          href={{ pathname: '/', query: viewQuery(undefined, sort, cols, tag) }}
           className={chipClass(!activeSource)}
         >
           {t('all')}
@@ -130,13 +141,30 @@ export async function Overview({
         {subscriptions.map((sub) => (
           <Link
             key={sub.sourceId}
-            href={{ pathname: '/', query: viewQuery(sub.sourceKey, sort, cols) }}
+            href={{ pathname: '/', query: viewQuery(sub.sourceKey, sort, cols, tag) }}
             className={chipClass(activeSource === sub.sourceKey)}
           >
             {sub.sourceName}
           </Link>
         ))}
       </nav>
+
+      {tags.length > 0 ? (
+        <nav className="flex flex-wrap gap-2" aria-label={t('tagsAria')}>
+          <Link href={{ pathname: '/', query: viewQuery(activeSource, sort, cols) }} className={chipClass(!tag)}>
+            {t('allTags')}
+          </Link>
+          {tags.map((name) => (
+            <Link
+              key={name}
+              href={{ pathname: '/', query: viewQuery(activeSource, sort, cols, name) }}
+              className={chipClass(tag === name)}
+            >
+              #{name}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
 
       {items.length === 0 ? (
         <p className="text-sm text-muted">{t('emptyNoItems')}</p>
