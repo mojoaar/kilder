@@ -165,7 +165,8 @@
         "EMAIL_FROM": "Sender address for emails.",
         "EMAIL_TRANSPORT": "resend or file. Defaults to resend when a Resend key is set, otherwise file.",
         "MAIL_DIR": "Directory for file-transport emails in development and tests.",
-        "MEDIA_DIR": "Directory for stored thumbnails."
+        "MEDIA_DIR": "Directory for stored thumbnails.",
+        "TZ": "Timezone used when the server renders times in admin and token lists (default Europe/Copenhagen). Article cards use the browser's timezone."
       },
       "volumesTitle": "Volumes and data",
       "volumesBody": "The Postgres volume stores users, sources, items and runs. The media volume stores WebP thumbnails. Back up both. Migrations run automatically at startup.",

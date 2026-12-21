@@ -20,7 +20,7 @@ export function ItemCard({ item }: { item: ItemView }) {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
           <span className="font-mono uppercase tracking-wide text-accent">{item.sourceName}</span>
           <span aria-hidden="true">·</span>
-          <time dateTime={toIsoDate(when)} title={toIsoDate(when)}>
+          <time dateTime={toIsoDate(when)} title={toIsoDate(when)} suppressHydrationWarning>
             {formatDateTime(when)}
           </time>
         </div>

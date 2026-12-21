@@ -165,7 +165,8 @@
         "EMAIL_FROM": "Afsenderadresse til e-mails.",
         "EMAIL_TRANSPORT": "resend eller file. Standard er resend, når en Resend-nøgle er sat, ellers file.",
         "MAIL_DIR": "Mappe til mails med file-transport i udvikling og tests.",
-        "MEDIA_DIR": "Mappe til gemte miniaturer."
+        "MEDIA_DIR": "Mappe til gemte miniaturer.",
+        "TZ": "Tidszone for tider, som serveren viser i admin og tokenlister (standard Europe/Copenhagen). Artiklekort bruger browserens tidszone."
       },
       "volumesTitle": "Volumes og data",
       "volumesBody": "Postgres-volumet gemmer brugere, kilder, artikler og kørsler. Medie-volumet gemmer WebP-miniaturer. Tag backup af begge. Migreringer kører automatisk ved opstart.",
