@@ -1,6 +1,7 @@
 import { asc } from 'drizzle-orm';
 import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
+import { formatDateTime } from '@/lib/datetime';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { SiteSettingsForm } from '@/components/admin/site-settings-form';
 import { SourceHealthTable } from '@/components/admin/source-health-table';
@@ -104,7 +105,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
                       </span>
                     </td>
                     <td className="py-2 pr-3 text-xs text-muted">
-                      {new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(run.startedAt)}
+                      <time dateTime={run.startedAt.toISOString()}>{formatDateTime(run.startedAt)}</time>
                     </td>
                     <td className="py-2 pr-3 text-right font-mono">{run.itemCount}</td>
                     <td className="py-2 pr-3 text-right font-mono">{run.newCount}</td>

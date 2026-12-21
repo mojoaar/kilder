@@ -1,5 +1,6 @@
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { runSourceAction, setSourceEnabledAction } from '@/app/[locale]/admin/actions';
+import { formatDateTime } from '@/lib/datetime';
 import type { SourceHealthView } from '@/server/sources/health';
 
 const pill: Record<SourceHealthView['status'], string> = {
@@ -18,7 +19,6 @@ const statusKey = {
 
 export async function SourceHealthTable({ sources }: { sources: SourceHealthView[] }) {
   const t = await getTranslations('admin.health');
-  const format = await getFormatter();
 
   return (
     <div className="overflow-x-auto">
@@ -52,7 +52,7 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
               </td>
               <td className="py-2 pr-3 text-xs text-muted">
                 {source.lastOkAt
-                  ? format.dateTime(source.lastOkAt, { dateStyle: 'short', timeStyle: 'short' })
+                  ? formatDateTime(source.lastOkAt)
                   : t('never')}
               </td>
               <td className="max-w-xs py-2 pr-3 text-xs text-danger break-words">{source.lastError ?? '—'}</td>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createTokenAction, revokeTokenAction } from '@/app/[locale]/settings/actions';
 import { SCOPES } from '@/lib/scopes';
+import { formatDateTime } from '@/lib/datetime';
 
 export type TokenRow = {
   id: string;
@@ -17,7 +18,7 @@ export type TokenRow = {
 };
 
 function shortDate(iso: string | null): string | null {
-  return iso ? iso.slice(0, 10) : null;
+  return iso ? formatDateTime(iso) : null;
 }
 
 export function ApiTokens({ tokens }: { tokens: TokenRow[] }) {
