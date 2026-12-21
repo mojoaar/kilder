@@ -52,7 +52,7 @@ function createAuth() {
         locale: { type: 'string', required: false, defaultValue: 'en', input: true },
         theme: { type: 'string', required: false, defaultValue: 'fjord', input: true },
         themeMode: { type: 'string', required: false, defaultValue: 'system', input: true },
-        columns: { type: 'string', required: false, defaultValue: '2', input: true },
+        columns: { type: 'string', required: false, defaultValue: '1', input: true },
       },
     },
     hooks: {
