@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MCP server over Streamable HTTP with the same scoped tokens.
 - Admin dashboard with stats, scraper health, users and site settings.
 - Public documentation and landing page, English and Danish, dark and light themes.
+- Overview auto-refresh: visible tabs re-render every minute so newly scraped articles appear without reloading.
 - Installable PWA, service worker offline shell, SEO metadata, sitemap and robots.
 - Docker image, Docker Compose deployment, CI and release automation.
 
