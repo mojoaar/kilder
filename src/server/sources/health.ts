@@ -78,7 +78,7 @@ export async function listSourcesWithHealth(now: Date = new Date()): Promise<Sou
   });
 }
 
-export async function listRecentRuns(limit = 20) {
+export async function listRecentRuns(limit = 20, status?: 'ok' | 'failed') {
   return db
     .select({
       id: scrapeRuns.id,
@@ -93,6 +93,7 @@ export async function listRecentRuns(limit = 20) {
     })
     .from(scrapeRuns)
     .innerJoin(sources, eq(sources.id, scrapeRuns.sourceId))
+    .where(status ? eq(scrapeRuns.status, status) : undefined)
     .orderBy(desc(scrapeRuns.startedAt))
     .limit(limit);
 }

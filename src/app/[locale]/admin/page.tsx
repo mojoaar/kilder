@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
 import { formatDateTime } from '@/lib/datetime';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
 import { SiteSettingsForm } from '@/components/admin/site-settings-form';
 import { SourceHealthTable } from '@/components/admin/source-health-table';
 import { StatsCards } from '@/components/admin/stats-cards';
@@ -23,15 +24,23 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function AdminPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ runStatus?: string }>;
+}) {
   const { locale } = await params;
+  const { runStatus: rawRunStatus } = await searchParams;
+  const runStatus = rawRunStatus === 'ok' || rawRunStatus === 'failed' ? rawRunStatus : undefined;
   setRequestLocale(locale);
   await requireAdmin();
   const t = await getTranslations('admin');
   const [stats, sourceRows, runs, settings, systemSnapshot, dbStats, resourceSamples] = await Promise.all([
     getAdminStats(),
     listSourcesWithHealth(),
-    listRecentRuns(20),
+    listRecentRuns(20, runStatus),
     getSettings(),
     collectContainerSnapshot(),
     collectDbStats(),
@@ -61,9 +70,31 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
       </article>
 
       <article className="k-card space-y-3">
-        <header>
+        <header className="space-y-2">
           <h2 className="font-mono text-base font-bold">{t('runs.title')}</h2>
-          <p className="mt-1 max-w-prose text-sm text-muted">{t('runs.lead')}</p>
+          <p className="max-w-prose text-sm text-muted">{t('runs.lead')}</p>
+          <nav className="flex flex-wrap gap-2" aria-label={t('runs.filterAria')}>
+            {[
+              { key: 'all', label: t('runs.filterAll'), value: undefined },
+              { key: 'ok', label: t('runs.filterOk'), value: 'ok' as const },
+              { key: 'failed', label: t('runs.filterFailed'), value: 'failed' as const },
+            ].map((item) => {
+              const active = runStatus === item.value;
+              return (
+                <Link
+                  key={item.key}
+                  href={{ pathname: '/admin', query: item.value ? { runStatus: item.value } : {} }}
+                  className={
+                    active
+                      ? 'rounded-full border border-accent px-3 py-1 font-mono text-xs text-accent'
+                      : 'rounded-full border border-border px-3 py-1 font-mono text-xs text-muted hover:text-text'
+                  }
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </header>
         {runs.length === 0 ? (
           <p className="text-sm text-muted">{t('runs.empty')}</p>

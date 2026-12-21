@@ -453,7 +453,11 @@
       "error": "Fejl",
       "empty": "Ingen skrabekørsler endnu.",
       "ok": "OK",
-      "failed": "Fejlet"
+      "failed": "Fejlet",
+      "filterAria": "Filtrér kørsler",
+      "filterAll": "Alle",
+      "filterOk": "Kun gennemførte",
+      "filterFailed": "Kun fejlede"
     },
     "users": {
       "title": "Brugere",

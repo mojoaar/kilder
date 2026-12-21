@@ -453,7 +453,11 @@
       "error": "Error",
       "empty": "No scrape runs yet.",
       "ok": "OK",
-      "failed": "Failed"
+      "failed": "Failed",
+      "filterAria": "Filter runs",
+      "filterAll": "All",
+      "filterOk": "Successful only",
+      "filterFailed": "Failed only"
     },
     "users": {
       "title": "Users",
