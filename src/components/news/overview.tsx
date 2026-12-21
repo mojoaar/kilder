@@ -8,6 +8,7 @@ type Props = {
   items: ItemView[];
   subscriptions: SubscriptionView[];
   activeSource?: string;
+  sort?: 'asc' | 'desc';
 };
 
 function chipClass(active: boolean): string {
@@ -16,7 +17,7 @@ function chipClass(active: boolean): string {
     : 'rounded-full border border-border px-3 py-1 font-mono text-xs text-muted hover:text-text';
 }
 
-export async function Overview({ items, subscriptions, activeSource }: Props) {
+export async function Overview({ items, subscriptions, activeSource, sort = 'desc' }: Props) {
   const t = await getTranslations('overview');
 
   if (subscriptions.length === 0) {
@@ -31,22 +32,38 @@ export async function Overview({ items, subscriptions, activeSource }: Props) {
     );
   }
 
+  const sortQuery = sort === 'asc' ? { sort } : {};
+  const sourceQuery = activeSource ? { source: activeSource } : {};
+
   return (
     <div className="space-y-4">
-      <nav className="flex flex-wrap gap-2" aria-label={t('title')}>
-        <Link href="/" className={chipClass(!activeSource)}>
-          {t('all')}
-        </Link>
-        {subscriptions.map((sub) => (
-          <Link
-            key={sub.sourceId}
-            href={{ pathname: '/', query: { source: sub.sourceKey } }}
-            className={chipClass(activeSource === sub.sourceKey)}
-          >
-            {sub.sourceName}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <nav className="flex flex-wrap gap-2" aria-label={t('title')}>
+          <Link href={{ pathname: '/', query: sortQuery }} className={chipClass(!activeSource)}>
+            {t('all')}
           </Link>
-        ))}
-      </nav>
+          {subscriptions.map((sub) => (
+            <Link
+              key={sub.sourceId}
+              href={{ pathname: '/', query: { source: sub.sourceKey, ...sortQuery } }}
+              className={chipClass(activeSource === sub.sourceKey)}
+            >
+              {sub.sourceName}
+            </Link>
+          ))}
+        </nav>
+        <nav className="flex flex-wrap gap-2 sm:ml-auto" aria-label={t('sortAria')}>
+          <Link href={{ pathname: '/', query: sourceQuery }} className={chipClass(sort === 'desc')}>
+            {t('sortNewest')}
+          </Link>
+          <Link
+            href={{ pathname: '/', query: { ...sourceQuery, sort: 'asc' } }}
+            className={chipClass(sort === 'asc')}
+          >
+            {t('sortOldest')}
+          </Link>
+        </nav>
+      </div>
 
       {items.length === 0 ? (
         <p className="text-sm text-muted">{t('emptyNoItems')}</p>

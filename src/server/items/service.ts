@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, ilike, lt, or } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, ilike, lt, or, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { items, sources, subscriptions, type DisplayMode } from '../db/schema';
 import { getEnv } from '../env';
@@ -34,7 +34,11 @@ type ItemRow = {
   imageKey: string | null;
   firstSeenAt: Date;
   displayMode: DisplayMode;
+  sortTime: Date;
 };
+
+/** Date the card shows: publisher date when known, otherwise when Kilder first saw it. */
+const sortTime = sql<Date>`coalesce(${items.publishedAt}, ${items.firstSeenAt})`;
 
 function toView(row: ItemRow): ItemView {
   const baseUrl = getEnv().APP_URL.replace(/\/+$/, '');
@@ -67,10 +71,11 @@ const selection = {
   imageKey: items.imageKey,
   firstSeenAt: items.firstSeenAt,
   displayMode: subscriptions.displayMode,
+  sortTime,
 };
 
-function encodeCursor(row: { firstSeenAt: Date; id: string }): string {
-  return Buffer.from(`${row.firstSeenAt.toISOString()}|${row.id}`, 'utf8').toString('base64url');
+function encodeCursor(row: { sortTime: Date; id: string }): string {
+  return Buffer.from(`${new Date(row.sortTime).toISOString()}|${row.id}`, 'utf8').toString('base64url');
 }
 
 const ISO_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -94,6 +99,7 @@ export type ListItemsParams = {
   q?: string;
   cursor?: string;
   limit?: number;
+  order?: 'asc' | 'desc';
 };
 
 /** Items from sources the user subscribes to, newest first, cursor-paginated. */
@@ -108,13 +114,20 @@ export async function listItems(
     const needle = `%${params.q.replace(/[\\%_]/g, '\\$&')}%`;
     conditions.push(or(ilike(items.title, needle), ilike(items.teaser, needle))!);
   }
+  const ascending = params.order === 'asc';
   if (params.cursor !== undefined) {
     const cursor = decodeCursor(params.cursor);
+    const cursorTime = sql`${cursor.firstSeenAt.toISOString()}::timestamptz`;
     conditions.push(
-      or(
-        lt(items.firstSeenAt, cursor.firstSeenAt),
-        and(eq(items.firstSeenAt, cursor.firstSeenAt), lt(items.id, cursor.id)),
-      )!,
+      ascending
+        ? or(
+            gt(sortTime, cursorTime),
+            and(eq(sortTime, cursorTime), gt(items.id, cursor.id)),
+          )!
+        : or(
+            lt(sortTime, cursorTime),
+            and(eq(sortTime, cursorTime), lt(items.id, cursor.id)),
+          )!,
     );
   }
 
@@ -124,7 +137,7 @@ export async function listItems(
     .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
     .innerJoin(sources, eq(sources.id, items.sourceId))
     .where(and(...conditions))
-    .orderBy(desc(items.firstSeenAt), desc(items.id))
+    .orderBy(...(ascending ? [asc(sortTime), asc(items.id)] : [desc(sortTime), desc(items.id)]))
     .limit(limit + 1);
 
   const hasMore = rows.length > limit;

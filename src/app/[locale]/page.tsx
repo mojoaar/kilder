@@ -32,7 +32,7 @@ export default async function HomePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ source?: string }>;
+  searchParams: Promise<{ source?: string; sort?: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -90,13 +90,14 @@ export default async function HomePage({
     );
   }
 
-  const { source } = await searchParams;
+  const { source, sort: rawSort } = await searchParams;
+  const sort = rawSort === 'asc' ? 'asc' : 'desc';
   const subscriptions = await listSubscriptions(user.id);
   const activeSource =
     source && subscriptions.some((sub) => sub.sourceKey === source) ? source : undefined;
   const items =
     subscriptions.length > 0
-      ? (await listItems({ userId: user.id, sourceKey: activeSource })).data
+      ? (await listItems({ userId: user.id, sourceKey: activeSource, order: sort })).data
       : [];
   const t = await getTranslations('overview');
 
@@ -105,7 +106,7 @@ export default async function HomePage({
       <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
       <h1 className="mt-2 font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
       <div className="mt-6">
-        <Overview items={items} subscriptions={subscriptions} activeSource={activeSource} />
+        <Overview items={items} subscriptions={subscriptions} activeSource={activeSource} sort={sort} />
       </div>
     </section>
   );

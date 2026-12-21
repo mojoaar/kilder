@@ -106,6 +106,59 @@ describe('items service', () => {
     expect(new Set(seen).size).toBe(5);
   });
 
+  it('orders and paginates by the date shown on the card (publishedAt, else firstSeenAt)', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    // Newest firstSeenAt but oldest publishedAt must sort last, matching the displayed time.
+    const base = new Date('2026-12-20T10:00:00Z');
+    const [oldPublished] = await db
+      .insert(items)
+      .values({
+        sourceId: dr.id,
+        title: 'Old article scraped late',
+        url: 'https://dr.dk/old-published',
+        canonicalUrl: 'https://dr.dk/old-published',
+        firstSeenAt: new Date(base.getTime() + 4000),
+        publishedAt: new Date(base.getTime() - 3600_000),
+      })
+      .returning();
+    const newest = await listItems({ userId: USER });
+    expect(newest.data[0]!.title).toBe('Danish climate news');
+    expect(newest.data[newest.data.length - 1]!.title).toBe('Old article scraped late');
+
+    const oldest = await listItems({ userId: USER, order: 'asc' });
+    expect(oldest.data[0]!.id).toBe(oldPublished!.id);
+
+    const page1 = await listItems({ userId: USER, limit: 2 });
+    const page2 = await listItems({ userId: USER, limit: 2, cursor: page1.nextCursor! });
+    const page3 = await listItems({ userId: USER, limit: 2, cursor: page2.nextCursor! });
+    const seen = [...page1.data, ...page2.data, ...page3.data].map((i) => i.id);
+    expect(new Set(seen).size).toBe(6);
+    expect(seen[seen.length - 1]).toBe(oldPublished!.id);
+  });
+
+  it('sorts oldest first and paginates in that order', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    const first = await listItems({ userId: USER, order: 'asc' });
+    expect(first.data.map((i) => i.title)).toEqual([
+      'TV2 sport',
+      'Third DR story',
+      'TV2 weather',
+      'Second DR story',
+      'Danish climate news',
+    ]);
+    const page1 = await listItems({ userId: USER, order: 'asc', limit: 2 });
+    const page2 = await listItems({ userId: USER, order: 'asc', limit: 2, cursor: page1.nextCursor! });
+    const page3 = await listItems({ userId: USER, order: 'asc', limit: 2, cursor: page2.nextCursor! });
+    expect([...page1.data, ...page2.data, ...page3.data].map((i) => i.id)).toEqual(
+      first.data.map((i) => i.id),
+    );
+    expect(page3.nextCursor).toBeNull();
+  });
+
   it('rejects an invalid cursor with ApiError 400', async () => {
     await setup();
     await expect(listItems({ userId: USER, cursor: 'garbage' })).rejects.toMatchObject({
