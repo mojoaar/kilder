@@ -8,7 +8,7 @@ const BASE = 'https://www.theguardian.com';
 export const guardian: SourceAdapter = {
   key: 'guardian',
   name: 'The Guardian',
-  url: `${BASE}/international/rss`,
+  url: `${BASE}/world/europe-news/rss`,
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html, { xmlMode: true });
     const items: RawItem[] = [];
