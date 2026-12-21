@@ -4,11 +4,14 @@ import type { ItemView } from '@/server/items/service';
 import type { SubscriptionView } from '@/server/subscriptions/service';
 import { ItemCard } from './item-card';
 
+export type ColumnCount = 2 | 3 | 4;
+
 type Props = {
   items: ItemView[];
   subscriptions: SubscriptionView[];
   activeSource?: string;
   sort?: 'asc' | 'desc';
+  cols?: ColumnCount;
   page?: number;
   hasMore?: boolean;
 };
@@ -19,11 +22,79 @@ function chipClass(active: boolean): string {
     : 'rounded-full border border-border px-3 py-1 font-mono text-xs text-muted hover:text-text';
 }
 
+function gridClass(cols: ColumnCount): string {
+  if (cols === 4) return 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4';
+  if (cols === 3) return 'grid gap-3 md:grid-cols-2 lg:grid-cols-3';
+  return 'grid gap-3 md:grid-cols-2';
+}
+
+type ViewQuery = { source?: string; sort?: 'asc'; cols?: string };
+
+function viewQuery(activeSource?: string, sort: 'asc' | 'desc' = 'desc', cols: ColumnCount = 2): ViewQuery {
+  return {
+    ...(activeSource ? { source: activeSource } : {}),
+    ...(sort === 'asc' ? { sort: 'asc' as const } : {}),
+    ...(cols !== 2 ? { cols: String(cols) } : {}),
+  };
+}
+
+export async function SortToggle({
+  sort = 'desc',
+  activeSource,
+  cols = 2,
+}: {
+  sort?: 'asc' | 'desc';
+  activeSource?: string;
+  cols?: ColumnCount;
+}) {
+  const t = await getTranslations('overview');
+
+  return (
+    <nav className="flex flex-wrap gap-2" aria-label={t('sortAria')}>
+      <Link href={{ pathname: '/', query: viewQuery(activeSource, 'desc', cols) }} className={chipClass(sort === 'desc')}>
+        {t('sortNewest')}
+      </Link>
+      <Link href={{ pathname: '/', query: viewQuery(activeSource, 'asc', cols) }} className={chipClass(sort === 'asc')}>
+        {t('sortOldest')}
+      </Link>
+    </nav>
+  );
+}
+
+export async function ColumnsToggle({
+  sort = 'desc',
+  activeSource,
+  cols = 2,
+}: {
+  sort?: 'asc' | 'desc';
+  activeSource?: string;
+  cols?: ColumnCount;
+}) {
+  const t = await getTranslations('overview');
+
+  return (
+    <nav className="hidden items-center gap-1 sm:flex" aria-label={t('columnsAria')}>
+      {([2, 3, 4] as const).map((count) => (
+        <Link
+          key={count}
+          href={{ pathname: '/', query: viewQuery(activeSource, sort, count) }}
+          className={chipClass(cols === count)}
+          aria-label={t('columnsOption', { count })}
+          title={t('columnsOption', { count })}
+        >
+          {count}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export async function Overview({
   items,
   subscriptions,
   activeSource,
   sort = 'desc',
+  cols = 2,
   page = 1,
   hasMore = false,
 }: Props) {
@@ -41,44 +112,37 @@ export async function Overview({
     );
   }
 
-  const sortQuery = sort === 'asc' ? { sort } : {};
+  const current = viewQuery(activeSource, sort, cols);
   const sourceQuery = activeSource ? { source: activeSource } : {};
+  const sortQuery = sort === 'asc' ? { sort: 'asc' as const } : {};
+  const colsQuery = cols !== 2 ? { cols: String(cols) } : {};
+  const preserved = { ...sourceQuery, ...sortQuery, ...colsQuery };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <nav className="flex flex-wrap gap-2" aria-label={t('title')}>
-          <Link href={{ pathname: '/', query: sortQuery }} className={chipClass(!activeSource)}>
-            {t('all')}
-          </Link>
-          {subscriptions.map((sub) => (
-            <Link
-              key={sub.sourceId}
-              href={{ pathname: '/', query: { source: sub.sourceKey, ...sortQuery } }}
-              className={chipClass(activeSource === sub.sourceKey)}
-            >
-              {sub.sourceName}
-            </Link>
-          ))}
-        </nav>
-        <nav className="flex flex-wrap gap-2 sm:ml-auto" aria-label={t('sortAria')}>
-          <Link href={{ pathname: '/', query: sourceQuery }} className={chipClass(sort === 'desc')}>
-            {t('sortNewest')}
-          </Link>
+      <nav className="flex flex-wrap gap-2" aria-label={t('title')}>
+        <Link
+          href={{ pathname: '/', query: viewQuery(undefined, sort, cols) }}
+          className={chipClass(!activeSource)}
+        >
+          {t('all')}
+        </Link>
+        {subscriptions.map((sub) => (
           <Link
-            href={{ pathname: '/', query: { ...sourceQuery, sort: 'asc' } }}
-            className={chipClass(sort === 'asc')}
+            key={sub.sourceId}
+            href={{ pathname: '/', query: viewQuery(sub.sourceKey, sort, cols) }}
+            className={chipClass(activeSource === sub.sourceKey)}
           >
-            {t('sortOldest')}
+            {sub.sourceName}
           </Link>
-        </nav>
-      </div>
+        ))}
+      </nav>
 
       {items.length === 0 ? (
         <p className="text-sm text-muted">{t('emptyNoItems')}</p>
       ) : (
         <>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className={gridClass(cols)} data-columns={cols} data-view={current.sort ?? 'desc'}>
             {items.map((item) => (
               <ItemCard key={item.id} item={item} />
             ))}
@@ -89,22 +153,17 @@ export async function Overview({
                 <Link
                   href={{
                     pathname: '/',
-                    query: { ...sourceQuery, ...sortQuery, ...(page > 2 ? { page: String(page - 1) } : {}) },
+                    query: { ...preserved, ...(page > 2 ? { page: String(page - 1) } : {}) },
                   }}
                   className={chipClass(false)}
                 >
                   {t('previous')}
                 </Link>
               ) : null}
-              <span className="font-mono text-xs text-muted">
-                {t('pageLabel', { page })}
-              </span>
+              <span className="font-mono text-xs text-muted">{t('pageLabel', { page })}</span>
               {hasMore ? (
                 <Link
-                  href={{
-                    pathname: '/',
-                    query: { ...sourceQuery, ...sortQuery, page: String(page + 1) },
-                  }}
+                  href={{ pathname: '/', query: { ...preserved, page: String(page + 1) } }}
                   className={chipClass(false)}
                 >
                   {t('next')}

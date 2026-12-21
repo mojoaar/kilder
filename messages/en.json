@@ -287,6 +287,8 @@
     "sortAria": "Sort by date",
     "sortNewest": "Newest first",
     "sortOldest": "Oldest first",
+    "columnsAria": "Grid columns",
+    "columnsOption": "{count} columns",
     "paginationAria": "Pagination",
     "previous": "Previous",
     "next": "Next",

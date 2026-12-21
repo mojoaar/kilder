@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Overview } from '@/components/news/overview';
+import { ColumnsToggle, Overview, SortToggle, type ColumnCount } from '@/components/news/overview';
 import { Link } from '@/i18n/navigation';
 import { buildPageMetadata } from '@/lib/seo';
 import { getCurrentUser } from '@/server/auth/session';
@@ -32,7 +32,7 @@ export default async function HomePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ source?: string; sort?: string; page?: string }>;
+  searchParams: Promise<{ source?: string; sort?: string; page?: string; cols?: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -90,8 +90,9 @@ export default async function HomePage({
     );
   }
 
-  const { source, sort: rawSort, page: rawPage } = await searchParams;
+  const { source, sort: rawSort, page: rawPage, cols: rawCols } = await searchParams;
   const sort = rawSort === 'asc' ? 'asc' : 'desc';
+  const cols: ColumnCount = rawCols === '3' ? 3 : rawCols === '4' ? 4 : 2;
   const parsedPage = Number.parseInt(rawPage ?? '1', 10);
   const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
   const pageSize = 30;
@@ -115,13 +116,22 @@ export default async function HomePage({
   return (
     <section>
       <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
-      <h1 className="mt-2 font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
+        {subscriptions.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <ColumnsToggle cols={cols} sort={sort} activeSource={activeSource} />
+            <SortToggle sort={sort} activeSource={activeSource} cols={cols} />
+          </div>
+        ) : null}
+      </div>
       <div className="mt-6">
         <Overview
           items={items}
           subscriptions={subscriptions}
           activeSource={activeSource}
           sort={sort}
+          cols={cols}
           page={page}
           hasMore={hasMore}
         />

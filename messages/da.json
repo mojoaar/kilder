@@ -287,6 +287,8 @@
     "sortAria": "Sortér efter dato",
     "sortNewest": "Nyeste først",
     "sortOldest": "Ældste først",
+    "columnsAria": "Antal kolonner",
+    "columnsOption": "{count} kolonner",
     "paginationAria": "Sidenavigation",
     "previous": "Forrige",
     "next": "Næste",
