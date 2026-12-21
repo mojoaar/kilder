@@ -147,6 +147,19 @@ describe('scrape', () => {
     expect(run!.durationMs).toBe(500);
   });
 
+  it('backfills pending items through the default enrichment path even with no new items', async () => {
+    const id = await sourceId('dr');
+    const calls: string[] = [];
+    const enrichPending = async (sourceId: string) => {
+      calls.push(sourceId);
+    };
+    const first = await runSource(id, { fetcher: okFetcher, afterInsert: async () => {} });
+    expect(first.status).toBe('ok');
+    const second = await runSource(id, { fetcher: okFetcher, enrichPending });
+    expect(second.newCount).toBe(0);
+    expect(calls).toEqual([id]);
+  });
+
   it('refuses disabled and unknown sources without recording a run', async () => {
     const id = await sourceId('dr');
     await db.update(sources).set({ enabled: false }).where(eq(sources.id, id));

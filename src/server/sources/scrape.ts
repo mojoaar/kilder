@@ -3,7 +3,7 @@ import { db } from '../db';
 import { items, scrapeRuns, sources } from '../db/schema';
 import { getSettings } from '../settings/service';
 import { deleteMedia } from '../media/store';
-import { enrichItems } from './enrich';
+import { enrichSourcePending } from './enrich';
 import { fetchText } from './fetch';
 import { ADAPTERS, getAdapter } from './registry';
 import { pruneSource } from './retention';
@@ -27,6 +27,7 @@ type RunOptions = {
   clock?: () => Date;
   fetcher?: typeof fetchText;
   afterInsert?: AfterInsert;
+  enrichPending?: (sourceId: string) => Promise<void>;
 };
 
 const RUN_RETENTION_DAYS = 30;
@@ -156,8 +157,12 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
     );
 
   // Enrich before pruning so newly saved thumbnails are seen and deleted with pruned items.
-  const afterInsert = opts.afterInsert ?? enrichItems;
-  if (inserted.length > 0) await afterInsert(inserted);
+  if (opts.afterInsert) {
+    if (inserted.length > 0) await opts.afterInsert(inserted);
+  } else {
+    // Default path also backfills older items that still lack a teaser or thumbnail.
+    await (opts.enrichPending ?? enrichSourcePending)(sourceId);
+  }
 
   const settings = await getSettings();
   const pruned = await pruneSource(

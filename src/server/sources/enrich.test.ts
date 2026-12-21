@@ -4,7 +4,7 @@ import { closeDb, db } from '@/server/db';
 import { items, sources } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
-import { enrichItems, extractMetadata } from './enrich';
+import { enrichItems, enrichSourcePending, extractMetadata } from './enrich';
 
 describe('extractMetadata', () => {
   it('prefers og:description and falls back to meta description', () => {
@@ -84,6 +84,55 @@ describe('enrichItems', () => {
     expect(stored.filter((i) => i.imageKey)).toHaveLength(2);
     const untouched = await db.select().from(items).where(eq(items.id, rows[2]!.id));
     expect(untouched[0].teaser).toBeNull();
+  });
+
+  it('backfills incomplete items of a source and leaves complete ones alone', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'cnn', name: 'CNN', url: 'https://cnn.example' })
+      .returning();
+    const rows = await db
+      .insert(items)
+      .values([
+        {
+          sourceId: source!.id,
+          title: 'Complete',
+          url: 'https://cnn.example/complete',
+          canonicalUrl: 'https://cnn.example/complete',
+          teaser: 'Already there',
+          imageKey: '00000000-0000-0000-0000-000000000001.webp',
+        },
+        {
+          sourceId: source!.id,
+          title: 'No teaser',
+          url: 'https://cnn.example/no-teaser',
+          canonicalUrl: 'https://cnn.example/no-teaser',
+        },
+        {
+          sourceId: source!.id,
+          title: 'No image',
+          url: 'https://cnn.example/no-image',
+          canonicalUrl: 'https://cnn.example/no-image',
+          teaser: 'Has teaser',
+        },
+      ])
+      .returning();
+    const fetched: string[] = [];
+    const saved: string[] = [];
+    await enrichSourcePending(source!.id, {
+      fetcher: async (url) => {
+        fetched.push(url);
+        return { text: article, finalUrl: url };
+      },
+      save: async (id) => {
+        saved.push(id);
+        return `${id}.webp`;
+      },
+    });
+    expect(fetched.sort()).toEqual(['https://cnn.example/no-image', 'https://cnn.example/no-teaser']);
+    expect(saved.sort()).toEqual([rows[1]!.id, rows[2]!.id].sort());
+    const stored = await db.select().from(items).orderBy(items.title);
+    expect(stored.every((row) => row.teaser !== null && row.imageKey !== null)).toBe(true);
   });
 
   it('skips items that already have data and survives a failing fetch', async () => {
