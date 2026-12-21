@@ -1,6 +1,7 @@
 import type { SourceAdapter } from './types';
 import { aljazeera } from './adapters/aljazeera';
 import { apnews } from './adapters/apnews';
+import { apdenmark } from './adapters/apnews-denmark';
 import { bbc } from './adapters/bbc';
 import { cnn } from './adapters/cnn';
 import { dr } from './adapters/dr';
@@ -11,6 +12,7 @@ import { tv2ostjylland } from './adapters/tv2ostjylland';
 
 export const ADAPTERS: SourceAdapter[] = [
   aljazeera,
+  apdenmark,
   apnews,
   bbc,
   cnn,
