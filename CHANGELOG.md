@@ -5,21 +5,6 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Changed
-
-- Cache site settings and the current session per request, removing duplicate database lookups in layout, metadata and pages.
-- Add indexes for resource samples and the overview item sort (stored generated `sort_at` column on items).
-- Tighten Content-Security-Policy: images restricted to self; connect-src limited to self plus the configured Umami origin.
-- Localize test email subject/body and stop showing raw provider errors in the admin UI.
-- Docs updated for `/admin/users`, expanded admin settings and adapter coverage; lint warnings cleaned up.
-
-### Fixed
-
-- Banned users' existing browser sessions are now rejected.
-- RSS titles containing `]]>` keep the exact text instead of losing `>`.
-
 ## [1.0.1](https://github.com/mojoaar/kilder/compare/v1.0.0...v1.0.1) (2026-12-21)
 
 
