@@ -69,6 +69,7 @@ export function extractMetadata(
 export type EnrichableItem = {
   id: string;
   url: string;
+  title?: string;
   teaser: string | null;
   imageKey: string | null;
 };
@@ -77,6 +78,62 @@ export type EnrichableItem = {
  * Best-effort enrichment of newly scraped items: fetch the article page for its
  * og:description/og:image and store a thumbnail. Missing data is not a failure.
  */
+const BING_FALLBACK_HOSTS = ['reuters.com', 'apnews.com'];
+
+function isBlockedArticleHost(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    return BING_FALLBACK_HOSTS.some((blocked) => host === blocked || host.endsWith(`.${blocked}`));
+  } catch {
+    return false;
+  }
+}
+
+async function findBingImage(
+  fetcher: typeof fetchText,
+  title: string,
+  host: string,
+): Promise<string | null> {
+  try {
+    const query = encodeURIComponent(`"${title}"`);
+    const { text } = await fetcher(
+      `https://www.bing.com/news/search?q=${query}&format=RSS&mkt=en-US&setlang=en-US&cc=US`,
+    );
+    const $ = cheerio.load(text, { xmlMode: true });
+    let found: string | null = null;
+    $('item').each((_, el) => {
+      if (found) return false;
+      const item = $(el);
+      const rawLink = item.find('link').first().text().trim();
+      const itemTitle = item.find('title').first().text().replace(/\s+/g, ' ').trim().toLowerCase();
+      let hostMatches = false;
+      try {
+        const parsed = new URL(rawLink);
+        const linkUrl = parsed.searchParams.get('url') ?? rawLink;
+        const linkHost = new URL(linkUrl).hostname.replace(/^www\./, '');
+        hostMatches = linkHost === host || linkHost.endsWith(`.${host}`);
+      } catch {
+        hostMatches = false;
+      }
+      // Bing often syndicates Reuters/AP stories to other outlets, so an exact title match also counts.
+      if (!hostMatches && itemTitle !== title.replace(/\s+/g, ' ').trim().toLowerCase()) return;
+      let image = '';
+      item.find('*').each((__, node) => {
+        if (image) return false;
+        const tag = (node as { name?: string }).name?.toLowerCase() ?? '';
+        if (tag === 'news:image') image = $(node).text().trim();
+      });
+      if (image.startsWith('http://') || image.startsWith('https://')) {
+        found = image.replace(/^http:\/\//, 'https://');
+      }
+      return false;
+    });
+    return found;
+  } catch {
+    return null;
+  }
+}
+
 export type EnrichOptions = {
   limit?: number;
   concurrency?: number;
@@ -99,8 +156,18 @@ export async function enrichItems(items: EnrichableItem[], opts: EnrichOptions =
     while (next < pending.length) {
       const item = pending[next++]!;
       try {
-        const { text, finalUrl } = await fetcher(item.url);
-        const meta = extractMetadata(text, finalUrl);
+        let meta: { teaser: string | null; imageUrl: string | null } = { teaser: null, imageUrl: null };
+        try {
+          const { text, finalUrl } = await fetcher(item.url);
+          meta = extractMetadata(text, finalUrl);
+        } catch {
+          // article page blocked or unreachable; try the Bing News image lookup below
+        }
+        if (!item.imageKey && !meta.imageUrl && item.title && isBlockedArticleHost(item.url)) {
+          const host = new URL(item.url).hostname.replace(/^www\./, '');
+          const fallback = await findBingImage(fetcher, item.title, host);
+          if (fallback) meta.imageUrl = fallback;
+        }
         const updates: { teaser?: string; imageKey?: string } = {};
         if (!item.teaser && meta.teaser) updates.teaser = meta.teaser;
         if (!item.imageKey && meta.imageUrl) {
@@ -124,6 +191,7 @@ export async function enrichSourcePending(sourceId: string, opts: EnrichOptions 
   const columns = {
     id: itemsTable.id,
     url: itemsTable.url,
+    title: itemsTable.title,
     teaser: itemsTable.teaser,
     imageKey: itemsTable.imageKey,
   };

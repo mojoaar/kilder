@@ -199,6 +199,44 @@ describe('enrichItems', () => {
     expect(after!.imageKey).toBe('00000000-0000-0000-0000-000000000002.webp');
   });
 
+  it('looks up a Bing News thumbnail when a blocked article page cannot be fetched', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'reuters', name: 'Reuters', url: 'https://www.reuters.com' })
+      .returning();
+    const [row] = await db
+      .insert(items)
+      .values({
+        sourceId: source!.id,
+        title: 'Nvidia to help develop research centre',
+        url: 'https://www.reuters.com/business/story/',
+        canonicalUrl: 'https://www.reuters.com/business/story/',
+      })
+      .returning();
+    const bingRss = `<rss><channel><item>
+      <title>Nvidia to help develop research centre</title>
+      <link>http://www.bing.com/news/apiclick.aspx?url=https%3A%2F%2Fwww.yahoo.com%2Fnews%2Fstory.html</link>
+      <News:Image>http://www.bing.com/th?id=abc&amp;pid=News</News:Image>
+    </item></channel></rss>`;
+    const savedImages: string[] = [];
+    await enrichItems(
+      [{ id: row!.id, url: row!.url, title: row!.title, teaser: null, imageKey: null }],
+      {
+        fetcher: async (url) => {
+          if (url.startsWith('https://www.bing.com/')) return { text: bingRss, finalUrl: url };
+          throw new Error('401 unauthorized');
+        },
+        save: async (_id, imageUrl) => {
+          savedImages.push(imageUrl);
+          return 'thumb.webp';
+        },
+      },
+    );
+    expect(savedImages).toEqual(['https://www.bing.com/th?id=abc&pid=News']);
+    const [stored] = await db.select().from(items).where(eq(items.id, row!.id));
+    expect(stored!.imageKey).toBe('thumb.webp');
+  });
+
   it('skips items that already have data and survives a failing fetch', async () => {
     const rows = await seed(2);
     const calls: string[] = [];
