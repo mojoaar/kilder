@@ -196,6 +196,7 @@ body {
   background: var(--k-surface);
   border: 1px solid var(--k-border);
   border-radius: 0.5rem;
+  padding: 1rem;
 }
 
 .k-input {

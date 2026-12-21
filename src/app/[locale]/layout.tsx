@@ -164,7 +164,10 @@ export default async function LocaleLayout({
                   >
                     <Menu className="h-4 w-4" aria-hidden />
                   </summary>
-                  <div className="k-card absolute right-0 z-50 mt-2 flex w-48 flex-col items-stretch gap-1 text-sm">
+                  <div
+                    className="k-card absolute right-0 z-50 mt-2 flex w-48 flex-col items-stretch gap-1 text-sm"
+                    style={{ padding: '0.5rem' }}
+                  >
                     <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} labels={labels} />
                   </div>
                 </details>
