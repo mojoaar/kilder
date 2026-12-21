@@ -28,6 +28,7 @@ const files: Record<string, string> = {
   nettavisen: 'nettavisen.html',
   svt: 'svt.xml',
   techcrunch: 'techcrunch.xml',
+  techcrunchai: 'techcrunchai.xml',
   wired: 'wired.xml',
   wiredsecurity: 'wiredsecurity.xml',
   arstechnica: 'arstechnica.xml',
@@ -40,16 +41,16 @@ const files: Record<string, string> = {
 };
 
 describe('source adapters', () => {
-  it('registers thirty adapters with unique keys and https listing urls', () => {
-    expect(ADAPTERS).toHaveLength(30);
-    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(30);
+  it('registers thirty-one adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(31);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(31);
     for (const adapter of ADAPTERS) {
       expect(adapter.url).toMatch(/^https:\/\//);
       expect(adapter.name.length).toBeGreaterThan(1);
     }
   });
 
-  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc']) {
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc', 'techcrunchai']) {
     it(`${adapter} parses its fixture into clean items`, () => {
       const a = getAdapter(adapter);
       expect(a).toBeDefined();

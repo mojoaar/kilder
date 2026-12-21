@@ -24,6 +24,7 @@ import { reutersworld } from './adapters/reuters-world';
 import { reutersworldeurope } from './adapters/reuters-world-europe';
 import { svt } from './adapters/svt';
 import { techcrunch } from './adapters/techcrunch';
+import { techcrunchai } from './adapters/techcrunch-ai';
 import { tv2 } from './adapters/tv2';
 import { tv2no } from './adapters/tv2no';
 import { tv2ostjylland } from './adapters/tv2ostjylland';
@@ -56,6 +57,7 @@ export const ADAPTERS: SourceAdapter[] = [
   reutersworldeurope,
   svt,
   techcrunch,
+  techcrunchai,
   tv2,
   tv2no,
   tv2ostjylland,
