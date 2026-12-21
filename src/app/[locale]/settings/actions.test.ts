@@ -1,15 +1,18 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
-import { user } from '@/server/db/schema';
+import { apiTokens, feedTokens, subscriptions, user } from '@/server/db/schema';
+import { sources } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 
 const requireUser = vi.fn();
+const verifyPassword = vi.fn();
+vi.mock('@/server/auth/auth', () => ({ getAuth: () => ({ api: { verifyPassword: (...args: unknown[]) => verifyPassword(...args) } }) }));
 vi.mock('@/server/auth/guard', () => ({ requireUser: () => requireUser() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
-const { setAppearanceAction } = await import('./actions');
+const { setAppearanceAction, deleteAccountAction } = await import('./actions');
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -24,6 +27,7 @@ describe('settings actions', () => {
     requireUser.mockReset();
     await db.insert(user).values({ id: 'user-1', name: 'Test', email: 'settings@example.test' });
     requireUser.mockResolvedValue({ id: 'user-1', name: 'Test', role: 'user' });
+    verifyPassword.mockReset();
   });
   afterAll(async () => {
     await closeDb();
@@ -41,6 +45,25 @@ describe('settings actions', () => {
     await expect(setAppearanceAction(form({ theme: 'fjord', mode: 'blue' }))).rejects.toThrow('invalid_appearance');
     const [row] = await db.select().from(user).where(eq(user.id, 'user-1'));
     expect(row!.theme).toBe('fjord');
+  });
+
+  it('deletes the account and its data only with the right password and confirmation', async () => {
+    const [src] = await db.insert(sources).values({ key: 'dr', name: 'DR', url: 'https://dr.dk' }).returning();
+    await db.insert(subscriptions).values({ userId: 'user-1', sourceId: src!.id });
+    await db.insert(apiTokens).values({ userId: 'user-1', name: 'T', tokenHash: 'h', prefix: 'p', scopes: ['read:me'] });
+    await db.insert(feedTokens).values({ userId: 'user-1', version: 0 });
+
+    verifyPassword.mockRejectedValueOnce(new Error('bad password'));
+    expect(await deleteAccountAction(form({ password: 'wrong', confirm: 'DELETE' }))).toEqual({ error: 'invalid_password' });
+    expect(await deleteAccountAction(form({ password: 'right', confirm: 'nope' }))).toEqual({ error: 'confirm_mismatch' });
+    expect(await db.select().from(user).where(eq(user.id, 'user-1'))).toHaveLength(1);
+
+    verifyPassword.mockResolvedValueOnce({ status: true });
+    expect(await deleteAccountAction(form({ password: 'right', confirm: 'DELETE' }))).toEqual({ ok: true });
+    expect(await db.select().from(user).where(eq(user.id, 'user-1'))).toHaveLength(0);
+    expect(await db.select().from(subscriptions)).toHaveLength(0);
+    expect(await db.select().from(apiTokens)).toHaveLength(0);
+    expect(await db.select().from(feedTokens)).toHaveLength(0);
   });
 
   it('propagates the guard when there is no session', async () => {

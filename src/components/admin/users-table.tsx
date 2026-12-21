@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { setRoleAction, verifyUserAction } from '@/app/[locale]/admin/actions';
+import {
+  deleteUserAction,
+  revokeUserSessionsAction,
+  setRoleAction,
+  setUserBannedAction,
+  verifyUserAction,
+} from '@/app/[locale]/admin/actions';
 
 export type AdminUserRow = {
   id: string;
@@ -12,6 +18,7 @@ export type AdminUserRow = {
   role: string;
   twoFactorEnabled: boolean;
   emailVerified: boolean;
+  banned: boolean;
 };
 
 export function UsersTable({ users }: { users: AdminUserRow[] }) {
@@ -19,6 +26,30 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  async function runUserAction(
+    userId: string,
+    action: (formData: FormData) => Promise<{ ok: true } | { error: string }>,
+    extra: Record<string, string> = {},
+  ) {
+    setError(null);
+    setBusyId(userId);
+    try {
+      const formData = new FormData();
+      formData.set('targetUserId', userId);
+      for (const [key, value] of Object.entries(extra)) formData.set(key, value);
+      const result = await action(formData);
+      if ('error' in result) setError(t(`errors.${result.error as 'last_admin'}`));
+      router.refresh();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  function onDelete(row: AdminUserRow) {
+    if (!window.confirm(t('deleteConfirm', { email: row.email }))) return;
+    void runUserAction(row.id, deleteUserAction);
+  }
 
   async function onVerify(userId: string) {
     setError(null);
@@ -46,7 +77,9 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
               <th className="py-2 pr-3">{t('email')}</th>
               <th className="py-2 pr-3">{t('role')}</th>
               <th className="py-2 pr-3">{t('verified')}</th>
-              <th className="py-2">{t('mfa')}</th>
+              <th className="py-2 pr-3">{t('status')}</th>
+              <th className="py-2 pr-3">{t('mfa')}</th>
+              <th className="py-2">{t('actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -82,7 +115,16 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                     </div>
                   )}
                 </td>
-                <td className="py-2">
+                <td className="py-2 pr-3">
+                  <span
+                    className={`rounded border px-1.5 py-0.5 text-xs ${
+                      row.banned ? 'border-danger text-danger' : 'border-success text-success'
+                    }`}
+                  >
+                    {row.banned ? t('banned') : t('active')}
+                  </span>
+                </td>
+                <td className="py-2 pr-3">
                   <span
                     className={`rounded border px-1.5 py-0.5 text-xs ${
                       row.twoFactorEnabled ? 'border-success text-success' : 'border-border text-muted'
@@ -90,6 +132,36 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                   >
                     {row.twoFactorEnabled ? t('yes') : t('no')}
                   </span>
+                </td>
+                <td className="py-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      className="k-btn-ghost px-2 py-1 text-xs"
+                      disabled={busyId === row.id}
+                      onClick={() =>
+                        runUserAction(row.id, setUserBannedAction, { banned: row.banned ? 'false' : 'true' })
+                      }
+                    >
+                      {row.banned ? t('unban') : t('ban')}
+                    </button>
+                    <button
+                      type="button"
+                      className="k-btn-ghost px-2 py-1 text-xs"
+                      disabled={busyId === row.id}
+                      onClick={() => runUserAction(row.id, revokeUserSessionsAction)}
+                    >
+                      {t('revokeSessions')}
+                    </button>
+                    <button
+                      type="button"
+                      className="k-btn-ghost px-2 py-1 text-xs text-danger"
+                      disabled={busyId === row.id}
+                      onClick={() => onDelete(row)}
+                    >
+                      {t('delete')}
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

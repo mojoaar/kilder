@@ -110,11 +110,11 @@
         },
         "security": {
           "title": "Accounts, roles and security",
-          "body": "Users sign up with email and password and must verify the address through the emailed link (Resend or file transport) before signing in; password reset is emailed. TOTP MFA with backup codes is optional per user and enabled in Settings. Roles are user and admin; ADMIN_EMAIL promotes the first matching account, admins can promote or demote others, the last admin cannot be removed, role changes are serialized with a Postgres advisory lock and Better Auth admin mutation endpoints are blocked. Registration can be closed in Admin settings. API tokens use the kilder_pat_ prefix, are stored only as SHA-256 hashes, carry scopes (read:me, read:sources, read:items, write:subscriptions), can be revoked and stop working for banned or deleted users; requests are rate-limited to 60/min per token with X-RateLimit headers. Feeds use HMAC-signed per-user URLs that can be rotated in Settings. Scraped text is rendered as plain text, never HTML; feeds escape it."
+          "body": "Users sign up with email and password and must verify the address through the emailed link (Resend or file transport) before signing in; password reset is emailed. TOTP MFA with backup codes is optional per user and enabled in Settings. Roles are user and admin; ADMIN_EMAIL promotes the first matching account, admins can promote or demote others, the last admin cannot be removed, role changes are serialized with a Postgres advisory lock and Better Auth admin mutation endpoints are blocked. Registration can be closed in Admin settings. On /admin/users admins can verify pending accounts, ban or unban users (banning drops sessions and blocks API tokens and feeds), revoke sessions and delete users with their data. Users can delete their own account from Settings by confirming their password. API tokens use the kilder_pat_ prefix, are stored only as SHA-256 hashes, carry scopes (read:me, read:sources, read:items, write:subscriptions), can be revoked and stop working for banned or deleted users; requests are rate-limited in Postgres to 60/min per token, with extra per-IP limits for invalid tokens and auth attempts (20 attempts / 5 min for sign-in, reset and TOTP; 10 sign-ups / 10 min). Feeds use HMAC-signed per-user URLs that can be rotated in Settings. The stored Resend API key is encrypted at rest with a key derived from BETTER_AUTH_SECRET. Scraped text is rendered as plain text, never HTML; feeds escape it. CORS is off by default and can be enabled for browser clients with CORS_ORIGINS."
         },
         "admin": {
           "title": "Admin and monitoring",
-          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Run now and enable/disable. Recent runs can be filtered by All, Successful only or Failed only and show status, counts, error and duration. Users live on /admin/users: promote or demote (the last admin cannot be demoted), see MFA status and verify pending email accounts manually. Site settings control site name, SEO description, registration open, scrape interval, retention days/max items, default theme, show tags on cards, articles per page, email transport (auto/resend/file), sender address, Resend API key and a test email button. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce."
+          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Run now and enable/disable. Recent runs can be filtered by All, Successful only or Failed only and show status, counts, error and duration. Users live on /admin/users: promote or demote (the last admin cannot be demoted), see MFA status, verify pending email accounts manually, ban/unban, revoke sessions and delete accounts. Site settings control site name, SEO description, registration open, scrape interval, retention days/max items, default theme, show tags on cards, articles per page, email transport (auto/resend/file), sender address, Resend API key and a test email button. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce."
         },
         "config": {
           "title": "Configuration",
@@ -257,7 +257,8 @@
         "MEDIA_DIR": "Directory for stored thumbnails.",
         "TZ": "Timezone used when the server renders times in admin and token lists (default Europe/Copenhagen). Article cards use the browser's timezone.",
         "UMAMI_SCRIPT_URL": "Umami analytics script URL, e.g. https://umami.example.com/script.js.",
-        "UMAMI_WEBSITE_ID": "Umami website id (enables analytics when set together with the script URL)."
+        "UMAMI_WEBSITE_ID": "Umami website id (enables analytics when set together with the script URL).",
+        "CORS_ORIGINS": "Comma-separated browser origins allowed to call the REST API and MCP (empty keeps it same-origin only)."
       },
       "volumesTitle": "Volumes and data",
       "volumesBody": "The Postgres volume stores users, sources, items and runs. The media volume stores WebP thumbnails. Back up both. Migrations run automatically at startup.",
@@ -483,14 +484,23 @@
         "last_admin": "The last admin cannot be demoted.",
         "not_found": "User not found.",
         "forbidden": "Not allowed.",
-        "invalid_input": "Invalid input."
+        "invalid_input": "Invalid input.",
+        "self": "You cannot do this to your own account."
       },
       "verified": "Email",
       "verifiedYes": "Verified",
       "verifiedPending": "Pending",
       "verify": "Verify",
       "verifying": "Verifying...",
-      "verifyError": "Could not verify the user."
+      "verifyError": "Could not verify the user.",
+      "status": "Status",
+      "active": "Active",
+      "banned": "Banned",
+      "ban": "Ban",
+      "unban": "Unban",
+      "revokeSessions": "Revoke sessions",
+      "delete": "Delete",
+      "deleteConfirm": "Delete {email} and all their data? This cannot be undone."
     },
     "settings": {
       "title": "Site settings",
@@ -660,6 +670,17 @@
       "layout2": "2 columns",
       "layout3": "3 columns",
       "layout4": "4 columns"
+    },
+    "danger": {
+      "title": "Danger zone",
+      "lead": "Delete your account and all of its data. This cannot be undone.",
+      "password": "Current password",
+      "confirm": "Type DELETE to confirm",
+      "confirmHint": "This permanently removes your subscriptions, tokens, feed URL, avatar and account.",
+      "submit": "Delete account",
+      "deleting": "Deleting...",
+      "errorPassword": "Password was not accepted.",
+      "errorConfirm": "Type DELETE exactly to confirm."
     }
   },
   "pwa": {

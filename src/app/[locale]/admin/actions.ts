@@ -4,7 +4,13 @@ import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { requireAdmin } from '@/server/auth/guard';
-import { setUserRoleByAdmin } from '@/server/auth/admin';
+import {
+  deleteUserByAdmin,
+  revokeUserSessions,
+  setUserBannedByAdmin,
+  setUserRoleByAdmin,
+} from '@/server/auth/admin';
+import { deleteAvatar } from '@/server/media/avatar';
 import { db } from '@/server/db';
 import { sources } from '@/server/db/schema';
 import { user as userTable } from '@/server/db/auth-schema';
@@ -59,6 +65,49 @@ export async function verifyUserAction(formData: FormData): Promise<ActionResult
     .where(eq(userTable.id, targetUserId.data))
     .returning({ id: userTable.id });
   if (updated.length === 0) return { error: 'not_found' };
+  revalidateAdmin();
+  return { ok: true };
+}
+
+function mapAdminError(error: unknown): ActionResult {
+  const message = error instanceof Error ? error.message : '';
+  if (['last_admin', 'not_found', 'forbidden', 'self'].includes(message)) return { error: message };
+  throw error;
+}
+
+export async function setUserBannedAction(formData: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const target = userIdSchema.safeParse(formData.get('targetUserId'));
+  const banned = formData.get('banned');
+  if (!target.success || (banned !== 'true' && banned !== 'false')) return { error: 'invalid_input' };
+  try {
+    await setUserBannedByAdmin(admin.id, target.data, banned === 'true');
+  } catch (error) {
+    return mapAdminError(error);
+  }
+  revalidateAdmin();
+  return { ok: true };
+}
+
+export async function revokeUserSessionsAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const target = userIdSchema.safeParse(formData.get('targetUserId'));
+  if (!target.success) return { error: 'invalid_input' };
+  await revokeUserSessions(target.data);
+  revalidateAdmin();
+  return { ok: true };
+}
+
+export async function deleteUserAction(formData: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const target = userIdSchema.safeParse(formData.get('targetUserId'));
+  if (!target.success) return { error: 'invalid_input' };
+  try {
+    await deleteUserByAdmin(admin.id, target.data);
+  } catch (error) {
+    return mapAdminError(error);
+  }
+  await deleteAvatar(target.data);
   revalidateAdmin();
   return { ok: true };
 }

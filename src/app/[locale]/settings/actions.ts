@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { cookies, headers } from 'next/headers';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { isMode, isTheme, type Mode, type Theme } from '@/lib/theme';
@@ -11,6 +12,8 @@ import { db } from '@/server/db';
 import { user } from '@/server/db/schema';
 import { regenerateFeedToken } from '@/server/feeds/tokens';
 import { deleteAvatar, MAX_AVATAR_BYTES, saveAvatar } from '@/server/media/avatar';
+import { getAuth } from '@/server/auth/auth';
+import { deleteUserData } from '@/server/auth/admin';
 
 const nameSchema = z.string().trim().min(1).max(60);
 
@@ -90,4 +93,31 @@ export async function setAppearanceAction(formData: FormData): Promise<void> {
     .where(eq(user.id, current.id));
   revalidatePath('/[locale]', 'layout');
   revalidatePath('/[locale]/settings', 'page');
+}
+
+export async function deleteAccountAction(
+  formData: FormData,
+): Promise<{ ok: true } | { error: 'confirm_mismatch' | 'invalid_password' }> {
+  const current = await requireUser();
+  if (String(formData.get('confirm') ?? '') !== 'DELETE') return { error: 'confirm_mismatch' };
+  const password = String(formData.get('password') ?? '');
+  if (!password) return { error: 'invalid_password' };
+  try {
+    await getAuth().api.verifyPassword({ body: { password }, headers: await headers() });
+  } catch {
+    return { error: 'invalid_password' };
+  }
+  await db.transaction(async (tx) => {
+    await deleteUserData(tx, current.id);
+  });
+  await deleteAvatar(current.id);
+  const jar = await cookies();
+  for (const name of ['better-auth.session_token', '__Secure-better-auth.session_token']) {
+    try {
+      jar.delete(name);
+    } catch {
+      // cookie may not exist
+    }
+  }
+  return { ok: true };
 }

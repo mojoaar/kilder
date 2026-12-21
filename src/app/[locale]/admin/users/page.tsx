@@ -30,6 +30,7 @@ export default async function AdminUsersPage({ params }: { params: Promise<{ loc
       role: user.role,
       twoFactorEnabled: user.twoFactorEnabled,
       emailVerified: user.emailVerified,
+      banned: user.banned,
     })
     .from(user)
     .orderBy(asc(user.createdAt));
@@ -40,6 +41,7 @@ export default async function AdminUsersPage({ params }: { params: Promise<{ loc
     role: row.role === 'admin' ? 'admin' : 'user',
     twoFactorEnabled: Boolean(row.twoFactorEnabled),
     emailVerified: Boolean(row.emailVerified),
+    banned: Boolean(row.banned),
   }));
 
   return (

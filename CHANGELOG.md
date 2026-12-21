@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Admin user lifecycle: ban/unban (drops sessions and blocks API/feed access), revoke sessions and delete users with their data.
+- Self-service account deletion in Settings with password and DELETE confirmation.
+- Configurable CORS for `/api/v1` and `/api/mcp` via `CORS_ORIGINS`.
+- Postgres-backed rate limiting with per-IP limits on auth attempts and invalid API tokens.
+
 ### Changed
+
+- The Resend API key is now encrypted at rest with a key derived from `BETTER_AUTH_SECRET`; legacy plaintext values are encrypted on startup.
+
+### Fixed
 
 - Footer shows the current version linked to the GitHub repository; removed the Buy me a coffee link.
 

@@ -7,6 +7,7 @@ import { FeedsSection } from '@/components/settings/feeds-section';
 import { MfaSection } from '@/components/settings/mfa-section';
 import { PasswordForm } from '@/components/settings/password-form';
 import { ProfileForm } from '@/components/settings/profile-form';
+import { DangerZone } from '@/components/settings/danger-zone';
 import { feedUrls, getFeedToken } from '@/server/feeds/tokens';
 import { listApiTokens } from '@/server/api/token';
 import { requireUser } from '@/server/auth/guard';
@@ -61,6 +62,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       lead: t('appearance.lead'),
       body: <AppearanceForm theme={theme} mode={mode} columns={parseColumns((user as { columns?: string | null }).columns)} />,
     },
+    { key: 'danger', title: t('danger.title'), lead: t('danger.lead'), body: <DangerZone /> },
   ];
 
   return (

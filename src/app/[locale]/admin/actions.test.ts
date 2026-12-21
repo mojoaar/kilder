@@ -2,8 +2,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
-import { user } from '@/server/db/schema';
-import { sources } from '@/server/db/schema';
+import { apiTokens, feedTokens, session, sources, subscriptions, user } from '@/server/db/schema';
 import { getSettings } from '@/server/settings/service';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
@@ -19,9 +18,16 @@ vi.mock('@/server/sources/scrape', async (importOriginal) => ({
   runSource: (...args: unknown[]) => runSource(...args),
 }));
 
-const { runSourceAction, setRoleAction, setSourceEnabledAction, updateSettingsAction, sendTestEmailAction } = await import(
-  './actions'
-);
+const {
+  runSourceAction,
+  setRoleAction,
+  setSourceEnabledAction,
+  updateSettingsAction,
+  sendTestEmailAction,
+  setUserBannedAction,
+  revokeUserSessionsAction,
+  deleteUserAction,
+} = await import('./actions');
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -158,6 +164,73 @@ describe('admin actions', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await sendTestEmailAction(form({ to: 'owner@example.test' }))).toEqual({ error: 'send_failed' });
     spy.mockRestore();
+  });
+
+  it('bans, unbans, revokes sessions and deletes users with guards', async () => {
+    const admin = await makeUser('admin');
+    const target = await makeUser('user');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    await db.insert(session).values({
+      id: randomUUID(),
+      token: randomUUID(),
+      userId: target,
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+    expect(await setUserBannedAction(form({ targetUserId: target, banned: 'true' }))).toEqual({ ok: true });
+    let [row] = await db.select().from(user).where(eq(user.id, target));
+    expect(row!.banned).toBe(true);
+    expect(await db.select().from(session).where(eq(session.userId, target))).toHaveLength(0);
+    expect(await setUserBannedAction(form({ targetUserId: target, banned: 'false' }))).toEqual({ ok: true });
+    [row] = await db.select().from(user).where(eq(user.id, target));
+    expect(row!.banned).toBe(false);
+
+    await db.insert(session).values({
+      id: randomUUID(),
+      token: randomUUID(),
+      userId: target,
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+    expect(await revokeUserSessionsAction(form({ targetUserId: target }))).toEqual({ ok: true });
+    expect(await db.select().from(session).where(eq(session.userId, target))).toHaveLength(0);
+
+    expect(await setUserBannedAction(form({ targetUserId: admin, banned: 'true' }))).toEqual({ error: 'self' });
+    expect(await deleteUserAction(form({ targetUserId: admin }))).toEqual({ error: 'self' });
+    const onlyAdmin = await makeUser('admin');
+    await db.delete(user).where(eq(user.id, admin));
+    requireAdmin.mockResolvedValue({ id: onlyAdmin, role: 'admin' });
+    expect(await deleteUserAction(form({ targetUserId: onlyAdmin }))).toEqual({ error: 'self' });
+    const otherAdmin = await makeUser('admin');
+    await db.delete(user).where(eq(user.id, onlyAdmin));
+    requireAdmin.mockResolvedValue({ id: otherAdmin, role: 'admin' });
+    expect(await deleteUserAction(form({ targetUserId: otherAdmin }))).toEqual({ error: 'self' });
+
+    const [src] = await db.insert(sources).values({ key: 'dr', name: 'DR', url: 'https://dr.dk' }).returning();
+    await db.insert(subscriptions).values({ userId: target, sourceId: src!.id });
+    await db.insert(apiTokens).values({ userId: target, name: 'T', tokenHash: 'h', prefix: 'p', scopes: ['read:me'] });
+    await db.insert(feedTokens).values({ userId: target, version: 0 });
+    expect(await deleteUserAction(form({ targetUserId: target }))).toEqual({ ok: true });
+    expect(await db.select().from(user).where(eq(user.id, target))).toHaveLength(0);
+    expect(await db.select().from(subscriptions)).toHaveLength(0);
+    expect(await db.select().from(apiTokens)).toHaveLength(0);
+    expect(await db.select().from(feedTokens)).toHaveLength(0);
+  });
+
+  it('refuses to ban or delete the last admin', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: 'actor-admin', role: 'admin' });
+    await db.insert(user).values({ id: 'actor-admin', name: 'Actor', email: 'actor@example.test', role: 'admin' });
+    await db.delete(user).where(eq(user.id, admin));
+    expect(await setUserBannedAction(form({ targetUserId: 'actor-admin', banned: 'true' }))).toEqual({ error: 'self' });
+    const sole = await makeUser('admin');
+    await db.delete(user).where(eq(user.id, 'actor-admin'));
+    const actor = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: actor, role: 'admin' });
+    expect(await setUserBannedAction(form({ targetUserId: sole, banned: 'true' }))).toEqual({ ok: true });
+    await db.update(user).set({ banned: false }).where(eq(user.id, sole));
+    await db.delete(user).where(eq(user.id, actor));
+    const other = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: other, role: 'admin' });
+    expect(await deleteUserAction(form({ targetUserId: sole }))).toEqual({ ok: true });
   });
 
   it('toggles a source enabled flag', async () => {

@@ -110,11 +110,11 @@
         },
         "security": {
           "title": "Konti, roller og sikkerhed",
-          "body": "Brugere opretter sig med e-mail og adgangskode og skal bekræfte adressen via linket i mailen (Resend eller filtransport), før de kan logge ind; nulstilling af adgangskode sendes som mail. TOTP-MFA med backup-koder er valgfrit pr. bruger og slås til i Indstillinger. Roller er user og admin; ADMIN_EMAIL forfremmer den første matchende konto, admins kan forfremme eller degradere andre, den sidste admin kan ikke fjernes, rollegrundinger serialiseres med en Postgres advisory lock, og Better Auth's admin-mutationsendpoints er blokeret. Tilmelding kan lukkes i Admin-indstillinger. API-tokens bruger præfikset kilder_pat_, gemmes kun som SHA-256-hashes, har scopes (read:me, read:sources, read:items, write:subscriptions), kan tilbagekaldes og stopper med at virke for bannlyste eller slettede brugere; forespørgsler er ratelimitet til 60/min pr. token med X-RateLimit-headere. Feeds bruger HMAC-signerede bruger-URL'er, som kan roteres i Indstillinger. Skrabet tekst vises som ren tekst, aldrig HTML; feeds escaper den."
+          "body": "Brugere opretter sig med e-mail og adgangskode og skal bekræfte adressen via linket i mailen (Resend eller filtransport), før de kan logge ind; nulstilling af adgangskode sendes som mail. TOTP-MFA med backup-koder er valgfrit pr. bruger og slås til i Indstillinger. Roller er user og admin; ADMIN_EMAIL forfremmer den første matchende konto, admins kan forfremme eller degradere andre, den sidste admin kan ikke fjernes, rollegrundinger serialiseres med en Postgres advisory lock, og Better Auth's admin-mutationsendpoints er blokeret. Tilmelding kan lukkes i Admin-indstillinger. På /admin/users kan admins bekræfte afventende konti, banne eller fjerne ban (banning fjerner sessioner og blokerer API-tokens og feeds), tilbagekalde sessioner og slette brugere med deres data. Brugere kan slette deres egen konto i Indstillinger ved at bekræfte adgangskoden. API-tokens bruger præfikset kilder_pat_, gemmes kun som SHA-256-hashes, har scopes (read:me, read:sources, read:items, write:subscriptions), kan tilbagekaldes og stopper med at virke for bannlyste eller slettede brugere; forespørgsler er ratelimitet i Postgres til 60/min pr. token med ekstra IP-grænser for ugyldige tokens og login-forsøg (20 forsøg / 5 min for login, nulstilling og TOTP; 10 tilmeldinger / 10 min). Feeds bruger HMAC-signerede bruger-URL'er, som kan roteres i Indstillinger. Den gemte Resend API-nøgle er krypteret i hvile med en nøgle afledt af BETTER_AUTH_SECRET. Skrabet tekst vises som ren tekst, aldrig HTML; feeds escaper den. CORS er slået fra som standard og kan aktiveres for browserklienter med CORS_ORIGINS."
         },
         "admin": {
           "title": "Admin og overvågning",
-          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, Kør nu og aktivér/deaktivér. Seneste kørsler kan filtreres efter Alle, Kun gennemførte eller Kun fejlede og viser status, antal, fejl og varighed. Brugere ligger på /admin/users: forfrem eller degradér (den sidste admin kan ikke degraderes), se MFA-status og bekræft afventende e-mailkonti manuelt. Siteindstillinger styrer sidenavn, SEO-beskrivelse, åben tilmelding, skrabeinterval, opbevaringsdage/-antal, standardtema, vis tags på kort, artikler pr. side, mailtransport (auto/resend/file), afsenderadresse, Resend API-nøgle og en testmail-knap. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen."
+          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, Kør nu og aktivér/deaktivér. Seneste kørsler kan filtreres efter Alle, Kun gennemførte eller Kun fejlede og viser status, antal, fejl og varighed. Brugere ligger på /admin/users: forfrem eller degradér (den sidste admin kan ikke degraderes), se MFA-status, bekræft afventende e-mailkonti manuelt, ban/fjern ban, tilbagekald sessioner og slet konti. Siteindstillinger styrer sidenavn, SEO-beskrivelse, åben tilmelding, skrabeinterval, opbevaringsdage/-antal, standardtema, vis tags på kort, artikler pr. side, mailtransport (auto/resend/file), afsenderadresse, Resend API-nøgle og en testmail-knap. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen."
         },
         "config": {
           "title": "Konfiguration",
@@ -257,7 +257,8 @@
         "MEDIA_DIR": "Mappe til gemte miniaturer.",
         "TZ": "Tidszone for tider, som serveren viser i admin og tokenlister (standard Europe/Copenhagen). Artiklekort bruger browserens tidszone.",
         "UMAMI_SCRIPT_URL": "Umami-analytics script-URL, f.eks. https://umami.example.com/script.js.",
-        "UMAMI_WEBSITE_ID": "Umami website-id (aktiverer analytics sammen med script-URL)."
+        "UMAMI_WEBSITE_ID": "Umami website-id (aktiverer analytics sammen med script-URL).",
+        "CORS_ORIGINS": "Kommaseparerede browser-origins, der må kalde REST-API og MCP (tom = kun samme origin)."
       },
       "volumesTitle": "Volumes og data",
       "volumesBody": "Postgres-volumet gemmer brugere, kilder, artikler og kørsler. Medie-volumet gemmer WebP-miniaturer. Tag backup af begge. Migreringer kører automatisk ved opstart.",
@@ -483,14 +484,23 @@
         "last_admin": "Den sidste administrator kan ikke nedgraderes.",
         "not_found": "Brugeren blev ikke fundet.",
         "forbidden": "Ikke tilladt.",
-        "invalid_input": "Ugyldigt input."
+        "invalid_input": "Ugyldigt input.",
+        "self": "Du kan ikke gøre dette mod din egen konto."
       },
       "verified": "E-mail",
       "verifiedYes": "Bekræftet",
       "verifiedPending": "Afventer",
       "verify": "Bekræft",
       "verifying": "Bekræfter...",
-      "verifyError": "Kunne ikke bekræfte brugeren."
+      "verifyError": "Kunne ikke bekræfte brugeren.",
+      "status": "Status",
+      "active": "Aktiv",
+      "banned": "Bannet",
+      "ban": "Ban",
+      "unban": "Fjern ban",
+      "revokeSessions": "Tilbagekald sessioner",
+      "delete": "Slet",
+      "deleteConfirm": "Slet {email} og alle deres data? Det kan ikke fortrydes."
     },
     "settings": {
       "title": "Indstillinger for siden",
@@ -660,6 +670,17 @@
       "layout2": "2 kolonner",
       "layout3": "3 kolonner",
       "layout4": "4 kolonner"
+    },
+    "danger": {
+      "title": "Farezone",
+      "lead": "Slet din konto og alle dens data. Det kan ikke fortrydes.",
+      "password": "Nuværende adgangskode",
+      "confirm": "Skriv DELETE for at bekræfte",
+      "confirmHint": "Dette fjerner permanent dine abonnementer, tokens, feed-URL, profilbillede og konto.",
+      "submit": "Slet konto",
+      "deleting": "Sletter...",
+      "errorPassword": "Adgangskoden blev ikke accepteret.",
+      "errorConfirm": "Skriv DELETE præcist for at bekræfte."
     }
   },
   "pwa": {
