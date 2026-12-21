@@ -1,0 +1,35 @@
+{
+  "brand": {
+    "tagline": "One overview of the news you follow."
+  },
+  "nav": {
+    "overview": "Overview",
+    "sources": "Sources",
+    "docs": "Docs",
+    "settings": "Settings",
+    "admin": "Admin",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "signOut": "Sign out",
+    "menu": "Menu"
+  },
+  "common": {
+    "loading": "Loading…",
+    "version": "Version",
+    "language": "Language"
+  },
+  "theme": {
+    "label": "Toggle light or dark mode",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "home": {
+    "title": "Kilder",
+    "lead": "Scrape once, read everywhere.",
+    "getStarted": "Get started"
+  },
+  "footer": {
+    "note": "Kilder — your sources, in one place."
+  }
+}

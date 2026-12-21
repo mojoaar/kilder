@@ -1,0 +1,35 @@
+{
+  "brand": {
+    "tagline": "Ét overblik over de nyheder, du følger."
+  },
+  "nav": {
+    "overview": "Overblik",
+    "sources": "Kilder",
+    "docs": "Dokumentation",
+    "settings": "Indstillinger",
+    "admin": "Admin",
+    "signIn": "Log ind",
+    "signUp": "Opret konto",
+    "signOut": "Log ud",
+    "menu": "Menu"
+  },
+  "common": {
+    "loading": "Indlæser…",
+    "version": "Version",
+    "language": "Sprog"
+  },
+  "theme": {
+    "label": "Skift mellem lyst og mørkt tema",
+    "light": "Lyst",
+    "dark": "Mørkt",
+    "system": "System"
+  },
+  "home": {
+    "title": "Kilder",
+    "lead": "Indsaml én gang, læs overalt.",
+    "getStarted": "Kom i gang"
+  },
+  "footer": {
+    "note": "Kilder — dine kilder ét sted."
+  }
+}

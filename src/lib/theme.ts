@@ -1,0 +1,44 @@
+export const THEMES = ['fjord', 'nordlys', 'ravn', 'skumring'] as const;
+export type Theme = (typeof THEMES)[number];
+
+export const MODES = ['light', 'dark', 'system'] as const;
+export type Mode = (typeof MODES)[number];
+
+export const THEME_COOKIE = 'kilder_theme';
+export const THEME_STORAGE_KEY = 'kilder_theme';
+export const DEFAULT_THEME: Theme = 'fjord';
+export const DEFAULT_MODE: Mode = 'system';
+
+export type ThemeChoice = { theme: Theme; mode: Mode };
+
+export function isTheme(value: unknown): value is Theme {
+  return typeof value === 'string' && (THEMES as readonly string[]).includes(value);
+}
+
+export function isMode(value: unknown): value is Mode {
+  return typeof value === 'string' && (MODES as readonly string[]).includes(value);
+}
+
+export function resolveMode(mode: Mode, prefersDark: boolean): 'light' | 'dark' {
+  if (mode === 'system') return prefersDark ? 'dark' : 'light';
+  return mode;
+}
+
+export function parseThemeCookie(value: string | undefined): ThemeChoice {
+  if (!value) return { theme: DEFAULT_THEME, mode: DEFAULT_MODE };
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!parsed || typeof parsed !== 'object') return { theme: DEFAULT_THEME, mode: DEFAULT_MODE };
+    const record = parsed as Record<string, unknown>;
+    return {
+      theme: isTheme(record.theme) ? record.theme : DEFAULT_THEME,
+      mode: isMode(record.mode) ? record.mode : DEFAULT_MODE,
+    };
+  } catch {
+    return { theme: DEFAULT_THEME, mode: DEFAULT_MODE };
+  }
+}
+
+export function serializeThemeCookie(choice: ThemeChoice): string {
+  return JSON.stringify({ theme: choice.theme, mode: choice.mode });
+}
