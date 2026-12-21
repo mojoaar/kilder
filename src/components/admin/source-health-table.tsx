@@ -31,7 +31,6 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
             <th className="py-2 pr-3">{t('lastError')}</th>
             <th className="py-2 pr-3 text-right">{t('failures')}</th>
             <th className="py-2 pr-3 text-right">{t('items')}</th>
-            <th className="py-2 pr-3">{t('tags')}</th>
             <th className="py-2">{t('actions')}</th>
           </tr>
         </thead>
@@ -45,6 +44,27 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
                     {t('disabled')}
                   </span>
                 ) : null}
+                <form
+                  action={async (formData) => {
+                    'use server';
+                    await setSourceTagsAction(formData);
+                  }}
+                  className="mt-1 flex items-center gap-1"
+                >
+                  <input type="hidden" name="sourceId" value={source.id} />
+                  <label className="flex items-center gap-1 text-xs text-muted">
+                    <span>{t('tags')}</span>
+                    <input
+                      name="tags"
+                      defaultValue={source.tags.join(', ')}
+                      placeholder={t('tagsPlaceholder')}
+                      className="k-input w-28 py-0.5 text-xs"
+                    />
+                  </label>
+                  <button type="submit" className="k-btn-ghost px-2 py-0.5 text-xs">
+                    {t('saveTags')}
+                  </button>
+                </form>
               </td>
               <td className="py-2 pr-3">
                 <span className={`rounded border px-1.5 py-0.5 text-xs ${pill[source.status]}`}>
@@ -59,27 +79,6 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
               <td className="max-w-xs py-2 pr-3 text-xs text-danger break-words">{source.lastError ?? '—'}</td>
               <td className="py-2 pr-3 text-right font-mono">{source.consecutiveFailures}</td>
               <td className="py-2 pr-3 text-right font-mono">{source.itemCount}</td>
-              <td className="py-2 pr-3">
-                <form
-                  action={async (formData) => {
-                    'use server';
-                    await setSourceTagsAction(formData);
-                  }}
-                  className="flex items-center gap-1"
-                >
-                  <input type="hidden" name="sourceId" value={source.id} />
-                  <input
-                    name="tags"
-                    defaultValue={source.tags.join(', ')}
-                    placeholder={t('tagsPlaceholder')}
-                    aria-label={t('tags')}
-                    className="k-input w-32 py-1 text-xs"
-                  />
-                  <button type="submit" className="k-btn-ghost px-2 py-1 text-xs">
-                    {t('saveTags')}
-                  </button>
-                </form>
-              </td>
               <td className="py-2">
                 <div className="flex flex-wrap gap-1.5">
                   <form
