@@ -44,6 +44,7 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
   // Last admin cannot be demoted.
   await page.locator('tr', { hasText: ADMIN_EMAIL }).locator('select').selectOption('user');
   await expect(page.getByText(en.admin.users.errors.last_admin)).toBeVisible();
+  await expect(page.locator('tr', { hasText: ADMIN_EMAIL }).locator('select')).toHaveValue('admin');
   await page.reload();
   await expect(page.locator('tr', { hasText: ADMIN_EMAIL }).locator('select')).toHaveValue('admin');
 

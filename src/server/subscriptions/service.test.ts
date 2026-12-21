@@ -32,7 +32,7 @@ describe('subscriptions service', () => {
   it('subscribes with headline + teaser as the default display mode', async () => {
     const dr = await makeSource('dr', 'DR');
     await upsertSubscription('user-1', dr.id);
-    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'teaser' });
+    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'teaser', tags: [] });
     const list = await listSubscriptions('user-1');
     expect(list).toEqual([
       expect.objectContaining({ sourceId: dr.id, sourceKey: 'dr', sourceName: 'DR', displayMode: 'teaser' }),
@@ -44,9 +44,9 @@ describe('subscriptions service', () => {
     const dr = await makeSource('dr', 'DR');
     await upsertSubscription('user-1', dr.id, 'teaser');
     await upsertSubscription('user-1', dr.id);
-    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'teaser' });
+    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'teaser', tags: [] });
     await upsertSubscription('user-1', dr.id, 'headline');
-    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'headline' });
+    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'headline', tags: [] });
   });
 
   it('changes display mode only for existing subscriptions', async () => {
@@ -54,7 +54,12 @@ describe('subscriptions service', () => {
     expect(await setSubscriptionDisplayMode('user-1', dr.id, 'teaser')).toBe(false);
     await upsertSubscription('user-1', dr.id);
     expect(await setSubscriptionDisplayMode('user-1', dr.id, 'teaser')).toBe(true);
-    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'teaser' });
+    expect(await getSubscription('user-1', dr.id)).toEqual({ displayMode: 'teaser', tags: [] });
+  });
+
+  it('ignores unknown sources instead of failing on the foreign key', async () => {
+    await upsertSubscription('user-1', '00000000-0000-0000-0000-000000000000');
+    expect(await getSubscribedSourceIds('user-1')).toEqual([]);
   });
 
   it('removes subscriptions and lists subscribed source ids', async () => {

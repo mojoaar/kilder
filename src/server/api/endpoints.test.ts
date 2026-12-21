@@ -102,15 +102,15 @@ describe('REST API v1 endpoints', () => {
     const raw = await token(['read:me', 'write:subscriptions']);
     const putRes = await put('/api/v1/subscriptions/dr', raw, JSON.stringify({ displayMode: 'teaser' }), 'dr');
     expect(putRes.status).toBe(200);
-    expect(await putRes.json()).toEqual({ sourceKey: 'dr', displayMode: 'teaser' });
+    expect(await putRes.json()).toEqual({ sourceKey: 'dr', displayMode: 'teaser', tags: [] });
 
     const keepRes = await put('/api/v1/subscriptions/dr', raw, JSON.stringify({}), 'dr');
-    expect(await keepRes.json()).toEqual({ sourceKey: 'dr', displayMode: 'teaser' });
+    expect(await keepRes.json()).toEqual({ sourceKey: 'dr', displayMode: 'teaser', tags: [] });
 
     const listRes = await getSubscriptions.handler(req('/api/v1/subscriptions', raw));
     const list = (await listRes.json()) as { data: { sourceKey: string; sourceName: string; displayMode: string; createdAt: string }[] };
     expect(list.data).toEqual([
-      expect.objectContaining({ sourceKey: 'dr', sourceName: 'DR', displayMode: 'teaser' }),
+      expect.objectContaining({ sourceKey: 'dr', sourceName: 'DR', displayMode: 'teaser', tags: [] }),
     ]);
     expect(typeof list.data[0]!.createdAt).toBe('string');
 
@@ -120,6 +120,33 @@ describe('REST API v1 endpoints', () => {
     expect(del.status).toBe(204);
     const after = (await (await getSubscriptions.handler(req('/api/v1/subscriptions', raw))).json()) as { data: unknown[] };
     expect(after.data).toEqual([]);
+  });
+
+  it('supports subscription tags and item tag/order filters', async () => {
+    const raw = await token(['read:me', 'write:subscriptions', 'read:items']);
+    const tagged = await put(
+      '/api/v1/subscriptions/dr',
+      raw,
+      JSON.stringify({ displayMode: 'teaser', tags: ['Denmark', 'europe'] }),
+      'dr',
+    );
+    expect(await tagged.json()).toEqual({
+      sourceKey: 'dr',
+      displayMode: 'teaser',
+      tags: ['denmark', 'europe'],
+    });
+    const tv2 = await put('/api/v1/subscriptions/tv2', raw, JSON.stringify({ tags: ['weather'] }), 'tv2');
+    expect(await tv2.json()).toEqual({ sourceKey: 'tv2', displayMode: 'teaser', tags: ['weather'] });
+
+    const byTag = (await (await getItems.handler(req('/api/v1/items?tag=weather', raw))).json()) as {
+      data: { id: string }[];
+    };
+    expect(byTag.data.map((i) => i.id)).toEqual([tv2ItemId]);
+
+    const ascending = (await (await getItems.handler(req('/api/v1/items?order=asc', raw))).json()) as {
+      data: { id: string }[];
+    };
+    expect(ascending.data.map((i) => i.id)).toEqual([drItemId, tv2ItemId]);
   });
 
   it('returns 404 for unknown source keys and malformed JSON', async () => {

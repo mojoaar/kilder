@@ -76,8 +76,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
     retentionDays: Number(formData.get('retentionDays')),
     retentionMaxItems: Number(formData.get('retentionMaxItems')),
     defaultTheme: formData.get('defaultTheme'),
-    showTags:
-      showTagsRaw === null ? true : showTagsRaw === 'true' || showTagsRaw === 'on' || showTagsRaw === '1',
+    showTags: showTagsRaw === 'true' || showTagsRaw === 'on' || showTagsRaw === '1',
     pageSize: pageSizeRaw === null ? 30 : Number(pageSizeRaw),
     emailTransport: formData.get('emailTransport') ?? current.emailTransport,
     emailFrom: formData.get('emailFrom') ?? current.emailFrom,

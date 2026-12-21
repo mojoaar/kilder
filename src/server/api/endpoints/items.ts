@@ -14,6 +14,8 @@ export const getItems = defineRoute({
     const result = await listItems({
       userId: identity.userId,
       sourceKey: input.source,
+      tag: input.tag,
+      order: input.order,
       since: input.since ? new Date(input.since) : undefined,
       q: input.q,
       cursor: input.cursor,

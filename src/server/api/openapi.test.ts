@@ -33,7 +33,7 @@ describe('openapi document', () => {
       paths: Record<string, { get: { parameters?: { name: string; in: string }[] } }>;
     };
     const params = doc.paths['/api/v1/items']!.get.parameters ?? [];
-    expect(params.map((p) => p.name).sort()).toEqual(['cursor', 'limit', 'q', 'since', 'source']);
+    expect(params.map((p) => p.name).sort()).toEqual(['cursor', 'limit', 'order', 'q', 'since', 'source', 'tag']);
     expect(params.every((p) => p.in === 'query')).toBe(true);
   });
 });

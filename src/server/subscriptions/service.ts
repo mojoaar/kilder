@@ -30,9 +30,9 @@ export async function listSubscriptions(userId: string): Promise<SubscriptionVie
 export async function getSubscription(
   userId: string,
   sourceId: string,
-): Promise<{ displayMode: DisplayMode } | null> {
+): Promise<{ displayMode: DisplayMode; tags: string[] } | null> {
   const [row] = await db
-    .select({ displayMode: subscriptions.displayMode })
+    .select({ displayMode: subscriptions.displayMode, tags: subscriptions.tags })
     .from(subscriptions)
     .where(and(eq(subscriptions.userId, userId), eq(subscriptions.sourceId, sourceId)));
   return row ?? null;
@@ -45,6 +45,8 @@ export async function upsertSubscription(
   displayMode?: DisplayMode,
   tags?: string[],
 ): Promise<void> {
+  const [source] = await db.select({ id: sources.id }).from(sources).where(eq(sources.id, sourceId));
+  if (!source) return;
   const existing = await getSubscription(userId, sourceId);
   if (existing) {
     if (displayMode) await setSubscriptionDisplayMode(userId, sourceId, displayMode);

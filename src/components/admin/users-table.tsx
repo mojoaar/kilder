@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { setRoleAction, verifyUserAction } from '@/app/[locale]/admin/actions';
@@ -34,14 +34,6 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
     }
   }
 
-  async function onChange(form: HTMLFormElement) {
-    setError(null);
-    const result = await setRoleAction(new FormData(form));
-    if ('error' in result) {
-      setError(t(`errors.${result.error as 'last_admin'}`));
-    }
-    router.refresh();
-  }
 
   return (
     <div className="space-y-2">
@@ -65,7 +57,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                 <td className="py-2 pr-3">
                   <RoleSelect
                     row={row}
-                    onChange={onChange}
+                    onError={(code) => setError(t(`errors.${code as 'last_admin'}`))}
                     labels={{ admin: t('roleAdmin'), user: t('roleUser') }}
                   />
                 </td>
@@ -110,23 +102,46 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
 
 function RoleSelect({
   row,
-  onChange,
+  onError,
   labels,
 }: {
   row: AdminUserRow;
-  onChange: (form: HTMLFormElement) => void;
+  onError: (code: string) => void;
   labels: { admin: string; user: string };
 }) {
-  const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const [value, setValue] = useState(row.role === 'admin' ? 'admin' : 'user');
+  const [pending, setPending] = useState(false);
+
+  async function changeRole(next: string) {
+    const previous = row.role === 'admin' ? 'admin' : 'user';
+    setValue(next);
+    setPending(true);
+    const formData = new FormData();
+    formData.set('targetUserId', row.id);
+    formData.set('role', next);
+    try {
+      const result = await setRoleAction(formData);
+      if ('error' in result) {
+        setValue(previous);
+        onError(result.error);
+      } else {
+        router.refresh();
+      }
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <form ref={formRef} onSubmit={(event) => event.preventDefault()}>
-      <input type="hidden" name="targetUserId" value={row.id} />
+    <form onSubmit={(event) => event.preventDefault()}>
       <select
         name="role"
-        defaultValue={row.role === 'admin' ? 'admin' : 'user'}
+        value={value}
+        disabled={pending}
         className="k-input w-auto py-1 text-xs"
-        onChange={() => {
-          if (formRef.current) onChange(formRef.current);
+        onChange={(event) => {
+          void changeRole(event.target.value);
         }}
       >
         <option value="user">{labels.user}</option>

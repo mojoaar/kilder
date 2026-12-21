@@ -8,6 +8,7 @@ import {
   removeSubscription,
   upsertSubscription,
 } from '@/server/subscriptions/service';
+import { parseTags } from '@/lib/tags';
 import { defineRoute } from '../handler';
 import { ApiError } from '../http';
 import {
@@ -29,6 +30,7 @@ export const getSubscriptions = defineRoute({
         sourceKey: row.sourceKey,
         sourceName: row.sourceName,
         displayMode: row.displayMode,
+        tags: row.tags,
         createdAt: row.createdAt.toISOString(),
       })),
     };
@@ -50,9 +52,14 @@ export const putSubscription = defineRoute({
   output: putSubscriptionResponseSchema,
   handler: async ({ identity, input, params }) => {
     const source = await findSourceByKey(params.sourceKey!);
-    await upsertSubscription(identity.userId, source.id, input.displayMode);
+    const tags = input.tags ? parseTags(input.tags.join(',')) : undefined;
+    await upsertSubscription(identity.userId, source.id, input.displayMode, tags);
     const sub = await getSubscription(identity.userId, source.id);
-    return { sourceKey: source.key, displayMode: sub?.displayMode ?? input.displayMode ?? 'teaser' };
+    return {
+      sourceKey: source.key,
+      displayMode: sub?.displayMode ?? input.displayMode ?? 'teaser',
+      tags: sub?.tags ?? [],
+    };
   },
 });
 

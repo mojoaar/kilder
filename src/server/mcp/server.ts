@@ -8,6 +8,7 @@ import type { Scope } from '@/server/api/token';
 import { db } from '@/server/db';
 import { sources } from '@/server/db/schema';
 import { getItem, listItems } from '@/server/items/service';
+import { parseTags } from '@/lib/tags';
 import { getSettings } from '@/server/settings/service';
 import { isSourceStale } from '@/server/sources/health';
 import { listSources } from '@/server/sources/service';
@@ -90,6 +91,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
             sourceKey: row.sourceKey,
             sourceName: row.sourceName,
             displayMode: row.displayMode,
+            tags: row.tags,
             createdAt: row.createdAt.toISOString(),
           })),
         });
@@ -106,16 +108,22 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
       inputSchema: {
         sourceKey: z.string(),
         displayMode: z.enum(['headline', 'teaser']).optional(),
+        tags: z.array(z.string()).max(8).optional(),
       },
     },
-    async ({ sourceKey, displayMode }) => {
+    async ({ sourceKey, displayMode, tags }) => {
       try {
         requireScope(auth, 'write:subscriptions');
         const source = await findSource(sourceKey);
         if (!source) return toolError('not_found: Source not found');
-        await upsertSubscription(auth.userId, source.id, displayMode);
+        const normalized = tags ? parseTags(tags.join(',')) : undefined;
+        await upsertSubscription(auth.userId, source.id, displayMode, normalized);
         const sub = await getSubscription(auth.userId, source.id);
-        return ok({ sourceKey: source.key, displayMode: sub?.displayMode ?? displayMode ?? 'teaser' });
+        return ok({
+          sourceKey: source.key,
+          displayMode: sub?.displayMode ?? displayMode ?? 'teaser',
+          tags: sub?.tags ?? [],
+        });
       } catch (error) {
         return failure(error);
       }
@@ -146,18 +154,22 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
       description: 'List items from subscribed sources, newest first, with cursor pagination.',
       inputSchema: {
         source: z.string().optional(),
+        tag: z.string().max(50).optional(),
+        order: z.enum(['asc', 'desc']).optional(),
         since: z.iso.datetime().optional(),
         q: z.string().max(100).optional(),
         cursor: z.string().optional(),
         limit: z.number().int().min(1).max(100).optional(),
       },
     },
-    async ({ source, since, q, cursor, limit }) => {
+    async ({ source, tag, order, since, q, cursor, limit }) => {
       try {
         requireScope(auth, 'read:items');
         const result = await listItems({
           userId: auth.userId,
           sourceKey: source,
+          tag,
+          order,
           since: since ? new Date(since) : undefined,
           q,
           cursor,

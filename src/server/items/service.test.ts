@@ -1,5 +1,4 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
 import { items, sources } from '@/server/db/schema';
 import { resetDb } from '@/test/db';

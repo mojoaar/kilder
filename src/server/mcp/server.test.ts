@@ -126,13 +126,15 @@ describe('MCP server', () => {
     };
     expect(listSources.data.map((s) => s.key).sort()).toEqual(['dr', 'tv2']);
 
-    const sub = toolJson((await toolCall(token, 'subscribe_source', { sourceKey: 'dr', displayMode: 'teaser' })).body);
-    expect(sub).toEqual({ sourceKey: 'dr', displayMode: 'teaser' });
+    const sub = toolJson((await toolCall(token, 'subscribe_source', { sourceKey: 'dr', displayMode: 'teaser', tags: ['news'] })).body);
+    expect(sub).toEqual({ sourceKey: 'dr', displayMode: 'teaser', tags: ['news'] });
 
     const subs = toolJson((await toolCall(token, 'list_subscriptions')).body) as {
       data: { sourceKey: string; displayMode: string }[];
     };
-    expect(subs.data).toEqual([expect.objectContaining({ sourceKey: 'dr', displayMode: 'teaser' })]);
+    expect(subs.data).toEqual([
+      expect.objectContaining({ sourceKey: 'dr', displayMode: 'teaser', tags: ['news'] }),
+    ]);
 
     const removed = toolJson((await toolCall(token, 'unsubscribe_source', { sourceKey: 'dr' })).body);
     expect(removed).toEqual({ removed: true });

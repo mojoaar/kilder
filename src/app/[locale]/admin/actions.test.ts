@@ -113,6 +113,24 @@ describe('admin actions', () => {
     expect((await getSettings()).siteName).toBe('Nyheder');
   });
 
+  it('persists the showTags toggle both ways', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    const base = {
+      siteName: 'Nyheder',
+      registrationOpen: 'true',
+      scrapeIntervalMinutes: '15',
+      retentionDays: '14',
+      retentionMaxItems: '80',
+      defaultTheme: 'ravn',
+    };
+    expect(await updateSettingsAction(form({ ...base, showTags: 'true' }))).toEqual({ ok: true });
+    expect((await getSettings()).showTags).toBe(true);
+    // An unchecked checkbox is not submitted at all.
+    expect(await updateSettingsAction(form(base))).toEqual({ ok: true });
+    expect((await getSettings()).showTags).toBe(false);
+  });
+
   it('runs a source on demand and reports the result', async () => {
     const admin = await makeUser('admin');
     requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });

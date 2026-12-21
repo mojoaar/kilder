@@ -30,6 +30,7 @@ export const subscriptionSchema = z.object({
   sourceKey: z.string(),
   sourceName: z.string(),
   displayMode: displayModeSchema,
+  tags: z.array(z.string()),
   createdAt: z.string(),
 });
 
@@ -46,6 +47,8 @@ export const itemsQuerySchema = z.object({
   cursor: z.string().optional(),
   since: z.iso.datetime().optional(),
   source: z.string().optional(),
+  tag: z.string().max(50).optional(),
+  order: z.enum(['asc', 'desc']).optional(),
   q: z.string().max(100).optional(),
 });
 
@@ -59,11 +62,13 @@ export const itemsResponseSchema = z.object({
 
 export const putSubscriptionSchema = z.object({
   displayMode: displayModeSchema.optional(),
+  tags: z.array(z.string().trim().min(1).max(24)).max(8).optional(),
 });
 
 export const putSubscriptionResponseSchema = z.object({
   sourceKey: z.string(),
   displayMode: displayModeSchema,
+  tags: z.array(z.string()),
 });
 
 export const errorSchema = z.object({
