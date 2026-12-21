@@ -1,0 +1,53 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { ADAPTERS, getAdapter } from './registry';
+
+const fixture = (name: string) =>
+  readFileSync(path.join(__dirname, '__fixtures__', name), 'utf8');
+
+const files: Record<string, string> = {
+  bbc: 'bbc.html',
+  aljazeera: 'aljazeera.html',
+  cnn: 'cnn.html',
+  dr: 'dr.html',
+  tv2: 'tv2.html',
+  apnews: 'ap.xml',
+  reuters: 'reuters.xml',
+  guardian: 'guardian.xml',
+  tv2ostjylland: 'tv2ostjylland.html',
+};
+
+describe('source adapters', () => {
+  it('registers nine adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(9);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(9);
+    for (const adapter of ADAPTERS) {
+      expect(adapter.url).toMatch(/^https:\/\//);
+      expect(adapter.name.length).toBeGreaterThan(1);
+    }
+  });
+
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'reuters', 'guardian', 'tv2ostjylland']) {
+    it(`${adapter} parses its fixture into clean items`, () => {
+      const a = getAdapter(adapter);
+      expect(a).toBeDefined();
+      const items = a!.parse(fixture(files[adapter]!));
+      expect(items.length).toBeGreaterThanOrEqual(10);
+      for (const item of items) {
+        expect(item.title.trim().length).toBeGreaterThanOrEqual(10);
+        expect(new URL(item.url, a!.url).protocol).toBe('https:');
+      }
+    });
+  }
+
+  it('returns an empty list for a page without articles', () => {
+    for (const adapter of ADAPTERS) {
+      expect(adapter.parse('<html><body>no articles here</body></html>')).toEqual([]);
+    }
+  });
+
+  it('returns undefined for an unknown key', () => {
+    expect(getAdapter('nope')).toBeUndefined();
+  });
+});
