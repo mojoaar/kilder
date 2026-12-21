@@ -22,6 +22,7 @@ d.style.colorScheme=dark?'dark':'light';
 /** Applies the stored theme before first paint so there is no flash. */
 export function ThemeScript({ nonce }: { nonce?: string }) {
   return (
+    // eslint-disable-next-line @next/next/no-before-interactive-script-outside-document -- inline bootstrap must run before hydration; next/script is the supported App Router way here
     <Script id="kilder-theme" strategy="beforeInteractive" nonce={nonce}>
       {script}
     </Script>

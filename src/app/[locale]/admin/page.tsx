@@ -1,4 +1,3 @@
-import { asc } from 'drizzle-orm';
 import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
 import { formatDateTime } from '@/lib/datetime';
@@ -11,7 +10,7 @@ import { SystemPanel } from '@/components/admin/system-panel';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { requireAdmin } from '@/server/auth/guard';
 import { getAdminStats } from '@/server/admin/stats';
-import { getSettings } from '@/server/settings/service';
+import { getRequestSettings } from '@/server/settings/service';
 import { listRecentRuns, listSourcesWithHealth } from '@/server/sources/health';
 import { collectContainerSnapshot, collectDbStats, listResourceSamples } from '@/server/system/stats';
 
@@ -41,7 +40,7 @@ export default async function AdminPage({
     getAdminStats(),
     listSourcesWithHealth(),
     listRecentRuns(20, runStatus),
-    getSettings(),
+    getRequestSettings(),
     collectContainerSnapshot(),
     collectDbStats(),
     listResourceSamples(24),

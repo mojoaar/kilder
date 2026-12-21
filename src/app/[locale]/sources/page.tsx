@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
 import { SourceList } from '@/components/sources/source-list';
 import { requireUser } from '@/server/auth/guard';
-import { getSettings } from '@/server/settings/service';
+import { getRequestSettings } from '@/server/settings/service';
 import { listSources } from '@/server/sources/service';
 import { listSubscriptions } from '@/server/subscriptions/service';
 
@@ -22,7 +22,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ locale
   const [sources, subscriptions, settings] = await Promise.all([
     listSources(),
     listSubscriptions(user.id),
-    getSettings(),
+    getRequestSettings(),
   ]);
 
   return (

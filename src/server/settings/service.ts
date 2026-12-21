@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { z } from 'zod';
 import { db } from '../db';
 import { settings } from '../db/schema';
@@ -46,6 +47,9 @@ export async function getSettings(): Promise<Settings> {
   }
   return merged as Settings;
 }
+
+/** Per-request memoized settings for server components; mutations use getSettings(). */
+export const getRequestSettings = cache(getSettings);
 
 export async function updateSettings(patch: Partial<Settings>): Promise<Settings> {
   const parsed = settingsSchema.partial().parse(patch);

@@ -57,6 +57,13 @@
       "when": 1797867430577,
       "tag": "0007_public_clint_barton",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797874916514,
+      "tag": "0008_chief_micromax",
+      "breakpoints": true
     }
   ]
 }

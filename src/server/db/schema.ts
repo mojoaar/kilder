@@ -48,10 +48,13 @@ export const items = pgTable(
     teaser: text('teaser'),
     imageKey: text('image_key'),
     firstSeenAt: ts('first_seen_at').notNull().defaultNow(),
+    sortAt: ts('sort_at').generatedAlwaysAs(sql`coalesce(published_at, first_seen_at)`).notNull(),
   },
   (t) => [
     uniqueIndex('items_source_canonical_idx').on(t.sourceId, t.canonicalUrl),
     index('items_source_seen_idx').on(t.sourceId, t.firstSeenAt),
+    index('items_source_sort_idx').on(t.sourceId, t.sortAt),
+    index('items_sort_idx').on(t.sortAt, t.id),
   ],
 );
 
@@ -124,7 +127,9 @@ export type ScrapeRun = typeof scrapeRuns.$inferSelect;
 
 export * from './auth-schema';
 
-export const resourceSamples = pgTable('resource_samples', {
+export const resourceSamples = pgTable(
+  'resource_samples',
+  {
   id: uuid('id').primaryKey().defaultRandom(),
   sampledAt: ts('sampled_at').notNull().defaultNow(),
   cpuPercent: doublePrecision('cpu_percent'),
@@ -134,4 +139,6 @@ export const resourceSamples = pgTable('resource_samples', {
   diskTotal: bigint('disk_total', { mode: 'number' }).notNull().default(0),
   heapUsed: bigint('heap_used', { mode: 'number' }).notNull().default(0),
   rss: bigint('rss', { mode: 'number' }).notNull().default(0),
-});
+  },
+  (t) => [index('resource_samples_sampled_idx').on(t.sampledAt)],
+);

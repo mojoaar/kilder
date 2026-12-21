@@ -6,7 +6,6 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { brand } from '@/config/brand';
 import { siteSlug } from '@/lib/site';
 import { APP_VERSION } from '@/lib/version';
 import { chooseInitialAppearance, THEME_COOKIE } from '@/lib/theme';
@@ -19,7 +18,7 @@ import { ServiceWorker } from '@/components/service-worker';
 import { UserMenu } from '@/components/user-menu';
 import { UserAvatar } from '@/components/user-avatar';
 import { getCurrentUser } from '@/server/auth/session';
-import { getSettings } from '@/server/settings/service';
+import { getRequestSettings } from '@/server/settings/service';
 import '../globals.css';
 
 export const viewport: Viewport = {
@@ -77,13 +76,8 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const settings = await getSettings();
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getRequestSettings();
   return {
     metadataBase: new URL(env.APP_URL),
     title: { default: settings.siteName, template: `%s - ${settings.siteName}` },
@@ -116,7 +110,7 @@ export default async function LocaleLayout({
   const cookieStore = await cookies();
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const user = await getCurrentUser();
-  const settings = await getSettings();
+  const settings = await getRequestSettings();
   const { defaultTheme } = settings;
   const initial = chooseInitialAppearance({
     cookie: cookieStore.get(THEME_COOKIE)?.value,

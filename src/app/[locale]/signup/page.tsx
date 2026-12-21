@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/navigation';
-import { getSettings } from '@/server/settings/service';
+import { getRequestSettings } from '@/server/settings/service';
 import { SignupForm } from '@/components/auth/signup-form';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -17,7 +17,7 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale);
   const t = await getTranslations('auth.signup');
   const ta = await getTranslations('auth.login');
-  const settings = await getSettings();
+  const settings = await getRequestSettings();
 
   return (
     <section className="mx-auto max-w-sm py-8">

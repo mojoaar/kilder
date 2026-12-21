@@ -1,15 +1,12 @@
 import { ImageResponse } from 'next/og';
 import { brand } from '@/config/brand';
-import { translate } from '@/i18n/messages';
 import { siteSlug } from '@/lib/site';
-import { toLocale } from '@/i18n/routing';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = brand.name;
 
-export default async function OpenGraphImage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function OpenGraphImage() {
   const { getSettings } = await import('@/server/settings/service');
   const settings = await getSettings();
   const tagline = settings.siteDescription;

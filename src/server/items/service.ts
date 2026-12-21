@@ -40,7 +40,7 @@ type ItemRow = {
 };
 
 /** Date the card shows: publisher date when known, otherwise when Kilder first saw it. */
-const sortTime = sql<Date>`coalesce(${items.publishedAt}, ${items.firstSeenAt})`;
+const sortTime = items.sortAt;
 
 function toView(row: ItemRow): ItemView {
   const baseUrl = getEnv().APP_URL.replace(/\/+$/, '');
