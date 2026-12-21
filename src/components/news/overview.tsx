@@ -23,7 +23,7 @@ function chipClass(active: boolean): string {
 }
 
 function gridClass(cols: ColumnCount): string {
-  if (cols === 4) return 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4';
+  if (cols === 4) return 'grid gap-3 md:grid-cols-2 xl:grid-cols-4';
   if (cols === 3) return 'grid gap-3 md:grid-cols-2 lg:grid-cols-3';
   return 'grid gap-3 md:grid-cols-2';
 }

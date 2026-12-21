@@ -160,6 +160,25 @@ describe('scrape', () => {
     expect(calls).toEqual([id]);
   });
 
+  it('stores adapter-provided image URLs as thumbnails during the scrape', async () => {
+    const id = await sourceId('apnews');
+    const apFixture = readFileSync(path.join(__dirname, '__fixtures__/ap.xml'), 'utf8');
+    const saved: string[] = [];
+    const res = await runSource(id, {
+      fetcher: async () => ({ text: apFixture, finalUrl: 'https://www.bing.com/news' }),
+      afterInsert: async () => {},
+      saveThumbnail: async (itemId) => {
+        saved.push(itemId);
+        return `${itemId}.webp`;
+      },
+    });
+    expect(res.status).toBe('ok');
+    expect(res.newCount).toBeGreaterThan(0);
+    expect(saved).toHaveLength(res.newCount);
+    const stored = await db.select().from(items).where(eq(items.sourceId, id));
+    expect(stored.every((row) => row.imageKey !== null)).toBe(true);
+  });
+
   it('refuses disabled and unknown sources without recording a run', async () => {
     const id = await sourceId('dr');
     await db.update(sources).set({ enabled: false }).where(eq(sources.id, id));

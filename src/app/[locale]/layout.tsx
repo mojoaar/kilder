@@ -145,7 +145,7 @@ export default async function LocaleLayout({
         <ServiceWorker />
         <NextIntlClientProvider>
           <header className="border-b border-border">
-            <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-3">
+            <div className="k-shell mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-3">
               <Link href="/" className="font-mono text-sm font-bold tracking-tight">
                 <span className="text-accent">~/</span>
                 {brand.slug}
@@ -197,9 +197,9 @@ export default async function LocaleLayout({
               </div>
             </div>
           </header>
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+          <main className="k-shell mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
           <footer className="border-t border-border">
-            <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4 font-mono text-xs text-muted">
+            <div className="k-shell mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4 font-mono text-xs text-muted">
               <span>{tf('note')}</span>
               <span>
                 {tc('version')} {APP_VERSION}

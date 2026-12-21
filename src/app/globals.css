@@ -192,6 +192,18 @@ body {
   color: var(--k-muted);
 }
 
+.k-shell {
+  max-width: 64rem;
+}
+
+body:has([data-columns="3"]) .k-shell {
+  max-width: 80rem;
+}
+
+body:has([data-columns="4"]) .k-shell {
+  max-width: 96rem;
+}
+
 .k-card {
   background: var(--k-surface);
   border: 1px solid var(--k-border);

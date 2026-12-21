@@ -2,7 +2,7 @@ import { and, eq, lt, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { items, scrapeRuns, sources } from '../db/schema';
 import { getSettings } from '../settings/service';
-import { deleteMedia } from '../media/store';
+import { deleteMedia, saveThumbnail } from '../media/store';
 import { enrichSourcePending } from './enrich';
 import { fetchText } from './fetch';
 import { ADAPTERS, getAdapter } from './registry';
@@ -28,6 +28,7 @@ type RunOptions = {
   fetcher?: typeof fetchText;
   afterInsert?: AfterInsert;
   enrichPending?: (sourceId: string) => Promise<void>;
+  saveThumbnail?: typeof saveThumbnail;
 };
 
 const RUN_RETENTION_DAYS = 30;
@@ -127,9 +128,30 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
     .returning({
       id: items.id,
       url: items.url,
+      canonicalUrl: items.canonicalUrl,
       teaser: items.teaser,
       imageKey: items.imageKey,
     });
+
+  // Adapter-provided images (e.g. RSS enclosures) skip the article-page fetch.
+  const imageByCanonical = new Map<string, string>();
+  for (const item of validated) {
+    const canonical = canonicalizeUrl(item.url);
+    if (item.imageUrl && !imageByCanonical.has(canonical)) imageByCanonical.set(canonical, item.imageUrl);
+  }
+  if (inserted.length > 0 && imageByCanonical.size > 0) {
+    const saver = opts.saveThumbnail ?? saveThumbnail;
+    await Promise.all(
+      inserted.map(async (row) => {
+        const imageUrl = imageByCanonical.get(row.canonicalUrl);
+        if (!imageUrl) return;
+        const key = await saver(row.id, imageUrl);
+        if (!key) return;
+        await db.update(items).set({ imageKey: key }).where(eq(items.id, row.id));
+        row.imageKey = key;
+      }),
+    );
+  }
 
   const finishedAt = finish();
   await db
