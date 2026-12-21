@@ -269,7 +269,8 @@
     }
   },
   "footer": {
-    "note": "Kilder - your sources, in one place."
+    "note": "Kilder - your sources, in one place.",
+    "builtWith": "Built with ❤️ & 🤖 by"
   },
   "fields": {
     "name": "Name",

@@ -269,7 +269,8 @@
     }
   },
   "footer": {
-    "note": "Kilder - dine kilder ét sted."
+    "note": "Kilder - dine kilder ét sted.",
+    "builtWith": "Bygget med ❤️ & 🤖 af"
   },
   "fields": {
     "name": "Navn",

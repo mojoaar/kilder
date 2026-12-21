@@ -112,7 +112,6 @@ export default async function LocaleLayout({
 
   const t = await getTranslations('nav');
   const tf = await getTranslations('footer');
-  const tc = await getTranslations('common');
   const cookieStore = await cookies();
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const user = await getCurrentUser();
@@ -210,7 +209,25 @@ export default async function LocaleLayout({
             <div className="k-shell mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4 font-mono text-xs text-muted">
               <span>{tf('note')}</span>
               <span>
-                {tc('version')} {APP_VERSION}
+                {tf('builtWith')}{' '}
+                <a
+                  href="https://johansen.foo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-accent"
+                >
+                  Morten Johansen
+                </a>{' '}
+                (
+                <a
+                  href="https://github.com/mojoaar/kilder"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-accent"
+                >
+                  v{APP_VERSION}
+                </a>
+                )
               </span>
             </div>
           </footer>
