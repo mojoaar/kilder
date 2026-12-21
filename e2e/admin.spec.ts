@@ -19,7 +19,7 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
   await createVerifiedUser(page, 'admin-owner', { name: 'Admin Owner', email: ADMIN_EMAIL });
   await page.goto('/admin');
   await expect(page.getByRole('heading', { name: en.admin.title })).toBeVisible();
-  await expect(page.getByRole('heading', { name: en.admin.stats.users })).toBeVisible();
+  await expect(page.getByText(en.admin.stats.runs24h)).toBeVisible();
   await expect(page.getByRole('heading', { name: en.admin.health.title })).toBeVisible();
   await expect(page.getByRole('heading', { name: en.admin.settings.title })).toBeVisible();
 
@@ -31,15 +31,19 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
   await expect(targetRow).toBeVisible();
   await expect(ownerRow.locator('select')).toHaveValue('admin');
 
-  // Promote and demote the normal user.
+  // Promote and demote the normal user (selects are uncontrolled, so confirm via reload).
   await targetRow.locator('select').selectOption('admin');
-  await expect(targetRow.locator('select')).toHaveValue('admin');
-  await targetRow.locator('select').selectOption('user');
-  await expect(targetRow.locator('select')).toHaveValue('user');
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(page.locator('tr', { hasText: normal.email }).locator('select')).toHaveValue('admin');
+  await page.locator('tr', { hasText: normal.email }).locator('select').selectOption('user');
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(page.locator('tr', { hasText: normal.email }).locator('select')).toHaveValue('user');
 
   // Last admin cannot be demoted.
-  await ownerRow.locator('select').selectOption('user');
-  await expect(usersSection.getByText(en.admin.users.errors.last_admin)).toBeVisible();
+  await page.locator('tr', { hasText: ADMIN_EMAIL }).locator('select').selectOption('user');
+  await expect(page.getByText(en.admin.users.errors.last_admin)).toBeVisible();
   await page.reload();
   await expect(page.locator('tr', { hasText: ADMIN_EMAIL }).locator('select')).toHaveValue('admin');
 

@@ -15,6 +15,7 @@ import { sendEmail } from '@/server/email/send';
 type ActionResult = { ok: true } | { error: string };
 
 const sourceIdSchema = z.uuid();
+const userIdSchema = z.string().trim().min(1).max(64);
 const roleSchema = z.enum(['admin', 'user']);
 
 function revalidateAdmin() {
@@ -32,7 +33,7 @@ export async function runSourceAction(formData: FormData): Promise<{ ok: boolean
 
 export async function setRoleAction(formData: FormData): Promise<ActionResult> {
   const admin = await requireAdmin();
-  const target = sourceIdSchema.safeParse(formData.get('targetUserId'));
+  const target = userIdSchema.safeParse(formData.get('targetUserId'));
   const role = roleSchema.safeParse(formData.get('role'));
   if (!target.success || !role.success) return { error: 'invalid_input' };
   try {
@@ -48,7 +49,7 @@ export async function setRoleAction(formData: FormData): Promise<ActionResult> {
 
 export async function verifyUserAction(formData: FormData): Promise<ActionResult> {
   await requireAdmin();
-  const targetUserId = z.string().min(1).safeParse(formData.get('targetUserId'));
+  const targetUserId = userIdSchema.safeParse(formData.get('targetUserId'));
   if (!targetUserId.success) return { error: 'invalid_input' };
   const updated = await db
     .update(userTable)
