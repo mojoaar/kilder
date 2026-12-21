@@ -41,6 +41,17 @@ describe('source adapters', () => {
     });
   }
 
+  it('parses The Guardian RSS feed into direct links with teasers and images', () => {
+    const items = getAdapter('guardian')!.parse(fixture('guardian.xml'));
+    expect(items.length).toBeGreaterThanOrEqual(10);
+    for (const item of items) {
+      expect(item.url).toMatch(/^https:\/\/www\.theguardian\.com\//);
+      expect(item.url).not.toContain('news.google.com');
+      expect(item.teaser?.length).toBeGreaterThan(10);
+      expect(item.imageUrl).toMatch(/^https:\/\/i\.guim\.co\.uk\//);
+    }
+  });
+
   it('returns an empty list for a page without articles', () => {
     for (const adapter of ADAPTERS) {
       expect(adapter.parse('<html><body>no articles here</body></html>')).toEqual([]);

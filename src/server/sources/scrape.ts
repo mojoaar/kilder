@@ -38,7 +38,10 @@ export async function seedSources(): Promise<void> {
     await db
       .insert(sources)
       .values({ key: adapter.key, name: adapter.name, url: adapter.url })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: sources.key,
+        set: { name: adapter.name, url: adapter.url, updatedAt: new Date() },
+      });
   }
 }
 
