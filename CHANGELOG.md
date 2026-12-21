@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0](https://github.com/mojoaar/kilder/compare/v1.0.2...v1.1.0) (2026-12-21)
+
+
+### Features
+
+* add admin user ban/delete and self-service account deletion ([cc34b59](https://github.com/mojoaar/kilder/commit/cc34b597f65d39f42fe9f495b0c1cd1b7921ab74))
+* encrypt Resend key, add Postgres rate limits and configurable CORS ([3582e4a](https://github.com/mojoaar/kilder/commit/3582e4a61b699949ab2f37e22039f2d1aaa5b861))
+
+
+### Bug Fixes
+
+* remove version and coffee link from footer ([9e73503](https://github.com/mojoaar/kilder/commit/9e73503eb3e71e9104ee91f1165935d35cadbe7b))
+* restore linked current version in footer ([35945d3](https://github.com/mojoaar/kilder/commit/35945d321205751115823323c6ac5dd940ef1f32))
+
 ## [1.0.2](https://github.com/mojoaar/kilder/compare/v1.0.1...v1.0.2) (2026-12-21)
 
 
