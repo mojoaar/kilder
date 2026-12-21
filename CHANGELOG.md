@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-21
+
+### Added
+
+- News scraping pipeline with nine built-in source adapters, health tracking, retention and thumbnails.
+- Accounts with email verification, password reset, optional TOTP MFA, recovery codes and admin/user roles.
+- Per-user source subscriptions with headline or teaser cards.
+- Web overview, sources page and settings page.
+- Personal RSS 2.0 and Atom feeds with revocable tokens.
+- REST API v1 with OpenAPI 3.1 document, scoped API tokens and rate limiting.
+- MCP server over Streamable HTTP with the same scoped tokens.
+- Admin dashboard with stats, scraper health, users and site settings.
+- Public documentation and landing page, English and Danish, dark and light themes.
+- Installable PWA, service worker offline shell, SEO metadata, sitemap and robots.
+- Docker image, Docker Compose deployment, CI and release automation.
+
+[0.1.0]: https://github.com/mojoaar/kilder/releases/tag/v0.1.0

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: kilder
+          POSTGRES_PASSWORD: kilder
+          POSTGRES_DB: kilder_test
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U kilder -d kilder_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_URL: http://127.0.0.1:3100
+      DATABASE_URL: postgres://kilder:kilder@127.0.0.1:5433/kilder_test
+      TEST_DATABASE_URL: postgres://kilder:kilder@127.0.0.1:5433/kilder_test
+      BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+      ADMIN_EMAIL: admin@example.test
+      EMAIL_TRANSPORT: file
+      MAIL_DIR: tmp/e2e-mail
+      MEDIA_DIR: tmp/e2e-media
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
