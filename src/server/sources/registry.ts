@@ -21,11 +21,14 @@ import { cnn } from './adapters/cnn';
 import { dr } from './adapters/dr';
 import { drteknologi } from './adapters/dr-teknologi';
 import { csattack } from './adapters/cs-attack';
+import { dagensaidanmark } from './adapters/dagensai-danmark';
+import { dagensainyheder } from './adapters/dagensai-nyheder';
 import { csbreaches } from './adapters/cs-breaches';
 import { csnews } from './adapters/cs-news';
 import { csthreats } from './adapters/cs-threats';
 import { csvuln } from './adapters/cs-vuln';
 import { guardian } from './adapters/guardian';
+import { radar } from './adapters/radar';
 import { reuters } from './adapters/reuters';
 import { reuterstech } from './adapters/reuters-technology';
 import { reutersuk } from './adapters/reuters-uk';
@@ -61,15 +64,20 @@ export const ADAPTERS: SourceAdapter[] = [
   cnbc,
   cnn,
   computerworld,
+  computerworldall,
   csattack,
   csbreaches,
   csnews,
   csthreats,
   csvuln,
+  dagensaidanmark,
+  dagensainyheder,
   dr,
+  drteknologi,
   guardian,
   nettavisen,
   nrk,
+  radar,
   reuters,
   reuterstech,
   reutersuk,

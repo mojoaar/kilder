@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" xml:base="https://radar.dk/">
+  <channel>
+    <title>Radar articles</title>
+    <link>https://radar.dk/</link>
+    <description/>
+    <language>da</language>
+    <atom:link href="https://radar.dk/rss" rel="self" type="application/rss+xml"/>
+    <item>
+  <title>Partier vil smide techgigant ud efter AI-forsøg med danske sundhedsdata</title>
+  <link>https://radar.dk/artikel/partier-vil-smide-techgigant-ud-efter-ai-forsoeg-med-danske-sundhedsdata</link>
+  <description>Flere sundhedsordførere på Christiansborg kritiserer forløbet omkring et AI-forsøg i de to største regioner, hvor 24.663 patienters følsomme oplysninger er blevet delt til Microsoft.</description>
+  <pubDate>Sun, 20 Dec 2026 05:00:00 +0100</pubDate>
+    <dc:creator>Katrine Juel Friis, Mads Oddershede</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/partier-vil-smide-techgigant-ud-efter-ai-forsoeg-med-danske-sundhedsdata</guid>
+    <category>Sundhedsdata</category>
+    </item>
+<item>
+  <title>Leder: Vi bestemmer selv, om Theta bliver en succes</title>
+  <link>https://radar.dk/holdning/vi-bestemmer-selv-om-theta-bliver-en-succes</link>
+  <description>Det nye sociale medie, Theta, har alle de rigtige hensigter.Bag platformen står non-profit organisationerne Os &amp;amp; Data og Analyse &amp;amp; Tal, og på hjemmesiden står det sort på hvidt:“Theta er en ny digital infrastruktur, der skal understøtte det digitale civilsamfund.</description>
+  <pubDate>Fri, 11 Dec 2026 16:30:00 +0100</pubDate>
+    <dc:creator>Jonas Kuld Rathje</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/holdning/vi-bestemmer-selv-om-theta-bliver-en-succes</guid>
+    <category>Big Tech</category>
+    </item>
+<item>
+  <title>Techgigant lægger kortene på bordet: Så meget strøm og vand sluger ChatGPT</title>
+  <link>https://radar.dk/artikel/techgigant-laegger-kortene-paa-bordet-saa-meget-stroem-og-vand-sluger-chatgpt</link>
+  <description>I den første offentliggjorte undersøgelse af sin slags, fortæller OpenAI hvor stort ChatGPT's strøm- og vandforbrug er. Men tallene matcher ikke dem, som uafhængige forskere sidder med.</description>
+  <pubDate>Thu, 10 Dec 2026 09:41:44 +0100</pubDate>
+    <dc:creator>Frederik Marcher Hansen</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/techgigant-laegger-kortene-paa-bordet-saa-meget-stroem-og-vand-sluger-chatgpt</guid>
+    <category>Kunstig intelligens</category>
+    </item>
+<item>
+  <title>Hosting på DTU og krypterede backups til Finland: Sådan er dansk Facebook-alternativ skruet sammen</title>
+  <link>https://radar.dk/artikel/hosting-paa-dtu-og-krypterede-backups-til-finland-saadan-er-dansk-facebook-alternativ-skruet-sammen</link>
+  <description>Theta skal være ‘demokratisk digital’ og huse offentlig debat og fællesskaber. En datalog bag projektet fortæller, hvordan platformen vil moderere indhold uden at censurere brugerne.</description>
+  <pubDate>Wed, 09 Dec 2026 11:00:33 +0100</pubDate>
+    <dc:creator>Lucia Quetzalli</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/hosting-paa-dtu-og-krypterede-backups-til-finland-saadan-er-dansk-facebook-alternativ-skruet-sammen</guid>
+    <category>Big Tech</category>
+    </item>
+<item>
+  <title>Efter krypteringspanik: Anthropic sætter nye cyber-bremser på kraftigste modeller</title>
+  <link>https://radar.dk/artikel/efter-krypteringspanik-anthropic-saetter-nye-cyber-bremser-paa-kraftigste-modeller</link>
+  <description>Anthropic begrænser topmodellers evne til at arbejde med kompleks kryptografi. Imens taler Microsoft-boss om AI-agenter, der har opfundet eget sprog.</description>
+  <pubDate>Wed, 09 Dec 2026 09:20:45 +0100</pubDate>
+    <dc:creator>Peter Christian Bech-Nielsen</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/efter-krypteringspanik-anthropic-saetter-nye-cyber-bremser-paa-kraftigste-modeller</guid>
+    <category>Kunstig intelligens</category>
+    </item>
+<item>
+  <title>Han var chef for Søværnet i 5 år: Nu er han ‘kommerciel rådgiver’ for favorit til fregatsalg for milliarder</title>
+  <link>https://radar.dk/artikel/han-var-chef-soevaernet-i-5-aar-nu-er-han-kommerciel-raadgiver-favorit-til-fregatsalg-milliarder</link>
+  <description>Danmarks tidligere søværnschef Torben Mikkelsen nægtede først at lobbyere for en af de danske fregat-bejlere. Efter at være blevet foreholdt kritiske ekspertudtalelser bekræftede både Babcock og Torben Mikkelsen pludselig »en kommerciel rådgivningsaftale« uden dog at uddybe de konkrete arbejdsopgaver eller honoraret.</description>
+  <pubDate>Tue, 08 Dec 2026 07:30:00 +0100</pubDate>
+    <dc:creator>Lasse Egeris</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/han-var-chef-soevaernet-i-5-aar-nu-er-han-kommerciel-raadgiver-favorit-til-fregatsalg-milliarder</guid>
+    <category>Militær</category>
+    </item>
+<item>
+  <title>Alex Karps misantropi og Jensens sans for lotusblomster</title>
+  <link>https://radar.dk/artikel/alex-karps-misantropi-og-jensens-sans-lotusblomster</link>
+  <description>Europas voksne bor ikke længere hjemme hos dem selv. De er nu beboere på kulissehjemmet Potemkin, hvor maden indtages intravenøst, mens dagene går med at komme til bunds i Facebook-feedet.Og vi borgere - også omtalt som børn - har fået en barnepige med skørt troldmandshår og hang til slet skjulte trusler.Scenariet er realistisk, hvis man skal lytte til en af Big Tech-industriens store magthavere:»Jeg siger det her for jeres egen sikkerheds skyld.«»Vi bliver erstattet i Europa af produkter, der aldrig nogensinde er blevet brugt, aldrig er blevet bygget og aldrig har virket,« tilføjer han.</description>
+  <pubDate>Fri, 04 Dec 2026 11:45:42 +0100</pubDate>
+    <dc:creator>Peter Christian Bech-Nielsen</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/alex-karps-misantropi-og-jensens-sans-lotusblomster</guid>
+    <category>Big Tech</category>
+    </item>
+<item>
+  <title>Kommunerne milevidt fra regeringens AI-mål: Professor stempler regnestykket som »meningsløst«</title>
+  <link>https://radar.dk/artikel/kommunerne-milevidt-fra-regeringens-ai-maal-professor-stempler-regnestykket-som-meningsloest</link>
+  <description>AI-sparekniv i det offentlige: Regeringen vil frigøre mindst 30.000 årsværk med kunstig intelligens. Men en rundspørge blandt landets 98 kommuner viser, at gevinsterne indtil videre er forsvindende små – og 89 kommuner har endnu ikke sparet et eneste årsværk med AI.</description>
+  <pubDate>Fri, 04 Dec 2026 05:12:00 +0100</pubDate>
+    <dc:creator>Rasmus Jessen Ginman</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/kommunerne-milevidt-fra-regeringens-ai-maal-professor-stempler-regnestykket-som-meningsloest</guid>
+    <category>Kunstig intelligens</category>
+    </item>
+<item>
+  <title>Efter USA-konflikt: Heine bygger Grønlands cyberberedskab fra bunden</title>
+  <link>https://radar.dk/artikel/efter-usa-konflikt-heine-bygger-groenlands-cyberberedskab-fra-bunden</link>
+  <description>Etisk hacker Heine Kaas har fået til opgave at bygge en grønlandsk CSIRT midt i en stormfuld geopolitisk virkelighed.</description>
+  <pubDate>Fri, 04 Dec 2026 05:00:00 +0100</pubDate>
+    <dc:creator>Peter Christian Bech-Nielsen</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/efter-usa-konflikt-heine-bygger-groenlands-cyberberedskab-fra-bunden</guid>
+    <category>It-sikkerhed</category>
+    </item>
+<item>
+  <title>NSA slår alarm: AI har fundet svagheder i krypteringen internettet hviler på</title>
+  <link>https://radar.dk/artikel/nsa-slaar-alarm-ai-har-fundet-svagheder-i-krypteringen-internettet-hviler-paa</link>
+  <description>Opdateret: Verdens største spiontjeneste kræver nu en »omgående« overgang til kvantesikker kryptografi. Det er ikke kvantecomputeren, der har fremskyndet tidsplanen. Det er opdagelser fra AI-selskaberne.</description>
+  <pubDate>Thu, 03 Dec 2026 13:55:15 +0100</pubDate>
+    <dc:creator>Frederik Therkildsen</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/nsa-slaar-alarm-ai-har-fundet-svagheder-i-krypteringen-internettet-hviler-paa</guid>
+    <category>Kvanteteknologi</category>
+    </item>
+<item>
+  <title>Dansk forsvar er bundet til Elon Musks satellitter: »Vi er ganske enkelt fanget«</title>
+  <link>https://radar.dk/artikel/dansk-forsvar-er-bundet-til-elon-musks-satellitter-vi-er-ganske-enkelt-fanget</link>
+  <description>Forsvaret har i årevis kommunikeret gennem Elon Musks Starlink-satellitter, når dansk militær har været indsat - også i NATO-operationer. Særligt en del af det danske forsvar er afhængig af den amerikanske rigmands teknologi. En klar sårbarhed, vurderer to eksperter.</description>
+  <pubDate>Thu, 03 Dec 2026 09:00:00 +0100</pubDate>
+    <dc:creator>Lasse Egeris</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/dansk-forsvar-er-bundet-til-elon-musks-satellitter-vi-er-ganske-enkelt-fanget</guid>
+    <category>Satellitter</category>
+    </item>
+<item>
+  <title>Panik over data-aftale: ‘Kan blokere amerikanske selskaber fra store udbud’</title>
+  <link>https://radar.dk/artikel/panik-over-data-aftale-kan-blokere-amerikanske-selskaber-fra-store-udbud</link>
+  <description>USA’s udenrigsminister vil have sine diplomater i felten for at bekæmpe skepsis over amerikanske spionlove som Cloud Act. EU’s kommende Cloud- og AI-lov vækker stor bekymring.</description>
+  <pubDate>Wed, 02 Dec 2026 11:40:00 +0100</pubDate>
+    <dc:creator>Peter Christian Bech-Nielsen</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/panik-over-data-aftale-kan-blokere-amerikanske-selskaber-fra-store-udbud</guid>
+    <category>Politik</category>
+    </item>
+<item>
+  <title>Kan AI bryde internettets kryptering? Dansk topekspert er ikke bekymret</title>
+  <link>https://radar.dk/artikel/kan-ai-bryde-internettets-kryptering-dansk-topekspert-er-ikke-bekymret</link>
+  <description>De sidste dages rygter om Anthropics evner til at bryde kryptering på nettet blev afløst af et resultat, der beroliger dansk topekspert. Forstå, hvorfor vi kan pakke frygten lidt væk.</description>
+  <pubDate>Tue, 01 Dec 2026 13:08:31 +0100</pubDate>
+    <dc:creator>Tania Andersen</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/kan-ai-bryde-internettets-kryptering-dansk-topekspert-er-ikke-bekymret</guid>
+    <category>Kunstig intelligens</category>
+    </item>
+<item>
+  <title>Kæmpe opgør: USA vil diktere, hvad Europa må sælge af mikrochip-produkter</title>
+  <link>https://radar.dk/artikel/kaempe-opgoer-usa-vil-diktere-hvad-europa-maa-saelge-af-mikrochip-produkter</link>
+  <description>USA vil med ny lov bestemme over Europas AI-eksportpolitik over for Kina.</description>
+  <pubDate>Tue, 01 Dec 2026 11:48:00 +0100</pubDate>
+    <dc:creator>Peter Christian Bech-Nielsen</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/kaempe-opgoer-usa-vil-diktere-hvad-europa-maa-saelge-af-mikrochip-produkter</guid>
+    <category>Politik</category>
+    </item>
+<item>
+  <title>Starlink-baser saboteres i Europa: Bandemedlemmer mistænkt for angreb</title>
+  <link>https://radar.dk/artikel/starlink-baser-saboteres-i-europa-bandemedlemmer-mistaenkt-angreb</link>
+  <description>Bandemedlemmer er angiveligt blevet hyret af russiske spiontjenester til at lave sabotage mod Starlink-basestationer flere steder i Europa.</description>
+  <pubDate>Mon, 30 Nov 2026 11:25:16 +0100</pubDate>
+    <dc:creator>Peter Christian Bech-Nielsen</dc:creator>
+    <guid isPermaLink="true">https://radar.dk/artikel/starlink-baser-saboteres-i-europa-bandemedlemmer-mistaenkt-angreb</guid>
+    <category>Politik</category>
+    </item>
+
+  </channel>
+</rss>
