@@ -45,7 +45,7 @@ function viewQuery(
     ...(activeSource ? { source: activeSource } : {}),
     ...(tag ? { tag } : {}),
     ...(sort === 'asc' ? { sort: 'asc' as const } : {}),
-    ...(cols !== 2 ? { cols: String(cols) } : {}),
+    cols: String(cols),
   };
 }
 
