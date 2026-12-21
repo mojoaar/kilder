@@ -1,0 +1,43 @@
+import { z } from 'zod';
+
+const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
+
+const schema = z
+  .object({
+    DATABASE_URL: z.string().min(1),
+    BETTER_AUTH_SECRET: z.string().min(32),
+    APP_URL: z.url(),
+    APP_NAME: z.string().optional(),
+    ADMIN_EMAIL: z.email().optional(),
+    RESEND_API_KEY: z.string().optional(),
+    EMAIL_FROM: z.string().default('Kilder <noreply@localhost>'),
+    EMAIL_TRANSPORT: z.enum(['resend', 'file']).optional(),
+    MAIL_DIR: z.string().default('./tmp/mail'),
+    MEDIA_DIR: z.string().default('./data/media'),
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  })
+  .transform((v) => ({
+    ...v,
+    EMAIL_TRANSPORT: v.EMAIL_TRANSPORT ?? (v.RESEND_API_KEY ? ('resend' as const) : ('file' as const)),
+  }));
+
+export type Env = z.infer<typeof schema>;
+
+/** Validates raw env without touching process.env, so tests stay pure. */
+export function parseEnv(raw: Record<string, string | undefined>): Env {
+  return schema.parse(raw);
+}
+
+let cached: Env | null = null;
+
+/** Parsed on first use, so importing a module never fails at build time. */
+export function getEnv(): Env {
+  cached ??= parseEnv(process.env);
+  return cached;
+}
+
+export const env: Env = new Proxy({} as Env, {
+  get: (_target, key) => Reflect.get(getEnv(), key),
+});
+
+export { booleanString };
