@@ -52,6 +52,18 @@ describe('source adapters', () => {
     }
   });
 
+  it('parses AP News via Bing News into direct links with teasers and images', () => {
+    const adapter = getAdapter('apnews')!;
+    const items = adapter.parse(fixture('ap.xml'));
+    expect(items.length).toBeGreaterThanOrEqual(10);
+    expect(adapter.homeUrl).toBe('https://apnews.com/hub/europe');
+    for (const item of items) {
+      expect(item.url).toMatch(/^https:\/\/apnews\.com\//);
+      expect(item.teaser?.length).toBeGreaterThan(10);
+      expect(item.imageUrl).toMatch(/^https:\/\/www\.bing\.com\//);
+    }
+  });
+
   it('returns an empty list for a page without articles', () => {
     for (const adapter of ADAPTERS) {
       expect(adapter.parse('<html><body>no articles here</body></html>')).toEqual([]);

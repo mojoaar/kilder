@@ -1,11 +1,9 @@
-import { googleNewsScraper } from './google-news';
+import { bingNewsScraper } from './bing-news';
 
-export const apnews = googleNewsScraper({
+export const apnews = bingNewsScraper({
   key: 'apnews',
-  name: 'AP News',
+  name: 'AP News (Europe)',
   site: 'apnews.com',
-  sourceSuffix: 'AP News',
-  hl: 'en-US',
-  gl: 'US',
-  ceid: 'US:en',
+  query: 'site%3Aapnews.com+europe&qft=sortbydate%3d%221%22',
+  homeUrl: 'https://apnews.com/hub/europe',
 });
