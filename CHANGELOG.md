@@ -12,20 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * add search, resend verification, failure alerts and pagination totals ([714ffeb](https://github.com/mojoaar/kilder/commit/714ffebe08452c33a2ff84225c29bb5560c6d451))
 
-## [Unreleased]
-
-### Added
-
-- Full-text search on the overview (`q` query, Postgres tsvector + GIN index with substring fallback) and `?q=` filter on feeds.
-- Resend verification email form on the login page, enumeration-safe and covered by the auth rate limit.
-- Optional source failure email alerts to verified admins (Admin setting, sent on the healthy-to-failing transition only).
-- Pagination totals on the overview ("Page X of Y") and `page.total` in `GET /api/v1/items`.
-- OpenAPI examples for item fields.
-
-### Changed
-
-- Docs updated for search, verification resend, failure alerts and API totals.
-
 ## [1.2.0](https://github.com/mojoaar/kilder/compare/v1.1.0...v1.2.0) (2026-12-21)
 
 
