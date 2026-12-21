@@ -7,7 +7,7 @@ const BASE = 'https://www.theguardian.com';
 /** The Guardian's own public RSS feed: direct article links, teaser and images in media:content. */
 export const guardian: SourceAdapter = {
   key: 'guardian',
-  name: 'The Guardian',
+  name: 'The Guardian (Europe)',
   url: `${BASE}/world/europe-news/rss`,
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html, { xmlMode: true });
