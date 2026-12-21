@@ -1,5 +1,6 @@
 import type { SourceAdapter } from './types';
 import { aftonbladet } from './adapters/aftonbladet';
+import { ainews } from './adapters/ainews';
 import { aljazeera } from './adapters/aljazeera';
 import { arsai } from './adapters/ars-ai';
 import { arssecurity } from './adapters/ars-security';
@@ -33,6 +34,7 @@ import { reuters } from './adapters/reuters';
 import { reuterstech } from './adapters/reuters-technology';
 import { reutersuk } from './adapters/reuters-uk';
 import { reutersworld } from './adapters/reuters-world';
+import { reutersai } from './adapters/reuters-ai';
 import { reutersworldeurope } from './adapters/reuters-world-europe';
 import { svt } from './adapters/svt';
 import { techcrunch } from './adapters/techcrunch';
@@ -45,10 +47,12 @@ import { thnthreat } from './adapters/thn-threat';
 import { thnvuln } from './adapters/thn-vuln';
 import { tv2ostjylland } from './adapters/tv2ostjylland';
 import { wired } from './adapters/wired';
+import { videnskab } from './adapters/videnskab';
 import { wiredsecurity } from './adapters/wired-security';
 
 export const ADAPTERS: SourceAdapter[] = [
   aftonbladet,
+  ainews,
   aljazeera,
   apdenmark,
   apnews,
@@ -79,6 +83,7 @@ export const ADAPTERS: SourceAdapter[] = [
   nrk,
   radar,
   reuters,
+  reutersai,
   reuterstech,
   reutersuk,
   reutersworld,
@@ -93,6 +98,7 @@ export const ADAPTERS: SourceAdapter[] = [
   tv2,
   tv2no,
   tv2ostjylland,
+  videnskab,
   wired,
   wiredsecurity,
 ];

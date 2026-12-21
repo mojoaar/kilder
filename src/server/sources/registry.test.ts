@@ -53,20 +53,23 @@ const files: Record<string, string> = {
   radar: 'radar.xml',
   dagensainyheder: 'dagensai_nyheder.xml',
   dagensaidanmark: 'dagensai_danmark.xml',
+  videnskab: 'videnskab.html',
+  ainews: 'ainews.xml',
+  reutersai: 'reutersai.xml',
   drteknologi: 'drteknologi.html',
 };
 
 describe('source adapters', () => {
-  it('registers forty-seven adapters with unique keys and https listing urls', () => {
-    expect(ADAPTERS).toHaveLength(47);
-    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(47);
+  it('registers fifty adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(50);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(50);
     for (const adapter of ADAPTERS) {
       expect(adapter.url).toMatch(/^https:\/\//);
       expect(adapter.name.length).toBeGreaterThan(1);
     }
   });
 
-  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc', 'techcrunchai', 'thn', 'thnvuln', 'thnattack', 'thnthreat', 'csnews', 'csvuln', 'csattack', 'csthreats', 'csbreaches', 'bleepingcve', 'computerworld', 'computerworldall', 'drteknologi', 'radar', 'dagensainyheder', 'dagensaidanmark']) {
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc', 'techcrunchai', 'thn', 'thnvuln', 'thnattack', 'thnthreat', 'csnews', 'csvuln', 'csattack', 'csthreats', 'csbreaches', 'bleepingcve', 'computerworld', 'computerworldall', 'drteknologi', 'radar', 'dagensainyheder', 'dagensaidanmark', 'videnskab', 'ainews', 'reutersai']) {
     it(`${adapter} parses its fixture into clean items`, () => {
       const a = getAdapter(adapter);
       expect(a).toBeDefined();
