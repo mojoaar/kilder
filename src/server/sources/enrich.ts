@@ -1,8 +1,8 @@
 import * as cheerio from 'cheerio';
-import { and, desc, eq, isNull, or } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, isNull, or } from 'drizzle-orm';
 import { db } from '../db';
 import { items as itemsTable } from '../db/schema';
-import { saveThumbnail } from '../media/store';
+import { mediaExists, saveThumbnail } from '../media/store';
 import { fetchText } from './fetch';
 import { cleanText } from './validate';
 
@@ -85,19 +85,32 @@ export async function enrichItems(items: EnrichableItem[], opts: EnrichOptions =
   await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, worker));
 }
 
-/** Re-enriches the source's newest items that still lack a teaser or thumbnail. */
+/** Re-enriches the source's newest items that lack a teaser or a thumbnail, including missing files. */
 export async function enrichSourcePending(sourceId: string, opts: EnrichOptions = {}): Promise<void> {
   const limit = opts.limit ?? ENRICH_LIMIT;
-  const rows = await db
-    .select({
-      id: itemsTable.id,
-      url: itemsTable.url,
-      teaser: itemsTable.teaser,
-      imageKey: itemsTable.imageKey,
-    })
+  const columns = {
+    id: itemsTable.id,
+    url: itemsTable.url,
+    teaser: itemsTable.teaser,
+    imageKey: itemsTable.imageKey,
+  };
+  const incomplete = await db
+    .select(columns)
     .from(itemsTable)
     .where(and(eq(itemsTable.sourceId, sourceId), or(isNull(itemsTable.teaser), isNull(itemsTable.imageKey))))
     .orderBy(desc(itemsTable.firstSeenAt))
     .limit(limit);
-  await enrichItems(rows, { ...opts, limit });
+  // Items referencing a thumbnail file that no longer exists are treated as missing the image.
+  const withImage = await db
+    .select(columns)
+    .from(itemsTable)
+    .where(and(eq(itemsTable.sourceId, sourceId), isNotNull(itemsTable.imageKey)))
+    .orderBy(desc(itemsTable.firstSeenAt))
+    .limit(limit);
+  const dangling: EnrichableItem[] = [];
+  for (const row of withImage) {
+    if (incomplete.length + dangling.length >= limit) break;
+    if (row.imageKey && !(await mediaExists(row.imageKey))) dangling.push({ ...row, imageKey: null });
+  }
+  await enrichItems([...incomplete, ...dangling], { ...opts, limit });
 }

@@ -1,4 +1,4 @@
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { getEnv } from '../env';
@@ -47,6 +47,16 @@ export async function readMedia(key: string): Promise<Buffer | null> {
     return await readFile(path.join(mediaDir(), key));
   } catch {
     return null;
+  }
+}
+
+export async function mediaExists(key: string): Promise<boolean> {
+  if (!isValidMediaKey(key)) return false;
+  try {
+    await access(path.join(mediaDir(), key));
+    return true;
+  } catch {
+    return false;
   }
 }
 

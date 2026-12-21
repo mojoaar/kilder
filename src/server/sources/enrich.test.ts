@@ -1,3 +1,5 @@
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
@@ -119,20 +121,57 @@ describe('enrichItems', () => {
       .returning();
     const fetched: string[] = [];
     const saved: string[] = [];
+    const mediaDir = path.resolve(process.env.MEDIA_DIR ?? 'tmp/test-media');
+    mkdirSync(mediaDir, { recursive: true });
+    const completeFile = path.join(mediaDir, rows[0]!.imageKey!);
+    writeFileSync(completeFile, 'x');
+    try {
+      await enrichSourcePending(source!.id, {
+        fetcher: async (url) => {
+          fetched.push(url);
+          return { text: article, finalUrl: url };
+        },
+        save: async (id) => {
+          saved.push(id);
+          return `${id}.webp`;
+        },
+      });
+    } finally {
+      rmSync(completeFile, { force: true });
+    }
+    expect(fetched.sort()).toEqual(['https://cnn.example/no-image', 'https://cnn.example/no-teaser']);
+    expect(saved.sort()).toEqual([rows[1]!.id, rows[2]!.id].sort());
+    const stored = await db.select().from(items).orderBy(items.title);
+    expect(stored.every((row) => row.teaser !== null && row.imageKey !== null)).toBe(true);
+  });
+
+  it('re-enriches items whose thumbnail file is missing on disk', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'dr2', name: 'DR2', url: 'https://dr2.example' })
+      .returning();
+    const [row] = await db
+      .insert(items)
+      .values({
+        sourceId: source!.id,
+        title: 'Dangling image',
+        url: 'https://dr2.example/1',
+        canonicalUrl: 'https://dr2.example/1',
+        teaser: 'Has teaser',
+        imageKey: '00000000-0000-0000-0000-000000000002.webp',
+      })
+      .returning();
+    const fetched: string[] = [];
     await enrichSourcePending(source!.id, {
       fetcher: async (url) => {
         fetched.push(url);
         return { text: article, finalUrl: url };
       },
-      save: async (id) => {
-        saved.push(id);
-        return `${id}.webp`;
-      },
+      save: async () => '00000000-0000-0000-0000-000000000002.webp',
     });
-    expect(fetched.sort()).toEqual(['https://cnn.example/no-image', 'https://cnn.example/no-teaser']);
-    expect(saved.sort()).toEqual([rows[1]!.id, rows[2]!.id].sort());
-    const stored = await db.select().from(items).orderBy(items.title);
-    expect(stored.every((row) => row.teaser !== null && row.imageKey !== null)).toBe(true);
+    expect(fetched).toEqual(['https://dr2.example/1']);
+    const [after] = await db.select().from(items).where(eq(items.id, row!.id));
+    expect(after!.imageKey).toBe('00000000-0000-0000-0000-000000000002.webp');
   });
 
   it('skips items that already have data and survives a failing fetch', async () => {
