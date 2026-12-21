@@ -17,6 +17,7 @@ export type ItemView = {
   imageUrl: string | null;
   firstSeenAt: string;
   displayMode: DisplayMode;
+  tags: string[];
 };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -34,6 +35,7 @@ type ItemRow = {
   imageKey: string | null;
   firstSeenAt: Date;
   displayMode: DisplayMode;
+  tags: string[];
   sortTime: Date;
 };
 
@@ -55,6 +57,7 @@ function toView(row: ItemRow): ItemView {
     imageUrl: row.imageKey ? `${baseUrl}/api/media/${row.imageKey}` : null,
     firstSeenAt: row.firstSeenAt.toISOString(),
     displayMode: row.displayMode,
+    tags: row.tags ?? [],
   };
 }
 
@@ -71,6 +74,7 @@ const selection = {
   imageKey: items.imageKey,
   firstSeenAt: items.firstSeenAt,
   displayMode: subscriptions.displayMode,
+  tags: subscriptions.tags,
   sortTime,
 };
 

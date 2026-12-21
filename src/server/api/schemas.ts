@@ -15,6 +15,7 @@ export const itemSchema = z.object({
   imageUrl: z.string().nullable().describe('Absolute URL of the 640px WebP thumbnail; null if none.'),
   firstSeenAt: z.string().describe('When Kilder first scraped the item (ISO 8601 UTC).'),
   displayMode: displayModeSchema.describe('Your card preference for this source (headline or teaser).'),
+  tags: z.array(z.string()).describe('Tags you assigned to this source subscription.'),
 });
 
 export const sourceSchema = z.object({

@@ -19,6 +19,7 @@ function makeItem(overrides: Partial<ItemView> = {}): ItemView {
     imageUrl: 'http://localhost:3000/api/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp',
     firstSeenAt: '2026-12-20T10:05:00.000Z',
     displayMode: 'headline',
+    tags: [],
     ...overrides,
   };
 }

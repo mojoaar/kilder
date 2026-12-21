@@ -7,6 +7,7 @@ import { buildPageMetadata } from '@/lib/seo';
 import { getCurrentUser } from '@/server/auth/session';
 import { listItems } from '@/server/items/service';
 import { listSubscriptions } from '@/server/subscriptions/service';
+import { getSettings } from '@/server/settings/service';
 import { feedUrls, getFeedToken } from '@/server/feeds/tokens';
 
 const FEATURES = ['feeds', 'api', 'mcp', 'pwa', 'i18n'] as const;
@@ -97,8 +98,8 @@ export default async function HomePage({
   const cols = rawCols === undefined ? savedCols : parseColumns(rawCols, savedCols);
   const parsedPage = Number.parseInt(rawPage ?? '1', 10);
   const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
-  const pageSize = 30;
-  const subscriptions = await listSubscriptions(user.id);
+  const [subscriptions, settings] = await Promise.all([listSubscriptions(user.id), getSettings()]);
+  const pageSize = settings.pageSize;
   const activeSource =
     source && subscriptions.some((sub) => sub.sourceKey === source) ? source : undefined;
   const availableTags = [...new Set(subscriptions.flatMap((sub) => sub.tags))].sort();
@@ -137,6 +138,7 @@ export default async function HomePage({
           activeSource={activeSource}
           tag={activeTag}
           tags={availableTags}
+          showTags={settings.showTags}
           sort={sort}
           cols={cols}
           page={page}

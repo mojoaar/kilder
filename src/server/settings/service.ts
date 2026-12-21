@@ -10,6 +10,8 @@ export const settingsSchema = z.object({
   retentionDays: z.number().int().min(1).max(365),
   retentionMaxItems: z.number().int().min(1).max(1000),
   defaultTheme: z.enum(THEMES),
+  showTags: z.boolean(),
+  pageSize: z.number().int().min(5).max(200),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -21,6 +23,8 @@ export const DEFAULT_SETTINGS: Settings = {
   retentionDays: 7,
   retentionMaxItems: 50,
   defaultTheme: 'fjord',
+  showTags: true,
+  pageSize: 30,
 };
 
 /** Defaults merged with stored rows; a corrupted stored value falls back to its default. */

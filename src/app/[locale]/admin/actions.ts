@@ -62,6 +62,8 @@ export async function verifyUserAction(formData: FormData): Promise<ActionResult
 export async function updateSettingsAction(formData: FormData): Promise<ActionResult> {
   await requireAdmin();
   const registration = formData.get('registrationOpen');
+  const showTagsRaw = formData.get('showTags');
+  const pageSizeRaw = formData.get('pageSize');
   const parsed = settingsSchema.safeParse({
     siteName: formData.get('siteName'),
     registrationOpen: registration === 'true' || registration === 'on' || registration === '1',
@@ -69,6 +71,9 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
     retentionDays: Number(formData.get('retentionDays')),
     retentionMaxItems: Number(formData.get('retentionMaxItems')),
     defaultTheme: formData.get('defaultTheme'),
+    showTags:
+      showTagsRaw === null ? true : showTagsRaw === 'true' || showTagsRaw === 'on' || showTagsRaw === '1',
+    pageSize: pageSizeRaw === null ? 30 : Number(pageSizeRaw),
   });
   if (!parsed.success) return { error: 'invalid_input' };
   await updateSettings(parsed.data);

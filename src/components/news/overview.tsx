@@ -14,6 +14,7 @@ type Props = {
   activeSource?: string;
   tag?: string;
   tags?: string[];
+  showTags?: boolean;
   sort?: 'asc' | 'desc';
   cols?: ColumnCount;
   page?: number;
@@ -113,6 +114,7 @@ export async function Overview({
   activeSource,
   tag,
   tags = [],
+  showTags = true,
   sort = 'desc',
   cols = 2,
   page = 1,
@@ -178,7 +180,7 @@ export async function Overview({
         <>
           <div className={gridClass(cols)} data-columns={cols} data-view={current.sort ?? 'desc'}>
             {items.map((item) => (
-              <ItemCard key={item.id} item={item} />
+              <ItemCard key={item.id} item={item} showTags={showTags} />
             ))}
           </div>
           {page > 1 || hasMore ? (

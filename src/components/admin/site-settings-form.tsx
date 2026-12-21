@@ -79,6 +79,18 @@ export function SiteSettingsForm({ settings }: { settings: Settings }) {
           />
         </label>
         <label className="block text-sm">
+          <span className="text-muted">{t('pageSize')}</span>
+          <input
+            name="pageSize"
+            type="number"
+            min={5}
+            max={200}
+            defaultValue={settings.pageSize}
+            className="k-input mt-1 w-full"
+            required
+          />
+        </label>
+        <label className="block text-sm">
           <span className="text-muted">{t('retentionMaxItems')}</span>
           <input
             name="retentionMaxItems"
@@ -98,6 +110,15 @@ export function SiteSettingsForm({ settings }: { settings: Settings }) {
             className="h-4 w-4 accent-[var(--k-accent)]"
           />
           <span>{t('registrationOpen')}</span>
+        </label>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm">
+          <input
+            name="showTags"
+            type="checkbox"
+            defaultChecked={settings.showTags}
+            className="h-4 w-4 accent-[var(--k-accent)]"
+          />
+          <span>{t('showTags')}</span>
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-3">

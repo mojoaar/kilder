@@ -489,7 +489,9 @@
       "defaultTheme": "Standardtema",
       "save": "Gem indstillinger",
       "saved": "Indstillinger gemt.",
-      "error": "Kunne ikke gemme indstillingerne. Tjek værdierne."
+      "error": "Kunne ikke gemme indstillingerne. Tjek værdierne.",
+      "showTags": "Vis tags på artikelkort",
+      "pageSize": "Artikler pr. side (5-200)"
     },
     "system": {
       "title": "System og ressourceudvikling",

@@ -489,7 +489,9 @@
       "defaultTheme": "Default theme",
       "save": "Save settings",
       "saved": "Settings saved.",
-      "error": "Could not save settings. Check the values."
+      "error": "Could not save settings. Check the values.",
+      "showTags": "Show tags on article cards",
+      "pageSize": "Articles per page (5-200)"
     },
     "system": {
       "title": "System & resource trends",

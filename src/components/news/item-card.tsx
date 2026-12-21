@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { formatDateTime, toIsoDate } from '@/lib/datetime';
 import type { ItemView } from '@/server/items/service';
 
-export function ItemCard({ item }: { item: ItemView }) {
+export function ItemCard({ item, showTags = true }: { item: ItemView; showTags?: boolean }) {
   const when = new Date(item.publishedAt ?? item.firstSeenAt);
   const [broken, setBroken] = useState(false);
 
@@ -28,7 +28,7 @@ export function ItemCard({ item }: { item: ItemView }) {
           <span className="line-clamp-2">{item.sourceName}</span>
         </div>
       )}
-      <div className="min-w-0 space-y-1">
+      <div className="flex min-w-0 flex-1 flex-col space-y-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
           <span className="font-mono uppercase tracking-wide text-accent">{item.sourceName}</span>
           <span aria-hidden="true">·</span>
@@ -43,6 +43,13 @@ export function ItemCard({ item }: { item: ItemView }) {
         </h2>
         {item.displayMode === 'teaser' && item.teaser ? (
           <p className="text-sm text-muted">{item.teaser}</p>
+        ) : null}
+        {showTags && item.tags.length > 0 ? (
+          <div className="mt-auto flex flex-wrap justify-end gap-1.5 pt-2 font-mono text-[11px] text-muted">
+            {item.tags.map((tag) => (
+              <span key={tag}>#{tag}</span>
+            ))}
+          </div>
         ) : null}
       </div>
     </article>
