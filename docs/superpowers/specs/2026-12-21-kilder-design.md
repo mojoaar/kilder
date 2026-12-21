@@ -1,4 +1,4 @@
-# Kilder — Design
+# Kilder - Design
 
 **Date:** 2026-12-21
 **Status:** Approved
@@ -9,8 +9,8 @@ Kilder (Danish for "sources") is a self-hosted news aggregator. It scrapes a set
 news sources on a schedule, stores the items, and lets each user subscribe to the
 sources they care about.
 
-The owner uses it daily as one overview of the news. Other applications — kinfolk
-first — pull the same material through feeds, a REST API, and MCP. One scraper
+The owner uses it daily as one overview of the news. Other applications - kinfolk
+first - pull the same material through feeds, a REST API, and MCP. One scraper
 with adapters and health tracking, many consumers.
 
 ## Goals (v1)
@@ -26,7 +26,7 @@ with adapters and health tracking, many consumers.
   - MCP server (Streamable HTTP, bearer token)
 - `/admin`: stats, scraper health and monitoring, users, site configuration.
   Alerts live in `/admin` only; email notifications can come later.
-- `/docs`: public documentation — how it works, self-hosting, API reference,
+- `/docs`: public documentation - how it works, self-hosting, API reference,
   MCP and feed usage.
 - Theming from johansen.foo's terminal look on top of rimfrost tokens; dark,
   light and system modes; four rimfrost themes (fjord default).
@@ -75,17 +75,17 @@ with adapters and health tracking, many consumers.
 
 ### Modules
 
-- `src/server/auth` — Better Auth configuration, session lookup, guards.
-- `src/server/email` — transport (`resend` or `file`) and translated templates.
-- `src/server/settings` — site settings stored in Postgres with defaults.
-- `src/server/sources` — adapters, fetch/SSRF guard, scrape pipeline, enrichment,
+- `src/server/auth` - Better Auth configuration, session lookup, guards.
+- `src/server/email` - transport (`resend` or `file`) and translated templates.
+- `src/server/settings` - site settings stored in Postgres with defaults.
+- `src/server/sources` - adapters, fetch/SSRF guard, scrape pipeline, enrichment,
   thumbnails, retention, health, scheduler.
-- `src/server/items`, `src/server/subscriptions` — read models for users.
-- `src/server/api` — tokens, authentication, rate limiting, route contracts,
+- `src/server/items`, `src/server/subscriptions` - read models for users.
+- `src/server/api` - tokens, authentication, rate limiting, route contracts,
   OpenAPI generation.
-- `src/server/feeds` — feed tokens and RSS/Atom rendering.
-- `src/server/mcp` — MCP server factory.
-- `src/app/[locale]` — localized pages; `src/app/api`, `src/app/feeds` — non-localized endpoints.
+- `src/server/feeds` - feed tokens and RSS/Atom rendering.
+- `src/server/mcp` - MCP server factory.
+- `src/app/[locale]` - localized pages; `src/app/api`, `src/app/feeds` - non-localized endpoints.
 
 ### Data model
 
@@ -94,19 +94,19 @@ Better Auth tables: `user`, `session`, `account`, `verification`, `two_factor`.
 
 Application tables:
 
-- `sources` — id, key (unique), name, url, enabled, last_ok_at, last_error,
+- `sources` - id, key (unique), name, url, enabled, last_ok_at, last_error,
   consecutive_failures, created_at, updated_at. Seeded from the adapter registry.
-- `items` — id (uuid), source_id, title, url, canonical_url, section,
+- `items` - id (uuid), source_id, title, url, canonical_url, section,
   published_at, teaser, image_key, first_seen_at. Unique `(source_id, canonical_url)`.
-- `subscriptions` — user_id, source_id, display_mode (`headline` | `teaser`),
+- `subscriptions` - user_id, source_id, display_mode (`headline` | `teaser`),
   created_at. Primary key `(user_id, source_id)`.
-- `api_tokens` — id, user_id, name, token_hash (unique), prefix, scopes,
+- `api_tokens` - id, user_id, name, token_hash (unique), prefix, scopes,
   last_used_at, revoked_at, created_at.
-- `feed_tokens` — user_id (pk), version (int), rotated_at. The URL token is
+- `feed_tokens` - user_id (pk), version (int), rotated_at. The URL token is
   derived as `kf_<userId>_<hmac>` using `BETTER_AUTH_SECRET` and the version, so
   nothing secret is stored and regenerating just bumps the version.
-- `settings` — key, value (jsonb), updated_at.
-- `scrape_runs` — id, source_id, started_at, finished_at, status (`ok` | `failed`),
+- `settings` - key, value (jsonb), updated_at.
+- `scrape_runs` - id, source_id, started_at, finished_at, status (`ok` | `failed`),
   item_count, new_count, error, duration_ms.
 
 ### Auth and roles
@@ -142,7 +142,7 @@ Application tables:
 - `GET /api/v1/subscriptions`
 - `PUT /api/v1/subscriptions/:sourceKey` (body `{ displayMode? }`)
 - `DELETE /api/v1/subscriptions/:sourceKey`
-- `GET /api/v1/items` — `source`, `since`, `q`, `cursor`, `limit` (default 30, max 100)
+- `GET /api/v1/items` - `source`, `since`, `q`, `cursor`, `limit` (default 30, max 100)
 - `GET /api/v1/items/:id`
 - Items are restricted to sources the caller subscribes to; the item shape
   includes `imageUrl` as an absolute URL.
@@ -160,7 +160,7 @@ Application tables:
 
 ### MCP
 
-- `POST /api/mcp` — stateless Streamable HTTP, bearer API token.
+- `POST /api/mcp` - stateless Streamable HTTP, bearer API token.
 - Tools: `list_sources` (`read:sources`), `list_subscriptions` (`read:me` or
   `read:sources`), `subscribe_source` and `unsubscribe_source`
   (`write:subscriptions`), `list_items` and `get_item` (`read:items`).

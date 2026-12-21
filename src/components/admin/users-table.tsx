@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { setRoleAction } from '@/app/[locale]/admin/actions';
+import { setRoleAction, verifyUserAction } from '@/app/[locale]/admin/actions';
 
 export type AdminUserRow = {
   id: string;
@@ -11,12 +11,28 @@ export type AdminUserRow = {
   email: string;
   role: string;
   twoFactorEnabled: boolean;
+  emailVerified: boolean;
 };
 
 export function UsersTable({ users }: { users: AdminUserRow[] }) {
   const t = useTranslations('admin.users');
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  async function onVerify(userId: string) {
+    setError(null);
+    setBusyId(userId);
+    try {
+      const formData = new FormData();
+      formData.set('targetUserId', userId);
+      const result = await verifyUserAction(formData);
+      if ('error' in result) setError(t('verifyError'));
+      router.refresh();
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   async function onChange(form: HTMLFormElement) {
     setError(null);
@@ -37,6 +53,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
               <th className="py-2 pr-3">{t('name')}</th>
               <th className="py-2 pr-3">{t('email')}</th>
               <th className="py-2 pr-3">{t('role')}</th>
+              <th className="py-2 pr-3">{t('verified')}</th>
               <th className="py-2">{t('mfa')}</th>
             </tr>
           </thead>
@@ -51,6 +68,27 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                     onChange={onChange}
                     labels={{ admin: t('roleAdmin'), user: t('roleUser') }}
                   />
+                </td>
+                <td className="py-2 pr-3">
+                  {row.emailVerified ? (
+                    <span className="rounded border border-success px-1.5 py-0.5 text-xs text-success">
+                      {t('verifiedYes')}
+                    </span>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <span className="rounded border border-warning px-1.5 py-0.5 text-xs text-warning">
+                        {t('verifiedPending')}
+                      </span>
+                      <button
+                        type="button"
+                        className="k-btn-ghost px-2 py-1 text-xs"
+                        disabled={busyId === row.id}
+                        onClick={() => onVerify(row.id)}
+                      >
+                        {busyId === row.id ? t('verifying') : t('verify')}
+                      </button>
+                    </div>
+                  )}
                 </td>
                 <td className="py-2">
                   <span

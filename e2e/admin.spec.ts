@@ -21,10 +21,11 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
   await expect(page.getByRole('heading', { name: en.admin.title })).toBeVisible();
   await expect(page.getByRole('heading', { name: en.admin.stats.users })).toBeVisible();
   await expect(page.getByRole('heading', { name: en.admin.health.title })).toBeVisible();
-  await expect(page.getByRole('heading', { name: en.admin.users.title })).toBeVisible();
   await expect(page.getByRole('heading', { name: en.admin.settings.title })).toBeVisible();
 
-  const usersSection = page.locator('article', { has: page.getByRole('heading', { name: en.admin.users.title }) });
+  await page.goto('/admin/users');
+  await expect(page.getByRole('heading', { name: en.admin.users.title })).toBeVisible();
+  const usersSection = page.locator('article');
   const targetRow = usersSection.locator('tr', { hasText: normal.email });
   const ownerRow = usersSection.locator('tr', { hasText: ADMIN_EMAIL });
   await expect(targetRow).toBeVisible();
@@ -43,6 +44,7 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
   await expect(page.locator('tr', { hasText: ADMIN_EMAIL }).locator('select')).toHaveValue('admin');
 
   // Site settings: rename and close registration.
+  await page.goto('/admin');
   const settingsForm = page.locator('article', { has: page.getByRole('heading', { name: en.admin.settings.title }) });
   await settingsForm.locator('input[name="siteName"]').fill('Kilder E2E');
   await settingsForm.locator('input[name="registrationOpen"]').uncheck();

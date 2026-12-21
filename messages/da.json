@@ -92,19 +92,103 @@
       "intro": "Kilder er en selvhostet nyhedsaggregator. Én skraber samler artikler fra mange udgivere; hver bruger abonnerer på de kilder, de vil følge, og læser dem i webappen, via personlige feeds, REST-API'et eller MCP.",
       "sectionsTitle": "Sådan hænger det sammen",
       "sections": {
-        "sources": {
-          "title": "Kilder og artikler",
-          "body": "Hver kilde er en udgiver med en adapter, der læser dens listeside. Artikler dedupliceres pr. kilde, gemmes i opbevaringsperioden og ryddes sammen med deres miniaturer. Kilder, der fejler eller holder op med at give artikler, markeres som fejlende eller forældede."
+        "how": {
+          "title": "Sådan virker Kilder",
+          "body": "Kilder er en selvhostet nyhedsaggregator: én skraber henter artikler fra udgiverkilder efter en tidsplan, gemmer dem med resuméer og miniaturer, og hver bruger læser kun de kilder, de abonnerer på. De samme artikler leveres via weboverblikket, personlige RSS/Atom-feeds, REST-API'et og MCP-serveren. Engelsk ligger på /, dansk på /da; API og feeds er sprogneutrale."
         },
-        "subscriptions": {
-          "title": "Abonnementer",
-          "body": "Abonnementer hører til en bruger. Hvert abonnement har en kortstil: overskrift viser kun titlen, teaser viser også resuméteksten."
+        "scraping": {
+          "title": "Kilder, skrabning og berigelse",
+          "body": "Hver kilde er en adapter i src/server/sources/adapters. De fleste læser HTML-lister (BBC, DR, TV2, TV2 Østjylland, CNN Lite, Al Jazeera, Nettavisen, Videnskab.dk, BleepingComputer, Unite.AI); flere offentlige RSS-feeds læses direkte (Guardian Europe, TV2 Norway, NRK, SVT, Avisen.dk, Computerworld, AiNews, Wired, Ars Technica, TechCrunch, DagensAI, The Hacker News, Cybersecurity News); sider der blokerer skrabere (AP News, Reuters, Aftonbladet) bruger Bing News RSS med direkte udgiverlinks. Skemalæggeren kører i samme proces, tikker hvert 60. sekund og skraber kilder, der er klar efter det konfigurerede interval (standard 10 minutter). Hentninger er SSRF-beskyttede (kun http/https, private og loopback-IP'er blokeres, DNS pinnes, hver redirect valideres), tidsbegrænsede (10 s) og størrelsesbegrænsede (2 MB). Hver kørsel gemmes i scrape_runs i 30 dage; gentagne fejl markerer en kilde som fejlende, og manglende nylig succes markerer den som forældet. Nul eller ugyldige artikler fejler kørslen og beholder eksisterende artikler. Berigelse er bedst mulig: den læser og:description/og:image, falder tilbage til hovedartiklens indholdsbillede, prøver igen for ufuldstændige artikler og manglende mediefiler ved senere skrabninger, bruger Bing News-miniaturer til blokerede Reuters/AP-sider, henter og skalerer billeder til 640px WebP og fejler aldrig en skrabning ved manglende metadata. Artikler uden billede viser en pladsholder med kildenavnet."
         },
-        "access": {
-          "title": "Måder at læse på",
-          "body": "Weboverblikket, RSS- og Atom-feeds, REST-API'et og MCP-serveren læser alle de samme artikler begrænset til dine abonnementer."
+        "data": {
+          "title": "Datamodel og opbevaring",
+          "body": "Postgres gemmer Better Auth-tabeller (user, session, account, verification, two_factor) plus applikationstabeller: sources (nøgle, navn, url, aktiveret, sundhedsfelter), items (kilde, titel, url, kanonisk URL, sektion, udgivelsesdato, resumé, miniaturenøgle, første set), subscriptions (bruger + kilde, displayMode headline|teaser, tags), api_tokens (hashet PAT, præfiks, scopes, sidst brugt, tilbagekaldt), feed_tokens (brugerens feed-version), settings (sitekonfiguration som JSON), scrape_runs (historik) og resource_samples (containerressourcer hvert minut, gemt 7 dage). Artikler dedupliceres pr. kilde på kanonisk URL efter fjernelse af utm_*/fbclid/gclid/ref-parametre. Hver kilde beholder de nyeste retentionMaxItems (standard 50) inden for retentionDays (standard 7); oprydning sletter artikler og deres miniaturer."
+        },
+        "reading": {
+          "title": "Læsning, layouts og datafelter",
+          "body": "Overblikket viser artikler fra dine abonnementer. Skift mellem Nyeste/Ældste først, filtrér efter kilde eller dine tags pr. abonnement, og vælg Liste, 2, 3 eller 4 kolonner (siden bliver bredere ved 3-4 kolonner). Dit gemte standardlayout ligger i Indstillinger → Udseende; en eksplicit cols=-parameter i URL'en overstyrer det. Overskriftskort viser kun titlen; resumékort viser også beskrivelsen. Alle udgange deler de samme kernefelter: overskrift/titel, artikel-url, rentekst-resumé (beskrivelse), absolut miniature-imageUrl (640px WebP), kildenavn/nøgle, sektion og ISO-8601 UTC-tidsstempler. Feeds indeholder altid resumé og billede uanset korttilstand."
+        },
+        "security": {
+          "title": "Konti, roller og sikkerhed",
+          "body": "Brugere opretter sig med e-mail og adgangskode og skal bekræfte adressen via linket i mailen (Resend eller filtransport), før de kan logge ind; nulstilling af adgangskode sendes som mail. TOTP-MFA med backup-koder er valgfrit pr. bruger og slås til i Indstillinger. Roller er user og admin; ADMIN_EMAIL forfremmer den første matchende konto, admins kan forfremme eller degradere andre, den sidste admin kan ikke fjernes, rollegrundinger serialiseres med en Postgres advisory lock, og Better Auth's admin-mutationsendpoints er blokeret. Tilmelding kan lukkes i Admin-indstillinger. API-tokens bruger præfikset kilder_pat_, gemmes kun som SHA-256-hashes, har scopes (read:me, read:sources, read:items, write:subscriptions), kan tilbagekaldes og stopper med at virke for bannlyste eller slettede brugere; forespørgsler er ratelimitet til 60/min pr. token med X-RateLimit-headere. Feeds bruger HMAC-signerede bruger-URL'er, som kan roteres i Indstillinger. Skrabet tekst vises som ren tekst, aldrig HTML; feeds escaper den."
+        },
+        "admin": {
+          "title": "Admin og overvågning",
+          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, redigering af tags, Kør nu og aktivér/deaktivér. Seneste kørsler viser status, antal, fejl og varighed. Brugere kan forfremmes/degraderes, og MFA-status vises. Siteindstillinger styrer sidenavn, åben tilmelding, skrabeinterval, opbevaringsdage/-antal og standardtema. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen."
+        },
+        "config": {
+          "title": "Konfiguration",
+          "body": "Konfiguration er miljøvariabler. Påkrævet: DATABASE_URL, BETTER_AUTH_SECRET (32+ tegn) og APP_URL. Almindelige valgfrie: APP_NAME, ADMIN_EMAIL, RESEND_API_KEY, EMAIL_FROM, EMAIL_TRANSPORT (resend|file), MAIL_DIR, MEDIA_DIR, SCHEDULER_ENABLED, TZ (standard Europe/Copenhagen i Compose), UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID. Siteadfærd som navn, tilmelding, intervaller, opbevaring og standardtema redigeres live i Admin."
+        },
+        "deploy": {
+          "title": "Udrulning og opgraderinger",
+          "body": "Produktionsbilledet er en standalone Next.js-server på Node 26 Alpine, der kører som ikke-root-bruger (uid 1001), publiceret til ghcr.io/mojoaar/kilder med semver-tags. Docker Compose kører web og Postgres 19; databaseporten bindes kun til 127.0.0.1, og navngivne volumes holder Postgres-data og mediefiler (/data/media). Healthcheck er GET /api/health. Migrationer og kildefrøsning kører automatisk ved opstart. Opdatér ved at hente et nyere KILDER_VERSION-billede og genstarte web; tag backup af Postgres- og medie-volumene."
+        },
+        "dev": {
+          "title": "Udvikling, tests og releases",
+          "body": "Kræver Node 26, Postgres 19 og npm. Kopiér .env.example til .env, kør docker compose up -d db, npm install og npm run dev. Scripts: lint, typecheck, test (Vitest enheds-/integrationstests mod TEST_DATABASE_URL eller kilder_test-databasen på port 5433), test:e2e (Playwright mod et produktionsbuild), db:generate og db:migrate. Schema-migrationer køres ved opstart eller med npm run db:migrate. Commits følger Conventional Commits; release-please vedligeholder CHANGELOG.md og semver; et v*-tag kører GitHub Actions-workflowet, der bygger multi-arch amd64/arm64-billeder og skubber dem til GHCR. CI kører lint, typecheck, tests, build og Playwright e2e mod Postgres 19."
+        },
+        "troubleshooting": {
+          "title": "Fejlfinding",
+          "body": "Kilde fejler eller er forældet: åbn Admin, læs Seneste fejl og klik Kør nu - udgiveren kan have ændret markup eller blokere skraberen (Cloudflare 401/403). Manglende billeder: berigelse er bedst mulig; nogle sider mangler og:image, og nogle udgivere (Reuters, AP) blokerer artikelsider, så kort viser en pladsholder med kildenavnet, og næste skrabning prøver igen. Billeder der giver 404: medie-ruten rydder den hængende nøgle, og berigelsen reparerer den ved næste kørsel. Tilmeldingssiden siger, at tilmelding er lukket: slå Åben tilmelding til i Admin-indstillinger. Ingen mail: ved EMAIL_TRANSPORT=file læs den nyeste JSON i MAIL_DIR, ved Resend tjek RESEND_API_KEY og EMAIL_FROM. TOTP-login fejler: brug en backup-kode, eller tjek enhedens ur. Tema/layout nulstilles: rækkefølgen er cookie → gemt profil → sitestandard; tjek Indstillinger → Udseende."
         }
-      }
+      },
+      "routes": {
+        "home": {
+          "route": "/ (og /da)",
+          "access": "Offentlig eller logget ind",
+          "purpose": "Landingsside når du er logget ud; dit nyhedsoverblik når du er logget ind."
+        },
+        "sources": {
+          "route": "/sources",
+          "access": "Logget ind",
+          "purpose": "Abonnér på kilder, vælg overskrift/resumé-kort og tilføj tags pr. abonnement."
+        },
+        "settings": {
+          "route": "/settings",
+          "access": "Logget ind",
+          "purpose": "Profil og avatar, adgangskode, TOTP-MFA, API-tokens, RSS/Atom-URL'er, tema og standardlayout."
+        },
+        "admin": {
+          "route": "/admin",
+          "access": "Admin",
+          "purpose": "Statistik, system-/DB-overvågning og grafer, kildesundhed og tags, brugere/roller, siteindstillinger."
+        },
+        "docs": {
+          "route": "/docs",
+          "access": "Offentlig",
+          "purpose": "Denne dokumentation med API-, MCP-, feed-, selvhosting- og adaptersider."
+        },
+        "api": {
+          "route": "/api/v1/*",
+          "access": "Bearer-token",
+          "purpose": "Versioneret REST-API begrænset af token-scopes og dine abonnementer; OpenAPI på /api/openapi.json."
+        },
+        "mcp": {
+          "route": "/api/mcp",
+          "access": "Bearer-token",
+          "purpose": "Stateless MCP-server over Streamable HTTP med seks værktøjer."
+        },
+        "feeds": {
+          "route": "/feeds/<token>/rss.xml | atom.xml",
+          "access": "Hemmelig URL",
+          "purpose": "Personlige RSS 2.0- og Atom 1.0-feeds; roter token i Indstillinger."
+        },
+        "media": {
+          "route": "/api/media/<key>",
+          "access": "Offentlig, ugættelig nøgle",
+          "purpose": "Immutable-cachede WebP-miniaturer; manglende filer giver 404 og selvheler."
+        },
+        "health": {
+          "route": "/api/health",
+          "access": "Offentlig",
+          "purpose": "Healthcheck med status og version (bruges af Compose)."
+        }
+      },
+      "tocTitle": "På denne side",
+      "routesTitle": "Ruter og flader",
+      "moreTitle": "Læs mere",
+      "openapiLink": "OpenAPI-specifikation (JSON)"
     },
     "api": {
       "title": "REST-API",
@@ -185,7 +269,7 @@
     }
   },
   "footer": {
-    "note": "Kilder — dine kilder ét sted."
+    "note": "Kilder - dine kilder ét sted."
   },
   "fields": {
     "name": "Navn",
@@ -386,7 +470,13 @@
         "not_found": "Brugeren blev ikke fundet.",
         "forbidden": "Ikke tilladt.",
         "invalid_input": "Ugyldigt input."
-      }
+      },
+      "verified": "E-mail",
+      "verifiedYes": "Bekræftet",
+      "verifiedPending": "Afventer",
+      "verify": "Bekræft",
+      "verifying": "Bekræfter...",
+      "verifyError": "Kunne ikke bekræfte brugeren."
     },
     "settings": {
       "title": "Indstillinger for siden",
@@ -421,7 +511,7 @@
       "memoryTrend": "Hukommelse %",
       "memoryTrendMb": "Hukommelse brugt",
       "diskTrend": "Disk %",
-      "noSamples": "Indsamler samples — grafer vises efter et par minutter.",
+      "noSamples": "Indsamler samples - grafer vises efter et par minutter.",
       "samples": "{count} samples de sidste 24 timer",
       "dbTitle": "Database",
       "dbSize": "Databasestørrelse",
@@ -429,7 +519,9 @@
       "table": "Tabel",
       "rows": "Rækker (est.)",
       "size": "Størrelse"
-    }
+    },
+    "navOverview": "Overblik",
+    "navUsers": "Brugere"
   },
   "settings": {
     "eyebrow": "Indstillinger",

@@ -7,6 +7,7 @@ import { requireAdmin } from '@/server/auth/guard';
 import { setUserRoleByAdmin } from '@/server/auth/admin';
 import { db } from '@/server/db';
 import { sources } from '@/server/db/schema';
+import { user as userTable } from '@/server/db/auth-schema';
 import { settingsSchema, updateSettings } from '@/server/settings/service';
 import { runSource } from '@/server/sources/scrape';
 
@@ -40,6 +41,20 @@ export async function setRoleAction(formData: FormData): Promise<ActionResult> {
     if (message === 'last_admin' || message === 'not_found' || message === 'forbidden') return { error: message };
     throw error;
   }
+  revalidateAdmin();
+  return { ok: true };
+}
+
+export async function verifyUserAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const targetUserId = z.string().min(1).safeParse(formData.get('targetUserId'));
+  if (!targetUserId.success) return { error: 'invalid_input' };
+  const updated = await db
+    .update(userTable)
+    .set({ emailVerified: true, updatedAt: new Date() })
+    .where(eq(userTable.id, targetUserId.data))
+    .returning({ id: userTable.id });
+  if (updated.length === 0) return { error: 'not_found' };
   revalidateAdmin();
   return { ok: true };
 }

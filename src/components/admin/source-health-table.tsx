@@ -55,7 +55,7 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
                   ? formatDateTime(source.lastOkAt)
                   : t('never')}
               </td>
-              <td className="max-w-xs py-2 pr-3 text-xs text-danger break-words">{source.lastError ?? '—'}</td>
+              <td className="max-w-xs py-2 pr-3 text-xs text-danger break-words">{source.lastError ?? '-'}</td>
               <td className="py-2 pr-3 text-right font-mono">{source.consecutiveFailures}</td>
               <td className="py-2 pr-3 text-right font-mono">{source.itemCount}</td>
               <td className="py-2">

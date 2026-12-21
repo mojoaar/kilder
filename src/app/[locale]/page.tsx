@@ -54,7 +54,7 @@ export default async function HomePage({
             <Link href="/signup" className="k-btn px-4 py-2 text-sm">
               {t('ctaSignup')}
             </Link>
-            <Link href="/docs" className="k-btn-ghost px-4 py-2 text-sm">
+            <Link href="/docs" target="_blank" rel="noopener noreferrer" className="k-btn-ghost px-4 py-2 text-sm">
               {t('ctaDocs')}
             </Link>
           </div>

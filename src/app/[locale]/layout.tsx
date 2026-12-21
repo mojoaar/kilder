@@ -46,7 +46,7 @@ function NavLinks({ signedIn, isAdmin, labels }: { signedIn: boolean; isAdmin: b
           <Link href="/sources" className={linkClass}>
             {labels.sources}
           </Link>
-          <Link href="/docs" className={linkClass}>
+          <Link href="/docs" target="_blank" rel="noopener noreferrer" className={linkClass}>
             {labels.docs}
           </Link>
           {isAdmin ? (
@@ -57,7 +57,7 @@ function NavLinks({ signedIn, isAdmin, labels }: { signedIn: boolean; isAdmin: b
         </>
       ) : (
         <>
-          <Link href="/docs" className={linkClass}>
+          <Link href="/docs" target="_blank" rel="noopener noreferrer" className={linkClass}>
             {labels.docs}
           </Link>
           <Link href="/login" className={linkClass}>
@@ -85,7 +85,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : 'en', namespace: 'brand' });
   return {
     metadataBase: new URL(env.APP_URL),
-    title: { default: brand.name, template: `%s — ${brand.name}` },
+    title: { default: brand.name, template: `%s - ${brand.name}` },
     description: t('tagline'),
     applicationName: brand.name,
     manifest: '/manifest.webmanifest',

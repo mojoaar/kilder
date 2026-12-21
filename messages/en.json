@@ -92,19 +92,103 @@
       "intro": "Kilder (Danish for sources) is a self-hosted news aggregator. One scraper collects items from many publishers; every user subscribes to the sources they want and reads them in the web app, through personal feeds, the REST API or MCP.",
       "sectionsTitle": "How the pieces fit",
       "sections": {
-        "sources": {
-          "title": "Sources and items",
-          "body": "Each source is a publisher with an adapter that parses its listing page. Items are deduplicated per source, kept for the retention window and pruned with their thumbnails. Sources that fail or stop returning items are marked failing or stale."
+        "how": {
+          "title": "How Kilder works",
+          "body": "Kilder is a self-hosted news aggregator: one scraper fetches items from publisher sources on a schedule, stores them with teasers and thumbnails, and every user reads only the sources they subscribe to. The same items are served by the web overview, personal RSS/Atom feeds, the REST API and the MCP server. English lives at /, Danish at /da; API and feeds are locale-neutral."
         },
-        "subscriptions": {
-          "title": "Subscriptions",
-          "body": "Subscriptions belong to a user. Each subscription has a card style: headline shows the title only, teaser also shows the summary text."
+        "scraping": {
+          "title": "Sources, scraping and enrichment",
+          "body": "Each source is an adapter in src/server/sources/adapters. Most parse HTML listings (BBC, DR, TV2, TV2 Østjylland, CNN Lite, Al Jazeera, Nettavisen, Videnskab.dk, BleepingComputer, Unite.AI); several public RSS feeds are parsed directly (Guardian Europe, TV2 Norway, NRK, SVT, Avisen.dk, Computerworld, AiNews, Wired, Ars Technica, TechCrunch, DagensAI, The Hacker News, Cybersecurity News); sites that block scrapers (AP News, Reuters, Aftonbladet) use Bing News RSS with direct publisher links. The scheduler runs in-process, ticks every 60 seconds and scrapes sources due by the configured interval (default 10 minutes). Fetches are SSRF-guarded (http/https only, private and loopback IPs blocked, DNS pinned, every redirect revalidated), time-limited (10 s) and size-capped (2 MB). Every run is recorded in scrape_runs for 30 days; consecutive failures mark a source failing and no recent success marks it stale. Zero or malformed items fail the run and keep existing items. Enrichment is best-effort: it reads og:description/og:image, falls back to the main article content image, retries incomplete items and dangling thumbnail files on later scrapes, uses Bing News thumbnails for blocked Reuters/AP pages, downloads and resizes images to 640px WebP, and never fails a scrape when metadata is missing. Image-less items show a source-name placeholder."
         },
-        "access": {
-          "title": "Ways to read",
-          "body": "The web overview, RSS and Atom feeds, the REST API and the MCP server all read the same items scoped to your subscriptions."
+        "data": {
+          "title": "Data model and retention",
+          "body": "Postgres stores Better Auth tables (user, session, account, verification, two_factor) plus application tables: sources (key, name, url, enabled, health fields), items (source, title, url, canonical URL, section, published date, teaser, thumbnail key, first seen), subscriptions (user + source, displayMode headline|teaser, tags), api_tokens (hashed PAT, prefix, scopes, last used, revoked), feed_tokens (per-user feed version), settings (site config JSON), scrape_runs (history) and resource_samples (container resources every minute, kept 7 days). Items are deduplicated per source on canonical URL after stripping utm_*/fbclid/gclid/ref parameters. Each source keeps the newest retentionMaxItems (default 50) within retentionDays (default 7); pruning removes items and deletes their thumbnails."
+        },
+        "reading": {
+          "title": "Reading, layouts and data shapes",
+          "body": "The overview lists items from your subscriptions. Toggle Newest/Oldest first, filter by source or by your per-subscription tags, and pick List, 2, 3 or 4 columns (the page widens for 3-4 columns). Your saved default layout is in Settings → Appearance; an explicit cols= query overrides it. Headline cards show only the title; teaser cards also show the description. Every output shares the same core fields: headline/title, article url, plain-text teaser (description), absolute thumbnail imageUrl (640px WebP), source name/key, section and ISO-8601 UTC timestamps. Feeds always include teaser and image regardless of card mode."
+        },
+        "security": {
+          "title": "Accounts, roles and security",
+          "body": "Users sign up with email and password and must verify the address through the emailed link (Resend or file transport) before signing in; password reset is emailed. TOTP MFA with backup codes is optional per user and enabled in Settings. Roles are user and admin; ADMIN_EMAIL promotes the first matching account, admins can promote or demote others, the last admin cannot be removed, role changes are serialized with a Postgres advisory lock and Better Auth admin mutation endpoints are blocked. Registration can be closed in Admin settings. API tokens use the kilder_pat_ prefix, are stored only as SHA-256 hashes, carry scopes (read:me, read:sources, read:items, write:subscriptions), can be revoked and stop working for banned or deleted users; requests are rate-limited to 60/min per token with X-RateLimit headers. Feeds use HMAC-signed per-user URLs that can be rotated in Settings. Scraped text is rendered as plain text, never HTML; feeds escape it."
+        },
+        "admin": {
+          "title": "Admin and monitoring",
+          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Tags editing, Run now and enable/disable. Recent runs show status, counts, error and duration. Users can be promoted/demoted and MFA status is shown. Site settings control site name, registration open, scrape interval, retention days/max items and default theme. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce."
+        },
+        "config": {
+          "title": "Configuration",
+          "body": "Configuration is environment variables. Required: DATABASE_URL, BETTER_AUTH_SECRET (32+ characters) and APP_URL. Common optional: APP_NAME, ADMIN_EMAIL, RESEND_API_KEY, EMAIL_FROM, EMAIL_TRANSPORT (resend|file), MAIL_DIR, MEDIA_DIR, SCHEDULER_ENABLED, TZ (default Europe/Copenhagen in Compose), UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID. Site behaviour such as name, registration, intervals, retention and default theme is edited live in Admin."
+        },
+        "deploy": {
+          "title": "Deployment and upgrades",
+          "body": "The production image is a standalone Next.js server on Node 26 Alpine running as a non-root user (uid 1001), published to ghcr.io/mojoaar/kilder with semver tags. Docker Compose runs web and Postgres 19; the database port binds to 127.0.0.1 only, and named volumes hold Postgres data and media files (/data/media). The healthcheck is GET /api/health. Migrations and source seeding run automatically at startup. Update by pulling a newer KILDER_VERSION image and restarting web; back up the Postgres and media volumes."
+        },
+        "dev": {
+          "title": "Development, tests and releases",
+          "body": "Requires Node 26, Postgres 19 and npm. Copy .env.example to .env, run docker compose up -d db, npm install and npm run dev. Scripts: lint, typecheck, test (Vitest unit/integration against TEST_DATABASE_URL or the kilder_test database on port 5433), test:e2e (Playwright against a production build), db:generate and db:migrate. Apply schema migrations at startup or with npm run db:migrate. Commits follow Conventional Commits; release-please maintains CHANGELOG.md and semver; a v* tag runs the GitHub Actions workflow that builds multi-arch amd64/arm64 images and pushes them to GHCR. CI runs lint, typecheck, tests, build and Playwright e2e against Postgres 19."
+        },
+        "troubleshooting": {
+          "title": "Troubleshooting",
+          "body": "Source failing or stale: open Admin, check Last error and click Run now - a publisher may have changed markup or be blocking the scraper (Cloudflare 401/403). Missing images: enrichment is best-effort; some pages lack og:image and some publishers (Reuters, AP) block article fetches, so cards show a source-name placeholder and the next scrape retries. Images returning 404: the media route clears the dangling key and enrichment repairs it on the next run. Signup says registration is closed: enable Registration open in Admin settings. No email arriving: with EMAIL_TRANSPORT=file read the newest JSON in MAIL_DIR, with Resend check RESEND_API_KEY and EMAIL_FROM. TOTP login fails: use a backup code or check the device clock. Theme/layout resets: preference order is cookie → saved profile → site default; check Settings → Appearance."
         }
-      }
+      },
+      "routes": {
+        "home": {
+          "route": "/ (and /da)",
+          "access": "Public or signed in",
+          "purpose": "Landing page when signed out; your news overview when signed in."
+        },
+        "sources": {
+          "route": "/sources",
+          "access": "Signed in",
+          "purpose": "Subscribe to sources, set headline/teaser card mode, add per-subscription tags."
+        },
+        "settings": {
+          "route": "/settings",
+          "access": "Signed in",
+          "purpose": "Profile and avatar, password, TOTP MFA, API tokens, RSS/Atom URLs, theme and default layout."
+        },
+        "admin": {
+          "route": "/admin",
+          "access": "Admin",
+          "purpose": "Stats, system/DB monitoring and trends, source health and tags, users/roles, site settings."
+        },
+        "docs": {
+          "route": "/docs",
+          "access": "Public",
+          "purpose": "This documentation, including API, MCP, feeds, self-hosting and adapter pages."
+        },
+        "api": {
+          "route": "/api/v1/*",
+          "access": "Bearer token",
+          "purpose": "Versioned REST API scoped by token scopes and your subscriptions; OpenAPI at /api/openapi.json."
+        },
+        "mcp": {
+          "route": "/api/mcp",
+          "access": "Bearer token",
+          "purpose": "Stateless MCP server over Streamable HTTP with six tools."
+        },
+        "feeds": {
+          "route": "/feeds/<token>/rss.xml | atom.xml",
+          "access": "Secret URL",
+          "purpose": "Personal RSS 2.0 and Atom 1.0 feeds; rotate the token in Settings."
+        },
+        "media": {
+          "route": "/api/media/<key>",
+          "access": "Public, unguessable key",
+          "purpose": "Immutable-cached WebP thumbnails; missing files return 404 and self-heal."
+        },
+        "health": {
+          "route": "/api/health",
+          "access": "Public",
+          "purpose": "Healthcheck returning status and version (used by Compose)."
+        }
+      },
+      "tocTitle": "On this page",
+      "routesTitle": "Routes and surfaces",
+      "moreTitle": "Read more",
+      "openapiLink": "OpenAPI specification (JSON)"
     },
     "api": {
       "title": "REST API",
@@ -185,7 +269,7 @@
     }
   },
   "footer": {
-    "note": "Kilder — your sources, in one place."
+    "note": "Kilder - your sources, in one place."
   },
   "fields": {
     "name": "Name",
@@ -386,7 +470,13 @@
         "not_found": "User not found.",
         "forbidden": "Not allowed.",
         "invalid_input": "Invalid input."
-      }
+      },
+      "verified": "Email",
+      "verifiedYes": "Verified",
+      "verifiedPending": "Pending",
+      "verify": "Verify",
+      "verifying": "Verifying...",
+      "verifyError": "Could not verify the user."
     },
     "settings": {
       "title": "Site settings",
@@ -421,7 +511,7 @@
       "memoryTrend": "Memory %",
       "memoryTrendMb": "Memory used",
       "diskTrend": "Disk %",
-      "noSamples": "Collecting samples — trends appear after a couple of minutes.",
+      "noSamples": "Collecting samples - trends appear after a couple of minutes.",
       "samples": "{count} samples in the last 24h",
       "dbTitle": "Database",
       "dbSize": "Database size",
@@ -429,7 +519,9 @@
       "table": "Table",
       "rows": "Rows (est.)",
       "size": "Size"
-    }
+    },
+    "navOverview": "Overview",
+    "navUsers": "Users"
   },
   "settings": {
     "eyebrow": "Settings",

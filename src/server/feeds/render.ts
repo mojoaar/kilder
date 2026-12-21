@@ -46,7 +46,7 @@ async function buildFeed(options: FeedRenderOptions, mode: 'rss' | 'atom'): Prom
   });
   const clean = mode === 'atom' ? escapeHtml : cdataSafe;
   const feed = new Feed({
-    title: options.siteName === 'Kilder' ? 'Kilder' : `Kilder — ${options.siteName}`,
+    title: options.siteName === 'Kilder' ? 'Kilder' : `Kilder - ${options.siteName}`,
     id: base,
     link: base,
     description: clean(description),
