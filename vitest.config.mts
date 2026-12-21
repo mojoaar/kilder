@@ -7,6 +7,7 @@ export default defineConfig({
     // DB tests truncate shared tables, so files must not run concurrently.
     fileParallelism: false,
     include: ['src/**/*.test.{ts,tsx}'],
+    exclude: ['**/node_modules/**', '**/._*'],
     setupFiles: ['./vitest.setup.ts'],
     env: {
       DATABASE_URL:
