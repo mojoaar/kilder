@@ -15,22 +15,28 @@ const files: Record<string, string> = {
   apnews: 'ap.xml',
   apdenmark: 'apdenmark.xml',
   apworld: 'apworld.xml',
+  apus: 'apus.xml',
   reuters: 'reuters.xml',
   guardian: 'guardian.xml',
   tv2ostjylland: 'tv2ostjylland.html',
+  nrk: 'nrk.xml',
+  tv2no: 'tv2no.xml',
+  nettavisen: 'nettavisen.html',
+  svt: 'svt.xml',
+  aftonbladet: 'aftonbladet.xml',
 };
 
 describe('source adapters', () => {
-  it('registers eleven adapters with unique keys and https listing urls', () => {
-    expect(ADAPTERS).toHaveLength(11);
-    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(11);
+  it('registers seventeen adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(17);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(17);
     for (const adapter of ADAPTERS) {
       expect(adapter.url).toMatch(/^https:\/\//);
       expect(adapter.name.length).toBeGreaterThan(1);
     }
   });
 
-  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'reuters', 'guardian', 'tv2ostjylland']) {
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet']) {
     it(`${adapter} parses its fixture into clean items`, () => {
       const a = getAdapter(adapter);
       expect(a).toBeDefined();
