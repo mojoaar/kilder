@@ -5,20 +5,6 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- Separate worker container/entrypoint (`node worker.mjs`) running migrations, seeding, scheduler, enrichment, resource sampling and rate-limit pruning; `SCHEDULER_ENABLED=false` on web when using the split Compose setup.
-- Prometheus metrics endpoint `GET /api/metrics` (users, sources, items, scrape runs, container/Node/DB stats).
-- Feed filters `?source=` and `?tag=`, ETag / `If-None-Match` 304 support, and a configurable feed item cap in Admin settings.
-- Admin "Queue all sources" action to mark all enabled sources due for the next scheduler tick.
-
-### Changed
-
-- Structured pino logging replaces `console.error` in API, MCP, resource sampler and test-email paths (`LOG_LEVEL`, default `info`).
-- Docs cover the worker container, metrics endpoint, feed filters/cap and new environment variables; CORS is covered by an API route test.
-
 ## [1.1.0](https://github.com/mojoaar/kilder/compare/v1.0.2...v1.1.0) (2026-12-21)
 
 
