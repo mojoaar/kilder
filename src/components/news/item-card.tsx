@@ -1,4 +1,4 @@
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter } from 'next-intl';
 import type { ItemView } from '@/server/items/service';
 
 export function ItemCard({ item }: { item: ItemView }) {
