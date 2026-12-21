@@ -15,7 +15,11 @@ export function SignOutButton() {
   }
 
   return (
-    <button type="button" onClick={signOut} className="rounded px-2 py-1 text-muted hover:text-text">
+    <button
+      type="button"
+      onClick={signOut}
+      className="w-full rounded px-2 py-1 text-left text-muted hover:text-text"
+    >
       {t('signOut')}
     </button>
   );
