@@ -6,7 +6,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations('home');
   return (
     <section>
-      <p className="k-eyebrow">// {t('title')}</p>
+      <p className="k-eyebrow">{"// "}{t('title')}</p>
       <h1 className="mt-2 font-mono text-3xl font-bold">{t('lead')}</h1>
     </section>
   );
