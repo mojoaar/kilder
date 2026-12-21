@@ -48,6 +48,10 @@ export function rssFeedAdapter(options: RssAdapterOptions): SourceAdapter {
             }
           });
         }
+        if (!imageUrl) {
+          const thumb = item.find('media\\:thumbnail').first().attr('url');
+          if (thumb) imageUrl = thumb;
+        }
         let section: string | null = null;
         try {
           const segments = new URL(link).pathname.split('/').filter(Boolean);

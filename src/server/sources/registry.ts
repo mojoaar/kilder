@@ -1,6 +1,9 @@
 import type { SourceAdapter } from './types';
 import { aftonbladet } from './adapters/aftonbladet';
 import { aljazeera } from './adapters/aljazeera';
+import { arsai } from './adapters/ars-ai';
+import { arssecurity } from './adapters/ars-security';
+import { arstechnica } from './adapters/arstechnica';
 import { apnews } from './adapters/apnews';
 import { apdenmark } from './adapters/apnews-denmark';
 import { apworld } from './adapters/apnews-world';
@@ -23,6 +26,8 @@ import { techcrunch } from './adapters/techcrunch';
 import { tv2 } from './adapters/tv2';
 import { tv2no } from './adapters/tv2no';
 import { tv2ostjylland } from './adapters/tv2ostjylland';
+import { wired } from './adapters/wired';
+import { wiredsecurity } from './adapters/wired-security';
 
 export const ADAPTERS: SourceAdapter[] = [
   aftonbladet,
@@ -31,6 +36,9 @@ export const ADAPTERS: SourceAdapter[] = [
   apnews,
   apus,
   apworld,
+  arsai,
+  arssecurity,
+  arstechnica,
   avisen,
   bbc,
   bbceurope,
@@ -49,6 +57,8 @@ export const ADAPTERS: SourceAdapter[] = [
   tv2,
   tv2no,
   tv2ostjylland,
+  wired,
+  wiredsecurity,
 ];
 
 export function getAdapter(key: string): SourceAdapter | undefined {
