@@ -48,6 +48,7 @@ import { thnattack } from './adapters/thn-attack';
 import { thnthreat } from './adapters/thn-threat';
 import { thnvuln } from './adapters/thn-vuln';
 import { tv2ostjylland } from './adapters/tv2ostjylland';
+import { uniteai } from './adapters/unite-ai';
 import { wired } from './adapters/wired';
 import { videnskab } from './adapters/videnskab';
 import { wiredsecurity } from './adapters/wired-security';
@@ -102,6 +103,7 @@ export const ADAPTERS: SourceAdapter[] = [
   tv2,
   tv2no,
   tv2ostjylland,
+  uniteai,
   videnskab,
   wired,
   wiredsecurity,
