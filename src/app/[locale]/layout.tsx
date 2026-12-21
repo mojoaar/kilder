@@ -7,7 +7,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { siteSlug } from '@/lib/site';
-import { APP_VERSION } from '@/lib/version';
 import { chooseInitialAppearance, THEME_COOKIE } from '@/lib/theme';
 import { env } from '@/server/env';
 import { ThemeScript } from '@/components/theme-script';
@@ -213,26 +212,8 @@ export default async function LocaleLayout({
                   className="hover:text-accent"
                 >
                   Morten Johansen
-                </a>{' '}
-                (
-                <a
-                  href="https://github.com/mojoaar/kilder"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-accent"
-                >
-                  v{APP_VERSION}
                 </a>
-                )
               </span>
-              <a
-                href="https://www.buymeacoffee.com/mojoaar"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-accent"
-              >
-                ☕ {tf('buyMeCoffee')}
-              </a>
             </div>
           </footer>
         </NextIntlClientProvider>
