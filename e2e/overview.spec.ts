@@ -18,6 +18,9 @@ test('subscribe, card modes, filter, locale, theme and mobile menu', async ({ pa
 
   // Teaser mode for DR only.
   await drRow.getByRole('combobox').selectOption('teaser');
+  await page.waitForTimeout(1000);
+  await expect(drRow.getByRole('combobox')).toHaveValue('teaser');
+  await page.reload();
   await expect(drRow.getByRole('combobox')).toHaveValue('teaser');
 
   await page.goto('/');
