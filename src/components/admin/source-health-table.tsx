@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { runSourceAction, setSourceEnabledAction } from '@/app/[locale]/admin/actions';
+import { queueAllSourcesAction, runSourceAction, setSourceEnabledAction } from '@/app/[locale]/admin/actions';
 import { formatDateTime } from '@/lib/datetime';
 import type { SourceHealthView } from '@/server/sources/health';
 
@@ -21,7 +21,19 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
   const t = await getTranslations('admin.health');
 
   return (
-    <div className="overflow-x-auto">
+    <div className="space-y-3">
+      <form
+        action={async () => {
+          'use server';
+          await queueAllSourcesAction();
+        }}
+        className="flex justify-end"
+      >
+        <button type="submit" className="k-btn-ghost px-2 py-1 text-xs">
+          {t('queueAll')}
+        </button>
+      </form>
+      <div className="overflow-x-auto">
       <table className="min-w-full text-left text-sm">
         <thead className="font-mono text-xs uppercase text-muted">
           <tr>
@@ -89,6 +101,7 @@ export async function SourceHealthTable({ sources }: { sources: SourceHealthView
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

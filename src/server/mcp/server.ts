@@ -9,6 +9,7 @@ import { db } from '@/server/db';
 import { sources } from '@/server/db/schema';
 import { getItem, listItems } from '@/server/items/service';
 import { parseTags } from '@/lib/tags';
+import { logger } from '../logger';
 import { getSettings } from '@/server/settings/service';
 import { isSourceStale } from '@/server/sources/health';
 import { listSources } from '@/server/sources/service';
@@ -31,7 +32,7 @@ function toolError(message: string): ToolResult {
 
 function failure(error: unknown): ToolResult {
   if (error instanceof ApiError) return toolError(`${error.code}: ${error.message}`);
-  console.error('MCP tool error', error);
+  logger.error({ err: error }, 'MCP tool error');
   return toolError('internal_error: Something went wrong');
 }
 

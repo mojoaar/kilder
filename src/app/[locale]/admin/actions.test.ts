@@ -10,6 +10,7 @@ import { runMigrations } from '@/server/db/migrate';
 const requireAdmin = vi.fn();
 vi.mock('@/server/auth/guard', () => ({ requireAdmin: () => requireAdmin() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('@/server/logger', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 const runSource = vi.fn();
 const sendEmail = vi.fn();
 vi.mock('@/server/email/send', () => ({ sendEmail: (...args: unknown[]) => sendEmail(...args) }));
@@ -161,9 +162,7 @@ describe('admin actions', () => {
       expect.objectContaining({ to: 'owner@example.test', subject: expect.stringContaining('Kilder') }),
     );
     sendEmail.mockRejectedValueOnce(new Error('provider said secret details'));
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await sendTestEmailAction(form({ to: 'owner@example.test' }))).toEqual({ error: 'send_failed' });
-    spy.mockRestore();
   });
 
   it('bans, unbans, revokes sessions and deletes users with guards', async () => {

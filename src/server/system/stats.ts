@@ -5,6 +5,7 @@ import { asc, gte, lt, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { resourceSamples } from '../db/schema';
 import { getEnv } from '../env';
+import { logger } from '../logger';
 
 export type ContainerSnapshot = {
   available: boolean;
@@ -206,7 +207,7 @@ export function startResourceSampler(): void {
   if (state.timer) return;
   const run = () => {
     void sampleResources().catch((error: unknown) => {
-      console.error('resource sample failed', error);
+      logger.error({ err: error }, 'resource sample failed');
     });
   };
   run();

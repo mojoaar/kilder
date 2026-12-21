@@ -9,6 +9,7 @@ import { getMe } from './endpoints/me';
 import { getSources } from './endpoints/sources';
 import { deleteSubscription, getSubscriptions, putSubscription } from './endpoints/subscriptions';
 import { getItemById, getItems } from './endpoints/items';
+import { GET as meRoute, OPTIONS as meOptions } from '@/app/api/v1/me/route';
 
 const BASE = 'http://localhost';
 
@@ -79,6 +80,24 @@ describe('REST API v1 endpoints', () => {
     const forbidden = await getItems.handler(req('/api/v1/items', limited));
     expect(forbidden.status).toBe(403);
     expect(await forbidden.json()).toMatchObject({ error: { code: 'insufficient_scope' } });
+  });
+
+  it('applies CORS headers to API routes and preflight for configured origins', async () => {
+    process.env.CORS_ORIGINS = 'https://app.example';
+    try {
+      const raw = await token(['read:me']);
+      const reqWithOrigin = (origin: string) =>
+        new Request(`${BASE}/api/v1/me`, { headers: { Authorization: `Bearer ${raw}`, origin } });
+      const allowed = await meRoute(reqWithOrigin('https://app.example'));
+      expect(allowed.headers.get('access-control-allow-origin')).toBe('https://app.example');
+      const pre = await meOptions(reqWithOrigin('https://app.example'));
+      expect(pre.status).toBe(204);
+      expect(pre.headers.get('access-control-allow-origin')).toBe('https://app.example');
+      const denied = await meRoute(reqWithOrigin('https://evil.example'));
+      expect(denied.headers.get('access-control-allow-origin')).toBeNull();
+    } finally {
+      delete process.env.CORS_ORIGINS;
+    }
   });
 
   it('GET /me returns the caller profile', async () => {

@@ -7,8 +7,8 @@ import { upsertSubscription } from '@/server/subscriptions/service';
 import { getFeedToken, regenerateFeedToken } from '@/server/feeds/tokens';
 import { GET } from './route';
 
-function call(token: string, format: string) {
-  return GET(new Request(`http://localhost/feeds/${token}/${format}`), {
+function call(token: string, format: string, query = '', headers: Record<string, string> = {}) {
+  return GET(new Request(`http://localhost/feeds/${token}/${format}${query}`, { headers }), {
     params: Promise.resolve({ token, format }),
   });
 }
@@ -53,6 +53,32 @@ describe('feed route', () => {
     expect(atom.status).toBe(200);
     expect(atom.headers.get('content-type')).toBe('application/atom+xml; charset=utf-8');
     expect(await atom.text()).toContain('Subscribed story');
+  });
+
+  it('supports source/tag filters, ETag and 304 responses', async () => {
+    const token = await setup();
+    const tv2 = await db.select().from(sources);
+    const tv2Id = tv2.find((s) => s.key === 'tv2')!.id;
+    await upsertSubscription('user-1', tv2Id, 'teaser', ['weather']);
+
+    const weather = await call(token, 'rss.xml', '?tag=weather');
+    expect(weather.status).toBe(200);
+    const weatherBody = await weather.text();
+    expect(weatherBody).toContain('Hidden story');
+    expect(weatherBody).not.toContain('Subscribed story');
+
+    const drOnly = await call(token, 'rss.xml', '?source=dr');
+    expect(drOnly.status).toBe(200);
+    const drBody = await drOnly.text();
+    expect(drBody).toContain('Subscribed story');
+    expect(drBody).not.toContain('Hidden story');
+
+    const first = await call(token, 'rss.xml');
+    const etag = first.headers.get('etag');
+    expect(etag).toBeTruthy();
+    const second = await call(token, 'rss.xml', '', { 'if-none-match': etag! });
+    expect(second.status).toBe(304);
+    expect(await second.text()).toBe('');
   });
 
   it('returns 404 for old tokens and bad formats', async () => {

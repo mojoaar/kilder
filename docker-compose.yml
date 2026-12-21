@@ -9,8 +9,26 @@ services:
     environment:
       MEDIA_DIR: /data/media
       TZ: ${TZ:-Europe/Copenhagen}
+      SCHEDULER_ENABLED: 'false'
+    depends_on:
+      worker:
+    image: ghcr.io/mojoaar/kilder:${KILDER_VERSION:-latest}
+    build: .
+    command: ["node", "worker.mjs"]
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MEDIA_DIR: /data/media
+      TZ: ${TZ:-Europe/Copenhagen}
     depends_on:
       db:
+        condition: service_healthy
+    volumes:
+      - media:/data/media
+
+  db:
         condition: service_healthy
     ports:
       - "${APP_PORT:-3000}:3000"

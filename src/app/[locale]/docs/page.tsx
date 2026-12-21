@@ -22,7 +22,7 @@ const SECTION_KEYS = [
   'troubleshooting',
 ] as const;
 
-const ROUTE_KEYS = ['home', 'sources', 'settings', 'admin', 'users', 'docs', 'api', 'mcp', 'feeds', 'media', 'health'] as const;
+const ROUTE_KEYS = ['home', 'sources', 'settings', 'admin', 'users', 'docs', 'api', 'mcp', 'feeds', 'media', 'health', 'metrics'] as const;
 
 const MORE_LINKS = [
   { href: '/docs/api', key: 'api' },

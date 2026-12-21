@@ -20,6 +20,7 @@ export const settingsSchema = z.object({
   emailTransport: z.enum(['auto', 'resend', 'file']),
   emailFrom: z.string().trim().min(1).max(200),
   resendApiKey: z.string().trim().max(200),
+  feedMaxItems: z.number().int().min(1).max(500),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -37,6 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   emailTransport: 'auto',
   emailFrom: 'Kilder <noreply@localhost>',
   resendApiKey: '',
+  feedMaxItems: 100,
 };
 
 /** Defaults merged with stored rows; a corrupted stored value falls back to its default. */

@@ -19,6 +19,7 @@ import { runSource } from '@/server/sources/scrape';
 import { sendEmail } from '@/server/email/send';
 import { translate } from '@/i18n/messages';
 import { toLocale } from '@/i18n/routing';
+import { logger } from '@/server/logger';
 
 type ActionResult = { ok: true } | { error: string };
 
@@ -119,6 +120,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const pageSizeRaw = formData.get('pageSize');
   const current = await getSettings();
   const rawKey = formData.get('resendApiKey');
+  const feedMaxItemsRaw = formData.get('feedMaxItems');
   const parsed = settingsSchema.safeParse({
     siteName: formData.get('siteName'),
     siteDescription: formData.get('siteDescription') || 'News from the sources you follow, in one place.',
@@ -132,12 +134,24 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
     emailTransport: formData.get('emailTransport') ?? current.emailTransport,
     emailFrom: formData.get('emailFrom') ?? current.emailFrom,
     resendApiKey: typeof rawKey === 'string' && rawKey.trim() ? rawKey.trim() : current.resendApiKey,
+    feedMaxItems: feedMaxItemsRaw === null ? current.feedMaxItems : Number(feedMaxItemsRaw),
   });
   if (!parsed.success) return { error: 'invalid_input' };
   await updateSettings(parsed.data);
   revalidatePath('/[locale]', 'layout');
   revalidateAdmin();
   return { ok: true };
+}
+
+export async function queueAllSourcesAction(): Promise<{ ok: true; count: number }> {
+  await requireAdmin();
+  const updated = await db
+    .update(sources)
+    .set({ lastRunAt: null, updatedAt: new Date() })
+    .where(eq(sources.enabled, true))
+    .returning({ id: sources.id });
+  revalidateAdmin();
+  return { ok: true, count: updated.length };
 }
 
 export async function sendTestEmailAction(formData: FormData): Promise<ActionResult> {
@@ -151,7 +165,7 @@ export async function sendTestEmailAction(formData: FormData): Promise<ActionRes
     await sendEmail({ to: parsed.data, subject, text: body, html: `<p>${body}</p>` });
     return { ok: true };
   } catch (error) {
-    console.error('Test email failed', error);
+    logger.error({ err: error }, 'Test email failed');
     return { error: 'send_failed' };
   }
 }

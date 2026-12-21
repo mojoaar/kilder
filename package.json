@@ -8,14 +8,16 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && npm run build:worker",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file=.env --import tsx src/server/db/migrate-cli.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:worker": "esbuild src/worker.ts --bundle --platform=node --format=esm --target=node26 --packages=external --outfile=worker.mjs",
+    "worker": "node --env-file=.env --import tsx src/worker.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.31",
@@ -45,6 +47,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "drizzle-kit": "0.31.11",
+    "esbuild": "^0.28.2",
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.5",

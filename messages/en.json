@@ -114,7 +114,7 @@
         },
         "admin": {
           "title": "Admin and monitoring",
-          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Run now and enable/disable. Recent runs can be filtered by All, Successful only or Failed only and show status, counts, error and duration. Users live on /admin/users: promote or demote (the last admin cannot be demoted), see MFA status, verify pending email accounts manually, ban/unban, revoke sessions and delete accounts. Site settings control site name, SEO description, registration open, scrape interval, retention days/max items, default theme, show tags on cards, articles per page, email transport (auto/resend/file), sender address, Resend API key and a test email button. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce."
+          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Run now and enable/disable. Recent runs can be filtered by All, Successful only or Failed only and show status, counts, error and duration. Users live on /admin/users: promote or demote (the last admin cannot be demoted), see MFA status, verify pending email accounts manually, ban/unban, revoke sessions and delete accounts. Site settings control site name, SEO description, registration open, scrape interval, retention days/max items, default theme, show tags on cards, articles per page, email transport (auto/resend/file), sender address, Resend API key and a test email button. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce. Prometheus metrics are exposed publicly at /api/metrics for scraping."
         },
         "config": {
           "title": "Configuration",
@@ -122,7 +122,7 @@
         },
         "deploy": {
           "title": "Deployment and upgrades",
-          "body": "The production image is a standalone Next.js server on Node 26 Alpine running as a non-root user (uid 1001), published to ghcr.io/mojoaar/kilder with semver tags. Docker Compose runs web and Postgres 19; the database port binds to 127.0.0.1 only, and named volumes hold Postgres data and media files (/data/media). The healthcheck is GET /api/health. Migrations and source seeding run automatically at startup. Update by pulling a newer KILDER_VERSION image and restarting web; back up the Postgres and media volumes."
+          "body": "The production image is a standalone Next.js server on Node 26 Alpine running as a non-root user (uid 1001), published to ghcr.io/mojoaar/kilder with semver tags. Docker Compose runs web and Postgres 19; the database port binds to 127.0.0.1 only, and named volumes hold Postgres data and media files (/data/media). The healthcheck is GET /api/health. Migrations and source seeding run automatically at startup. Update by pulling a newer KILDER_VERSION image and restarting web; back up the Postgres and media volumes. For production, run the separate worker container (command node worker.mjs) with SCHEDULER_ENABLED=false on the web container so scraping and resource sampling run outside the web process; both containers share Postgres and the media volume."
         },
         "dev": {
           "title": "Development, tests and releases",
@@ -188,6 +188,11 @@
           "route": "/admin/users",
           "access": "Admin",
           "purpose": "User list with role changes, email verification status, a Verify action for pending accounts, and MFA status."
+        },
+        "metrics": {
+          "route": "/api/metrics",
+          "access": "Public",
+          "purpose": "Prometheus metrics: users, sources, items, scrape runs, container resources, Node and database stats."
         }
       },
       "tocTitle": "On this page",
@@ -236,7 +241,7 @@
       "privacyTitle": "Keep the URL private",
       "privacyBody": "Anyone with the feed URL can read your subscriptions, so treat it like a password.",
       "regenerateTitle": "Regenerating",
-      "regenerateBody": "Use Regenerate in Settings → Feeds to invalidate the old URLs and get new ones. Feeds include up to 100 of the newest items with title, teaser and thumbnail."
+      "regenerateBody": "Use Regenerate in Settings → Feeds to invalidate the old URLs and get new ones. Feeds include up to the configured cap (Admin → Site settings, default 100) of the newest items with title, teaser and thumbnail. Add ?source=<key> or ?tag=<tag> to filter a feed. Responses carry an ETag and answer If-None-Match with 304 when unchanged."
     },
     "selfHosting": {
       "title": "Self-hosting",
@@ -258,12 +263,15 @@
         "TZ": "Timezone used when the server renders times in admin and token lists (default Europe/Copenhagen). Article cards use the browser's timezone.",
         "UMAMI_SCRIPT_URL": "Umami analytics script URL, e.g. https://umami.example.com/script.js.",
         "UMAMI_WEBSITE_ID": "Umami website id (enables analytics when set together with the script URL).",
-        "CORS_ORIGINS": "Comma-separated browser origins allowed to call the REST API and MCP (empty keeps it same-origin only)."
+        "CORS_ORIGINS": "Comma-separated browser origins allowed to call the REST API and MCP (empty keeps it same-origin only).",
+        "LOG_LEVEL": "Optional pino log level (default info)."
       },
       "volumesTitle": "Volumes and data",
       "volumesBody": "The Postgres volume stores users, sources, items and runs. The media volume stores WebP thumbnails. Back up both. Migrations run automatically at startup.",
       "upgradeTitle": "Upgrading",
-      "upgradeBody": "Pull the new image tag, restart the stack and keep the volumes. Releases follow semantic versioning; see the changelog for changes."
+      "upgradeBody": "Pull the new image tag, restart the stack and keep the volumes. Releases follow semantic versioning; see the changelog for changes.",
+      "workerTitle": "Worker container",
+      "workerBody": "For production the bundled Compose file runs a worker service from the same image with command node worker.mjs and sets SCHEDULER_ENABLED=false on web. The worker runs migrations, source seeding, the scheduler, enrichment, resource sampling and rate-limit pruning. Keep it single-instance and let both containers share the database and the media volume. Without the worker (single-container setups) set SCHEDULER_ENABLED=true on web."
     },
     "adapters": {
       "title": "Sources",
@@ -449,7 +457,8 @@
       "enable": "Enable",
       "disable": "Disable",
       "enabled": "Enabled",
-      "disabled": "Disabled"
+      "disabled": "Disabled",
+      "queueAll": "Queue all sources"
     },
     "runs": {
       "title": "Recent runs",
@@ -531,7 +540,8 @@
       "testEmailSending": "Sending...",
       "testEmailSent": "Test email sent. Check the inbox.",
       "testEmailError": "Test email failed.",
-      "testEmailHint": "Save settings first so the test uses your latest transport, sender and key."
+      "testEmailHint": "Save settings first so the test uses your latest transport, sender and key.",
+      "feedMaxItems": "Feed items cap (1-500)"
     },
     "system": {
       "title": "System & resource trends",

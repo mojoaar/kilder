@@ -114,7 +114,7 @@
         },
         "admin": {
           "title": "Admin og overvågning",
-          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, Kør nu og aktivér/deaktivér. Seneste kørsler kan filtreres efter Alle, Kun gennemførte eller Kun fejlede og viser status, antal, fejl og varighed. Brugere ligger på /admin/users: forfrem eller degradér (den sidste admin kan ikke degraderes), se MFA-status, bekræft afventende e-mailkonti manuelt, ban/fjern ban, tilbagekald sessioner og slet konti. Siteindstillinger styrer sidenavn, SEO-beskrivelse, åben tilmelding, skrabeinterval, opbevaringsdage/-antal, standardtema, vis tags på kort, artikler pr. side, mailtransport (auto/resend/file), afsenderadresse, Resend API-nøgle og en testmail-knap. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen."
+          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, Kør nu og aktivér/deaktivér. Seneste kørsler kan filtreres efter Alle, Kun gennemførte eller Kun fejlede og viser status, antal, fejl og varighed. Brugere ligger på /admin/users: forfrem eller degradér (den sidste admin kan ikke degraderes), se MFA-status, bekræft afventende e-mailkonti manuelt, ban/fjern ban, tilbagekald sessioner og slet konti. Siteindstillinger styrer sidenavn, SEO-beskrivelse, åben tilmelding, skrabeinterval, opbevaringsdage/-antal, standardtema, vis tags på kort, artikler pr. side, mailtransport (auto/resend/file), afsenderadresse, Resend API-nøgle og en testmail-knap. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen. Prometheus-metrikker er offentligt tilgængelige på /api/metrics til scraping."
         },
         "config": {
           "title": "Konfiguration",
@@ -122,7 +122,7 @@
         },
         "deploy": {
           "title": "Udrulning og opgraderinger",
-          "body": "Produktionsbilledet er en standalone Next.js-server på Node 26 Alpine, der kører som ikke-root-bruger (uid 1001), publiceret til ghcr.io/mojoaar/kilder med semver-tags. Docker Compose kører web og Postgres 19; databaseporten bindes kun til 127.0.0.1, og navngivne volumes holder Postgres-data og mediefiler (/data/media). Healthcheck er GET /api/health. Migrationer og kildefrøsning kører automatisk ved opstart. Opdatér ved at hente et nyere KILDER_VERSION-billede og genstarte web; tag backup af Postgres- og medie-volumene."
+          "body": "Produktionsbilledet er en standalone Next.js-server på Node 26 Alpine, der kører som ikke-root-bruger (uid 1001), publiceret til ghcr.io/mojoaar/kilder med semver-tags. Docker Compose kører web og Postgres 19; databaseporten bindes kun til 127.0.0.1, og navngivne volumes holder Postgres-data og mediefiler (/data/media). Healthcheck er GET /api/health. Migrationer og kildefrøsning kører automatisk ved opstart. Opdatér ved at hente et nyere KILDER_VERSION-billede og genstarte web; tag backup af Postgres- og medie-volumene. Til produktion kan den separate worker-container køre (command node worker.mjs) med SCHEDULER_ENABLED=false på web-containeren, så skrabning og ressource-sampling kører uden for web-processen; begge containere deler Postgres og medie-volumet."
         },
         "dev": {
           "title": "Udvikling, tests og releases",
@@ -188,6 +188,11 @@
           "route": "/admin/users",
           "access": "Admin",
           "purpose": "Brugerliste med rollegrundinger, e-mailbekræftelsesstatus, en Bekræft-knap til afventende konti og MFA-status."
+        },
+        "metrics": {
+          "route": "/api/metrics",
+          "access": "Offentlig",
+          "purpose": "Prometheus-metrikker: brugere, kilder, artikler, skrabekørsler, containerressourcer, Node- og databasestatistik."
         }
       },
       "tocTitle": "På denne side",
@@ -236,7 +241,7 @@
       "privacyTitle": "Hold adressen hemmelig",
       "privacyBody": "Alle med feed-adressen kan læse dine abonnementer, så behandl den som en adgangskode.",
       "regenerateTitle": "Generér nye",
-      "regenerateBody": "Brug Generér under Indstillinger → Feeds for at ugyldiggøre de gamle adresser og få nye. Feeds indeholder op til 100 af de nyeste artikler med titel, teaser og miniature."
+      "regenerateBody": "Brug Regenerér i Indstillinger → Feeds for at ugyldiggøre de gamle URL'er og få nye. Feeds indeholder op til den konfigurerede grænse (Admin → Siteindstillinger, standard 100) af de nyeste artikler med titel, resumé og miniature. Tilføj ?source=<key> eller ?tag=<tag> for at filtrere et feed. Svar har en ETag og besvarer If-None-Match med 304, når intet er ændret."
     },
     "selfHosting": {
       "title": "Selvhosting",
@@ -258,12 +263,15 @@
         "TZ": "Tidszone for tider, som serveren viser i admin og tokenlister (standard Europe/Copenhagen). Artiklekort bruger browserens tidszone.",
         "UMAMI_SCRIPT_URL": "Umami-analytics script-URL, f.eks. https://umami.example.com/script.js.",
         "UMAMI_WEBSITE_ID": "Umami website-id (aktiverer analytics sammen med script-URL).",
-        "CORS_ORIGINS": "Kommaseparerede browser-origins, der må kalde REST-API og MCP (tom = kun samme origin)."
+        "CORS_ORIGINS": "Kommaseparerede browser-origins, der må kalde REST-API og MCP (tom = kun samme origin).",
+        "LOG_LEVEL": "Valgfrit pino-logniveau (standard info)."
       },
       "volumesTitle": "Volumes og data",
       "volumesBody": "Postgres-volumet gemmer brugere, kilder, artikler og kørsler. Medie-volumet gemmer WebP-miniaturer. Tag backup af begge. Migreringer kører automatisk ved opstart.",
       "upgradeTitle": "Opgradering",
-      "upgradeBody": "Hent det nye image-tag, genstart stakken og behold volumenerne. Udgivelser følger semantisk versionering; se changelog for ændringer."
+      "upgradeBody": "Hent det nye image-tag, genstart stakken og behold volumenerne. Udgivelser følger semantisk versionering; se changelog for ændringer.",
+      "workerTitle": "Worker-container",
+      "workerBody": "Til produktion kører den medfølgende Compose-fil en worker-tjeneste fra samme image med command node worker.mjs og sætter SCHEDULER_ENABLED=false på web. Workeren kører migrationer, kildefrøsning, skemalæggeren, berigelse, ressource-sampling og rate-limit-oprydning. Hold den enkelt-instans og lad begge containere dele database og medie-volume. Uden worker (single-container) sæt SCHEDULER_ENABLED=true på web."
     },
     "adapters": {
       "title": "Kilder",
@@ -449,7 +457,8 @@
       "enable": "Aktivér",
       "disable": "Deaktivér",
       "enabled": "Aktiv",
-      "disabled": "Deaktiveret"
+      "disabled": "Deaktiveret",
+      "queueAll": "Sæt alle kilder i kø"
     },
     "runs": {
       "title": "Seneste kørsler",
@@ -531,7 +540,8 @@
       "testEmailSending": "Sender...",
       "testEmailSent": "Testmail sendt. Tjek indbakken.",
       "testEmailError": "Testmail fejlede.",
-      "testEmailHint": "Gem indstillingerne først, så testen bruger din nyeste transport, afsender og nøgle."
+      "testEmailHint": "Gem indstillingerne først, så testen bruger din nyeste transport, afsender og nøgle.",
+      "feedMaxItems": "Maks. antal feed-artikler (1-500)"
     },
     "system": {
       "title": "System og ressourceudvikling",

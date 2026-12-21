@@ -12,6 +12,7 @@ export default defineConfig([
     'next-env.d.ts',
     '.superpowers/**',
     'public/sw.js',
+    'worker.mjs',
     'test-results/**',
     'playwright-report/**',
     'data/**',

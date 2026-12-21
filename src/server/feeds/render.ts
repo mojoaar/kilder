@@ -4,8 +4,6 @@ import type { Locale } from '@/i18n/routing';
 import type { ItemView } from '@/server/items/service';
 import { feedUrls } from './tokens';
 
-const MAX_ITEMS = 100;
-
 export type FeedRenderOptions = {
   token: string;
   siteUrl: string;
@@ -13,6 +11,7 @@ export type FeedRenderOptions = {
   locale: Locale;
   items: ItemView[];
   now: Date;
+  maxItems?: number;
 };
 
 // The feed library wraps RSS text in CDATA and marks Atom text as type="html".
@@ -58,7 +57,7 @@ async function buildFeed(options: FeedRenderOptions, mode: 'rss' | 'atom'): Prom
     feedLinks: { rss: urls.rss, atom: urls.atom },
   });
 
-  for (const item of options.items.slice(0, MAX_ITEMS)) {
+  for (const item of options.items.slice(0, options.maxItems ?? 100)) {
     feed.addItem({
       title: clean(item.title),
       id: item.url,

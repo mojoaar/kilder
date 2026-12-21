@@ -91,6 +91,16 @@ describe('feed rendering', () => {
     expect(xml).toContain('<category label="DR" term="DR"');
   });
 
+  it('respects a custom maxItems cap', async () => {
+    const items = Array.from({ length: 10 }, (_, i) =>
+      makeItem({ id: `11111111-1111-1111-1111-${String(i).padStart(12, '0')}`, title: `Item ${i}`, url: `https://dr.dk/${i}` }),
+    );
+    const parsed = parser.parse(await renderRss({ ...base, items, maxItems: 3 })) as {
+      rss: { channel: { item: unknown[] } };
+    };
+    expect(parsed.rss.channel.item).toHaveLength(3);
+  });
+
   it('renders valid feeds with no items and caps at 100 items', async () => {
     const empty = parser.parse(await renderRss({ ...base, items: [] })) as { rss: { channel: { title: unknown } } };
     expect(String(empty.rss.channel.title)).toContain('Kilder');

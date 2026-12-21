@@ -18,3 +18,5 @@ CHANGELOG.md
 ._*
 **/._*
 .DS_Store
+
+worker.mjs

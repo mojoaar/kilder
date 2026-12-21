@@ -169,7 +169,16 @@ export async function getItem(userId: string, id: string): Promise<ItemView | nu
   return row ? toView(row) : null;
 }
 
-export async function listFeedItems(userId: string, limit = 100): Promise<ItemView[]> {
-  const { data } = await listItems({ userId, limit });
+export async function listFeedItems(
+  userId: string,
+  limit = 100,
+  filters: { sourceKey?: string; tag?: string } = {},
+): Promise<ItemView[]> {
+  const { data } = await listItems({
+    userId,
+    limit,
+    sourceKey: filters.sourceKey || undefined,
+    tag: filters.tag || undefined,
+  });
   return data;
 }

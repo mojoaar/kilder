@@ -110,6 +110,18 @@ export function SiteSettingsForm({
           />
         </label>
         <label className="block text-sm">
+          <span className="text-muted">{t('feedMaxItems')}</span>
+          <input
+            name="feedMaxItems"
+            type="number"
+            min={1}
+            max={500}
+            defaultValue={settings.feedMaxItems}
+            className="k-input mt-1 w-full"
+            required
+          />
+        </label>
+        <label className="block text-sm">
           <span className="text-muted">{t('pageSize')}</span>
           <input
             name="pageSize"

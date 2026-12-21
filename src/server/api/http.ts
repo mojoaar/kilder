@@ -1,6 +1,7 @@
 import { ZodError } from 'zod';
 import { checkRateLimit, LIMITS, rateLimitHeaders, type RateLimitResult } from './rate-limit';
 import { clientIp } from './client-ip';
+import { logger } from '../logger';
 import { resolveApiToken, type Scope } from './token';
 
 export class ApiError extends Error {
@@ -49,7 +50,7 @@ export function errorResponse(error: unknown): Response {
       { status: 400 },
     );
   }
-  console.error('Unhandled API error', error);
+  logger.error({ err: error }, 'Unhandled API error');
   return jsonResponse(
     { error: { code: 'internal_error', message: 'Internal server error' } },
     { status: 500 },

@@ -24,6 +24,7 @@ const ENV_KEYS = [
   'UMAMI_SCRIPT_URL',
   'UMAMI_WEBSITE_ID',
   'CORS_ORIGINS',
+  'LOG_LEVEL',
 ] as const;
 
 const COMPOSE = `git clone https://github.com/mojoaar/kilder.git
@@ -65,6 +66,11 @@ export default async function DocsSelfHostingPage({ params }: { params: Promise<
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-mono text-base font-bold">{t('workerTitle')}</h2>
+        <p className="max-w-prose text-sm leading-relaxed text-muted">{t('workerBody')}</p>
       </section>
 
       <section className="space-y-2">
