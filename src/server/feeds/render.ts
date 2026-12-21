@@ -30,6 +30,14 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
+/** Safe HTML description: escaped teaser plus the thumbnail for readers that ignore enclosures. */
+function itemDescription(item: ItemView): string {
+  const parts: string[] = [];
+  if (item.teaser) parts.push(`<p>${escapeHtml(item.teaser)}</p>`);
+  if (item.imageUrl) parts.push(`<img src="${escapeHtml(item.imageUrl)}" alt="">`);
+  return parts.join('');
+}
+
 async function buildFeed(options: FeedRenderOptions, mode: 'rss' | 'atom'): Promise<Feed> {
   const base = options.siteUrl.replace(/\/+$/, '');
   const urls = feedUrls(options.token);
@@ -53,8 +61,9 @@ async function buildFeed(options: FeedRenderOptions, mode: 'rss' | 'atom'): Prom
       id: item.url,
       link: item.url,
       date: new Date(item.publishedAt ?? item.firstSeenAt),
-      description: clean(item.teaser ?? ''),
+      description: itemDescription(item),
       image: item.imageUrl ?? undefined,
+      category: [item.sourceName, ...(item.section ? [item.section] : [])].map((name) => ({ name, term: name })),
     });
   }
   return feed;

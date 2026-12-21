@@ -40,11 +40,19 @@ describe('feed rendering', () => {
     expect(xml).toContain('http://localhost:3000/api/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp');
 
     const parsed = parser.parse(xml) as {
-      rss: { channel: { title: string; item: { title: string; description: string } } };
+      rss: {
+        channel: {
+          title: string;
+          item: { title: string; description: string; category: unknown };
+        };
+      };
     };
     expect(parsed.rss.channel.title).toContain('Kilder');
     expect(parsed.rss.channel.item.title).toBe('Tom & Jerry <script>alert(1)</script>');
-    expect(parsed.rss.channel.item.description).toContain('a < b & c');
+    expect(parsed.rss.channel.item.description).toBe(
+      '<p>a &lt; b &amp; c ]]&gt;</p><img src="http://localhost:3000/api/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp" alt="">',
+    );
+    expect(JSON.stringify(parsed.rss.channel.item.category)).toContain('DR');
   });
 
   it('renders Atom 1.0 with atom namespace and image links', async () => {
@@ -60,7 +68,10 @@ describe('feed rendering', () => {
       typeof value === 'string' ? value : (value as Record<string, string>)['#text'];
     expect(text(parsed.feed.title)).toContain('Kilder');
     expect(text(parsed.feed.entry.title)).toBe('Tom &amp; Jerry &lt;script&gt;alert(1)&lt;/script&gt;');
-    expect(text(parsed.feed.entry.summary)).toBe('a &lt; b &amp; c ]]&gt;');
+    expect(text(parsed.feed.entry.summary)).toBe(
+      '<p>a &lt; b &amp; c ]]&gt;</p><img src="http://localhost:3000/api/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp" alt="">',
+    );
+    expect(xml).toContain('<category label="DR" term="DR"');
   });
 
   it('renders valid feeds with no items and caps at 100 items', async () => {

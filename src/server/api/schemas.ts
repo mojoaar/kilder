@@ -3,18 +3,18 @@ import { z } from 'zod';
 export const displayModeSchema = z.enum(['headline', 'teaser']);
 
 export const itemSchema = z.object({
-  id: z.string(),
-  sourceId: z.string(),
-  sourceKey: z.string(),
-  sourceName: z.string(),
-  title: z.string(),
-  url: z.string(),
-  section: z.string().nullable(),
-  publishedAt: z.string().nullable(),
-  teaser: z.string().nullable(),
-  imageUrl: z.string().nullable(),
-  firstSeenAt: z.string(),
-  displayMode: displayModeSchema,
+  id: z.string().describe('Stable item id.'),
+  sourceId: z.string().describe('Internal source id.'),
+  sourceKey: z.string().describe('Stable source key usable as the `source` filter.'),
+  sourceName: z.string().describe('Human-readable publisher name.'),
+  title: z.string().describe('Headline.'),
+  url: z.string().describe('Original article URL.'),
+  section: z.string().nullable().describe('Publisher section or category, if known.'),
+  publishedAt: z.string().nullable().describe('Publisher publication time (ISO 8601 UTC), if known.'),
+  teaser: z.string().nullable().describe('Plain-text article description/summary; null if none was found.'),
+  imageUrl: z.string().nullable().describe('Absolute URL of the 640px WebP thumbnail; null if none.'),
+  firstSeenAt: z.string().describe('When Kilder first scraped the item (ISO 8601 UTC).'),
+  displayMode: displayModeSchema.describe('Your card preference for this source (headline or teaser).'),
 });
 
 export const sourceSchema = z.object({
