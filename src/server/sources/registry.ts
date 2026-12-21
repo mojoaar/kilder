@@ -10,6 +10,7 @@ import { apworld } from './adapters/apnews-world';
 import { apus } from './adapters/apnews-us';
 import { avisen } from './adapters/avisen';
 import { bbc } from './adapters/bbc';
+import { bleepingcve } from './adapters/bleeping-cve';
 import { bbceurope } from './adapters/bbceurope';
 import { nettavisen } from './adapters/nettavisen';
 import { nrk } from './adapters/nrk';
@@ -53,6 +54,7 @@ export const ADAPTERS: SourceAdapter[] = [
   avisen,
   bbc,
   bbceurope,
+  bleepingcve,
   cnbc,
   cnn,
   csattack,

@@ -46,25 +46,26 @@ const files: Record<string, string> = {
   aftonbladet: 'aftonbladet.xml',
   avisen: 'avisen.xml',
   bbceurope: 'bbceurope.html',
+  bleepingcve: 'bleepingcve.html',
   cnbc: 'cnbc.xml',
 };
 
 describe('source adapters', () => {
-  it('registers forty adapters with unique keys and https listing urls', () => {
-    expect(ADAPTERS).toHaveLength(40);
-    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(40);
+  it('registers forty-one adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(41);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(41);
     for (const adapter of ADAPTERS) {
       expect(adapter.url).toMatch(/^https:\/\//);
       expect(adapter.name.length).toBeGreaterThan(1);
     }
   });
 
-  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc', 'techcrunchai', 'thn', 'thnvuln', 'thnattack', 'thnthreat', 'csnews', 'csvuln', 'csattack', 'csthreats', 'csbreaches']) {
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'apus', 'reuters', 'guardian', 'tv2ostjylland', 'nrk', 'tv2no', 'nettavisen', 'svt', 'aftonbladet', 'avisen', 'bbceurope', 'reuterstech', 'reutersworld', 'reutersworldeurope', 'reutersuk', 'techcrunch', 'wired', 'wiredsecurity', 'arstechnica', 'arssecurity', 'arsai', 'cnbc', 'techcrunchai', 'thn', 'thnvuln', 'thnattack', 'thnthreat', 'csnews', 'csvuln', 'csattack', 'csthreats', 'csbreaches', 'bleepingcve']) {
     it(`${adapter} parses its fixture into clean items`, () => {
       const a = getAdapter(adapter);
       expect(a).toBeDefined();
       const items = a!.parse(fixture(files[adapter]!));
-      expect(items.length).toBeGreaterThanOrEqual(10);
+      expect(items.length).toBeGreaterThanOrEqual(adapter === 'bleepingcve' ? 5 : 10);
       for (const item of items) {
         expect(item.title.trim().length).toBeGreaterThanOrEqual(10);
         expect(new URL(item.url, a!.url).protocol).toBe('https:');
