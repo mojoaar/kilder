@@ -14,22 +14,23 @@ const files: Record<string, string> = {
   tv2: 'tv2.html',
   apnews: 'ap.xml',
   apdenmark: 'apdenmark.xml',
+  apworld: 'apworld.xml',
   reuters: 'reuters.xml',
   guardian: 'guardian.xml',
   tv2ostjylland: 'tv2ostjylland.html',
 };
 
 describe('source adapters', () => {
-  it('registers ten adapters with unique keys and https listing urls', () => {
-    expect(ADAPTERS).toHaveLength(10);
-    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(10);
+  it('registers eleven adapters with unique keys and https listing urls', () => {
+    expect(ADAPTERS).toHaveLength(11);
+    expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(11);
     for (const adapter of ADAPTERS) {
       expect(adapter.url).toMatch(/^https:\/\//);
       expect(adapter.name.length).toBeGreaterThan(1);
     }
   });
 
-  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'reuters', 'guardian', 'tv2ostjylland']) {
+  for (const adapter of ['bbc', 'aljazeera', 'cnn', 'dr', 'tv2', 'apnews', 'apdenmark', 'apworld', 'reuters', 'guardian', 'tv2ostjylland']) {
     it(`${adapter} parses its fixture into clean items`, () => {
       const a = getAdapter(adapter);
       expect(a).toBeDefined();
