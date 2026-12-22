@@ -5,6 +5,38 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0](https://github.com/mojoaar/kilder/compare/v1.7.0...v1.8.0) (2026-12-22)
+
+
+### Features
+
+* **admin:** add RSS/Atom feed preview and one-click suggestion approval ([fce2393](https://github.com/mojoaar/kilder/commit/fce2393661322fe1a3ddeaacde27c1af77d51237))
+* **auth:** add verified self-service email change in settings ([db2e2d3](https://github.com/mojoaar/kilder/commit/db2e2d3af2688c2e170b531aca97f5d8136277dd))
+* **feeds:** support ?tag, ?source, and ?q filters on personal RSS and Atom feeds ([7155559](https://github.com/mojoaar/kilder/commit/7155559f5d59ac97e0080cf84a596ec077bf52a9))
+* **items:** add per-user bookmark and read state across web, REST, and MCP ([5f54dc7](https://github.com/mojoaar/kilder/commit/5f54dc76ef7ccf36e5b580ce9eb3707a004cca73))
+* **push:** add per-subscription push mute and user quiet hours ([1d712ff](https://github.com/mojoaar/kilder/commit/1d712ff3660caab699a7c6d852b5ebecd0e26d18))
+* **subscriptions:** add OPML 2.0 subscription export and import ([8468b5d](https://github.com/mojoaar/kilder/commit/8468b5df6906fb11250ad090be30c1159ed6b39d))
+
+
+### Bug Fixes
+
+* address whole-branch review findings across i18n, env, RSS, auth, OPML, and item state ([b00c547](https://github.com/mojoaar/kilder/commit/b00c5476164d3630043dc188804bd22512708179))
+* **admin:** allow clearing Resend key, validate RSS source URLs, revalidate admin subpages, and cap mail dir ([0c93aab](https://github.com/mojoaar/kilder/commit/0c93aaba3e838004334a35e7ebc4b7f80c42a35c))
+* **auth:** enforce active-admin lockouts, block pushes/alerts to banned users, and lock user fields ([c6830ba](https://github.com/mojoaar/kilder/commit/c6830bac8cb5062f17acb64a2789c2ac8c5c5523))
+* **db:** add cascading user foreign keys and clean orphaned user rows ([6ec905a](https://github.com/mojoaar/kilder/commit/6ec905ac72e9336459f44700b3e639b1e6cd6aa7))
+* **overview:** support relevance/newest/oldest search sorting, float8 rank cursors, and closed-signup CTAs ([ff9d993](https://github.com/mojoaar/kilder/commit/ff9d99310ab742b154fb5e2d0b44547034dac680))
+* **security:** block private/http push endpoints and cross-user subscription hijack ([69f2822](https://github.com/mojoaar/kilder/commit/69f282237a5e68f06c5a9028a6d4d8d6abc9a266))
+* **security:** protect /api/metrics, allow CORS POST, and keep /api/media read-only ([ef1bbba](https://github.com/mojoaar/kilder/commit/ef1bbba2a183235552daa7a86c9d968f8ca32723))
+* **sources:** support Atom 1.0 feeds and keep enriching after redirect duplicates ([0e6956e](https://github.com/mojoaar/kilder/commit/0e6956e5cd11be4dcfd720ec7313c0d47300af75))
+* **sources:** use RssFeedOptions type in rss-sources ([efea7fa](https://github.com/mojoaar/kilder/commit/efea7faccf87938786ad0bcc0b30713beec9e5da))
+* **stats:** include standalone app files without double-counting data dirs and skip redundant CPU sleep ([c159c64](https://github.com/mojoaar/kilder/commit/c159c6473b70509d04caedebc231a228080e7f99))
+
+
+### Performance Improvements
+
+* **sources:** coalesce concurrent source runs, bound scheduler/thumbnail concurrency, and wrap stream errors ([e3ae4a3](https://github.com/mojoaar/kilder/commit/e3ae4a39f0f4b857d1a385672ac219394be1317d))
+* **sources:** prune expired and excess source items in a single SQL query ([27fd373](https://github.com/mojoaar/kilder/commit/27fd373576f90e5d63921178dd2379c5e0804d73))
+
 ## [1.7.0](https://github.com/mojoaar/kilder/compare/v1.6.0...v1.7.0) (2026-12-22)
 
 
