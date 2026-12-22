@@ -2,9 +2,16 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, db } from '@/server/db';
 import { user } from '@/server/db/auth-schema';
+import { sources, subscriptions } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
-import { createSuggestion, listSuggestionsForAdmin, listUserSuggestions, reviewSuggestion } from './service';
+import {
+  approveSuggestionAndCreateSource,
+  createSuggestion,
+  listSuggestionsForAdmin,
+  listUserSuggestions,
+  reviewSuggestion,
+} from './service';
 
 async function makeUser(email: string, role: 'user' | 'admin' = 'user') {
   const id = randomUUID();
@@ -53,5 +60,39 @@ describe('source suggestions', () => {
     await reviewSuggestion(created.id, adminId, 'denied', 'x'.repeat(650));
     const [capped] = await listSuggestionsForAdmin();
     expect(capped?.adminNote?.length).toBeLessThanOrEqual(500);
+  });
+
+  it('approves a suggestion into a custom RSS source with slug collision suffixing and auto-subscribes the user', async () => {
+    const userId = await makeUser('suggest3@example.test');
+    const adminId = await makeUser('admin-suggest2@example.test', 'admin');
+    await db.insert(sources).values({
+      key: 'example-blog',
+      name: 'Existing Example Blog',
+      url: 'https://existing.example/rss.xml',
+      kind: 'rss',
+    });
+
+    const created = await createSuggestion(userId, {
+      name: 'Example Blog',
+      url: 'https://example.com/feed.xml',
+      note: 'Great feed',
+    });
+    if (!('ok' in created)) throw new Error('create failed');
+
+    const approved = await approveSuggestionAndCreateSource(created.id, adminId, {
+      adminNote: 'Approved!',
+      lookup: async () => [{ address: '93.184.216.34', family: 4 }],
+    });
+    expect(approved).toMatchObject({ ok: true, sourceKey: 'example-blog-2' });
+
+    const allSources = await db.select().from(sources);
+    expect(allSources.some((s) => s.key === 'example-blog-2' && s.kind === 'rss')).toBe(true);
+
+    const subs = await db.select().from(subscriptions);
+    expect(subs).toHaveLength(1);
+    expect(subs[0]?.userId).toBe(userId);
+
+    const [updated] = await listSuggestionsForAdmin();
+    expect(updated).toMatchObject({ id: created.id, status: 'done', adminNote: 'Approved!' });
   });
 });

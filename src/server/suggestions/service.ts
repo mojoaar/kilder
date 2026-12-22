@@ -1,7 +1,10 @@
 import { and, desc, eq } from 'drizzle-orm';
+import { siteSlug } from '@/lib/site';
 import { db } from '../db';
-import { sourceSuggestions, user, type SourceSuggestionStatus } from '../db/schema';
+import { sources, sourceSuggestions, user, type SourceSuggestionStatus } from '../db/schema';
+import { resolveFetchableUrl, type Lookup } from '../sources/fetch';
 import { canonicalizeUrl } from '../sources/url';
+import { upsertSubscription } from '../subscriptions/service';
 
 export type SuggestionInput = { name: string; url: string; note?: string | null };
 
@@ -49,7 +52,8 @@ export async function listUserSuggestions(userId: string) {
     .select()
     .from(sourceSuggestions)
     .where(eq(sourceSuggestions.userId, userId))
-    .orderBy(desc(sourceSuggestions.createdAt));
+    .orderBy(desc(sourceSuggestions.createdAt))
+    .limit(100);
 }
 
 export type AdminSuggestionView = {
@@ -81,7 +85,8 @@ export async function listSuggestionsForAdmin(): Promise<AdminSuggestionView[]> 
     })
     .from(sourceSuggestions)
     .innerJoin(user, eq(user.id, sourceSuggestions.userId))
-    .orderBy(desc(sourceSuggestions.createdAt));
+    .orderBy(desc(sourceSuggestions.createdAt))
+    .limit(100);
 }
 
 export async function reviewSuggestion(
@@ -97,4 +102,83 @@ export async function reviewSuggestion(
     .where(eq(sourceSuggestions.id, id))
     .returning({ id: sourceSuggestions.id });
   return updated.length > 0;
+}
+
+export async function nextUniqueSourceKey(name: string): Promise<string> {
+  const base = siteSlug(name);
+  let key = base;
+  for (let i = 2; ; i++) {
+    const [existing] = await db.select({ id: sources.id }).from(sources).where(eq(sources.key, key)).limit(1);
+    if (!existing) return key;
+    key = `${base}-${i}`;
+  }
+}
+
+export async function approveSuggestionAndCreateSource(
+  suggestionId: string,
+  adminId: string,
+  options?: {
+    name?: string;
+    adminNote?: string | null;
+    feedUrl?: string;
+    homeUrl?: string;
+    lookup?: Lookup;
+  },
+): Promise<{ ok: true; sourceId: string; sourceKey: string } | { error: 'not_found' | 'invalid_url' }> {
+  const [suggestion] = await db
+    .select()
+    .from(sourceSuggestions)
+    .where(eq(sourceSuggestions.id, suggestionId))
+    .limit(1);
+  if (!suggestion) return { error: 'not_found' };
+
+  const sourceName = options?.name?.trim().slice(0, 60) || suggestion.name;
+  const rawFeedUrl = options?.feedUrl?.trim() || suggestion.url;
+  let feedUrl: URL;
+  let homeUrl: URL;
+  try {
+    feedUrl = new URL(rawFeedUrl);
+    await resolveFetchableUrl(feedUrl, options?.lookup);
+    if (options?.homeUrl?.trim()) {
+      homeUrl = new URL(options.homeUrl.trim());
+      await resolveFetchableUrl(homeUrl, options?.lookup);
+    } else {
+      homeUrl = new URL(feedUrl.origin);
+    }
+  } catch {
+    return { error: 'invalid_url' };
+  }
+
+  const [existingByUrl] = await db
+    .select({ id: sources.id, key: sources.key, enabled: sources.enabled })
+    .from(sources)
+    .where(eq(sources.url, feedUrl.toString()))
+    .limit(1);
+
+  let sourceId: string;
+  let sourceKey: string;
+  if (existingByUrl) {
+    sourceId = existingByUrl.id;
+    sourceKey = existingByUrl.key;
+    if (!existingByUrl.enabled) {
+      await db.update(sources).set({ enabled: true, updatedAt: new Date() }).where(eq(sources.id, sourceId));
+    }
+  } else {
+    sourceKey = await nextUniqueSourceKey(sourceName);
+    const [created] = await db
+      .insert(sources)
+      .values({
+        key: sourceKey,
+        name: sourceName,
+        url: feedUrl.toString(),
+        homeUrl: homeUrl.toString(),
+        kind: 'rss',
+      })
+      .returning({ id: sources.id });
+    sourceId = created!.id;
+  }
+
+  await upsertSubscription(suggestion.userId, sourceId);
+  await reviewSuggestion(suggestionId, adminId, 'done', options?.adminNote);
+  return { ok: true, sourceId, sourceKey };
 }

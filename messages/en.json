@@ -808,16 +808,23 @@
       "retentionMaxItems": "Max items",
       "addSubmit": "Add source",
       "added": "Source added.",
-      "addError": "Could not add the source. Check name and URLs."
+      "addError": "Could not add the source. Check name and URLs.",
+      "testFeed": "Test feed",
+      "testingFeed": "Testing...",
+      "previewCount": "{count} items parsed - top sample:",
+      "previewError": "Preview failed: {message}"
     },
     "navSuggestions": "Suggestions",
     "suggestions": {
       "title": "Source suggestions",
-      "lead": "Review sources suggested by users. Mark as added or not added and leave a short note.",
+      "lead": "Review sources suggested by users. Test the feed, approve to add it in one click, or leave a note.",
       "empty": "No suggestions yet.",
       "status": "Status",
       "adminNote": "Note to user",
       "save": "Save",
+      "approveAdd": "Approve & add source",
+      "approving": "Adding...",
+      "approveError": "Could not add that feed URL. Check the URL and test it first.",
       "status_pending": "Pending",
       "status_done": "Added",
       "status_denied": "Not added"

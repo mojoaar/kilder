@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AdminNav } from '@/components/admin/admin-nav';
-import { reviewSuggestionAction } from '@/app/[locale]/admin/actions';
+import { SuggestionReviewRow } from '@/components/admin/suggestion-review-row';
+import { formatDateTime } from '@/lib/datetime';
+import { buildPageMetadata } from '@/lib/seo';
 import { requireAdmin } from '@/server/auth/guard';
 import { listSuggestionsForAdmin } from '@/server/suggestions/service';
-import { buildPageMetadata } from '@/lib/seo';
-import { formatDateTime } from '@/lib/datetime';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -38,49 +38,8 @@ export default async function AdminSuggestionsPage({ params }: { params: Promise
       ) : (
         <ul className="space-y-3">
           {rows.map((row) => (
-            <li key={row.id} className="k-card space-y-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0 space-y-1">
-                  <h2 className="font-mono text-base font-bold">{row.name}</h2>
-                  <a href={row.url} target="_blank" rel="noopener noreferrer" className="block text-xs text-accent break-all hover:underline">
-                    {row.url}
-                  </a>
-                  <p className="text-xs text-muted">
-                    {row.userName} · {row.userEmail} · {formatDateTime(row.createdAt)}
-                  </p>
-                </div>
-                <span
-                  className={`rounded border px-1.5 py-0.5 text-xs ${
-                    row.status === 'pending'
-                      ? 'border-warning text-warning'
-                      : row.status === 'done'
-                        ? 'border-success text-success'
-                        : 'border-danger text-danger'
-                  }`}
-                >
-                  {t(`status_${row.status}` as 'status_pending')}
-                </span>
-              </div>
-              {row.note ? <p className="text-sm text-muted whitespace-pre-wrap">{row.note}</p> : null}
-              {row.status === 'pending' ? (
-                <form action={reviewSuggestionAction} className="flex flex-wrap items-end gap-2 border-t border-border pt-3">
-                  <input type="hidden" name="id" value={row.id} />
-                  <label className="block text-xs">
-                    <span className="text-muted">{t('status')}</span>
-                    <select name="status" defaultValue="done" className="k-input mt-1 w-auto py-1 text-xs">
-                      <option value="done">{t('status_done')}</option>
-                      <option value="denied">{t('status_denied')}</option>
-                    </select>
-                  </label>
-                  <label className="block min-w-48 flex-1 text-xs">
-                    <span className="text-muted">{t('adminNote')}</span>
-                    <input name="adminNote" defaultValue={row.adminNote ?? ''} maxLength={500} className="k-input mt-1 w-full py-1 text-xs" />
-                  </label>
-                  <button type="submit" className="k-btn px-3 py-1.5 text-xs">{t('save')}</button>
-                </form>
-              ) : row.adminNote ? (
-                <p className="border-t border-border pt-3 text-xs text-muted">{t('adminNote')}: {row.adminNote}</p>
-              ) : null}
+            <li key={row.id}>
+              <SuggestionReviewRow suggestion={row} createdLabel={formatDateTime(row.createdAt)} />
             </li>
           ))}
         </ul>

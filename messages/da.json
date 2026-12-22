@@ -808,16 +808,23 @@
       "retentionMaxItems": "Maks. artikler",
       "addSubmit": "Tilføj kilde",
       "added": "Kilde tilføjet.",
-      "addError": "Kunne ikke tilføje kilden. Tjek navn og URL."
+      "addError": "Kunne ikke tilføje kilden. Tjek navn og URL.",
+      "testFeed": "Test feed",
+      "testingFeed": "Tester...",
+      "previewCount": "{count} artikler fundet - eksempel:",
+      "previewError": "Test fejlede: {message}"
     },
     "navSuggestions": "Forslag",
     "suggestions": {
       "title": "Kildeforslag",
-      "lead": "Gennemgå kilder, som brugere har foreslået. Markér som tilføjet eller ikke tilføjet, og skriv en kort bemærkning.",
+      "lead": "Gennemgå kilder, som brugere har foreslået. Test feedet, godkend og opret med ét klik, eller skriv en bemærkning.",
       "empty": "Ingen forslag endnu.",
       "status": "Status",
       "adminNote": "Bemærkning til bruger",
       "save": "Gem",
+      "approveAdd": "Godkend og tilføj kilde",
+      "approving": "Tilføjer...",
+      "approveError": "Kunne ikke tilføje den feed-URL. Tjek URL'en og test den først.",
       "status_pending": "Afventer",
       "status_done": "Tilføjet",
       "status_denied": "Ikke tilføjet"

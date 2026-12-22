@@ -15,16 +15,20 @@ import { deleteAvatar } from '@/server/media/avatar';
 import { db } from '@/server/db';
 import { items, sources } from '@/server/db/schema';
 import { deleteMedia } from '@/server/media/store';
-import { siteSlug } from '@/lib/site';
 import { user as userTable } from '@/server/db/auth-schema';
 import { getSettings, settingsSchema, updateSettings } from '@/server/settings/service';
 import { runSource } from '@/server/sources/scrape';
 import { assertFetchableUrl } from '@/server/sources/fetch';
+import { previewFeedUrl, type FeedPreviewResult } from '@/server/sources/preview';
 import { sendEmail } from '@/server/email/send';
 import { translate } from '@/i18n/messages';
 import { toLocale } from '@/i18n/routing';
 import { logger } from '@/server/logger';
-import { reviewSuggestion } from '@/server/suggestions/service';
+import {
+  approveSuggestionAndCreateSource,
+  nextUniqueSourceKey,
+  reviewSuggestion,
+} from '@/server/suggestions/service';
 
 type ActionResult = { ok: true } | { error: string };
 
@@ -208,25 +212,30 @@ export async function createRssSourceAction(formData: FormData): Promise<ActionR
   if (!safeUrl) return { error: 'invalid_input' };
   const safeHomeUrl = parsed.data.homeUrl ? await validatePublicHttpUrl(parsed.data.homeUrl) : undefined;
   if (parsed.data.homeUrl && !safeHomeUrl) return { error: 'invalid_input' };
-  const base = siteSlug(parsed.data.name);
-  let key = base;
-  for (let i = 2; ; i++) {
-    const [existing] = await db.select({ id: sources.id }).from(sources).where(eq(sources.key, key)).limit(1);
-    if (!existing) break;
-    key = `${base}-${i}`;
-  }
-  await db.insert(sources).values({
-    key,
-    name: parsed.data.name,
-    url: safeUrl,
-    homeUrl: safeHomeUrl ?? safeUrl,
-    kind: 'rss',
-    retentionDays: parsed.data.retentionDays,
-    retentionMaxItems: parsed.data.retentionMaxItems,
-  });
+  const key = await nextUniqueSourceKey(parsed.data.name);
+  const [created] = await db
+    .insert(sources)
+    .values({
+      key,
+      name: parsed.data.name,
+      url: safeUrl,
+      homeUrl: safeHomeUrl ?? safeUrl,
+      kind: 'rss',
+      retentionDays: parsed.data.retentionDays,
+      retentionMaxItems: parsed.data.retentionMaxItems,
+    })
+    .returning({ id: sources.id });
+  void Promise.resolve(runSource(created!.id)).catch((err) =>
+    logger.warn({ err, sourceId: created!.id }, 'Initial RSS scrape failed'),
+  );
   revalidatePath('/[locale]', 'layout');
   revalidateAdmin();
   return { ok: true };
+}
+
+export async function previewRssSourceAction(url: string): Promise<FeedPreviewResult> {
+  await requireAdmin();
+  return previewFeedUrl(url);
 }
 
 export async function updateSourceAction(formData: FormData): Promise<ActionResult> {
@@ -354,6 +363,29 @@ export async function reviewSuggestionAction(formData: FormData): Promise<void> 
   await reviewSuggestion(id.data, admin.id, status.data, note);
   revalidatePath('/[locale]/admin/suggestions', 'page');
   revalidateAdmin();
+}
+
+export async function approveAndCreateSourceAction(formData: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const id = z.uuid().safeParse(formData.get('id'));
+  if (!id.success) return { error: 'invalid_input' };
+  const name = String(formData.get('name') ?? '').trim();
+  const feedUrl = String(formData.get('feedUrl') ?? '').trim();
+  const homeUrl = String(formData.get('homeUrl') ?? '').trim();
+  const adminNote = String(formData.get('adminNote') ?? '');
+  const result = await approveSuggestionAndCreateSource(id.data, admin.id, {
+    name: name || undefined,
+    feedUrl: feedUrl || undefined,
+    homeUrl: homeUrl || undefined,
+    adminNote,
+  });
+  if ('error' in result) return result;
+  void Promise.resolve(runSource(result.sourceId)).catch((err) =>
+    logger.warn({ err, sourceId: result.sourceId }, 'Initial suggestion RSS scrape failed'),
+  );
+  revalidatePath('/[locale]', 'layout');
+  revalidateAdmin();
+  return { ok: true };
 }
 
 export async function createUserAction(formData: FormData): Promise<ActionResult> {
