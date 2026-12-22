@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ADAPTERS, getAdapter } from './registry';
+import { RSS_SOURCE_ADAPTERS } from './adapters/rss-sources';
+import { NEWS_SEARCH_ADAPTERS } from './adapters/news-search-sources';
 
 const fixture = (name: string) =>
   readFileSync(path.join(__dirname, '__fixtures__', name), 'utf8');
@@ -64,6 +66,8 @@ const files: Record<string, string> = {
 
 describe('source adapters', () => {
   it('registers fifty-three adapters with unique keys and https listing urls', () => {
+    expect(RSS_SOURCE_ADAPTERS).toHaveLength(27);
+    expect(NEWS_SEARCH_ADAPTERS).toHaveLength(12);
     expect(ADAPTERS).toHaveLength(53);
     expect(new Set(ADAPTERS.map((a) => a.key)).size).toBe(53);
     for (const adapter of ADAPTERS) {
