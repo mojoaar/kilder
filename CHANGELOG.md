@@ -12,12 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * show current version in docs header ([1a82e48](https://github.com/mojoaar/kilder/commit/1a82e4812dc27711ed59619c6e43ca74502cd625))
 
-## [Unreleased]
-
-### Fixed
-
-- Docs header now shows the current app version instead of the hardcoded v0.1.0.
-
 ## [1.4.2](https://github.com/mojoaar/kilder/compare/v1.4.1...v1.4.2) (2026-12-22)
 
 
