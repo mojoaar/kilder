@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0](https://github.com/mojoaar/kilder/compare/v1.9.0...v1.10.0) (2026-12-22)
+
+
+### Features
+
+* **admin:** move source health, custom feeds, and recent runs to /admin/sources ([6f06050](https://github.com/mojoaar/kilder/commit/6f060508e7ab844c239dcaddaa26427f63cc94ef))
+* **overview:** move search and filters into a collapsible left sidebar rail ([e028670](https://github.com/mojoaar/kilder/commit/e02867094bc0a997a62ebf4a20f0afa530300405))
+
 ## [1.9.0](https://github.com/mojoaar/kilder/compare/v1.8.0...v1.9.0) (2026-12-22)
 
 
