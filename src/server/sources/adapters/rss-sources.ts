@@ -1,7 +1,7 @@
 import type { SourceAdapter } from '../types';
-import { rssFeedAdapter, type RssAdapterOptions } from './rss-adapter';
+import { rssFeedAdapter, type RssFeedOptions } from './rss-adapter';
 
-export const RSS_SOURCE_CONFIGS: readonly RssAdapterOptions[] = [
+export const RSS_SOURCE_CONFIGS: readonly RssFeedOptions[] = [
   {
     key: 'ainews',
     name: 'AiNews.dk',
