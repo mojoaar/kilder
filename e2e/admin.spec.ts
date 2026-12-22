@@ -20,7 +20,6 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
   await page.goto('/admin');
   await expect(page.getByRole('heading', { name: en.admin.title })).toBeVisible();
   await expect(page.getByText(en.admin.stats.runs24h)).toBeVisible();
-  await expect(page.getByRole('heading', { name: en.admin.health.title })).toBeVisible();
   await expect(page.getByRole('heading', { name: en.admin.settings.title })).toBeVisible();
 
   await page.goto('/admin/users');
@@ -68,7 +67,8 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
   await expect(page.locator('input[name="registrationOpen"]')).not.toBeChecked();
 
   try {
-    // Run now button is present for each source (the scrape itself is covered by unit tests).
+    // Run now button is present for each source on /admin/sources (the scrape itself is covered by unit tests).
+    await page.goto('/admin/sources');
     const healthArticle = page.locator('article', { has: page.getByRole('heading', { name: en.admin.health.title }) });
     const drRow = healthArticle
       .locator('tr')

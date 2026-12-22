@@ -268,6 +268,7 @@ describe('admin actions', () => {
       await updateSourceAction(form({ sourceId: created!.id, retentionDays: '5', retentionMaxItems: '20' })),
     ).toEqual({ ok: true });
     expect(revalidatePath).toHaveBeenCalledWith('/[locale]/admin', 'page');
+    expect(revalidatePath).toHaveBeenCalledWith('/[locale]/admin/sources', 'page');
     expect(revalidatePath).toHaveBeenCalledWith('/[locale]/admin/users', 'page');
     expect(revalidatePath).toHaveBeenCalledWith('/[locale]/admin/suggestions', 'page');
     const [updated] = await db.select().from(sources).where(eq(sources.id, created!.id));

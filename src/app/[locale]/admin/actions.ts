@@ -38,6 +38,7 @@ const roleSchema = z.enum(['admin', 'user']);
 
 function revalidateAdmin() {
   revalidatePath('/[locale]/admin', 'page');
+  revalidatePath('/[locale]/admin/sources', 'page');
   revalidatePath('/[locale]/admin/users', 'page');
   revalidatePath('/[locale]/admin/suggestions', 'page');
 }

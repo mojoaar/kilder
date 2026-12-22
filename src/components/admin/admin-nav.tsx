@@ -8,6 +8,7 @@ export function AdminNav() {
   const pathname = usePathname();
   const items = [
     { href: '/admin', label: t('navOverview') },
+    { href: '/admin/sources', label: t('navSources') },
     { href: '/admin/users', label: t('navUsers') },
     { href: '/admin/suggestions', label: t('navSuggestions') },
   ];
