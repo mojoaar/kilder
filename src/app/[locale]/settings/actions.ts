@@ -14,7 +14,7 @@ import { regenerateFeedToken } from '@/server/feeds/tokens';
 import { deleteAvatar, MAX_AVATAR_BYTES, saveAvatar } from '@/server/media/avatar';
 import { getAuth } from '@/server/auth/auth';
 import { deleteUserData } from '@/server/auth/admin';
-import { savePushSubscription, removePushSubscription } from '@/server/push/subscriptions';
+import { savePushSubscription, removePushSubscription, validatePushEndpoint } from '@/server/push/subscriptions';
 import { pushConfigured, sendPushToUser } from '@/server/push/send';
 import { getSettings } from '@/server/settings/service';
 
@@ -129,7 +129,7 @@ export async function deleteAccountAction(
 }
 
 const pushSubscriptionSchema = z.object({
-  endpoint: z.string().url().refine((u) => u.startsWith('https://') || u.startsWith('http://')),
+  endpoint: z.string().url().refine((u) => u.startsWith('https://')),
   keys: z.object({ p256dh: z.string().min(1).max(500), auth: z.string().min(1).max(500) }),
 });
 
@@ -145,7 +145,18 @@ export async function subscribePushAction(
   }
   const parsed = pushSubscriptionSchema.safeParse(parsedJson);
   if (!parsed.success) return { error: 'invalid_subscription' };
-  await savePushSubscription(current.id, parsed.data, String(formData.get('userAgent') ?? '') || null);
+  let endpoint: string;
+  try {
+    endpoint = await validatePushEndpoint(parsed.data.endpoint);
+  } catch {
+    return { error: 'invalid_subscription' };
+  }
+  const saved = await savePushSubscription(
+    current.id,
+    { endpoint, keys: parsed.data.keys },
+    String(formData.get('userAgent') ?? '') || null,
+  );
+  if ('error' in saved) return { error: 'invalid_subscription' };
   return { ok: true };
 }
 
