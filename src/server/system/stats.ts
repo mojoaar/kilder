@@ -30,6 +30,7 @@ const SAMPLE_RETENTION_DAYS = 7;
 const SAMPLE_INTERVAL_MS = 60_000;
 
 let previousCgroupCpu: { root: string; usage: number; at: number } | null = null;
+let previousProcessCpu: { usage: NodeJS.CpuUsage; at: number } | null = null;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -79,32 +80,45 @@ export async function collectContainerSnapshot(opts: SnapshotOptions = {}): Prom
   const procA = process.cpuUsage();
   let cpuPercent: number | null = null;
   let cpuSource: ContainerSnapshot['cpuSource'] = null;
-  const canUsePrevious =
+  const cgroupElapsed = previousCgroupCpu ? wantAt - previousCgroupCpu.at : 0;
+  const canUsePreviousCgroup =
     cpuA !== null &&
     previousCgroupCpu !== null &&
     previousCgroupCpu.root === cgroupRoot &&
-    cpuA >= (previousCgroupCpu?.usage ?? 0) &&
-    wantAt - (previousCgroupCpu?.at ?? wantAt) >= 500;
-  if (canUsePrevious && cpuA !== null && previousCgroupCpu) {
-    const elapsed = wantAt - previousCgroupCpu.at;
-    cpuPercent = (100 * (cpuA - previousCgroupCpu.usage)) / (elapsed * 1000);
+    cpuA >= previousCgroupCpu.usage &&
+    cgroupElapsed >= 100 &&
+    cgroupElapsed <= 120_000;
+  const procElapsed = previousProcessCpu ? wantAt - previousProcessCpu.at : 0;
+  const canUsePreviousProcess =
+    cpuA === null &&
+    previousProcessCpu !== null &&
+    procElapsed >= 100 &&
+    procElapsed <= 120_000;
+
+  if (canUsePreviousCgroup && cpuA !== null && previousCgroupCpu) {
+    cpuPercent = (100 * (cpuA - previousCgroupCpu.usage)) / (cgroupElapsed * 1000);
     cpuSource = 'container';
     previousCgroupCpu = { root: cgroupRoot, usage: cpuA, at: wantAt };
-  }
-  await sleep(sampleMs);
-  const cpuB = await readCgroupCpuUsec(cgroupRoot);
-  const procB = process.cpuUsage(procA);
-  if (cpuSource === null && cpuA !== null && cpuB !== null && cpuB >= cpuA) {
-    cpuPercent = (100 * (cpuB - cpuA)) / (sampleMs * 1000);
-    cpuSource = 'container';
-  }
-  if (cpuA !== null && cpuB !== null) {
-    previousCgroupCpu = { root: cgroupRoot, usage: cpuB, at: Date.now() };
-  }
-  if (cpuSource === null) {
-    // cgroup not available (e.g. macOS dev): report the Node process CPU instead of a fake 0.
-    cpuPercent = (100 * (procB.user + procB.system)) / (sampleMs * 1000);
+  } else if (canUsePreviousProcess && previousProcessCpu) {
+    const delta = process.cpuUsage(previousProcessCpu.usage);
+    cpuPercent = (100 * (delta.user + delta.system)) / (procElapsed * 1000);
     cpuSource = 'process';
+    previousProcessCpu = { usage: procA, at: wantAt };
+  } else {
+    await sleep(sampleMs);
+    const sampledAt = Date.now();
+    const cpuB = await readCgroupCpuUsec(cgroupRoot);
+    const procB = process.cpuUsage(procA);
+    if (cpuA !== null && cpuB !== null && cpuB >= cpuA) {
+      cpuPercent = (100 * (cpuB - cpuA)) / (sampleMs * 1000);
+      cpuSource = 'container';
+      previousCgroupCpu = { root: cgroupRoot, usage: cpuB, at: sampledAt };
+    } else {
+      // cgroup not available (e.g. macOS dev): report the Node process CPU instead of a fake 0.
+      cpuPercent = (100 * (procB.user + procB.system)) / (sampleMs * 1000);
+      cpuSource = 'process';
+      previousProcessCpu = { usage: process.cpuUsage(), at: sampledAt };
+    }
   }
   const memUsed = await readCgroupNumber(cgroupRoot, 'memory.current');
   const memLimitRaw = await readCgroupNumber(cgroupRoot, 'memory.max');
@@ -216,39 +230,66 @@ export function startResourceSampler(): void {
 }
 
 const FOOTPRINT_TTL_MS = 5 * 60_000;
-const APP_SKIP = new Set(['node_modules', '.git', '.next', 'data', 'tmp', '.superpowers', 'test-results', 'playwright-report']);
-type FootprintCache = { at: number; appBytes: number; mediaBytes: number; mailBytes: number };
+const APP_SKIP_NAMES = new Set([
+  '.git',
+  'tmp',
+  'coverage',
+  '.superpowers',
+  'test-results',
+  'playwright-report',
+]);
+const MAX_WALK_ENTRIES = 150_000;
+type FootprintCache = { key: string; at: number; appBytes: number; mediaBytes: number; mailBytes: number };
 let footprintCache: FootprintCache | null = null;
 
-async function measureDirectory(root: string, skip: Set<string> = new Set(), maxEntries = 20_000): Promise<number> {
+async function measureDirectory(
+  root: string,
+  skipNames: Set<string> = new Set(),
+  skipPaths: Set<string> = new Set(),
+  maxEntries = MAX_WALK_ENTRIES,
+): Promise<number> {
   let total = 0;
   let seen = 0;
-  const walk = async (dir: string, depth: number) => {
-    if (seen >= maxEntries) return;
+  const walk = async (dir: string) => {
+    if (seen >= maxEntries || skipPaths.has(dir)) return;
     let entries;
     try {
       entries = await readdir(dir, { withFileTypes: true });
     } catch {
       return;
     }
+    const subdirs: string[] = [];
+    const filePaths: string[] = [];
     for (const entry of entries) {
-      if (seen >= maxEntries) return;
+      if (seen >= maxEntries) break;
       seen++;
       if (entry.isSymbolicLink()) continue;
+      const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (skip.has(entry.name)) continue;
-        await walk(path.join(dir, entry.name), depth + 1);
+        if (skipNames.has(entry.name) || skipPaths.has(fullPath)) continue;
+        subdirs.push(fullPath);
       } else if (entry.isFile()) {
-        try {
-          const info = await stat(path.join(dir, entry.name));
-          total += info.size;
-        } catch {
-          // file disappeared during measurement
-        }
+        filePaths.push(fullPath);
       }
     }
+    if (filePaths.length > 0) {
+      const sizes = await Promise.all(
+        filePaths.map(async (fp) => {
+          try {
+            return (await stat(fp)).size;
+          } catch {
+            return 0;
+          }
+        }),
+      );
+      for (const s of sizes) total += s;
+    }
+    for (const sub of subdirs) {
+      if (seen >= maxEntries) break;
+      await walk(sub);
+    }
   };
-  await walk(root, 0);
+  await walk(root);
   return total;
 }
 
@@ -261,18 +302,32 @@ export type AppFootprint = {
   appPath: string;
 };
 
-/** Measures what Kilder itself stores: app files (excluding deps/data), media, mail and the database. */
-export async function collectAppFootprint(dbBytes: number): Promise<AppFootprint> {
+export type FootprintDirs = {
+  appDir?: string;
+  mediaDir?: string;
+  mailDir?: string;
+};
+
+/** Measures what Kilder itself stores: standalone app files, media, mail and the database. */
+export async function collectAppFootprint(dbBytes: number, dirs?: FootprintDirs): Promise<AppFootprint> {
+  const env = getEnv();
+  const appPath = path.resolve(/*turbopackIgnore: true*/ dirs?.appDir ?? process.cwd());
+  const mediaPath = path.resolve(/*turbopackIgnore: true*/ dirs?.mediaDir ?? env.MEDIA_DIR);
+  const mailPath = path.resolve(/*turbopackIgnore: true*/ dirs?.mailDir ?? env.MAIL_DIR);
+  const cacheKey = `${appPath}\0${mediaPath}\0${mailPath}`;
   const now = Date.now();
-  if (!footprintCache || now - footprintCache.at > FOOTPRINT_TTL_MS) {
-    const env = getEnv();
-    const appPath = path.resolve(/*turbopackIgnore: true*/ process.cwd());
+  if (!footprintCache || footprintCache.key !== cacheKey || now - footprintCache.at > FOOTPRINT_TTL_MS) {
+    const excludedSubtrees = new Set([mediaPath, mailPath]);
+    const appSkipNames =
+      !dirs?.appDir && env.NODE_ENV !== 'production'
+        ? new Set([...APP_SKIP_NAMES, 'node_modules'])
+        : APP_SKIP_NAMES;
     const [appBytes, mediaBytes, mailBytes] = await Promise.all([
-      measureDirectory(appPath, APP_SKIP),
-      measureDirectory(path.resolve(/*turbopackIgnore: true*/ env.MEDIA_DIR), new Set(), 50_000),
-      measureDirectory(path.resolve(/*turbopackIgnore: true*/ env.MAIL_DIR), new Set(), 10_000),
+      measureDirectory(appPath, appSkipNames, excludedSubtrees, MAX_WALK_ENTRIES),
+      measureDirectory(mediaPath, new Set(), new Set(), MAX_WALK_ENTRIES),
+      measureDirectory(mailPath, new Set(), new Set(), MAX_WALK_ENTRIES),
     ]);
-    footprintCache = { at: now, appBytes, mediaBytes, mailBytes };
+    footprintCache = { key: cacheKey, at: now, appBytes, mediaBytes, mailBytes };
   }
   const { appBytes, mediaBytes, mailBytes } = footprintCache;
   return {
@@ -281,6 +336,6 @@ export async function collectAppFootprint(dbBytes: number): Promise<AppFootprint
     mailBytes,
     dbBytes,
     totalBytes: appBytes + mediaBytes + mailBytes + dbBytes,
-    appPath: process.cwd(),
+    appPath,
   };
 }
