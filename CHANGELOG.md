@@ -12,20 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * content width selector, cover images and duplicate fixes ([a3d6941](https://github.com/mojoaar/kilder/commit/a3d6941bcbeacf70567f5fff9bcd030419569a1f))
 
-## [Unreleased]
-
-### Added
-
-- Content width selector (current, medium, wide) in Settings → Appearance.
-- Grid overview layouts (2-4 columns) now show full-width cover images on cards.
-
-### Fixed
-
-- Cross-source duplicate items are collapsed by canonical URL in the overview, feeds and API.
-- Computerworld article URLs are canonicalized by article ID, with existing duplicates cleaned up.
-- Added the missing Actions header translation on the admin users page and tidied its action buttons.
-- Long code blocks and API parameter descriptions on `/docs/api` wrap instead of causing horizontal scrollbars.
-
 ## [1.5.0](https://github.com/mojoaar/kilder/compare/v1.4.3...v1.5.0) (2026-12-22)
 
 
