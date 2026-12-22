@@ -194,4 +194,38 @@ describe('auth', () => {
     expect((await signIn('reset@example.test', 'password123')).status).toBe(401);
     expect((await signIn('reset@example.test', 'newpassword123')).status).toBe(200);
   });
+
+  it('rejects theme/width/columns and invalid locale on /api/auth/update-user while allowing name and valid locale', async () => {
+    await signUp('prefs@example.test');
+    await verifyLatest();
+    const signin = await signIn('prefs@example.test');
+    const cookie = cookieFrom(signin);
+
+    const blockedRes = await call('/api/auth/update-user', {
+      method: 'POST',
+      headers: { cookie },
+      body: JSON.stringify({ name: 'Blocked', theme: 'evil-payload', width: '99999px', columns: '99' }),
+    });
+    expect(blockedRes.status).toBe(400);
+
+    const okRes = await call('/api/auth/update-user', {
+      method: 'POST',
+      headers: { cookie },
+      body: JSON.stringify({ name: 'Safe Name', locale: 'da' }),
+    });
+    expect(okRes.status).toBe(200);
+    const [after] = await db.select().from(user).where(eq(user.email, 'prefs@example.test'));
+    expect(after!.name).toBe('Safe Name');
+    expect(after!.locale).toBe('da');
+    expect(after!.theme).toBe('fjord');
+    expect(after!.width).toBeNull();
+    expect(after!.columns).toBe('1');
+
+    const badLocale = await call('/api/auth/update-user', {
+      method: 'POST',
+      headers: { cookie },
+      body: JSON.stringify({ locale: 'xx-invalid' }),
+    });
+    expect(badLocale.status).toBeGreaterThanOrEqual(400);
+  });
 });

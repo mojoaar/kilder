@@ -9,7 +9,8 @@ import * as authSchema from '../db/auth-schema';
 import { user as userTable } from '../db/auth-schema';
 import { getEnv } from '../env';
 import { getSettings } from '../settings/service';
-import { toLocale } from '../../i18n/routing';
+import { z } from 'zod';
+import { routing, toLocale } from '../../i18n/routing';
 import { sendEmail } from '../email/send';
 import { renderResetEmail, renderVerificationEmail } from '../email/templates';
 import { checkRateLimit, LIMITS } from '../api/rate-limit';
@@ -60,11 +61,17 @@ function createAuth() {
     },
     user: {
       additionalFields: {
-        locale: { type: 'string', required: false, defaultValue: 'en', input: true },
-        theme: { type: 'string', required: false, defaultValue: 'fjord', input: true },
-        themeMode: { type: 'string', required: false, defaultValue: 'system', input: true },
-        columns: { type: 'string', required: false, defaultValue: '1', input: true },
-        width: { type: 'string', required: false, input: true },
+        locale: {
+          type: 'string',
+          required: false,
+          defaultValue: 'en',
+          input: true,
+          validator: { input: z.enum(routing.locales) },
+        },
+        theme: { type: 'string', required: false, defaultValue: 'fjord', input: false },
+        themeMode: { type: 'string', required: false, defaultValue: 'system', input: false },
+        columns: { type: 'string', required: false, defaultValue: '1', input: false },
+        width: { type: 'string', required: false, input: false },
       },
     },
     hooks: {

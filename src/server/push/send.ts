@@ -1,7 +1,9 @@
 import { sendNotification } from 'web-push';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '../db';
+import { user } from '../db/auth-schema';
 import { pushSubscriptions } from '../db/schema';
+import { activeUserWhere, isUserBanned } from '../auth/ban';
 import { getEnv } from '../env';
 import { logger } from '../logger';
 import { deletePushSubscriptionById, listPushSubscriptions } from './subscriptions';
@@ -25,6 +27,12 @@ export async function sendPushToUser(
   payload: PushPayload,
 ): Promise<{ sent: number; removed: number; failed: number }> {
   if (!pushConfigured()) return { sent: 0, removed: 0, failed: 0 };
+  const [owner] = await db
+    .select({ banned: user.banned, banExpires: user.banExpires })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1);
+  if (!owner || isUserBanned(owner)) return { sent: 0, removed: 0, failed: 0 };
   const subs = await listPushSubscriptions(userId);
   let sent = 0;
   let removed = 0;
@@ -61,7 +69,8 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
   const rows = await db
     .selectDistinct({ userId: pushSubscriptions.userId })
     .from(pushSubscriptions)
-    .where(inArray(pushSubscriptions.userId, userIds));
+    .innerJoin(user, eq(user.id, pushSubscriptions.userId))
+    .where(and(inArray(pushSubscriptions.userId, userIds), activeUserWhere()));
   let sent = 0;
   for (const row of rows) {
     const result = await sendPushToUser(row.userId, payload);

@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { feedTokens } from '../db/schema';
+import { isUserBanned } from '../auth/ban';
 import { user } from '../db/auth-schema';
 import { getEnv } from '../env';
 
@@ -57,9 +58,7 @@ export async function resolveFeedToken(token: string): Promise<string | null> {
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);
-  if (!owner) return null;
-  const now = new Date();
-  if (owner.banned && (!owner.banExpires || owner.banExpires.getTime() > now.getTime())) return null;
+  if (!owner || isUserBanned(owner)) return null;
   return userId;
 }
 

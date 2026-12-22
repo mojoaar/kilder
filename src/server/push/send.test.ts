@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
+import { user } from '@/server/db/auth-schema';
 import { pushSubscriptions } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
@@ -16,6 +17,10 @@ describe('push notifications', () => {
     await runMigrations();
     await resetDb();
     sendNotification.mockReset();
+    await db.insert(user).values([
+      { id: 'user-1', name: 'U1', email: 'u1@example.test', emailVerified: true },
+      { id: 'banned-1', name: 'Banned', email: 'banned@example.test', emailVerified: true, banned: true },
+    ]);
   });
   afterAll(async () => {
     await closeDb();
@@ -57,5 +62,20 @@ describe('push notifications', () => {
     sendNotification.mockResolvedValue({});
     expect(await sendPushToUsers(['user-1', 'user-without-subs'], { title: 'New', body: 'B', url: '/' })).toBe(1);
     expect(pushConfigured()).toBe(true);
+  });
+
+  it('never delivers pushes to banned users', async () => {
+    await subscribe('user-1', 'https://push.example/active');
+    await subscribe('banned-1', 'https://push.example/banned');
+    sendNotification.mockResolvedValue({});
+
+    expect(await sendPushToUser('banned-1', { title: 'Test', body: 'Blocked', url: '/' })).toEqual({
+      sent: 0,
+      removed: 0,
+      failed: 0,
+    });
+    expect(await sendPushToUsers(['user-1', 'banned-1'], { title: 'New', body: 'Headline', url: '/' })).toBe(1);
+    expect(sendNotification).toHaveBeenCalledTimes(1);
+    expect(sendNotification.mock.calls[0]![0]).toMatchObject({ endpoint: 'https://push.example/active' });
   });
 });

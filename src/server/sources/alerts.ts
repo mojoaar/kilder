@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { db } from '../db';
 import { user } from '../db/auth-schema';
+import { activeUserWhere } from '../auth/ban';
 import { getEnv } from '../env';
 import { sendEmail } from '../email/send';
 import { renderFailureAlertEmail } from '../email/templates';
@@ -20,7 +21,7 @@ export async function notifySourceFailure(
     const admins = await db
       .select({ email: user.email, locale: user.locale })
       .from(user)
-      .where(and(eq(user.role, 'admin'), eq(user.emailVerified, true)));
+      .where(and(eq(user.role, 'admin'), eq(user.emailVerified, true), activeUserWhere(now)));
     const adminUrl = `${getEnv().APP_URL.replace(/\/+$/, '')}/admin`;
     let sent = 0;
     for (const admin of admins) {

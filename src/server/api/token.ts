@@ -3,6 +3,7 @@ import { and, desc, eq, isNull } from 'drizzle-orm';
 import { db } from '../db';
 import { apiTokens } from '../db/schema';
 import { user } from '../db/auth-schema';
+import { isUserBanned } from '../auth/ban';
 
 import { TOKEN_PREFIX } from '../../lib/scopes';
 import type { Scope } from '../../lib/scopes';
@@ -80,7 +81,7 @@ export async function resolveApiToken(
   if (!joined || joined.token.revokedAt) return null;
 
   const now = new Date();
-  if (joined.banned && (!joined.banExpires || joined.banExpires.getTime() > now.getTime())) return null;
+  if (isUserBanned(joined, now)) return null;
   const row = joined.token;
   if (!row.lastUsedAt || now.getTime() - row.lastUsedAt.getTime() > LAST_USED_THROTTLE_MS) {
     await db.update(apiTokens).set({ lastUsedAt: now }).where(eq(apiTokens.id, row.id));

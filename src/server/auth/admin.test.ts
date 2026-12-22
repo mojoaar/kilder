@@ -6,7 +6,7 @@ import { account, user } from '@/server/db/auth-schema';
 import { verifyPassword } from 'better-auth/crypto';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
-import { countAdmins, createUserByAdmin, setUserRoleByAdmin } from './admin';
+import { countAdmins, createUserByAdmin, deleteUserByAdmin, setUserBannedByAdmin, setUserRoleByAdmin } from './admin';
 
 async function makeUser(role: 'user' | 'admin') {
   const id = randomUUID();
@@ -74,6 +74,23 @@ describe('admin role management', () => {
     expect(rejected).toHaveLength(1);
     // The loser sees either the last-admin rule or that its actor was already demoted.
     expect(String(rejected[0]!.reason?.message ?? rejected[0]!.reason)).toMatch(/last_admin|forbidden/);
+    expect(await countAdmins()).toBe(1);
+  });
+
+  it('blocks banning the last active admin and blocks demoting the sole active admin when another admin is banned', async () => {
+    const a1 = await makeUser('admin');
+    const a2 = await makeUser('admin');
+    await setUserBannedByAdmin(a1, a2, true);
+    expect(await countAdmins()).toBe(1);
+    await expect(setUserRoleByAdmin(a1, a1, 'user')).rejects.toThrow('last_admin');
+    await expect(setUserBannedByAdmin(a2, a1, true)).rejects.toThrow('forbidden');
+    await expect(setUserBannedByAdmin(a1, a1, true)).rejects.toThrow('self');
+
+    const a3 = await makeUser('admin');
+    await deleteUserByAdmin(a1, a2);
+    const race = await Promise.allSettled([setUserBannedByAdmin(a1, a3, true), setUserBannedByAdmin(a3, a1, true)]);
+    expect(race.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(race.filter((r) => r.status === 'rejected')).toHaveLength(1);
     expect(await countAdmins()).toBe(1);
   });
 });

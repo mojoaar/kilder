@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { hashPassword } from 'better-auth/crypto';
-import { count, eq, sql } from 'drizzle-orm';
+import { and, count, eq, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { account, session, user } from '../db/auth-schema';
 import { apiTokens, feedTokens, pushSubscriptions, subscriptions, type Role } from '../db/schema';
+import { activeUserWhere, isUserBanned } from './ban';
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -17,7 +18,7 @@ async function withAdminLock<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
 
 async function requireAdminActor(tx: Tx, actorUserId: string): Promise<void> {
   const [actor] = await tx.select().from(user).where(eq(user.id, actorUserId));
-  if (!actor || actor.role !== 'admin') throw new Error('forbidden');
+  if (!actor || actor.role !== 'admin' || isUserBanned(actor)) throw new Error('forbidden');
 }
 
 async function requireTarget(tx: Tx, targetUserId: string) {
@@ -26,14 +27,23 @@ async function requireTarget(tx: Tx, targetUserId: string) {
   return target;
 }
 
-async function assertNotLastAdmin(tx: Tx, target: { role: string | null }): Promise<void> {
-  if (target.role !== 'admin') return;
-  const [row] = await tx.select({ value: count() }).from(user).where(eq(user.role, 'admin'));
+async function assertNotLastAdmin(
+  tx: Tx,
+  target: { role: string | null; banned: boolean | null; banExpires: Date | null },
+): Promise<void> {
+  if (target.role !== 'admin' || isUserBanned(target)) return;
+  const [row] = await tx
+    .select({ value: count() })
+    .from(user)
+    .where(and(eq(user.role, 'admin'), activeUserWhere()));
   if (Number(row?.value ?? 0) <= 1) throw new Error('last_admin');
 }
 
 export async function countAdmins(): Promise<number> {
-  const [row] = await db.select({ value: count() }).from(user).where(eq(user.role, 'admin'));
+  const [row] = await db
+    .select({ value: count() })
+    .from(user)
+    .where(and(eq(user.role, 'admin'), activeUserWhere()));
   return Number(row?.value ?? 0);
 }
 
@@ -71,7 +81,10 @@ export async function setUserBannedByAdmin(
         updatedAt: new Date(),
       })
       .where(eq(user.id, targetUserId));
-    if (banned) await tx.delete(session).where(eq(session.userId, targetUserId));
+    if (banned) {
+      await tx.delete(session).where(eq(session.userId, targetUserId));
+      await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.userId, targetUserId));
+    }
   });
 }
 

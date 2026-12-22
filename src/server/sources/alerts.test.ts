@@ -18,7 +18,10 @@ describe('source failure alerts', () => {
     await runMigrations();
     await resetDb();
     rmSync(MAIL_DIR, { recursive: true, force: true });
-    await db.insert(user).values({ id: 'admin-1', name: 'Admin', email: 'admin-alert@example.test', role: 'admin', emailVerified: true });
+    await db.insert(user).values([
+      { id: 'admin-1', name: 'Admin', email: 'admin-alert@example.test', role: 'admin', emailVerified: true },
+      { id: 'admin-banned', name: 'Banned Admin', email: 'banned-alert@example.test', role: 'admin', emailVerified: true, banned: true },
+    ]);
     await db.insert(sources).values({ key: 'dr', name: 'DR', url: 'https://www.dr.dk/nyheder' });
   });
   afterAll(async () => {

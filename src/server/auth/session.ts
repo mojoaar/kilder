@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '../db';
 import { user } from '../db/auth-schema';
 import { getAuth } from './auth';
+import { isUserBanned } from './ban';
 
 /** Resolves a session for raw headers and rejects banned accounts. */
 export async function getSessionForHeaders(requestHeaders: Headers) {
@@ -14,8 +15,7 @@ export async function getSessionForHeaders(requestHeaders: Headers) {
     .from(user)
     .where(eq(user.id, session.user.id))
     .limit(1);
-  const now = Date.now();
-  if (row?.banned && (!row.banExpires || row.banExpires.getTime() > now)) return null;
+  if (!row || isUserBanned(row)) return null;
   return session;
 }
 
