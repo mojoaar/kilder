@@ -5,13 +5,6 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Fixed
-
-- TV2 articles now use the real publication time from the article page instead of a fixed 13:00 timestamp derived from the URL date, and duplicate items created by TV2 slug/headline redirects are merged into the canonical article.
-- Enrichment refreshes date-only placeholder timestamps (12:00 UTC) and follows article redirects to the canonical URL for all sources.
-
 ## [1.4.1](https://github.com/mojoaar/kilder/compare/v1.4.0...v1.4.1) (2026-12-22)
 
 
