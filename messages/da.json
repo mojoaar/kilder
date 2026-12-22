@@ -32,48 +32,154 @@
     "getStarted": "Kom i gang"
   },
   "landing": {
-    "eyebrow": "kilder",
-    "prompt": "$ kilder --sources",
     "title": "Alle dine kilder i ét rent overblik.",
     "lead": "Kilder skraber de nyhedssider, du følger, holder en ryddig liste over det nye og giver dig det som webapp, RSS- og Atom-feeds, et REST-API og en MCP-server til dine egne værktøjer.",
-    "ctaSignup": "Opret konto",
-    "ctaDocs": "Læs dokumentationen",
-    "featuresTitle": "Det får du",
+    "hero": {
+      "eyebrow": "kilder",
+      "titleBefore": "Alle dine kilder,",
+      "titleAccent": "ét rent overblik.",
+      "lead": "Kilder holder øje med de udgivere, du følger, trækker historierne ud og giver dig ét roligt sted at læse dem — i browseren, i din feedlæser eller direkte fra dine egne agenter.",
+      "selfHosted": "Selvhostet",
+      "container": "Én container",
+      "protocols": "RSS + API + MCP",
+      "push": "Push-notifikationer",
+      "ctaSignup": "Opret konto",
+      "ctaDocs": "Læs dokumentationen"
+    },
+    "works": {
+      "title": "Virker med det, du allerede bruger",
+      "items": [
+        "Webapp",
+        "RSS",
+        "Atom",
+        "REST-API",
+        "MCP",
+        "PWA",
+        "OpenCode",
+        "Claude Code",
+        "Pi",
+        "Oh My Pi",
+        "feedlæser",
+        "curl"
+      ]
+    },
+    "stats": {
+      "sources": "indbyggede kilder",
+      "ways": "måder at læse på",
+      "container": "container + Postgres",
+      "languages": "sprog"
+    },
+    "why": {
+      "eyebrow": "Hvorfor navnet",
+      "title": "Kilder betyder netop “sources”.",
+      "body": "Du følger mange udgivere, hver med sin egen side, sit eget feed og sine egne vaner. Kilder samler dem ét sted, gemmer kun det nye og lader dig abonnere på de kilder, du faktisk går op i — uden en algoritme, der bestemmer for dig."
+    },
     "features": {
+      "title": "Alt du skal bruge for at følge nyhederne",
+      "lead": "Fra skrabning til læsning og automatisering dækker Kilder hele løkken.",
+      "sources": {
+        "title": "Indbyggede + egne kilder",
+        "body": "Dusinvis af udgiveradaptere plus dine egne RSS- eller Atom-feeds, styret fra admin-panelet med opbevaring pr. kilde."
+      },
+      "health": {
+        "title": "Skrabning, der siger til, når den fejler",
+        "body": "Teasere og miniaturer beriges automatisk, og forældede eller fejlende kilder markeres, før de stille bliver tomme."
+      },
+      "search": {
+        "title": "Søgning, filtre og relevans",
+        "body": "Søg i titler, teasere og sektioner med markerede træf, filtre for kilde og tags samt relevanssortering."
+      },
       "feeds": {
-        "title": "Feeds",
-        "body": "Personlige RSS 2.0- og Atom-feeds for de kilder, du abonnerer på. Sæt adressen ind i din feedlæser."
+        "title": "Dine egne RSS- og Atom-feeds",
+        "body": "Hver konto får personlige feed-adresser, der spejler dine abonnementer og virker i enhver feedlæser."
       },
       "api": {
-        "title": "REST-API",
-        "body": "Et dokumenteret JSON-API med personlige tokens, scopes og hastighedsgrænser, beskrevet med OpenAPI 3.1."
+        "title": "REST-API og MCP-server",
+        "body": "Personlige tokens med scopes og hastighedsgrænser driver et dokumenteret JSON-API og en MCP-server til agenter."
       },
-      "mcp": {
-        "title": "MCP-server",
-        "body": "Lad AI-assistenter og dine egne agenter liste kilder, læse artikler og styre abonnementer via Model Context Protocol."
-      },
-      "pwa": {
-        "title": "Installerbar PWA",
-        "body": "Responsiv, mobilvenlig og installerbar på telefon eller computer med lyse og mørke temaer."
-      },
-      "i18n": {
-        "title": "To sprog",
-        "body": "Engelsk og dansk i brugerflade, e-mails og dokumentation."
+      "push": {
+        "title": "Push-notifikationer og installerbar PWA",
+        "body": "Installér Kilder på telefon eller computer, og få en notifikation i browseren, når en abonneret kilde udgiver noget nyt."
       }
     },
-    "stepsTitle": "Sådan virker det",
-    "steps": {
-      "one": {
-        "title": "Abonnér",
-        "body": "Opret en konto, bekræft din e-mail og vælg de kilder, du vil følge."
+    "how": {
+      "title": "Sådan virker det",
+      "lead": "Sæt det op én gang, og læs hvor du vil.",
+      "pick": {
+        "title": "Vælg kilder",
+        "body": "Opret en konto, bekræft din e-mail og abonnér på de udgivere, du går op i."
       },
-      "two": {
-        "title": "Skrab",
-        "body": "Kilder tjekker hver kilde efter en fast plan, gemmer teasere og miniaturer og markerer kilder, der holder op med at virke."
+      "scrape": {
+        "title": "Skrab og berig",
+        "body": "Kilder tjekker hver kilde efter en fast plan, gemmer nye artikler og henter teasere og billeder fra artikelsiderne."
       },
-      "three": {
+      "read": {
         "title": "Læs overalt",
-        "body": "Åbn dit overblik eller hent de samme artikler i din feedlæser, en API-klient eller en MCP-klient."
+        "body": "Brug overblikket, dine personlige feeds, REST-API’et eller din MCP-klient — samme artikler alle steder."
+      },
+      "notify": {
+        "title": "Få besked",
+        "body": "Slå push-notifikationer til, og lad Kilder sige til, når der kommer noget nyt."
+      }
+    },
+    "agent": {
+      "eyebrow": "Til dine agenter",
+      "title": "Det ser din agent",
+      "body": "Peg en MCP-klient mod /api/mcp med et personligt token, og lad den liste kilder, søge i dine artikler og styre abonnementer. Hvert kald bruger samme scopes og hastighedsgrænser som REST-API’et.",
+      "mcpDocs": "MCP-opsætning",
+      "apiDocs": "REST-API-dokumentation"
+    },
+    "privacy": {
+      "eyebrow": "Din boks, dine data",
+      "title": "Selvhostet, ikke lejet",
+      "body": "Kilder kører på din egen server ved siden af en Postgres, du allerede kontrollerer. Der er ingen Kilder-konto, ingen fælles cloud og ingen sporing.",
+      "points": [
+        "Én container og en Postgres-database — ingen eksterne tjenester kræves",
+        "Henter kun de udgivere, du vælger",
+        "Valgfri Umami-analyse kan pege på din egen instans",
+        "MIT-licenseret — fork det, ændr det, behold det"
+      ]
+    },
+    "final": {
+      "title": "Læs dine nyheder på din måde.",
+      "lead": "Rejs din egen instans på et minut, eller opret en konto her og vælg dine første kilder.",
+      "selfHost": "Selvhost på to kommandoer",
+      "github": "Giv Kilder en stjerne på GitHub"
+    },
+    "demo": {
+      "searchPlaceholder": "Søg i dine artikler…",
+      "search": "Søg",
+      "all": "Alle",
+      "new": "ny",
+      "items": {
+        "one": {
+          "source": "DR",
+          "time": "12 min",
+          "title": "Havneplan godkendt efter lang debat",
+          "teaser": "Byrådet bakkede op om den reviderede plan med et snævert flertal.",
+          "tag": "danmark"
+        },
+        "two": {
+          "source": "TV2",
+          "time": "48 min",
+          "title": "Ny køreplan for toget starter næste måned",
+          "teaser": "Flere afgange på hovedlinjerne og færre stop på lokalruterne.",
+          "tag": "nyheder"
+        },
+        "three": {
+          "source": "Reuters",
+          "time": "2 t",
+          "title": "Museum åbner arkivet for offentligheden",
+          "teaser": "Tusindvis af genstande og dokumenter kan nu søges online.",
+          "tag": "verden"
+        },
+        "four": {
+          "source": "BBC",
+          "time": "3 t",
+          "title": "Forskere kortlægger årets milde vinter",
+          "teaser": "Et nyt datasæt viser, hvordan sæsonen flyttede sig i regionen.",
+          "tag": "klima"
+        }
       }
     }
   },
@@ -98,11 +204,11 @@
         },
         "scraping": {
           "title": "Kilder, skrabning og berigelse",
-          "body": "Hver kilde er en adapter i src/server/sources/adapters. De fleste læser HTML-lister (BBC, DR, TV2, TV2 Østjylland, CNN Lite, Al Jazeera, Nettavisen, Videnskab.dk, BleepingComputer, Unite.AI); flere offentlige RSS-feeds læses direkte (Guardian Europe, TV2 Norway, NRK, SVT, Avisen.dk, Computerworld, AiNews, Wired, Ars Technica, TechCrunch, DagensAI, The Hacker News, Cybersecurity News); sider der blokerer skrabere (AP News, Reuters, Aftonbladet) bruger Bing News RSS med direkte udgiverlinks. Skemalæggeren kører i samme proces, tikker hvert 60. sekund og skraber kilder, der er klar efter det konfigurerede interval (standard 10 minutter). Hentninger er SSRF-beskyttede (kun http/https, private og loopback-IP'er blokeres, DNS pinnes, hver redirect valideres), tidsbegrænsede (10 s) og størrelsesbegrænsede (2 MB). Hver kørsel gemmes i scrape_runs i 30 dage; gentagne fejl markerer en kilde som fejlende, og manglende nylig succes markerer den som forældet. Nul eller ugyldige artikler fejler kørslen og beholder eksisterende artikler. Berigelse er bedst mulig: den læser og:description/og:image, falder tilbage til hovedartiklens indholdsbillede, prøver igen for ufuldstændige artikler og manglende mediefiler ved senere skrabninger, bruger Bing News-miniaturer til blokerede Reuters/AP-sider, henter og skalerer billeder til 640px WebP og fejler aldrig en skrabning ved manglende metadata. Artikler uden billede viser en pladsholder med kildenavnet."
+          "body": "Hver kilde er en adapter i src/server/sources/adapters. De fleste læser HTML-lister (BBC, DR, TV2, TV2 Østjylland, CNN Lite, Al Jazeera, Nettavisen, Videnskab.dk, BleepingComputer, Unite.AI); flere offentlige RSS-feeds læses direkte (Guardian Europe, TV2 Norway, NRK, SVT, Avisen.dk, Computerworld, AiNews, Wired, Ars Technica, TechCrunch, DagensAI, The Hacker News, Cybersecurity News); sider der blokerer skrabere (AP News, Reuters, Aftonbladet) bruger Bing News RSS med direkte udgiverlinks. Admins kan også tilføje egne RSS/Atom-kilder, som bruger samme hentnings-, validerings-, berigelses- og opbevaringsflow. Skemalæggeren kører i samme proces, tikker hvert 60. sekund og skraber kilder, der er klar efter det konfigurerede interval (standard 10 minutter). Hentninger er SSRF-beskyttede (kun http/https, private og loopback-IP'er blokeres, DNS pinnes, hver redirect valideres), tidsbegrænsede (10 s) og størrelsesbegrænsede (2 MB). Admins kan også tilføje egne RSS/Atom-kilder, som bruger samme hentnings-, validerings-, berigelses- og opbevaringsflow. Hver kørsel gemmes i scrape_runs i 30 dage; gentagne fejl markerer en kilde som fejlende, og manglende nylig succes markerer den som forældet. Nul eller ugyldige artikler fejler kørslen og beholder eksisterende artikler. Berigelse er bedst mulig: den læser og:description/og:image, den rigtige publiceringstid fra artikelmetadata (og følger redirects for at slå dublerede slugs sammen), falder tilbage til hovedartiklens indholdsbillede, prøver igen for ufuldstændige artikler og manglende mediefiler ved senere skrabninger, bruger Bing News-miniaturer til blokerede Reuters/AP-sider, henter og skalerer billeder til 640px WebP og fejler aldrig en skrabning ved manglende metadata. Artikler uden billede viser en pladsholder med kildenavnet."
         },
         "data": {
           "title": "Datamodel og opbevaring",
-          "body": "Postgres gemmer Better Auth-tabeller (user, session, account, verification, two_factor) plus applikationstabeller: sources (nøgle, navn, url, aktiveret, sundhedsfelter), items (kilde, titel, url, kanonisk URL, sektion, udgivelsesdato, resumé, miniaturenøgle, første set), subscriptions (bruger + kilde, displayMode headline|teaser, tags), api_tokens (hashet PAT, præfiks, scopes, sidst brugt, tilbagekaldt), feed_tokens (brugerens feed-version), settings (sitekonfiguration som JSON), scrape_runs (historik) og resource_samples (containerressourcer hvert minut, gemt 7 dage). Artikler dedupliceres pr. kilde på kanonisk URL efter fjernelse af utm_*/fbclid/gclid/ref-parametre. Hver kilde beholder de nyeste retentionMaxItems (standard 50) inden for retentionDays (standard 7); oprydning sletter artikler og deres miniaturer."
+          "body": "Postgres gemmer Better Auth-tabeller (user, session, account, verification, two_factor) plus applikationstabeller: sources (nøgle, navn, url, kind built-in|custom, hjemmeside-URL, aktiveret, opbevaringsgrænser pr. kilde, sundhedsfelter), items (kilde, titel, url, kanonisk URL, sektion, udgivelsesdato, resumé, miniaturenøgle, første set), subscriptions (bruger + kilde, displayMode headline|teaser, tags), api_tokens (hashet PAT, præfiks, scopes, sidst brugt, tilbagekaldt), feed_tokens (brugerens feed-version), settings (sitekonfiguration som JSON), scrape_runs (historik), rate_limits (tællere til API-hastighedsgrænser), push_subscriptions (Web Push-endpoints og nøgler pr. enhed) og resource_samples (containerressourcer hvert minut, gemt 7 dage). Artikler dedupliceres pr. kilde på kanonisk URL efter fjernelse af utm_*/fbclid/gclid/ref-parametre. Hver kilde beholder de nyeste retentionMaxItems (standard 50) inden for retentionDays (standard 7); oprydning sletter artikler og deres miniaturer."
         },
         "reading": {
           "title": "Læsning, layouts og datafelter",
@@ -118,7 +224,7 @@
         },
         "config": {
           "title": "Konfiguration",
-          "body": "Konfiguration er miljøvariabler. Påkrævet: DATABASE_URL, BETTER_AUTH_SECRET (32+ tegn) og APP_URL. Almindelige valgfrie: APP_NAME, ADMIN_EMAIL, RESEND_API_KEY, EMAIL_FROM, EMAIL_TRANSPORT (resend|file), MAIL_DIR, MEDIA_DIR, SCHEDULER_ENABLED, TZ (standard Europe/Copenhagen i Compose), UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID. Siteadfærd som navn, tilmelding, intervaller, opbevaring og standardtema redigeres live i Admin."
+          "body": "Konfiguration er miljøvariabler. Påkrævet: DATABASE_URL, BETTER_AUTH_SECRET (32+ tegn) og APP_URL. Almindelige valgfrie: APP_NAME, APP_PORT, POSTGRES_PASSWORD og DB_PORT (den medfølgende Compose-db), KILDER_VERSION (image-tag), ADMIN_EMAIL, RESEND_API_KEY, EMAIL_FROM, EMAIL_TRANSPORT (resend|file), MAIL_DIR, MEDIA_DIR, SCHEDULER_ENABLED, TZ (standard Europe/Copenhagen i Compose), UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, CORS_ORIGINS, LOG_LEVEL samt VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/VAPID_SUBJECT til push-notifikationer. Sideadfærd som navn, registrering, intervaller, opbevaring og standardtema redigeres live i Admin."
         },
         "deploy": {
           "title": "Udrulning og opgraderinger",
@@ -142,17 +248,17 @@
         "sources": {
           "route": "/sources",
           "access": "Logget ind",
-          "purpose": "Abonnér på kilder, vælg overskrift/resumé-kort og tilføj tags pr. abonnement."
+          "purpose": "Abonnér på kilder, vælg kortstil overskrift/teaser, tilføj tags pr. abonnement, filtrér efter tag og se fejlende eller forældede kilder."
         },
         "settings": {
           "route": "/settings",
           "access": "Logget ind",
-          "purpose": "Profil og avatar, adgangskode, TOTP-MFA, API-tokens, RSS/Atom-URL'er, tema og standardlayout."
+          "purpose": "Profil og avatar, adgangskode, TOTP MFA, API-tokens, RSS/Atom-adresser, push-notifikationer, tema og standardlayout, sletning af konto."
         },
         "admin": {
           "route": "/admin",
           "access": "Admin",
-          "purpose": "Statistik, system-/DB-overvågning og grafer, kildesundhed og tags, brugere/roller, siteindstillinger."
+          "purpose": "Statistik, system-/DB-overvågning og tendenser, kildetilstand, egne RSS/Atom-kilder, samlet aktiver/deaktiver/kø, brugere/roller, sideindstillinger."
         },
         "docs": {
           "route": "/docs",
@@ -167,7 +273,7 @@
         "mcp": {
           "route": "/api/mcp",
           "access": "Bearer-token",
-          "purpose": "Stateless MCP-server over Streamable HTTP med seks værktøjer."
+          "purpose": "Stateless MCP-server over Streamable HTTP med værktøjer til kilder, abonnementer og artikler; klienteksempler til OpenCode, Pi og Oh My Pi i dokumentationen."
         },
         "feeds": {
           "route": "/feeds/[token]/rss.xml | atom.xml",
@@ -214,15 +320,39 @@
       "noParams": "Ingen parametre",
       "errorsTitle": "Fejl og grænser",
       "errorsBody": "Fejl har formen { error: { code, message } }. Der er højst 60 forespørgsler pr. minut pr. token; svarene indeholder headerne X-RateLimit-Limit, X-RateLimit-Remaining og X-RateLimit-Reset.",
-      "curlTitle": "Eksempel"
+      "curlTitle": "Eksempel",
+      "authLabel": "Authorization-header",
+      "quickStartTitle": "Kom hurtigt i gang",
+      "quickStartNote": "Alle eksempler antager, at $APP_URL peger på din Kilder-instans, og at $KILDER_TOKEN er et personligt token med de nødvendige scopes. Kopiér en blok, og kør den i din terminal.",
+      "quickStart": {
+        "latest": "Nyeste artikler",
+        "filter": "Filtrér efter kilde, tag eller søgning",
+        "paginate": "Sideinddel med cursor",
+        "subscribe": "Abonnér med kortstil og tags",
+        "unsubscribe": "Afmeld"
+      },
+      "requestLabel": "Forespørgsel",
+      "responseLabel": "Svar",
+      "noBody": "204 No Content — intet svarindhold.",
+      "paramName": "Navn",
+      "paramIn": "Placering",
+      "paramType": "Type",
+      "paramRequired": "Påkrævet",
+      "paramDescription": "Beskrivelse",
+      "yes": "ja",
+      "no": "nej",
+      "paginationTitle": "Sideinddeling og sortering",
+      "paginationBody": "Brug limit (1–100), og send page.nextCursor som cursor for at hente næste side; page.hasMore og page.total viser, hvor meget der er tilbage. order=asc|desc sorterer efter publiceringstid, mens order=relevance rangerer efter søgetræf og kræver q. source tager en kildenøgle fra /api/v1/sources, tag tager et af dine abonnementstags, og since tager et ISO 8601-tidspunkt.",
+      "errorLabel": "Fejlsvar",
+      "rateLimitLabel": "Svar ved hastighedsgrænse"
     },
     "mcp": {
       "title": "MCP-server",
       "lead": "Forbind en MCP-klient til Kilder og lad den arbejde med dine nyheder.",
       "authTitle": "Godkendelse",
       "authBody": "Brug samme personlige API-token som til REST-API'et. Serveren er stateless Streamable HTTP på /api/mcp og tjekker tokenets scopes ved hvert værktøjskald.",
-      "configTitle": "Klientopsætning",
-      "configNote": "Tilføj dette til din MCP-klients konfiguration, og erstat URL og token.",
+      "configTitle": "Andre MCP-klienter",
+      "configNote": "Klienter, der bruger den almindelige mcpServers-struktur, kan pege på samme endpoint og erstatte URL og token.",
       "toolsTitle": "Værktøjer",
       "tools": {
         "list_sources": "List alle kilder med nøgle, navn og tilstand.",
@@ -231,7 +361,16 @@
         "unsubscribe_source": "Fjern et abonnement via kildens nøgle.",
         "list_items": "List artikler fra abonnerede kilder med valgfrie filtre for kilde, tekst, dato og cursor.",
         "get_item": "Hent en enkelt artikel via id."
-      }
+      },
+      "clientsTitle": "Klienteksempler",
+      "clientsNote": "Kilder er en remote Streamable HTTP MCP-server. Brug et personligt API-token med de nødvendige scopes, og gem det i en miljøvariabel, hvor klienten understøtter det. Erstat URL’en med din egen instans.",
+      "openCodeTitle": "OpenCode",
+      "openCodeNote": "Tilføj dette til opencode.json (eller opencode.jsonc) i dit projekt. I OpenCode V2 ligger servere under mcp.servers; syntaksen {env:NAME} læser tokenet fra dit miljø.",
+      "piTitle": "Pi",
+      "piNote": "Tilføj dette til ~/.pi/agent/mcp.json for alle projekter, eller til .pi/mcp.json i et betroet projekt. Header-værdien ${KILDER_TOKEN} udvides fra miljøet.",
+      "ompTitle": "Oh My Pi (omp)",
+      "ompNote": "Tilføj dette til ~/.omp/agent/mcp.json for alle projekter, eller til .omp/mcp.json i et projekt. omp finder også et projekts OpenCode-konfiguration.",
+      "cliNote": "Eller tilføj det fra terminalen:"
     },
     "feeds": {
       "title": "Feeds",
@@ -267,7 +406,11 @@
         "LOG_LEVEL": "Valgfrit pino-logniveau (standard info).",
         "VAPID_PUBLIC_KEY": "Web Push offentlig nøgle (valgfri; aktiverer push-notifikationer sammen med den private nøgle).",
         "VAPID_PRIVATE_KEY": "Web Push privat nøgle.",
-        "VAPID_SUBJECT": "Kontakt til Web Push (mailto: eller URL)."
+        "VAPID_SUBJECT": "Kontakt til Web Push (mailto: eller URL).",
+        "APP_PORT": "Værtsport mappet til web-containeren (standard 3000).",
+        "POSTGRES_PASSWORD": "Adgangskode til den medfølgende Postgres-tjeneste.",
+        "DB_PORT": "Loopback-port til Postgres på værten (standard 5433).",
+        "KILDER_VERSION": "Image-tag til de medfølgende web- og worker-tjenester (standard latest)."
       },
       "volumesTitle": "Volumes og data",
       "volumesBody": "Postgres-volumet gemmer brugere, kilder, artikler og kørsler. Medie-volumet gemmer WebP-miniaturer. Tag backup af begge. Migreringer kører automatisk ved opstart.",
@@ -283,6 +426,10 @@
       "url": "URL",
       "howTitle": "Sådan skrabes der",
       "howBody": "Hver adapter henter en listeside eller et feed, læser det efter en medfølgende HTML- eller XML-fixture og validerer resultatet. En kørsel uden artikler eller med forkert struktur registreres som fejlet. Berigelse henter artikelsider for manglende teasere og miniaturer uden at kørslen fejler."
+    },
+    "code": {
+      "copy": "Kopiér",
+      "copied": "Kopieret"
     }
   },
   "footer": {

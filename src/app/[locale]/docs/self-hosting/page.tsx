@@ -13,7 +13,11 @@ const ENV_KEYS = [
   'DATABASE_URL',
   'BETTER_AUTH_SECRET',
   'APP_URL',
+  'APP_PORT',
   'APP_NAME',
+  'POSTGRES_PASSWORD',
+  'DB_PORT',
+  'KILDER_VERSION',
   'ADMIN_EMAIL',
   'RESEND_API_KEY',
   'EMAIL_FROM',
@@ -52,7 +56,7 @@ export default async function DocsSelfHostingPage({ params }: { params: Promise<
       <section className="space-y-2">
         <h2 className="font-mono text-base font-bold">{t('composeTitle')}</h2>
         <p className="max-w-prose text-sm leading-relaxed text-muted">{t('composeNote')}</p>
-        <CodeBlock code={COMPOSE} label="bash" />
+        <CodeBlock code={COMPOSE} language="bash" label="bash" />
       </section>
 
       <section className="space-y-2">

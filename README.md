@@ -1,10 +1,35 @@
 # Kilder
 
 Kilder (Danish for "sources") is a self-hosted news aggregator. It scrapes the
-sources you configure on a schedule, stores the items, and lets each user
+publishers you follow on a schedule, stores the items, and lets each user
 subscribe to the sources they care about. Everything you see in the web app is
-also available as RSS/Atom feeds, a REST API and an MCP server, scoped to your
-own subscriptions.
+also available as personal RSS/Atom feeds, a REST API and an MCP server, scoped
+to your own subscriptions.
+
+## Screenshots
+
+| Overview | Search and filters |
+| --- | --- |
+| ![Signed-in overview with item cards](docs/screenshots/overview.webp) | ![Search with highlighted matches](docs/screenshots/search.webp) |
+| **Sources** | **Settings** |
+| ![Sources page with subscriptions and health](docs/screenshots/sources.webp) | ![Settings with feeds, tokens and notifications](docs/screenshots/settings.webp) |
+| **Admin** | **Public landing page** |
+| ![Admin dashboard with stats and source health](docs/screenshots/admin.webp) | ![Public landing page](docs/screenshots/landing.webp) |
+
+## Features
+
+- **Sources:** built-in adapters for many publishers plus your own RSS/Atom
+  sources, managed from Admin with per-source retention.
+- **Scraping and enrichment:** teasers, real publication times and 640px WebP
+  thumbnails, with stale/failing source indicators when a publisher changes.
+- **Reading:** list or 2–4 column overview, source/tag filters, full-text search
+  with relevance ordering and highlighted matches, light/dark themes in four
+  palettes, English and Danish.
+- **Personal feeds:** RSS 2.0 and Atom URLs per account, rotatable in Settings.
+- **REST API and MCP:** personal tokens with scopes and rate limits, an OpenAPI
+  3.1 description and a Streamable HTTP MCP server for agents.
+- **Push notifications:** installable PWA with Web Push for new items from
+  subscribed sources (requires VAPID keys).
 
 ## Quick start
 
@@ -34,7 +59,22 @@ The verification link in that JSON points at `APP_URL`; open it in your
 browser. For real delivery set `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`
 and a verified `EMAIL_FROM`.
 
-Migrations and the scraper scheduler run automatically when the app starts.
+Migrations and source seeding run automatically at startup. The bundled
+Compose file runs a separate `worker` service for the scheduler and sets
+`SCHEDULER_ENABLED=false` on `web`; for a single-container deployment run the
+web container with the scheduler enabled instead.
+
+To enable push notifications, generate VAPID keys and add them to `.env`:
+
+```bash
+npx web-push generate-vapid-keys
+# VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:you@example.com
+```
+
+Optional settings include `CORS_ORIGINS` (browser access to the API/MCP),
+`LOG_LEVEL`, `KILDER_VERSION` (image tag, default `latest`), and Umami
+analytics via `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID`. See
+[`.env.example`](.env.example) for the full list.
 
 ## Local development
 
@@ -47,24 +87,39 @@ docker compose up -d db
 npm run dev
 ```
 
+Tests use a second database, `kilder_test`, created by the bundled db service
+(or set `TEST_DATABASE_URL`). Playwright starts a production server on port
+3100 by default; set `APP_URL` to use another port:
+
+```bash
+npm test
+APP_URL=http://127.0.0.1:3199 npm run test:e2e
+```
+
 ## Scripts
 
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Start the dev server |
-| `npm run build` | Production build |
+| `npm run build` | Production build (Next.js + worker bundle) |
 | `npm run start` | Start the production build |
+| `npm run worker` | Run the scheduler/enrichment worker |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit and integration tests (needs Postgres) |
 | `npm run test:e2e` | Playwright end-to-end tests |
 | `npm run db:generate` | Generate a Drizzle migration from the schema |
 | `npm run db:migrate` | Run migrations manually |
+| `npx tsx scripts/screenshots.ts` | Refresh the README WebP screenshots against a demo instance |
 
 ## Documentation
 
-In-app documentation lives at `/docs` (Danish at `/da/docs`): API reference,
-MCP setup, feeds and self-hosting.
+In-app documentation lives at `/docs` (Danish at `/da/docs`):
+
+- [REST API](https://kilder.johansen.foo/docs/api) with request/response examples and OpenAPI 3.1 at `/api/openapi.json`
+- [MCP server](https://kilder.johansen.foo/docs/mcp) with client examples for OpenCode, Pi and Oh My Pi
+- [Feeds](https://kilder.johansen.foo/docs/feeds) and [self-hosting](https://kilder.johansen.foo/docs/self-hosting)
+- [Source adapters](https://kilder.johansen.foo/docs/adapters)
 
 ## Support
 

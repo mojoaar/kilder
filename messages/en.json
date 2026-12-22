@@ -32,48 +32,154 @@
     "getStarted": "Get started"
   },
   "landing": {
-    "eyebrow": "kilder",
-    "prompt": "$ kilder --sources",
     "title": "All your sources, one clean overview.",
     "lead": "Kilder scrapes the news sites you follow, keeps a tidy list of what is new, and serves it to you as a web app, RSS and Atom feeds, a REST API and an MCP server for your own tools.",
-    "ctaSignup": "Create account",
-    "ctaDocs": "Read the docs",
-    "featuresTitle": "What you get",
+    "hero": {
+      "eyebrow": "kilder",
+      "titleBefore": "All your sources,",
+      "titleAccent": "one clean overview.",
+      "lead": "Kilder watches the publishers you follow, pulls out the stories, and gives you one calm place to read them — in the browser, in your feed reader, or straight from your own agents.",
+      "selfHosted": "Self-hosted",
+      "container": "One container",
+      "protocols": "RSS + API + MCP",
+      "push": "Push notifications",
+      "ctaSignup": "Create account",
+      "ctaDocs": "Read the docs"
+    },
+    "works": {
+      "title": "Works with what you already use",
+      "items": [
+        "Web app",
+        "RSS",
+        "Atom",
+        "REST API",
+        "MCP",
+        "PWA",
+        "OpenCode",
+        "Claude Code",
+        "Pi",
+        "Oh My Pi",
+        "feed reader",
+        "curl"
+      ]
+    },
+    "stats": {
+      "sources": "built-in sources",
+      "ways": "ways to read",
+      "container": "container + Postgres",
+      "languages": "languages"
+    },
+    "why": {
+      "eyebrow": "Why the name",
+      "title": "Kilder is Danish for “sources”.",
+      "body": "You follow many publishers, each with its own site, feed and habits. Kilder brings them into one place, keeps only what is new, and lets you subscribe to the sources you actually care about — without an algorithm deciding for you."
+    },
     "features": {
+      "title": "Everything you need to follow the news",
+      "lead": "From scraping to reading to automating, Kilder covers the whole loop.",
+      "sources": {
+        "title": "Built-in + custom sources",
+        "body": "Dozens of publisher adapters plus your own RSS or Atom feeds, managed from the admin panel with per-source retention."
+      },
+      "health": {
+        "title": "Scraping that tells you when it breaks",
+        "body": "Teasers and thumbnails are enriched automatically, and stale or failing sources are flagged before they quietly go empty."
+      },
+      "search": {
+        "title": "Search, filters and relevance",
+        "body": "Search across titles, teasers and sections with highlighted matches, source and tag filters, and relevance ordering."
+      },
       "feeds": {
-        "title": "Feeds",
-        "body": "Personal RSS 2.0 and Atom feeds for the sources you subscribe to. Paste the URL into any reader."
+        "title": "Your own RSS and Atom feeds",
+        "body": "Every account gets personal feed URLs that mirror your subscriptions, ready for any feed reader."
       },
       "api": {
-        "title": "REST API",
-        "body": "A documented JSON API with personal tokens, scopes and rate limits, described by OpenAPI 3.1."
+        "title": "REST API and MCP server",
+        "body": "Personal tokens with scopes and rate limits power a documented JSON API and an MCP server for agents."
       },
-      "mcp": {
-        "title": "MCP server",
-        "body": "Let AI assistants and your own agents list sources, read items and manage subscriptions over the Model Context Protocol."
-      },
-      "pwa": {
-        "title": "Installable PWA",
-        "body": "Responsive, mobile-ready and installable on your phone or desktop, with light and dark themes."
-      },
-      "i18n": {
-        "title": "Two languages",
-        "body": "English and Danish across the interface, emails and documentation."
+      "push": {
+        "title": "Push notifications and installable PWA",
+        "body": "Install Kilder on your phone or desktop and get a browser notification when a subscribed source publishes."
       }
     },
-    "stepsTitle": "How it works",
-    "steps": {
-      "one": {
-        "title": "Subscribe",
-        "body": "Create an account, verify your email and pick the sources you care about."
+    "how": {
+      "title": "How it works",
+      "lead": "Set it up once, then read wherever you like.",
+      "pick": {
+        "title": "Pick sources",
+        "body": "Create an account, verify your email and subscribe to the publishers you care about."
       },
-      "two": {
-        "title": "Scrape",
-        "body": "Kilder checks each source on a schedule, keeps teasers and thumbnails, and flags sources that stop working."
+      "scrape": {
+        "title": "Scrape and enrich",
+        "body": "Kilder checks each source on a schedule, stores new items, and pulls teasers and images from the article pages."
       },
-      "three": {
+      "read": {
         "title": "Read anywhere",
-        "body": "Open your overview, pull the same items from your feed reader, an API client or an MCP client."
+        "body": "Use the overview, your personal feeds, the REST API or your MCP client — same items everywhere."
+      },
+      "notify": {
+        "title": "Get notified",
+        "body": "Turn on push notifications and let Kilder tell you when something new arrives."
+      }
+    },
+    "agent": {
+      "eyebrow": "For your agents",
+      "title": "What your agent sees",
+      "body": "Point an MCP client at /api/mcp with a personal token and let it list sources, search your items, and manage subscriptions. Every call uses the same scopes and rate limits as the REST API.",
+      "mcpDocs": "MCP setup",
+      "apiDocs": "REST API docs"
+    },
+    "privacy": {
+      "eyebrow": "Your box, your data",
+      "title": "Self-hosted, not rented",
+      "body": "Kilder runs on your own server next to a Postgres you already control. There is no Kilder account, no shared cloud, and no tracking.",
+      "points": [
+        "One container and a Postgres database — no external services required",
+        "Only fetches the publishers you choose",
+        "Optional Umami analytics can point at your own instance",
+        "MIT licensed — fork it, change it, keep it"
+      ]
+    },
+    "final": {
+      "title": "Read your news your way.",
+      "lead": "Stand up your own instance in a minute, or create an account on this one and pick your first sources.",
+      "selfHost": "Self-host in two commands",
+      "github": "Star Kilder on GitHub"
+    },
+    "demo": {
+      "searchPlaceholder": "Search your items…",
+      "search": "Search",
+      "all": "All",
+      "new": "new",
+      "items": {
+        "one": {
+          "source": "DR",
+          "time": "12 min",
+          "title": "Harbour plan approved after long debate",
+          "teaser": "The council backed the revised plan with a narrow majority.",
+          "tag": "denmark"
+        },
+        "two": {
+          "source": "TV2",
+          "time": "48 min",
+          "title": "New rail timetable starts next month",
+          "teaser": "More departures on the main lines, fewer stops on local routes.",
+          "tag": "news"
+        },
+        "three": {
+          "source": "Reuters",
+          "time": "2 h",
+          "title": "Museum opens its archive to the public",
+          "teaser": "Thousands of objects and documents are now searchable online.",
+          "tag": "world"
+        },
+        "four": {
+          "source": "BBC",
+          "time": "3 h",
+          "title": "Researchers map this year’s mild winter",
+          "teaser": "A new dataset shows how the season shifted across the region.",
+          "tag": "climate"
+        }
       }
     }
   },
@@ -98,11 +204,11 @@
         },
         "scraping": {
           "title": "Sources, scraping and enrichment",
-          "body": "Each source is an adapter in src/server/sources/adapters. Most parse HTML listings (BBC, DR, TV2, TV2 Østjylland, CNN Lite, Al Jazeera, Nettavisen, Videnskab.dk, BleepingComputer, Unite.AI); several public RSS feeds are parsed directly (Guardian Europe, TV2 Norway, NRK, SVT, Avisen.dk, Computerworld, AiNews, Wired, Ars Technica, TechCrunch, DagensAI, The Hacker News, Cybersecurity News); sites that block scrapers (AP News, Reuters, Aftonbladet) use Bing News RSS with direct publisher links. The scheduler runs in-process, ticks every 60 seconds and scrapes sources due by the configured interval (default 10 minutes). Fetches are SSRF-guarded (http/https only, private and loopback IPs blocked, DNS pinned, every redirect revalidated), time-limited (10 s) and size-capped (2 MB). Every run is recorded in scrape_runs for 30 days; consecutive failures mark a source failing and no recent success marks it stale. Zero or malformed items fail the run and keep existing items. Enrichment is best-effort: it reads og:description/og:image, falls back to the main article content image, retries incomplete items and dangling thumbnail files on later scrapes, uses Bing News thumbnails for blocked Reuters/AP pages, downloads and resizes images to 640px WebP, and never fails a scrape when metadata is missing. Image-less items show a source-name placeholder."
+          "body": "Each source is an adapter in src/server/sources/adapters. Most parse HTML listings (BBC, DR, TV2, TV2 Østjylland, CNN Lite, Al Jazeera, Nettavisen, Videnskab.dk, BleepingComputer, Unite.AI); several public RSS feeds are parsed directly (Guardian Europe, TV2 Norway, NRK, SVT, Avisen.dk, Computerworld, AiNews, Wired, Ars Technica, TechCrunch, DagensAI, The Hacker News, Cybersecurity News); sites that block scrapers (AP News, Reuters, Aftonbladet) use Bing News RSS with direct publisher links. The scheduler runs in-process, ticks every 60 seconds and scrapes sources due by the configured interval (default 10 minutes). Fetches are SSRF-guarded (http/https only, private and loopback IPs blocked, DNS pinned, every redirect revalidated), time-limited (10 s) and size-capped (2 MB). Admins can also add custom RSS/Atom sources, which use the same fetch, validation, enrichment and retention pipeline. Every run is recorded in scrape_runs for 30 days; consecutive failures mark a source failing and no recent success marks it stale. Zero or malformed items fail the run and keep existing items. Enrichment is best-effort: it reads og:description/og:image, the real publication time from article metadata (and follows redirects to merge duplicate slugs), falls back to the main article content image, retries incomplete items and dangling thumbnail files on later scrapes, uses Bing News thumbnails for blocked Reuters/AP pages, downloads and resizes images to 640px WebP, and never fails a scrape when metadata is missing. Image-less items show a source-name placeholder."
         },
         "data": {
           "title": "Data model and retention",
-          "body": "Postgres stores Better Auth tables (user, session, account, verification, two_factor) plus application tables: sources (key, name, url, enabled, health fields), items (source, title, url, canonical URL, section, published date, teaser, thumbnail key, first seen), subscriptions (user + source, displayMode headline|teaser, tags), api_tokens (hashed PAT, prefix, scopes, last used, revoked), feed_tokens (per-user feed version), settings (site config JSON), scrape_runs (history) and resource_samples (container resources every minute, kept 7 days). Items are deduplicated per source on canonical URL after stripping utm_*/fbclid/gclid/ref parameters. Each source keeps the newest retentionMaxItems (default 50) within retentionDays (default 7); pruning removes items and deletes their thumbnails."
+          "body": "Postgres stores Better Auth tables (user, session, account, verification, two_factor) plus application tables: sources (key, name, url, kind built-in|custom, home URL, enabled, per-source retention overrides, health fields), items (source, title, url, canonical URL, section, published date, teaser, thumbnail key, first seen), subscriptions (user + source, displayMode headline|teaser, tags), api_tokens (hashed PAT, prefix, scopes, last used, revoked), feed_tokens (per-user feed version), settings (site config JSON), scrape_runs (history), rate_limits (API rate-limit counters), push_subscriptions (per-device Web Push endpoints and keys), resource_samples (container resources every minute, kept 7 days). Items are deduplicated per source on canonical URL after stripping utm_*/fbclid/gclid/ref parameters. Each source keeps the newest retentionMaxItems (default 50) within retentionDays (default 7); pruning removes items and deletes their thumbnails."
         },
         "reading": {
           "title": "Reading, layouts and data shapes",
@@ -118,7 +224,7 @@
         },
         "config": {
           "title": "Configuration",
-          "body": "Configuration is environment variables. Required: DATABASE_URL, BETTER_AUTH_SECRET (32+ characters) and APP_URL. Common optional: APP_NAME, ADMIN_EMAIL, RESEND_API_KEY, EMAIL_FROM, EMAIL_TRANSPORT (resend|file), MAIL_DIR, MEDIA_DIR, SCHEDULER_ENABLED, TZ (default Europe/Copenhagen in Compose), UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID. Site behaviour such as name, registration, intervals, retention and default theme is edited live in Admin."
+          "body": "Configuration is environment variables. Required: DATABASE_URL, BETTER_AUTH_SECRET (32+ characters) and APP_URL. Common optional: APP_NAME, APP_PORT, POSTGRES_PASSWORD and DB_PORT (bundled Compose db service), KILDER_VERSION (image tag), ADMIN_EMAIL, RESEND_API_KEY, EMAIL_FROM, EMAIL_TRANSPORT (resend|file), MAIL_DIR, MEDIA_DIR, SCHEDULER_ENABLED, TZ (default Europe/Copenhagen in Compose), UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, CORS_ORIGINS, LOG_LEVEL, and VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/VAPID_SUBJECT for push notifications. Site behaviour such as name, registration, intervals, retention and default theme is edited live in Admin."
         },
         "deploy": {
           "title": "Deployment and upgrades",
@@ -142,17 +248,17 @@
         "sources": {
           "route": "/sources",
           "access": "Signed in",
-          "purpose": "Subscribe to sources, set headline/teaser card mode, add per-subscription tags."
+          "purpose": "Subscribe to sources, set headline/teaser card mode, add per-subscription tags, filter by tag, and see failing or stale sources."
         },
         "settings": {
           "route": "/settings",
           "access": "Signed in",
-          "purpose": "Profile and avatar, password, TOTP MFA, API tokens, RSS/Atom URLs, theme and default layout."
+          "purpose": "Profile and avatar, password, TOTP MFA, API tokens, RSS/Atom URLs, push notifications, theme and default layout, account deletion."
         },
         "admin": {
           "route": "/admin",
           "access": "Admin",
-          "purpose": "Stats, system/DB monitoring and trends, source health and tags, users/roles, site settings."
+          "purpose": "Stats, system/DB monitoring and trends, source health, custom RSS/Atom sources, bulk enable/disable/queue, users/roles, site settings."
         },
         "docs": {
           "route": "/docs",
@@ -167,7 +273,7 @@
         "mcp": {
           "route": "/api/mcp",
           "access": "Bearer token",
-          "purpose": "Stateless MCP server over Streamable HTTP with six tools."
+          "purpose": "Stateless MCP server over Streamable HTTP with tools for sources, subscriptions and items; client examples for OpenCode, Pi and Oh My Pi in the docs."
         },
         "feeds": {
           "route": "/feeds/[token]/rss.xml | atom.xml",
@@ -214,15 +320,39 @@
       "noParams": "No parameters",
       "errorsTitle": "Errors and limits",
       "errorsBody": "Errors use the shape { error: { code, message } }. Requests are limited to 60 per minute per token; responses include X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset headers.",
-      "curlTitle": "Example"
+      "curlTitle": "Example",
+      "authLabel": "Authorization header",
+      "quickStartTitle": "Quick start",
+      "quickStartNote": "All examples assume $APP_URL points at your Kilder instance and $KILDER_TOKEN is a personal token with the needed scopes. Copy a block and run it in your terminal.",
+      "quickStart": {
+        "latest": "Latest items",
+        "filter": "Filter by source, tag or search",
+        "paginate": "Paginate with the cursor",
+        "subscribe": "Subscribe with display mode and tags",
+        "unsubscribe": "Unsubscribe"
+      },
+      "requestLabel": "Request",
+      "responseLabel": "Response",
+      "noBody": "204 No Content — no response body.",
+      "paramName": "Name",
+      "paramIn": "In",
+      "paramType": "Type",
+      "paramRequired": "Required",
+      "paramDescription": "Description",
+      "yes": "yes",
+      "no": "no",
+      "paginationTitle": "Pagination and ordering",
+      "paginationBody": "Use limit (1–100) and pass page.nextCursor as cursor to fetch the next page; page.hasMore and page.total tell you how much is left. order=asc|desc sorts by publication time, while order=relevance ranks by search match and requires q. The source filter takes a source key from /api/v1/sources, tag takes one of your subscription tags, and since takes an ISO 8601 timestamp.",
+      "errorLabel": "Error body",
+      "rateLimitLabel": "Rate limit response"
     },
     "mcp": {
       "title": "MCP server",
       "lead": "Connect an MCP client to Kilder and let it work with your news.",
       "authTitle": "Authentication",
       "authBody": "Use the same personal API token as for the REST API. The server is stateless Streamable HTTP at /api/mcp and checks the token scopes for every tool call.",
-      "configTitle": "Client configuration",
-      "configNote": "Add this to your MCP client configuration and replace the URL and token.",
+      "configTitle": "Other MCP clients",
+      "configNote": "Clients that use the common mcpServers shape can point at the same endpoint and replace the URL and token.",
       "toolsTitle": "Tools",
       "tools": {
         "list_sources": "List all sources with their key, name and health.",
@@ -231,7 +361,16 @@
         "unsubscribe_source": "Remove a subscription by source key.",
         "list_items": "List items from subscribed sources with optional source, text, date and cursor filters.",
         "get_item": "Fetch a single item by id."
-      }
+      },
+      "clientsTitle": "Client examples",
+      "clientsNote": "Kilder is a remote Streamable HTTP MCP server. Use a personal API token with the scopes you need and keep it in an environment variable where the client supports it. Replace the URL with your own instance.",
+      "openCodeTitle": "OpenCode",
+      "openCodeNote": "Add this to opencode.json (or opencode.jsonc) in your project. In OpenCode V2 servers live under mcp.servers; the {env:NAME} syntax reads the token from your environment.",
+      "piTitle": "Pi",
+      "piNote": "Add this to ~/.pi/agent/mcp.json for every project, or to .pi/mcp.json in a trusted project. The ${KILDER_TOKEN} header value is expanded from the environment.",
+      "ompTitle": "Oh My Pi (omp)",
+      "ompNote": "Add this to ~/.omp/agent/mcp.json for every project, or to .omp/mcp.json in a project. omp also discovers a project OpenCode configuration.",
+      "cliNote": "Or add it from the terminal:"
     },
     "feeds": {
       "title": "Feeds",
@@ -267,7 +406,11 @@
         "LOG_LEVEL": "Optional pino log level (default info).",
         "VAPID_PUBLIC_KEY": "Web Push public key (optional; enables push notifications together with the private key).",
         "VAPID_PRIVATE_KEY": "Web Push private key.",
-        "VAPID_SUBJECT": "Contact for Web Push (mailto: or URL)."
+        "VAPID_SUBJECT": "Contact for Web Push (mailto: or URL).",
+        "APP_PORT": "Host port mapped to the web container (default 3000).",
+        "POSTGRES_PASSWORD": "Password for the bundled Postgres service.",
+        "DB_PORT": "Loopback port for Postgres on the host (default 5433).",
+        "KILDER_VERSION": "Image tag for the bundled web and worker services (default latest)."
       },
       "volumesTitle": "Volumes and data",
       "volumesBody": "The Postgres volume stores users, sources, items and runs. The media volume stores WebP thumbnails. Back up both. Migrations run automatically at startup.",
@@ -283,6 +426,10 @@
       "url": "URL",
       "howTitle": "How scraping works",
       "howBody": "Each adapter downloads a listing page or feed, parses it against a bundled HTML or XML fixture and validates the result. A run that returns zero items or fails the shape check is recorded as failed. Enrichment fetches article pages for missing teasers and thumbnails without failing the run."
+    },
+    "code": {
+      "copy": "Copy",
+      "copied": "Copied"
     }
   },
   "footer": {

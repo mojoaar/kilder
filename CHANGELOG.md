@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Syntax-highlighted, copyable code blocks across the documentation; the REST API docs now include a quick start, parameter tables and request/response examples for every endpoint.
+- MCP client examples for OpenCode, Pi and Oh My Pi.
+- Redesigned public landing page that explains the product, features, agent support and self-hosting.
+- README screenshots (WebP) and a repeatable capture script.
+
+### Changed
+
+- Expanded the README with features, configuration, push notifications, worker setup and testing notes.
+- Refreshed in-app documentation and AGENTS.md for the 1.4 features (custom RSS sources, retention, push, search and source health).
+
 ## [1.4.3](https://github.com/mojoaar/kilder/compare/v1.4.2...v1.4.3) (2026-12-22)
 
 

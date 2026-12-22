@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ColumnsToggle, Overview, SortToggle } from '@/components/news/overview';
+import { AgentDemo } from '@/components/landing/agent-demo';
+import { OverviewDemo } from '@/components/landing/overview-demo';
+import { CodeBlock } from '@/components/docs/code-block';
+import { ADAPTERS } from '@/server/sources/registry';
 import { AutoRefresh } from '@/components/news/auto-refresh';
 import { parseColumns } from '@/lib/layout';
 import { Link } from '@/i18n/navigation';
@@ -10,9 +14,6 @@ import { listItems } from '@/server/items/service';
 import { listSubscriptions, summarizeSubscriptionHealth } from '@/server/subscriptions/service';
 import { getRequestSettings } from '@/server/settings/service';
 import { feedUrls, getFeedToken } from '@/server/feeds/tokens';
-
-const FEATURES = ['feeds', 'api', 'mcp', 'pwa', 'i18n'] as const;
-const STEPS = ['one', 'two', 'three'] as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -43,30 +44,96 @@ export default async function HomePage({
 
   if (!user) {
     const t = await getTranslations('landing');
+    const works = t.raw('works.items') as string[];
+    const featureKeys = ['sources', 'health', 'search', 'feeds', 'api', 'push'] as const;
+    const stepKeys = ['pick', 'scrape', 'read', 'notify'] as const;
+    const privacyPoints = t.raw('privacy.points') as string[];
     return (
-      <div className="space-y-10">
-        <section className="space-y-4">
-          <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
-          <h1 className="max-w-2xl font-mono text-3xl font-bold sm:text-4xl">{t('title')}</h1>
-          <div className="k-card inline-block font-mono text-sm">
-            <span className="text-accent">{t('prompt')}</span>
+      <div className="space-y-14">
+        <section className="k-hero-glow relative -mx-4 -mt-8 px-4 pt-8 pb-2 sm:pt-14">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="space-y-5">
+              <p className="k-eyebrow">{"// "}{t('hero.eyebrow')}</p>
+              <h1 className="max-w-2xl font-mono text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl">
+                {t('hero.titleBefore')}{' '}
+                <span className="text-accent">{t('hero.titleAccent')}</span>
+              </h1>
+              <p className="max-w-xl text-base leading-relaxed text-muted">{t('hero.lead')}</p>
+              <div className="flex flex-wrap gap-2 font-mono text-[11px]">
+                {(['selfHosted', 'container', 'protocols', 'push'] as const).map((key) => (
+                  <span key={key} className="rounded-full border border-border bg-surface px-2.5 py-1 text-muted">
+                    {t(`hero.${key}`)}
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <Link href="/signup" className="k-btn px-4 py-2 text-sm">
+                  {t('hero.ctaSignup')}
+                </Link>
+                <Link href="/docs" target="_blank" rel="noopener noreferrer" className="k-btn-ghost px-4 py-2 text-sm">
+                  {t('hero.ctaDocs')}
+                </Link>
+                <a
+                  href="https://github.com/mojoaar/kilder"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="k-btn-ghost px-4 py-2 text-sm"
+                >
+                  GitHub ↗
+                </a>
+              </div>
+            </div>
+            <OverviewDemo />
           </div>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">{t('lead')}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/signup" className="k-btn px-4 py-2 text-sm">
-              {t('ctaSignup')}
-            </Link>
-            <Link href="/docs" target="_blank" rel="noopener noreferrer" className="k-btn-ghost px-4 py-2 text-sm">
-              {t('ctaDocs')}
-            </Link>
+
+          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4">
+            <span className="k-eyebrow">{t('works.title')}</span>
+            <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-muted">
+              {works.map((item) => (
+                <span key={item} className="rounded border border-border bg-surface px-2 py-0.5">
+                  {item}
+                </span>
+              ))}
+            </div>
           </div>
         </section>
 
-        <section className="space-y-3">
-          <h2 className="font-mono text-base font-bold">{t('featuresTitle')}</h2>
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { value: String(ADAPTERS.length), label: t('stats.sources') },
+            { value: '4', label: t('stats.ways') },
+            { value: '1', label: t('stats.container') },
+            { value: '2', label: t('stats.languages') },
+          ].map((stat) => (
+            <div key={stat.label} className="k-card text-center sm:text-left">
+              <div className="font-mono text-2xl font-bold text-accent">{stat.value}</div>
+              <div className="mt-1 text-xs text-muted">{stat.label}</div>
+            </div>
+          ))}
+        </section>
+
+        <section className="k-card relative overflow-hidden p-6 sm:p-8">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-4 -bottom-8 font-mono text-7xl font-bold tracking-tighter text-accent/5 select-none sm:text-9xl"
+          >
+            kilder
+          </span>
+          <div className="relative max-w-2xl space-y-3">
+            <p className="k-eyebrow">{t('why.eyebrow')}</p>
+            <h2 className="font-mono text-2xl font-bold">{t('why.title')}</h2>
+            <p className="text-sm leading-relaxed text-muted sm:text-base">{t('why.body')}</p>
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <div className="space-y-2">
+            <h2 className="font-mono text-2xl font-bold">{t('features.title')}</h2>
+            <p className="max-w-2xl text-sm text-muted">{t('features.lead')}</p>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((key, index) => (
-              <article key={key} className="k-card space-y-1">
+            {featureKeys.map((key, index) => (
+              <article key={key} className="k-card space-y-2">
                 <span className="font-mono text-xs text-accent">{String(index + 1).padStart(2, '0')}</span>
                 <h3 className="font-mono text-sm font-bold">{t(`features.${key}.title`)}</h3>
                 <p className="text-sm leading-relaxed text-muted">{t(`features.${key}.body`)}</p>
@@ -75,19 +142,80 @@ export default async function HomePage({
           </div>
         </section>
 
-        <section className="space-y-3">
-          <h2 className="font-mono text-base font-bold">{t('stepsTitle')}</h2>
-          <ol className="space-y-3">
-            {STEPS.map((key, index) => (
-              <li key={key} className="flex gap-3">
-                <span className="font-mono text-sm text-accent">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 className="font-mono text-sm font-bold">{t(`steps.${key}.title`)}</h3>
-                  <p className="mt-1 max-w-prose text-sm text-muted">{t(`steps.${key}.body`)}</p>
-                </div>
+        <section className="space-y-5">
+          <div className="space-y-2">
+            <h2 className="font-mono text-2xl font-bold">{t('how.title')}</h2>
+            <p className="max-w-2xl text-sm text-muted">{t('how.lead')}</p>
+          </div>
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {stepKeys.map((key, index) => (
+              <li key={key} className="k-card space-y-2">
+                <span className="font-mono text-xs text-accent">{String(index + 1).padStart(2, '0')}</span>
+                <h3 className="font-mono text-sm font-bold">{t(`how.${key}.title`)}</h3>
+                <p className="text-sm leading-relaxed text-muted">{t(`how.${key}.body`)}</p>
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="grid items-center gap-8 lg:grid-cols-2">
+          <div className="space-y-3">
+            <p className="k-eyebrow">{t('agent.eyebrow')}</p>
+            <h2 className="font-mono text-2xl font-bold">{t('agent.title')}</h2>
+            <p className="max-w-prose text-sm leading-relaxed text-muted sm:text-base">{t('agent.body')}</p>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <Link href="/docs/mcp" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                {t('agent.mcpDocs')} ↗
+              </Link>
+              <Link href="/docs/api" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                {t('agent.apiDocs')} ↗
+              </Link>
+            </div>
+          </div>
+          <AgentDemo />
+        </section>
+
+        <section className="k-card grid gap-6 p-6 sm:p-8 md:grid-cols-2">
+          <div className="space-y-3">
+            <p className="k-eyebrow">{t('privacy.eyebrow')}</p>
+            <h2 className="font-mono text-2xl font-bold">{t('privacy.title')}</h2>
+            <p className="text-sm leading-relaxed text-muted">{t('privacy.body')}</p>
+          </div>
+          <ul className="space-y-2 text-sm text-muted">
+            {privacyPoints.map((point) => (
+              <li key={point} className="flex gap-2">
+                <span aria-hidden="true" className="text-accent">✓</span>
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="k-card grid gap-6 p-6 sm:p-8 md:grid-cols-[1.1fr_1fr] md:items-center">
+          <div className="space-y-4">
+            <h2 className="font-mono text-2xl font-bold sm:text-3xl">{t('final.title')}</h2>
+            <p className="max-w-prose text-sm leading-relaxed text-muted">{t('final.lead')}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/signup" className="k-btn px-4 py-2 text-sm">
+                {t('hero.ctaSignup')}
+              </Link>
+              <Link href="/docs" target="_blank" rel="noopener noreferrer" className="k-btn-ghost px-4 py-2 text-sm">
+                {t('hero.ctaDocs')}
+              </Link>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <p className="font-mono text-xs text-muted">{t('final.selfHost')}</p>
+            <CodeBlock code={'cp .env.example .env\ndocker compose up -d'} language="bash" label="bash" />
+            <a
+              href="https://github.com/mojoaar/kilder"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-sm text-accent hover:underline"
+            >
+              {t('final.github')} ↗
+            </a>
+          </div>
         </section>
       </div>
     );

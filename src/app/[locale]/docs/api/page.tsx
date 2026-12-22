@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CodeBlock } from '@/components/docs/code-block';
+import { API_EXAMPLES, ERROR_EXAMPLE, QUICK_START, RATE_LIMIT_HEADERS } from '@/lib/docs/api-examples';
 import { buildPageMetadata } from '@/lib/seo';
 import { buildOpenApiDocument } from '@/server/api/openapi';
 import { ALL_ROUTES } from '@/server/api/routes';
@@ -11,9 +12,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return buildPageMetadata({ locale, path: '/docs/api', title: t('title'), description: t('lead') });
 }
 
+type Parameter = {
+  name: string;
+  in: string;
+  required?: boolean;
+  description?: string;
+  schema?: { type?: string; description?: string };
+};
+
 type Operation = {
   summary?: string;
-  parameters?: { name: string; in: string; required?: boolean; schema?: { type?: string } }[];
+  parameters?: Parameter[];
 };
 
 const METHOD_ORDER = ['get', 'put', 'post', 'delete'];
@@ -29,11 +38,19 @@ export default async function DocsApiPage({ params }: { params: Promise<{ locale
       route.metadata.scope,
     ]),
   );
-  const paths = Object.entries(doc.paths ?? {});
-  const curl = `curl -H "Authorization: Bearer kilder_pat_..." \\\n  "$APP_URL/api/v1/items?limit=10"`;
+  const operations = Object.entries(doc.paths ?? {}).flatMap(([path, methods]) =>
+    Object.entries(methods)
+      .sort(([a], [b]) => METHOD_ORDER.indexOf(a) - METHOD_ORDER.indexOf(b))
+      .map(([method, operation]) => ({
+        path,
+        method,
+        upper: method.toUpperCase(),
+        operation,
+      })),
+  );
 
   return (
-    <article className="space-y-6">
+    <article className="space-y-8">
       <header>
         <p className="k-eyebrow">{"// "}docs/api</p>
         <h1 className="mt-2 font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
@@ -43,6 +60,24 @@ export default async function DocsApiPage({ params }: { params: Promise<{ locale
       <section className="space-y-2">
         <h2 className="font-mono text-base font-bold">{t('authTitle')}</h2>
         <p className="max-w-prose text-sm leading-relaxed text-muted">{t('authBody')}</p>
+        <CodeBlock
+          code={`Authorization: Bearer $KILDER_TOKEN`}
+          language="http"
+          label={t('authLabel')}
+        />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-mono text-base font-bold">{t('quickStartTitle')}</h2>
+        <p className="max-w-prose text-sm leading-relaxed text-muted">{t('quickStartNote')}</p>
+        <div className="space-y-3">
+          {QUICK_START.map((example) => (
+            <div key={example.key} className="space-y-1">
+              <h3 className="font-mono text-sm font-bold">{t(`quickStart.${example.key}`)}</h3>
+              <CodeBlock code={example.code} language={example.language} />
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="space-y-2">
@@ -55,56 +90,94 @@ export default async function DocsApiPage({ params }: { params: Promise<{ locale
 
       <section className="space-y-3">
         <h2 className="font-mono text-base font-bold">{t('endpointsTitle')}</h2>
-        {paths.map(([path, operations]) => (
-          <div key={path} className="k-card space-y-2">
-            <h3 className="font-mono text-sm font-bold">{path}</h3>
-            {Object.entries(operations)
-              .sort(([a], [b]) => METHOD_ORDER.indexOf(a) - METHOD_ORDER.indexOf(b))
-              .map(([method, operation]) => {
-                const upper = method.toUpperCase();
-                const scope = scopes.get(`${upper} ${path}`);
-                return (
-                  <div key={method} className="space-y-1 border-t border-border pt-2 first:border-t-0 first:pt-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded border border-accent px-1.5 py-0.5 font-mono text-xs text-accent">
-                        {upper}
-                      </span>
-                      <span className="font-mono text-xs text-muted">{path}</span>
-                      {scope ? (
-                        <span className="rounded border border-border px-1.5 py-0.5 font-mono text-xs text-muted">
-                          {t('scope')}: {scope}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="text-sm text-muted">{operation.summary}</p>
-                    {operation.parameters && operation.parameters.length > 0 ? (
-                      <div className="text-xs text-muted">
-                        <span className="font-mono uppercase">{t('params')}:</span>{' '}
-                        {operation.parameters
-                          .map(
-                            (param) =>
-                              `${param.name} (${param.in}${param.schema?.type ? `, ${param.schema.type}` : ''}${param.required ? ', required' : ''})`,
-                          )
-                          .join(', ')}
-                      </div>
+        {operations.map(({ path, upper, operation }) => {
+          const key = `${upper} ${path}`;
+          const scope = scopes.get(key);
+          const example = API_EXAMPLES[key];
+          const parameters = operation.parameters ?? [];
+          return (
+            <div key={key} className="k-card space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded border border-accent px-1.5 py-0.5 font-mono text-xs text-accent">
+                  {upper}
+                </span>
+                <span className="font-mono text-xs text-muted">{path}</span>
+                {scope ? (
+                  <span className="rounded border border-border px-1.5 py-0.5 font-mono text-xs text-muted">
+                    {t('scope')}: {scope}
+                  </span>
+                ) : null}
+              </div>
+              <p className="text-sm text-muted">{operation.summary}</p>
+              {parameters.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-left text-xs">
+                    <thead className="font-mono text-muted uppercase">
+                      <tr>
+                        <th className="py-1 pr-3">{t('paramName')}</th>
+                        <th className="py-1 pr-3">{t('paramIn')}</th>
+                        <th className="py-1 pr-3">{t('paramType')}</th>
+                        <th className="py-1 pr-3">{t('paramRequired')}</th>
+                        <th className="py-1">{t('paramDescription')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {parameters.map((param) => (
+                        <tr key={`${param.in}-${param.name}`} className="border-t border-border align-top">
+                          <td className="py-1 pr-3 font-mono text-accent whitespace-nowrap">{param.name}</td>
+                          <td className="py-1 pr-3 font-mono">{param.in}</td>
+                          <td className="py-1 pr-3 font-mono">{param.schema?.type ?? 'string'}</td>
+                          <td className="py-1 pr-3 font-mono">{param.required ? t('yes') : t('no')}</td>
+                          <td className="py-1 text-muted">{param.description ?? param.schema?.description ?? ''}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-xs text-muted">{t('noParams')}</p>
+              )}
+              {example ? (
+                <div className="grid gap-3 lg:grid-cols-2">
+                  <div className="min-w-0 space-y-1">
+                    <h4 className="font-mono text-xs text-muted uppercase">{t('requestLabel')}</h4>
+                    <CodeBlock code={example.request} language="bash" label="bash" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <h4 className="font-mono text-xs text-muted uppercase">{t('responseLabel')}</h4>
+                    {example.response !== null ? (
+                      <CodeBlock code={example.response} language="json" label="json" />
                     ) : (
-                      <div className="text-xs text-muted">{t('noParams')}</div>
+                      <p className="rounded border border-border bg-surface-2 p-3 font-mono text-xs text-muted">
+                        {t('noBody')}
+                      </p>
                     )}
                   </div>
-                );
-              })}
-          </div>
-        ))}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
       </section>
 
       <section className="space-y-2">
+        <h2 className="font-mono text-base font-bold">{t('paginationTitle')}</h2>
+        <p className="max-w-prose text-sm leading-relaxed text-muted">{t('paginationBody')}</p>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="font-mono text-base font-bold">{t('errorsTitle')}</h2>
         <p className="max-w-prose text-sm leading-relaxed text-muted">{t('errorsBody')}</p>
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="font-mono text-base font-bold">{t('curlTitle')}</h2>
-        <CodeBlock code={curl} label="bash" />
+        <div className="grid gap-3 lg:grid-cols-2">
+          <div className="min-w-0 space-y-1">
+            <h3 className="font-mono text-xs text-muted uppercase">{t('errorLabel')}</h3>
+            <CodeBlock code={ERROR_EXAMPLE} language="json" label="json" />
+          </div>
+          <div className="min-w-0 space-y-1">
+            <h3 className="font-mono text-xs text-muted uppercase">{t('rateLimitLabel')}</h3>
+            <CodeBlock code={RATE_LIMIT_HEADERS} language="http" label="http" />
+          </div>
+        </div>
       </section>
     </article>
   );

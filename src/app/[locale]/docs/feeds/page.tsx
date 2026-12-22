@@ -26,7 +26,7 @@ export default async function DocsFeedsPage({ params }: { params: Promise<{ loca
       <section className="space-y-2">
         <h2 className="font-mono text-base font-bold">{t('urlsTitle')}</h2>
         <p className="max-w-prose text-sm leading-relaxed text-muted">{t('urlsBody')}</p>
-        <CodeBlock code={urls} label="feeds" />
+        <CodeBlock code={urls} language="text" label="feeds" />
       </section>
 
       <section className="space-y-2">
