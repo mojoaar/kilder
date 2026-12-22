@@ -188,4 +188,22 @@ describe('scrape', () => {
     expect(unknown.status).toBe('failed');
     expect(await db.select().from(scrapeRuns)).toHaveLength(0);
   });
+
+  it('coalesces concurrent runSource calls for the same source into one run', async () => {
+    const id = await sourceId('dr');
+    let fetches = 0;
+    const slowFetcher = async () => {
+      fetches++;
+      await new Promise((r) => setTimeout(r, 40));
+      return { text: drFixture, finalUrl: 'https://www.dr.dk/nyheder' };
+    };
+    const [a, b] = await Promise.all([
+      runSource(id, { fetcher: slowFetcher, afterInsert: async () => {} }),
+      runSource(id, { fetcher: slowFetcher, afterInsert: async () => {} }),
+    ]);
+    expect(fetches).toBe(1);
+    expect(b).toEqual(a);
+    expect(await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id))).toHaveLength(1);
+  });
 });
+

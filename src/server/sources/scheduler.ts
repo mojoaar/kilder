@@ -5,6 +5,7 @@ import { runSource, type ScrapeResult } from './scrape';
 
 const log = pino({ name: 'scheduler' });
 const TICK_MS = 60_000;
+export const SCHEDULER_CONCURRENCY = 4;
 
 type SchedulerState = {
   timer: NodeJS.Timeout | null;
@@ -25,21 +26,27 @@ export async function tick(
   const intervalMinutes = deps.intervalMinutes ?? (await getSettings()).scrapeIntervalMinutes;
   const runner = deps.runner ?? ((id: string) => runSource(id));
   const ids = await dueSourceIds(now, intervalMinutes);
-  const results: ScrapeResult[] = [];
-  for (const id of ids) {
-    try {
-      results.push(await runner(id));
-    } catch (error) {
-      log.error({ err: error, sourceId: id }, 'scrape runner threw');
-      results.push({
-        sourceId: id,
-        status: 'failed',
-        itemCount: 0,
-        newCount: 0,
-        error: error instanceof Error ? error.message : String(error),
-      });
+  const results = new Array<ScrapeResult>(ids.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < ids.length) {
+      const idx = next++;
+      const id = ids[idx]!;
+      try {
+        results[idx] = await runner(id);
+      } catch (error) {
+        log.error({ err: error, sourceId: id }, 'scrape runner threw');
+        results[idx] = {
+          sourceId: id,
+          status: 'failed',
+          itemCount: 0,
+          newCount: 0,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
     }
-  }
+  };
+  await Promise.all(Array.from({ length: Math.min(SCHEDULER_CONCURRENCY, ids.length) }, () => worker()));
   return results;
 }
 

@@ -89,7 +89,20 @@ async function recordFailure(
   return { sourceId, status: 'failed', itemCount: 0, newCount: 0, error: message };
 }
 
-export async function runSource(sourceId: string, opts: RunOptions = {}): Promise<ScrapeResult> {
+export const THUMBNAIL_CONCURRENCY = 4;
+const inFlightRuns = new Map<string, Promise<ScrapeResult>>();
+
+export function runSource(sourceId: string, opts: RunOptions = {}): Promise<ScrapeResult> {
+  const existing = inFlightRuns.get(sourceId);
+  if (existing) return existing;
+  const run = runSourceOnce(sourceId, opts).finally(() => {
+    if (inFlightRuns.get(sourceId) === run) inFlightRuns.delete(sourceId);
+  });
+  inFlightRuns.set(sourceId, run);
+  return run;
+}
+
+async function runSourceOnce(sourceId: string, opts: RunOptions = {}): Promise<ScrapeResult> {
   const clock = opts.clock ?? (() => new Date());
   const startedAt = opts.now ?? clock();
   const finish = () => (opts.clock ? opts.clock() : (opts.now ?? new Date()));
@@ -170,16 +183,19 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
   }
   if (inserted.length > 0 && imageByCanonical.size > 0) {
     const saver = opts.saveThumbnail ?? saveThumbnail;
-    await Promise.all(
-      inserted.map(async (row) => {
+    let nextThumb = 0;
+    const thumbWorker = async () => {
+      while (nextThumb < inserted.length) {
+        const row = inserted[nextThumb++]!;
         const imageUrl = imageByCanonical.get(row.canonicalUrl);
-        if (!imageUrl) return;
+        if (!imageUrl) continue;
         const key = await saver(row.id, imageUrl);
-        if (!key) return;
+        if (!key) continue;
         await db.update(items).set({ imageKey: key }).where(eq(items.id, row.id));
         row.imageKey = key;
-      }),
-    );
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(THUMBNAIL_CONCURRENCY, inserted.length) }, () => thumbWorker()));
   }
 
   const finishedAt = finish();

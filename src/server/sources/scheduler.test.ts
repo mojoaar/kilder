@@ -75,6 +75,28 @@ describe('scheduler', () => {
     expect(results.every((r) => r.status === 'failed')).toBe(true);
   });
 
+  it('runs up to 4 due sources concurrently instead of sequentially', async () => {
+    for (let i = 0; i < 6; i++) await makeSource(`p-${i}`);
+    let active = 0;
+    let maxActive = 0;
+    const start = Date.now();
+    const results = await tick(now, {
+      intervalMinutes: 10,
+      runner: async (id) => {
+        active++;
+        maxActive = Math.max(maxActive, active);
+        await new Promise((r) => setTimeout(r, 50));
+        active--;
+        return { sourceId: id, status: 'ok' as const, itemCount: 1, newCount: 1, error: null };
+      },
+    });
+    const elapsed = Date.now() - start;
+    expect(results).toHaveLength(6);
+    expect(maxActive).toBe(4);
+    expect(elapsed).toBeLessThan(220);
+  });
+
+
   it('skips a scheduled tick while the previous tick is still running', async () => {
     vi.useFakeTimers();
     try {

@@ -260,23 +260,28 @@ export async function fetchBytes(
     }
     const chunks: Buffer[] = [];
     let size = 0;
-    if (res.body) {
-      const reader = res.body.getReader();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (!value) continue;
-        size += value.byteLength;
-        if (size > maxBytes) {
-          await reader.cancel().catch(() => undefined);
-          throw new ScrapeError('fetch', 'Response too large');
+    try {
+      if (res.body) {
+        const reader = res.body.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!value) continue;
+          size += value.byteLength;
+          if (size > maxBytes) {
+            await reader.cancel().catch(() => undefined);
+            throw new ScrapeError('fetch', 'Response too large');
+          }
+          chunks.push(Buffer.from(value));
         }
-        chunks.push(Buffer.from(value));
+      } else {
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.byteLength > maxBytes) throw new ScrapeError('fetch', 'Response too large');
+        chunks.push(buf);
       }
-    } else {
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.byteLength > maxBytes) throw new ScrapeError('fetch', 'Response too large');
-      chunks.push(buf);
+    } catch (error) {
+      if (error instanceof ScrapeError) throw error;
+      throw new ScrapeError('fetch', error instanceof Error ? error.message : 'Body read failed');
     }
     return {
       bytes: Buffer.concat(chunks),

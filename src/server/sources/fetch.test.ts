@@ -162,3 +162,24 @@ describe('DNS retry', () => {
     expect(calls).toBe(2);
   });
 });
+
+describe('fetchBytes stream failures', () => {
+  it('wraps mid-stream read errors in ScrapeError(fetch)', async () => {
+    let chunk = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        chunk++;
+        if (chunk === 1) {
+          controller.enqueue(new TextEncoder().encode('hello '));
+        } else {
+          controller.error(new TypeError('Socket closed unexpectedly'));
+        }
+      },
+    });
+    const request = fakeRequest(() => new Response(stream, { status: 200 }));
+    await expect(fetchBytes('https://stream.example/', { lookup: publicLookup, request })).rejects.toSatisfy(
+      (err: unknown) => err instanceof ScrapeError && err.code === 'fetch',
+    );
+  });
+});
+
