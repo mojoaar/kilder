@@ -68,17 +68,26 @@ export async function setItemState(
 }
 
 export async function markItemsRead(userId: string, itemIds: string[]): Promise<number> {
-  const validIds = Array.from(new Set(itemIds.filter((id) => UUID_RE.test(id)))).slice(0, 100);
+  const validIds = Array.from(new Set(itemIds.filter((id) => UUID_RE.test(id)))).slice(0, 200);
   if (validIds.length === 0) return 0;
 
   const accessible = await db
     .select({ id: items.id })
     .from(items)
-    .innerJoin(
+    .leftJoin(
       subscriptions,
       and(eq(subscriptions.sourceId, items.sourceId), eq(subscriptions.userId, userId)),
     )
-    .where(inArray(items.id, validIds));
+    .leftJoin(
+      userItemStates,
+      and(eq(userItemStates.itemId, items.id), eq(userItemStates.userId, userId)),
+    )
+    .where(
+      and(
+        inArray(items.id, validIds),
+        sql`(${subscriptions.sourceId} is not null or ${userItemStates.savedAt} is not null)`,
+      ),
+    );
 
   if (accessible.length === 0) return 0;
   const now = new Date();

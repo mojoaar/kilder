@@ -24,10 +24,12 @@ export function PushNotifications({
   publicKey,
   quietStart = null,
   quietEnd = null,
+  timeZone = 'UTC',
 }: {
   publicKey: string | null;
   quietStart?: number | null;
   quietEnd?: number | null;
+  timeZone?: string;
 }) {
   const t = useTranslations('settings.push');
   const [status, setStatus] = useState<string>('');
@@ -143,7 +145,7 @@ export function PushNotifications({
           }
         }}
       >
-        <p className="font-mono text-xs font-semibold">{t('quietTitle')}</p>
+        <p className="font-mono text-xs font-semibold">{t('quietTitle', { tz: timeZone })}</p>
         <p className="text-xs text-muted">{t('quietLead')}</p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="space-y-1 text-xs">
@@ -155,14 +157,14 @@ export function PushNotifications({
                 const v = e.target.value;
                 setStartValue(v);
                 if (!v) setEndValue('');
-                else if (!endValue) setEndValue('7');
+                else if (!endValue) setEndValue(v === '7' ? '8' : '7');
               }}
               className="k-input py-1 text-xs"
             >
               <option value="">{t('quietOff')}</option>
               {HOURS.map((h) => (
                 <option key={h} value={String(h)}>
-                  {String(h).padStart(2, '0')}:00 UTC
+                  {String(h).padStart(2, '0')}:00 ({timeZone})
                 </option>
               ))}
             </select>
@@ -176,14 +178,14 @@ export function PushNotifications({
                 const v = e.target.value;
                 setEndValue(v);
                 if (!v) setStartValue('');
-                else if (!startValue) setStartValue('22');
+                else if (!startValue) setStartValue(v === '22' ? '23' : '22');
               }}
               className="k-input py-1 text-xs"
             >
               <option value="">{t('quietOff')}</option>
               {HOURS.map((h) => (
                 <option key={h} value={String(h)}>
-                  {String(h).padStart(2, '0')}:00 UTC
+                  {String(h).padStart(2, '0')}:00 ({timeZone})
                 </option>
               ))}
             </select>

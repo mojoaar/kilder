@@ -30,6 +30,7 @@ describe('rssFeedAdapter', () => {
       homeUrl: 'https://blog.example',
     });
 
+    expect(adapter.homeUrl).toBe('https://blog.example');
     const items = adapter.parse(atom);
     expect(items).toHaveLength(2);
     expect(items[0]).toEqual({
@@ -72,5 +73,32 @@ describe('rssFeedAdapter', () => {
     const items = adapter.parse(rss);
     expect(items).toHaveLength(1);
     expect(items[0]!.url).toBe('http://legacy.example/archive/post-1');
+  });
+
+  it('skips non-image enclosures/media:content and picks the widest media:content image', () => {
+    const rss = `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <item>
+      <title>Podcast and Multi-Size Media</title>
+      <link>https://media.example/story-1</link>
+      <enclosure url="https://media.example/audio/episode.mp3" />
+      <media:content url="https://media.example/video/clip.mp4" medium="video" type="video/mp4" width="1920" />
+      <media:content url="https://media.example/img/small.jpg" medium="image" width="320" />
+      <media:content url="https://media.example/img/large.jpg" medium="image" width="1200" />
+    </item>
+  </channel>
+</rss>`;
+
+    const adapter = rssFeedAdapter({
+      key: 'media',
+      name: 'Media Feed',
+      url: 'https://media.example/rss.xml',
+      homeUrl: 'https://media.example',
+    });
+
+    const items = adapter.parse(rss);
+    expect(items).toHaveLength(1);
+    expect(items[0]!.imageUrl).toBe('https://media.example/img/large.jpg');
   });
 });

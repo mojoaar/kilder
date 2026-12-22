@@ -12,7 +12,8 @@ vi.mock('@/server/auth/auth', () => ({ getAuth: () => ({ api: { verifyPassword: 
 vi.mock('@/server/auth/guard', () => ({ requireUser: () => requireUser() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
-const { setAppearanceAction, deleteAccountAction, subscribePushAction, unsubscribePushAction } = await import('./actions');
+const { setAppearanceAction, deleteAccountAction, subscribePushAction, unsubscribePushAction, setPushQuietHoursAction } =
+  await import('./actions');
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -79,6 +80,9 @@ describe('settings actions', () => {
     const subscription = JSON.stringify({ endpoint: 'https://example.com/sub', keys: { p256dh: 'p', auth: 'a' } });
     expect(await subscribePushAction(form({ subscription, userAgent: 'test' }))).toEqual({ ok: true });
     expect(await unsubscribePushAction(form({ endpoint: 'https://example.com/sub' }))).toEqual({ ok: true });
+    expect(await setPushQuietHoursAction(form({ quietStart: '8', quietEnd: '8' }))).toEqual({
+      error: 'invalid_input',
+    });
   });
 
   it('propagates the guard when there is no session', async () => {

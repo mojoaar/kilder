@@ -1,9 +1,9 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { admin, twoFactor } from 'better-auth/plugins';
 import { nextCookies } from 'better-auth/next-js';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 import { db } from '../db';
 import * as authSchema from '../db/auth-schema';
 import { user as userTable } from '../db/auth-schema';
@@ -103,13 +103,17 @@ function createAuth() {
           }
         }
         if (ctx.path === '/change-email') {
+          const session = await getSessionFromCtx(ctx);
+          if (!session) {
+            throw new APIError('UNAUTHORIZED');
+          }
           const body = ctx.body as { newEmail?: unknown } | undefined;
           if (typeof body?.newEmail === 'string') {
             const normalized = body.newEmail.trim().toLowerCase();
             const [existing] = await db
               .select({ id: userTable.id })
               .from(userTable)
-              .where(sql`lower(${userTable.email}) = ${normalized}`)
+              .where(and(sql`lower(${userTable.email}) = ${normalized}`, ne(userTable.id, session.user.id)))
               .limit(1);
             if (existing) {
               throw new APIError('UNPROCESSABLE_ENTITY', { message: 'Email address is already in use' });

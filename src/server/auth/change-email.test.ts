@@ -61,6 +61,16 @@ describe('self-service changeEmail', () => {
     const u1 = await createSignedInUser('first@example.test');
     await createSignedInUser('taken@example.test');
 
+    // Unauthenticated callers must get 401 (never 422 email enumeration oracle)
+    const unauthRes = await auth.handler(
+      new Request('http://localhost:3000/api/auth/change-email', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ newEmail: 'TAKEN@example.test' }),
+      }),
+    );
+    expect(unauthRes.status).toBe(401);
+
     // Case-insensitive duplicate rejected before changing or sending mail
     const dupRes = await auth.handler(
       new Request('http://localhost:3000/api/auth/change-email', {

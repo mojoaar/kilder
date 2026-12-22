@@ -210,7 +210,8 @@ export async function setPushQuietHoursAction(
     start < 0 ||
     start > 23 ||
     end < 0 ||
-    end > 23
+    end > 23 ||
+    start === end
   ) {
     return { error: 'invalid_input' };
   }

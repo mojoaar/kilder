@@ -5,9 +5,13 @@ import { escapeHtml } from '@/lib/html';
 import { parseTags } from '@/lib/tags';
 import { db } from '../db';
 import { sources, subscriptions } from '../db/schema';
+import { RSS_SOURCE_ADAPTERS } from '../sources/adapters/rss-sources';
+import { getAdapter } from '../sources/registry';
 import { canonicalizeUrl } from '../sources/url';
 import { createSuggestion } from '../suggestions/service';
 import { upsertSubscription } from './service';
+
+const RSS_ADAPTER_BY_KEY = new Map(RSS_SOURCE_ADAPTERS.map((a) => [a.key, a]));
 
 export const MAX_OPML_BYTES = 512 * 1024;
 export const MAX_OPML_OUTLINES = 200;
@@ -144,6 +148,7 @@ export function parseOpml(xml: string): OpmlParsedOutline[] {
 export async function exportOpmlForUser(userId: string): Promise<string> {
   const rows = await db
     .select({
+      key: sources.key,
       name: sources.name,
       xmlUrl: sources.url,
       htmlUrl: sources.homeUrl,
@@ -154,7 +159,25 @@ export async function exportOpmlForUser(userId: string): Promise<string> {
     .where(eq(subscriptions.userId, userId))
     .orderBy(asc(sources.name));
 
-  return renderOpml(rows);
+  return renderOpml(
+    rows.map((row) => {
+      const rssAdapter = RSS_ADAPTER_BY_KEY.get(row.key);
+      if (rssAdapter) {
+        return {
+          name: row.name,
+          xmlUrl: rssAdapter.url,
+          htmlUrl: row.htmlUrl ?? rssAdapter.homeUrl ?? null,
+          tags: row.tags,
+        };
+      }
+      return {
+        name: row.name,
+        xmlUrl: row.xmlUrl,
+        htmlUrl: row.htmlUrl,
+        tags: row.tags,
+      };
+    }),
+  );
 }
 
 function safeCanonical(url: string | null | undefined): string | null {
@@ -185,6 +208,7 @@ export async function importOpmlForUser(
   const enabledSources = await db
     .select({
       id: sources.id,
+      key: sources.key,
       url: sources.url,
       homeUrl: sources.homeUrl,
     })
@@ -194,10 +218,15 @@ export async function importOpmlForUser(
   const byUrl = new Map<string, string>();
   const byHome = new Map<string, string>();
   for (const s of enabledSources) {
-    const cUrl = safeCanonical(s.url);
-    if (cUrl && !byUrl.has(cUrl)) byUrl.set(cUrl, s.id);
-    const cHome = safeCanonical(s.homeUrl);
-    if (cHome && !byHome.has(cHome)) byHome.set(cHome, s.id);
+    const adapter = getAdapter(s.key);
+    for (const candidate of [s.url, adapter?.url]) {
+      const cUrl = safeCanonical(candidate);
+      if (cUrl && !byUrl.has(cUrl)) byUrl.set(cUrl, s.id);
+    }
+    for (const candidate of [s.homeUrl, adapter?.homeUrl]) {
+      const cHome = safeCanonical(candidate);
+      if (cHome && !byHome.has(cHome)) byHome.set(cHome, s.id);
+    }
   }
 
   let matchedCount = 0;

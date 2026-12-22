@@ -297,6 +297,7 @@ export default async function HomePage({
         {activeTag ? <input type="hidden" name="tag" value={activeTag} /> : null}
         {state !== 'all' ? <input type="hidden" name="state" value={state} /> : null}
         {sort === 'asc' ? <input type="hidden" name="sort" value="asc" /> : null}
+        {sort === 'desc' && q ? <input type="hidden" name="sort" value="desc" /> : null}
         {sort === 'relevance' && q ? <input type="hidden" name="sort" value="relevance" /> : null}
         <input type="hidden" name="cols" value={String(cols)} />
         <input

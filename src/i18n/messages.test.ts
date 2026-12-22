@@ -29,4 +29,46 @@ describe('message catalogs', () => {
       expect(value.length, key).toBeGreaterThan(2);
     }
   });
+
+  it('every literal t(...) call in single-namespace components resolves in en.json', async () => {
+    const { readdirSync, statSync } = await import('node:fs');
+    const path = await import('node:path');
+    const en = flatten(load('en'));
+    const root = path.resolve(new URL('../../src', import.meta.url).pathname);
+
+    function walk(dir: string): string[] {
+      const files: string[] = [];
+      for (const entry of readdirSync(dir)) {
+        const full = path.join(dir, entry);
+        if (statSync(full).isDirectory()) files.push(...walk(full));
+        else if (/\.(ts|tsx)$/.test(entry) && !entry.endsWith('.test.ts') && !entry.endsWith('.test.tsx')) {
+          files.push(full);
+        }
+      }
+      return files;
+    }
+
+    const missing: string[] = [];
+    for (const file of walk(root)) {
+      const src = readFileSync(file, 'utf8');
+      const nsMatches = [
+        ...src.matchAll(/\b(?:const|let)\s+(\w+)\s*=\s*(?:await\s+)?(?:useTranslations|getTranslations)\(\s*(?:\{\s*locale\s*,\s*namespace:\s*)?'([^']+)'/g),
+      ];
+      const byVar = new Map<string, string[]>();
+      for (const [, varName, ns] of nsMatches) {
+        const list = byVar.get(varName) ?? [];
+        if (!list.includes(ns)) list.push(ns);
+        byVar.set(varName, list);
+      }
+      for (const [varName, namespaces] of byVar) {
+        const callRe = new RegExp(`\\b${varName}\\(\\s*'([a-zA-Z0-9_.]+)'`, 'g');
+        for (const [, key] of src.matchAll(callRe)) {
+          if (!namespaces.some((ns) => `${ns}.${key}` in en)) {
+            missing.push(`${path.relative(root, file)}: ${namespaces.join('|')}.${key}`);
+          }
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
 });

@@ -93,5 +93,23 @@ describe('item saved and read state', () => {
     const savedAfterUnsub = await listItems({ userId: 'u1', savedOnly: true });
     expect(savedAfterUnsub.data.map((i) => i.title)).toEqual(['Saved old']);
     expect((await getItem('u1', inserted[0]!.id))?.saved).toBe(true);
+
+    // markItemsRead works on saved items even after unsubscribing, and handles >100 items up to pageSize 200
+    expect(await markItemsRead('u1', [inserted[0]!.id])).toBe(1);
+    expect((await getItem('u1', inserted[0]!.id))?.read).toBe(true);
+
+    await db.insert(subscriptions).values({ userId: 'u1', sourceId: src!.id, displayMode: 'teaser' });
+    const bulk = await db
+      .insert(items)
+      .values(
+        Array.from({ length: 150 }, (_, idx) => ({
+          sourceId: src!.id,
+          title: `Bulk ${idx}`,
+          url: `https://dr.dk/bulk-${idx}`,
+          canonicalUrl: `https://dr.dk/bulk-${idx}`,
+        })),
+      )
+      .returning({ id: items.id });
+    expect(await markItemsRead('u1', bulk.map((b) => b.id))).toBe(150);
   });
 });

@@ -76,7 +76,12 @@ export function ItemCard({
             {formatDateTime(when)}
           </time>
           <span className="ml-auto">
-            <ItemStateButtons itemId={item.id} initialSaved={item.saved} initialRead={item.read} />
+            <ItemStateButtons
+              key={`${item.id}:${item.saved}:${item.read}`}
+              itemId={item.id}
+              initialSaved={item.saved}
+              initialRead={item.read}
+            />
           </span>
         </div>
         <h2 className="font-mono text-base leading-snug font-bold">

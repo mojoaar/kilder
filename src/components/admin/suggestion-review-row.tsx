@@ -52,8 +52,11 @@ export function SuggestionReviewRow({
   return (
     <div className="k-card space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <span className="font-medium">{s.name}</span>{' '}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">{s.name}</span>
+          <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted">
+            {t(`status_${s.status}`)}
+          </span>
           <a
             href={s.url}
             target="_blank"
@@ -64,7 +67,7 @@ export function SuggestionReviewRow({
           </a>
         </div>
         <span className="font-mono text-xs text-muted">
-          {s.userEmail} · {createdLabel}
+          {s.userName ? `${s.userName} (${s.userEmail})` : s.userEmail} · {createdLabel}
         </span>
       </div>
       {s.note ? <p className="text-sm text-muted">{s.note}</p> : null}
@@ -148,8 +151,11 @@ export function SuggestionReviewRow({
         <input type="hidden" name="id" value={s.id} />
         <label className="block space-y-1">
           <span className="text-xs text-muted">{t('status')}</span>
-          <select name="status" defaultValue={s.status} className="k-input">
-            <option value="pending">{t('status_pending')}</option>
+          <select
+            name="status"
+            defaultValue={s.status === 'denied' ? 'denied' : 'done'}
+            className="k-input"
+          >
             <option value="done">{t('status_done')}</option>
             <option value="denied">{t('status_denied')}</option>
           </select>

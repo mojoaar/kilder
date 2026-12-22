@@ -44,7 +44,7 @@ export function ItemStateButtons({
         onClick={() => handleToggle({ saved: !saved })}
         className={saved ? 'text-accent hover:underline' : 'text-muted hover:text-fg'}
       >
-        {saved ? t('savedBadge') : t('saveItem')}
+        {saved ? t('savedItem') : t('saveItem')}
       </button>
       <span aria-hidden="true" className="text-muted">
         ·

@@ -91,6 +91,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           publicKey={env.VAPID_PUBLIC_KEY ?? null}
           quietStart={(user as { pushQuietStart?: number | null }).pushQuietStart ?? null}
           quietEnd={(user as { pushQuietEnd?: number | null }).pushQuietEnd ?? null}
+          timeZone={process.env.TZ?.trim() || 'UTC'}
         />
       ),
     },

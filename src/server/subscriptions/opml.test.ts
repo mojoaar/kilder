@@ -137,4 +137,45 @@ describe('OPML 2.0 export & import', () => {
     const reParsed = parseOpml(exported);
     expect(reParsed).toHaveLength(2);
   });
+
+  it('matches built-in RSS sources by their adapter XML feed URL and exports that XML feed URL', async () => {
+    const [u] = await db
+      .insert(userTable)
+      .values({ id: 'opml-bbc', name: 'Reader', email: 'bbc@example.com', emailVerified: true })
+      .returning();
+    await db.insert(sources).values({
+      key: 'bbc',
+      name: 'BBC News',
+      kind: 'builtin',
+      url: 'https://feeds.bbci.co.uk/news/rss.xml',
+      homeUrl: null,
+      enabled: true,
+    });
+    // Even when a built-in source row stores home/section URL in `url` while adapter holds XML feed URL:
+    await db.insert(sources).values({
+      key: 'arsai',
+      name: 'Ars Technica (AI)',
+      kind: 'builtin',
+      url: 'https://arstechnica.com/ai/',
+      homeUrl: 'https://arstechnica.com/ai/',
+      enabled: true,
+    });
+
+    const opml = `<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0"><body>
+  <outline type="rss" text="Ars" xmlUrl="https://arstechnica.com/ai/feed/" />
+</body></opml>`;
+
+    const imported = await importOpmlForUser(u!.id, opml);
+    expect(imported).toEqual({ ok: true, matchedCount: 1, unmatchedCount: 0, suggestedCount: 0 });
+
+    const exported = await exportOpmlForUser(u!.id);
+    const parsed = parseOpml(exported);
+    expect(parsed).toEqual([
+      expect.objectContaining({
+        title: 'Ars Technica (AI)',
+        xmlUrl: 'https://arstechnica.com/ai/feed/',
+      }),
+    ]);
+  });
 });

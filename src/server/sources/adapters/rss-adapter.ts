@@ -34,11 +34,19 @@ function extractEntryLink($: cheerio.CheerioAPI, $el: CheerioSelection): string 
   return '';
 }
 
+function looksLikeImageUrl(url: string): boolean {
+  return /\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i.test(url);
+}
+
 function extractEntryImage($: cheerio.CheerioAPI, $el: CheerioSelection, baseUrl: string): string | null {
   const enclosureEl = $el.find('enclosure').first();
-  const enclosureType = enclosureEl.attr('type') ?? '';
+  const enclosureType = (enclosureEl.attr('type') ?? '').toLowerCase();
+  const enclosureUrl = (enclosureEl.attr('url') ?? '').trim();
   let rawImage =
-    (!enclosureType || enclosureType.startsWith('image/') ? enclosureEl.attr('url') : undefined) ?? '';
+    enclosureUrl &&
+    (enclosureType.startsWith('image/') || (!enclosureType && looksLikeImageUrl(enclosureUrl)))
+      ? enclosureUrl
+      : '';
 
   if (!rawImage) {
     $el.find('link[rel="enclosure"]').each((_, link) => {
@@ -46,17 +54,33 @@ function extractEntryImage($: cheerio.CheerioAPI, $el: CheerioSelection, baseUrl
       const $link = $(link);
       const type = ($link.attr('type') ?? '').toLowerCase();
       const href = ($link.attr('href') ?? '').trim();
-      if (href && (!type || type.startsWith('image/'))) {
+      if (href && (type.startsWith('image/') || (!type && looksLikeImageUrl(href)))) {
         rawImage = href;
       }
     });
   }
 
   if (!rawImage) {
-    rawImage =
-      $el.find('media\\:content').first().attr('url') ??
-      $el.find('media\\:thumbnail').first().attr('url') ??
-      '';
+    let bestWidth = -1;
+    $el.find('media\\:content').each((_, media) => {
+      const $media = $(media);
+      const url = ($media.attr('url') ?? '').trim();
+      if (!url) return;
+      const medium = ($media.attr('medium') ?? '').toLowerCase();
+      const type = ($media.attr('type') ?? '').toLowerCase();
+      if (medium && medium !== 'image') return;
+      if (type && !type.startsWith('image/')) return;
+      const width = Number.parseInt($media.attr('width') ?? '0', 10);
+      const score = Number.isFinite(width) ? width : 0;
+      if (!rawImage || score > bestWidth) {
+        rawImage = url;
+        bestWidth = score;
+      }
+    });
+  }
+
+  if (!rawImage) {
+    rawImage = $el.find('media\\:thumbnail').first().attr('url') ?? '';
   }
 
   if (!rawImage) return null;
@@ -80,6 +104,7 @@ export function rssFeedAdapter(options: RssFeedOptions): SourceAdapter {
     key: options.key,
     name: options.name,
     url: options.url,
+    homeUrl: options.homeUrl,
     parse(xml: string): RawItem[] {
       const $ = cheerio.load(xml, { xmlMode: true });
       const items: RawItem[] = [];

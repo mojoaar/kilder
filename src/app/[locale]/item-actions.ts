@@ -32,7 +32,7 @@ export async function markPageReadAction(
   itemIds: string[],
 ): Promise<{ ok: true; count: number } | { error: string }> {
   const user = await requireUser();
-  const parsed = z.array(z.string().min(1).max(100)).max(100).safeParse(itemIds);
+  const parsed = z.array(z.string().min(1).max(100)).max(200).safeParse(itemIds);
   if (!parsed.success) return { error: 'invalid_input' };
   const count = await markItemsRead(user.id, parsed.data);
   revalidatePath('/[locale]', 'page');
