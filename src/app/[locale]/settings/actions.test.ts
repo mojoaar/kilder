@@ -71,9 +71,14 @@ describe('settings actions', () => {
     expect(await subscribePushAction(form({ subscription: JSON.stringify({ endpoint: 'ftp://x' }) }))).toEqual({
       error: 'invalid_subscription',
     });
-    const subscription = JSON.stringify({ endpoint: 'https://push.example/sub', keys: { p256dh: 'p', auth: 'a' } });
+    expect(
+      await subscribePushAction(
+        form({ subscription: JSON.stringify({ endpoint: 'https://127.0.0.1/sub', keys: { p256dh: 'p', auth: 'a' } }) }),
+      ),
+    ).toEqual({ error: 'invalid_subscription' });
+    const subscription = JSON.stringify({ endpoint: 'https://example.com/sub', keys: { p256dh: 'p', auth: 'a' } });
     expect(await subscribePushAction(form({ subscription, userAgent: 'test' }))).toEqual({ ok: true });
-    expect(await unsubscribePushAction(form({ endpoint: 'https://push.example/sub' }))).toEqual({ ok: true });
+    expect(await unsubscribePushAction(form({ endpoint: 'https://example.com/sub' }))).toEqual({ ok: true });
   });
 
   it('propagates the guard when there is no session', async () => {
