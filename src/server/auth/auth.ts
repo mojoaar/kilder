@@ -76,6 +76,8 @@ function createAuth() {
         themeMode: { type: 'string', required: false, defaultValue: 'system', input: false },
         columns: { type: 'string', required: false, defaultValue: '1', input: false },
         width: { type: 'string', required: false, input: false },
+        pushQuietStart: { type: 'number', required: false, input: false },
+        pushQuietEnd: { type: 'number', required: false, input: false },
       },
     },
     hooks: {

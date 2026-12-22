@@ -120,6 +120,13 @@
       "when": 1797957451492,
       "tag": "0016_lyrical_tinkerer",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797958257066,
+      "tag": "0017_aromatic_starfox",
+      "breakpoints": true
     }
   ]
 }

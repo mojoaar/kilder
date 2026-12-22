@@ -80,6 +80,7 @@ export const subscriptions = pgTable(
       .references(() => sources.id, { onDelete: 'cascade' }),
     displayMode: text('display_mode').$type<DisplayMode>().notNull().default('teaser'),
     tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
+    pushEnabled: boolean('push_enabled').notNull().default(true),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.sourceId] })],

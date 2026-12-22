@@ -172,14 +172,54 @@ export async function sendTestPushAction(): Promise<{ ok: true; sent: number } |
   const current = await requireUser();
   if (!pushConfigured()) return { error: 'push_not_configured' };
   const settings = await getSettings();
-  const result = await sendPushToUser(current.id, {
-    title: settings.siteName,
-    body: 'Test notification',
-    url: '/settings',
-    tag: 'kilder-test',
-  });
+  const result = await sendPushToUser(
+    current.id,
+    {
+      title: settings.siteName,
+      body: 'Test notification',
+      url: '/settings',
+      tag: 'kilder-test',
+    },
+    { bypassQuietHours: true },
+  );
   if (result.sent === 0 && result.removed === 0) return { error: 'no_subscription' };
   return { ok: true, sent: result.sent };
+}
+
+export async function setPushQuietHoursAction(
+  formData: FormData,
+): Promise<{ ok: true } | { error: 'invalid_input' }> {
+  const current = await requireUser();
+  const rawStart = String(formData.get('quietStart') ?? '').trim();
+  const rawEnd = String(formData.get('quietEnd') ?? '').trim();
+  if (!rawStart && !rawEnd) {
+    await db
+      .update(user)
+      .set({ pushQuietStart: null, pushQuietEnd: null })
+      .where(eq(user.id, current.id));
+    revalidatePath('/[locale]/settings', 'page');
+    return { ok: true };
+  }
+  const start = Number(rawStart);
+  const end = Number(rawEnd);
+  if (
+    !rawStart ||
+    !rawEnd ||
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 0 ||
+    start > 23 ||
+    end < 0 ||
+    end > 23
+  ) {
+    return { error: 'invalid_input' };
+  }
+  await db
+    .update(user)
+    .set({ pushQuietStart: start, pushQuietEnd: end })
+    .where(eq(user.id, current.id));
+  revalidatePath('/[locale]/settings', 'page');
+  return { ok: true };
 }
 
 export async function importOpmlAction(

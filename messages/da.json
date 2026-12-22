@@ -572,7 +572,9 @@
     "suggestionsListTitle": "Dine forslag",
     "suggestionStatus_pending": "Afventer",
     "suggestionStatus_done": "Tilføjet",
-    "suggestionStatus_denied": "Ikke tilføjet"
+    "suggestionStatus_denied": "Ikke tilføjet",
+    "pushOn": "Push til",
+    "pushMuted": "Push fra"
   },
   "overview": {
     "eyebrow": "Overblik",
@@ -996,6 +998,13 @@
       "notConfigured": "Push-notifikationer er ikke konfigureret på serveren (VAPID-nøgler mangler).",
       "iosHint": "På iPhone/iPad skal du først føje Kilder til hjemmeskærmen og derefter aktivere notifikationer her.",
       "error": "Kunne ikke opdatere notifikationer.",
+      "quietTitle": "Stilletimer (UTC)",
+      "quietLead": "Undertryk planlagte kildenotifikationer i dette tidsrum. Testnotifikationer sendes fortsat.",
+      "quietStart": "Fra",
+      "quietEnd": "Til",
+      "quietOff": "Fra",
+      "quietSave": "Gem stilletimer",
+      "quietSaved": "Stilletimer opdateret.",
       "errors": {
         "push_not_configured": "Push er ikke konfigureret.",
         "no_subscription": "Aktivér først notifikationer på denne enhed."

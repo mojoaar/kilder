@@ -231,7 +231,7 @@ async function runSourceOnce(sourceId: string, opts: RunOptions = {}): Promise<S
       const subscribers = await db
         .select({ userId: subscriptions.userId })
         .from(subscriptions)
-        .where(eq(subscriptions.sourceId, sourceId));
+        .where(and(eq(subscriptions.sourceId, sourceId), eq(subscriptions.pushEnabled, true)));
       const title = `${source.name}: ${inserted.length} new`;
       await sendPushToUsers(
         subscribers.map((s) => s.userId),

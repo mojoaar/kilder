@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { subscribePushAction, sendTestPushAction, unsubscribePushAction } from '@/app/[locale]/settings/actions';
+import {
+  subscribePushAction,
+  sendTestPushAction,
+  setPushQuietHoursAction,
+  unsubscribePushAction,
+} from '@/app/[locale]/settings/actions';
 
 function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64.length % 4)) % 4);
@@ -13,9 +18,22 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return view;
 }
 
-export function PushNotifications({ publicKey }: { publicKey: string | null }) {
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+
+export function PushNotifications({
+  publicKey,
+  quietStart = null,
+  quietEnd = null,
+}: {
+  publicKey: string | null;
+  quietStart?: number | null;
+  quietEnd?: number | null;
+}) {
   const t = useTranslations('settings.push');
   const [status, setStatus] = useState<string>('');
+  const [quietStatus, setQuietStatus] = useState<string>('');
+  const [startValue, setStartValue] = useState<string>(quietStart === null ? '' : String(quietStart));
+  const [endValue, setEndValue] = useState<string>(quietEnd === null ? '' : String(quietEnd));
   const [busy, setBusy] = useState(false);
 
   const supported =
@@ -108,6 +126,74 @@ export function PushNotifications({ publicKey }: { publicKey: string | null }) {
       )}
       {status ? <p className="text-xs text-muted">{status}</p> : null}
       <p className="text-xs text-muted">{t('iosHint')}</p>
+      <form
+        className="space-y-2 border-t border-border pt-3"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          setBusy(true);
+          setQuietStatus('');
+          try {
+            const fd = new FormData(event.currentTarget);
+            const res = await setPushQuietHoursAction(fd);
+            setQuietStatus('error' in res ? t('error') : t('quietSaved'));
+          } catch {
+            setQuietStatus(t('error'));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <p className="font-mono text-xs font-semibold">{t('quietTitle')}</p>
+        <p className="text-xs text-muted">{t('quietLead')}</p>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="space-y-1 text-xs">
+            <span className="font-mono text-muted">{t('quietStart')}</span>
+            <select
+              name="quietStart"
+              value={startValue}
+              onChange={(e) => {
+                const v = e.target.value;
+                setStartValue(v);
+                if (!v) setEndValue('');
+                else if (!endValue) setEndValue('7');
+              }}
+              className="k-input py-1 text-xs"
+            >
+              <option value="">{t('quietOff')}</option>
+              {HOURS.map((h) => (
+                <option key={h} value={String(h)}>
+                  {String(h).padStart(2, '0')}:00 UTC
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-xs">
+            <span className="font-mono text-muted">{t('quietEnd')}</span>
+            <select
+              name="quietEnd"
+              value={endValue}
+              onChange={(e) => {
+                const v = e.target.value;
+                setEndValue(v);
+                if (!v) setStartValue('');
+                else if (!startValue) setStartValue('22');
+              }}
+              className="k-input py-1 text-xs"
+            >
+              <option value="">{t('quietOff')}</option>
+              {HOURS.map((h) => (
+                <option key={h} value={String(h)}>
+                  {String(h).padStart(2, '0')}:00 UTC
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" disabled={busy} className="k-btn-ghost px-3 py-1.5 text-xs">
+            {t('quietSave')}
+          </button>
+        </div>
+        {quietStatus ? <p className="text-xs text-muted">{quietStatus}</p> : null}
+      </form>
     </div>
   );
 }

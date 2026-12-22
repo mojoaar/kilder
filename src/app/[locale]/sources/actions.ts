@@ -8,6 +8,7 @@ import { createSuggestion } from '@/server/suggestions/service';
 import {
   removeSubscription,
   setSubscriptionDisplayMode,
+  setSubscriptionPushEnabled,
   setSubscriptionTags,
   upsertSubscription,
 } from '@/server/subscriptions/service';
@@ -49,6 +50,14 @@ export async function unsubscribeAction(formData: FormData): Promise<void> {
   const user = await requireUser();
   const sourceId = sourceIdSchema.parse(formData.get('sourceId'));
   await removeSubscription(user.id, sourceId);
+  revalidate();
+}
+
+export async function setSubscriptionPushAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const sourceId = sourceIdSchema.parse(formData.get('sourceId'));
+  const pushEnabled = formData.get('pushEnabled') === 'true';
+  await setSubscriptionPushEnabled(user.id, sourceId, pushEnabled);
   revalidate();
 }
 

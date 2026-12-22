@@ -15,6 +15,36 @@ export function pushConfigured(): boolean {
   return Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
 }
 
+function hourInTimeZone(date: Date, timeZone: string): number {
+  try {
+    const formatted = new Intl.DateTimeFormat('en-GB', {
+      hour: 'numeric',
+      hourCycle: 'h23',
+      timeZone,
+    }).format(date);
+    const parsed = Number(formatted);
+    if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 23) return parsed;
+  } catch {
+    // Fall back to UTC if an invalid timezone string was supplied.
+  }
+  return date.getUTCHours();
+}
+
+export function isWithinQuietHours(
+  start: number | null | undefined,
+  end: number | null | undefined,
+  now: Date = new Date(),
+  timeZone: string = process.env.TZ || 'UTC',
+): boolean {
+  if (start == null || end == null) return false;
+  if (start < 0 || start > 23 || end < 0 || end > 23 || start === end) return false;
+  const hour = hourInTimeZone(now, timeZone);
+  if (start < end) {
+    return hour >= start && hour < end;
+  }
+  return hour >= start || hour < end;
+}
+
 function vapidDetails() {
   const env = getEnv();
   const subject = env.VAPID_SUBJECT || env.APP_URL;
@@ -25,14 +55,26 @@ function vapidDetails() {
 export async function sendPushToUser(
   userId: string,
   payload: PushPayload,
+  options?: { now?: Date; timeZone?: string; bypassQuietHours?: boolean },
 ): Promise<{ sent: number; removed: number; failed: number }> {
   if (!pushConfigured()) return { sent: 0, removed: 0, failed: 0 };
   const [owner] = await db
-    .select({ banned: user.banned, banExpires: user.banExpires })
+    .select({
+      banned: user.banned,
+      banExpires: user.banExpires,
+      pushQuietStart: user.pushQuietStart,
+      pushQuietEnd: user.pushQuietEnd,
+    })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);
   if (!owner || isUserBanned(owner)) return { sent: 0, removed: 0, failed: 0 };
+  if (
+    !options?.bypassQuietHours &&
+    isWithinQuietHours(owner.pushQuietStart, owner.pushQuietEnd, options?.now, options?.timeZone)
+  ) {
+    return { sent: 0, removed: 0, failed: 0 };
+  }
   const subs = await listPushSubscriptions(userId);
   let sent = 0;
   let removed = 0;
@@ -64,7 +106,11 @@ export async function sendPushToUser(
 }
 
 /** Sends the payload to every user in the list that has at least one push subscription. */
-export async function sendPushToUsers(userIds: string[], payload: PushPayload): Promise<number> {
+export async function sendPushToUsers(
+  userIds: string[],
+  payload: PushPayload,
+  options?: { now?: Date; timeZone?: string },
+): Promise<number> {
   if (!pushConfigured() || userIds.length === 0) return 0;
   const rows = await db
     .selectDistinct({ userId: pushSubscriptions.userId })
@@ -73,7 +119,10 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
     .where(and(inArray(pushSubscriptions.userId, userIds), activeUserWhere()));
   let sent = 0;
   for (const row of rows) {
-    const result = await sendPushToUser(row.userId, payload);
+    const result = await sendPushToUser(row.userId, payload, {
+      now: options?.now,
+      timeZone: options?.timeZone,
+    });
     sent += result.sent;
   }
   return sent;

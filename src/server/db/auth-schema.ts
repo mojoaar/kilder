@@ -29,6 +29,8 @@ export const user = pgTable("user", {
   themeMode: text("theme_mode").default("system"),
   columns: text("columns").default("1"),
   width: text("width"),
+  pushQuietStart: integer("push_quiet_start"),
+  pushQuietEnd: integer("push_quiet_end"),
 });
 
 export const session = pgTable(

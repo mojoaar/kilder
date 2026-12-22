@@ -1,5 +1,9 @@
 import { getTranslations } from 'next-intl/server';
-import { subscribeAction, unsubscribeAction } from '@/app/[locale]/sources/actions';
+import {
+  setSubscriptionPushAction,
+  subscribeAction,
+  unsubscribeAction,
+} from '@/app/[locale]/sources/actions';
 import type { Source } from '@/server/db/schema';
 import { isSourceStale } from '@/server/sources/health';
 import type { SubscriptionView } from '@/server/subscriptions/service';
@@ -61,6 +65,21 @@ export async function SourceList({ sources, subscriptions, intervalMinutes }: Pr
                 <>
                   <SourceTagsInput sourceId={source.id} tags={sub.tags} />
                   <SourceModeSelect sourceId={source.id} displayMode={sub.displayMode} />
+                  <form action={setSubscriptionPushAction}>
+                    <input type="hidden" name="sourceId" value={source.id} />
+                    <input type="hidden" name="pushEnabled" value={sub.pushEnabled ? 'false' : 'true'} />
+                    <button
+                      type="submit"
+                      aria-pressed={!sub.pushEnabled}
+                      className={`rounded border px-2.5 py-1.5 font-mono text-xs ${
+                        sub.pushEnabled
+                          ? 'border-border text-muted hover:border-accent hover:text-text'
+                          : 'border-warning/60 text-warning hover:border-warning'
+                      }`}
+                    >
+                      {sub.pushEnabled ? t('pushOn') : t('pushMuted')}
+                    </button>
+                  </form>
                   <form action={unsubscribeAction}>
                     <input type="hidden" name="sourceId" value={source.id} />
                     <button type="submit" className="k-btn-ghost px-3 py-1.5 text-xs">
@@ -68,7 +87,7 @@ export async function SourceList({ sources, subscriptions, intervalMinutes }: Pr
                     </button>
                   </form>
                 </>
-              ) : (
+              ) : source.enabled ? (
                 <form action={subscribeAction} className="flex items-center gap-2">
                   <input type="hidden" name="sourceId" value={source.id} />
                   <label className="flex items-center gap-1 text-xs text-muted">
@@ -83,7 +102,7 @@ export async function SourceList({ sources, subscriptions, intervalMinutes }: Pr
                     {t('subscribe')}
                   </button>
                 </form>
-              )}
+              ) : null}
             </div>
           </li>
         );

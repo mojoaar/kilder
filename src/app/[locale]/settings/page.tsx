@@ -86,7 +86,13 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       key: 'notifications',
       title: t('push.title'),
       lead: t('push.lead'),
-      body: <PushNotifications publicKey={env.VAPID_PUBLIC_KEY ?? null} />,
+      body: (
+        <PushNotifications
+          publicKey={env.VAPID_PUBLIC_KEY ?? null}
+          quietStart={(user as { pushQuietStart?: number | null }).pushQuietStart ?? null}
+          quietEnd={(user as { pushQuietEnd?: number | null }).pushQuietEnd ?? null}
+        />
+      ),
     },
     { key: 'danger', title: t('danger.title'), lead: t('danger.lead'), body: <DangerZone /> },
   ];

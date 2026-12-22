@@ -572,7 +572,9 @@
     "suggestionsListTitle": "Your suggestions",
     "suggestionStatus_pending": "Pending",
     "suggestionStatus_done": "Added",
-    "suggestionStatus_denied": "Not added"
+    "suggestionStatus_denied": "Not added",
+    "pushOn": "Push on",
+    "pushMuted": "Push muted"
   },
   "overview": {
     "eyebrow": "Overview",
@@ -996,6 +998,13 @@
       "notConfigured": "Push notifications are not configured on the server (VAPID keys missing).",
       "iosHint": "On iPhone/iPad, add Kilder to your Home Screen first, then enable notifications here.",
       "error": "Could not update notifications.",
+      "quietTitle": "Quiet hours (UTC)",
+      "quietLead": "Suppress scheduled source notifications during these hours. Test notifications still send.",
+      "quietStart": "From",
+      "quietEnd": "To",
+      "quietOff": "Off",
+      "quietSave": "Save quiet hours",
+      "quietSaved": "Quiet hours updated.",
       "errors": {
         "push_not_configured": "Push is not configured.",
         "no_subscription": "Enable notifications on this device first."

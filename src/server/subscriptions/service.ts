@@ -10,6 +10,7 @@ export type SubscriptionView = {
   sourceName: string;
   displayMode: DisplayMode;
   tags: string[];
+  pushEnabled: boolean;
   createdAt: Date;
   sourceEnabled: boolean;
   lastOkAt: Date | null;
@@ -25,6 +26,7 @@ export async function listSubscriptions(userId: string): Promise<SubscriptionVie
       sourceName: sources.name,
       displayMode: subscriptions.displayMode,
       tags: subscriptions.tags,
+      pushEnabled: subscriptions.pushEnabled,
       createdAt: subscriptions.createdAt,
       sourceEnabled: sources.enabled,
       lastOkAt: sources.lastOkAt,
@@ -104,6 +106,19 @@ export async function removeSubscription(userId: string, sourceId: string): Prom
     .where(and(eq(subscriptions.userId, userId), eq(subscriptions.sourceId, sourceId)))
     .returning({ sourceId: subscriptions.sourceId });
   return deleted.length > 0;
+}
+
+export async function setSubscriptionPushEnabled(
+  userId: string,
+  sourceId: string,
+  pushEnabled: boolean,
+): Promise<boolean> {
+  const updated = await db
+    .update(subscriptions)
+    .set({ pushEnabled })
+    .where(and(eq(subscriptions.userId, userId), eq(subscriptions.sourceId, sourceId)))
+    .returning({ sourceId: subscriptions.sourceId });
+  return updated.length > 0;
 }
 
 export async function subscribeUserBySourceKey(
