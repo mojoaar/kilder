@@ -1,17 +1,36 @@
 import * as cheerio from 'cheerio';
-import { and, desc, eq, isNotNull, isNull, or } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { items as itemsTable } from '../db/schema';
 import { mediaExists, saveThumbnail } from '../media/store';
 import { fetchText } from './fetch';
 import { cleanText } from './validate';
+import { canonicalizeUrl } from './url';
+import { deleteMedia } from '../media/store';
 
 /** Pulls teaser and thumbnail candidates from an article page's meta tags. */
 export function extractMetadata(
   html: string,
   baseUrl: string,
-): { teaser: string | null; imageUrl: string | null } {
+): { teaser: string | null; imageUrl: string | null; publishedAt: Date | null } {
   const $ = cheerio.load(html);
+  const publishedRaw =
+    $('meta[property="article:published_time"]').attr('content') ??
+    $('meta[name="article:published_time"]').attr('content') ??
+    $('meta[property="og:article:published_time"]').attr('content') ??
+    '';
+  let publishedAt: Date | null = null;
+  if (publishedRaw) {
+    const parsed = new Date(publishedRaw);
+    if (!Number.isNaN(parsed.getTime())) publishedAt = parsed;
+  }
+  if (!publishedAt) {
+    const match = html.match(/"datePublished"\s*:\s*"([^"]+)"/);
+    if (match) {
+      const parsed = new Date(match[1]!);
+      if (!Number.isNaN(parsed.getTime())) publishedAt = parsed;
+    }
+  }
   const description =
     $('meta[property="og:description"]').attr('content') ??
     $('meta[name="description"]').attr('content') ??
@@ -63,15 +82,18 @@ export function extractMetadata(
       imageUrl = null;
     }
   }
-  return { teaser: cleanText(description, 500) || null, imageUrl };
+  return { teaser: cleanText(description, 500) || null, imageUrl, publishedAt };
 }
 
 export type EnrichableItem = {
   id: string;
+  sourceId?: string;
   url: string;
+  canonicalUrl?: string;
   title?: string;
   teaser: string | null;
   imageKey: string | null;
+  publishedAt?: Date | null;
 };
 
 /**
@@ -149,17 +171,35 @@ export async function enrichItems(items: EnrichableItem[], opts: EnrichOptions =
   const concurrency = Math.max(1, opts.concurrency ?? ENRICH_CONCURRENCY);
   const fetcher = opts.fetcher ?? fetchText;
   const save = opts.save ?? saveThumbnail;
-  const pending = items.filter((item) => !item.teaser || !item.imageKey).slice(0, limit);
+  const pending = items
+    .filter(
+      (item) =>
+        !item.teaser ||
+        !item.imageKey ||
+        (item.publishedAt !== undefined &&
+          item.publishedAt !== null &&
+          item.publishedAt.getUTCHours() === 12 &&
+          item.publishedAt.getUTCMinutes() === 0 &&
+          item.publishedAt.getUTCSeconds() === 0 &&
+          item.publishedAt.getUTCMilliseconds() === 0),
+    )
+    .slice(0, limit);
 
   let next = 0;
   const worker = async () => {
     while (next < pending.length) {
       const item = pending[next++]!;
       try {
-        let meta: { teaser: string | null; imageUrl: string | null } = { teaser: null, imageUrl: null };
+        let meta: { teaser: string | null; imageUrl: string | null; publishedAt: Date | null } = {
+          teaser: null,
+          imageUrl: null,
+          publishedAt: null,
+        };
+        let finalUrl = item.url;
         try {
-          const { text, finalUrl } = await fetcher(item.url);
-          meta = extractMetadata(text, finalUrl);
+          const fetched = await fetcher(item.url);
+          finalUrl = fetched.finalUrl || item.url;
+          meta = extractMetadata(fetched.text, finalUrl);
         } catch {
           // article page blocked or unreachable; try the Bing News image lookup below
         }
@@ -168,11 +208,36 @@ export async function enrichItems(items: EnrichableItem[], opts: EnrichOptions =
           const fallback = await findBingImage(fetcher, item.title, host);
           if (fallback) meta.imageUrl = fallback;
         }
-        const updates: { teaser?: string; imageKey?: string } = {};
+        const updates: {
+          teaser?: string;
+          imageKey?: string;
+          publishedAt?: Date;
+          url?: string;
+          canonicalUrl?: string;
+        } = {};
+        // A redirect can reveal the canonical article (publisher updated the slug); merge duplicates.
+        if (item.sourceId && finalUrl && canonicalizeUrl(finalUrl) !== (item.canonicalUrl ?? canonicalizeUrl(item.url))) {
+          const nextCanonical = canonicalizeUrl(finalUrl);
+          const [other] = await db
+            .select({ id: itemsTable.id })
+            .from(itemsTable)
+            .where(and(eq(itemsTable.sourceId, item.sourceId), eq(itemsTable.canonicalUrl, nextCanonical), ne(itemsTable.id, item.id)))
+            .limit(1);
+          if (other) {
+            await db.delete(itemsTable).where(eq(itemsTable.id, item.id));
+            if (item.imageKey) await deleteMedia(item.imageKey);
+            return;
+          }
+          updates.url = finalUrl;
+          updates.canonicalUrl = nextCanonical;
+        }
         if (!item.teaser && meta.teaser) updates.teaser = meta.teaser;
         if (!item.imageKey && meta.imageUrl) {
           const key = await save(item.id, meta.imageUrl);
           if (key) updates.imageKey = key;
+        }
+        if (meta.publishedAt && (!item.publishedAt || Math.abs(meta.publishedAt.getTime() - item.publishedAt.getTime()) > 60_000)) {
+          updates.publishedAt = meta.publishedAt;
         }
         if (Object.keys(updates).length > 0) {
           await db.update(itemsTable).set(updates).where(eq(itemsTable.id, item.id));
@@ -190,15 +255,25 @@ export async function enrichSourcePending(sourceId: string, opts: EnrichOptions 
   const limit = opts.limit ?? ENRICH_LIMIT;
   const columns = {
     id: itemsTable.id,
+    sourceId: itemsTable.sourceId,
     url: itemsTable.url,
+    canonicalUrl: itemsTable.canonicalUrl,
     title: itemsTable.title,
     teaser: itemsTable.teaser,
     imageKey: itemsTable.imageKey,
+    publishedAt: itemsTable.publishedAt,
   };
+  // Date-only placeholder timestamps (exactly 12:00 UTC from slug parsers) are refreshed from the article page.
+  const dateOnlyPlaceholder = sql`(date_part('hour', ${itemsTable.publishedAt} at time zone 'UTC') = 12 and date_part('minute', ${itemsTable.publishedAt} at time zone 'UTC') = 0 and date_part('second', ${itemsTable.publishedAt} at time zone 'UTC') = 0)`;
   const incomplete = await db
     .select(columns)
     .from(itemsTable)
-    .where(and(eq(itemsTable.sourceId, sourceId), or(isNull(itemsTable.teaser), isNull(itemsTable.imageKey))))
+    .where(
+      and(
+        eq(itemsTable.sourceId, sourceId),
+        or(isNull(itemsTable.teaser), isNull(itemsTable.imageKey), dateOnlyPlaceholder),
+      ),
+    )
     .orderBy(desc(itemsTable.firstSeenAt))
     .limit(limit);
   // Items referencing a thumbnail file that no longer exists are treated as missing the image.

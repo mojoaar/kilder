@@ -24,7 +24,15 @@ export type ScrapeResult = {
 };
 
 export type AfterInsert = (
-  inserted: { id: string; url: string; teaser: string | null; imageKey: string | null }[],
+  inserted: {
+    id: string;
+    sourceId?: string;
+    url: string;
+    canonicalUrl?: string;
+    title?: string;
+    teaser: string | null;
+    imageKey: string | null;
+  }[],
 ) => Promise<void>;
 
 type RunOptions = {
@@ -146,9 +154,10 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
     .onConflictDoNothing({ target: [items.sourceId, items.canonicalUrl] })
     .returning({
       id: items.id,
+      sourceId: items.sourceId,
+      canonicalUrl: items.canonicalUrl,
       title: items.title,
       url: items.url,
-      canonicalUrl: items.canonicalUrl,
       teaser: items.teaser,
       imageKey: items.imageKey,
     });

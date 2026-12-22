@@ -19,6 +19,7 @@ describe('extractMetadata', () => {
     const meta = extractMetadata(html, 'https://news.example/story/1');
     expect(meta.teaser).toBe('OG teaser & more');
     expect(meta.imageUrl).toBe('https://news.example/img/a.jpg');
+    expect(meta.publishedAt).toBeNull();
   });
 
   it('uses twitter:image and meta description when og tags are missing', () => {
@@ -58,7 +59,7 @@ describe('extractMetadata', () => {
 
   it('ignores unsafe image urls and returns nulls when nothing is present', () => {
     const html = `<html><head><meta property="og:image" content="javascript:alert(1)"></head></html>`;
-    expect(extractMetadata(html, 'https://news.example/')).toEqual({ teaser: null, imageUrl: null });
+    expect(extractMetadata(html, 'https://news.example/')).toEqual({ teaser: null, imageUrl: null, publishedAt: null });
   });
 });
 
@@ -99,7 +100,7 @@ describe('enrichItems', () => {
     const saved: string[] = [];
     await enrichItems(rows, {
       limit: 2,
-      fetcher: async () => ({ text: article, finalUrl: 'https://dr.dk/0' }),
+      fetcher: async (url) => ({ text: article, finalUrl: url }),
       save: async (id) => {
         saved.push(id);
         return `${id}.webp`;
@@ -235,6 +236,84 @@ describe('enrichItems', () => {
     expect(savedImages).toEqual(['https://www.bing.com/th?id=abc&pid=News']);
     const [stored] = await db.select().from(items).where(eq(items.id, row!.id));
     expect(stored!.imageKey).toBe('thumb.webp');
+  });
+
+  it('extracts article:published_time and datePublished', () => {
+    const withMeta = '<html><head><meta property="article:published_time" content="2026-12-22T04:20:17.657Z"></head></html>';
+    expect(extractMetadata(withMeta, 'https://news.example/').publishedAt?.toISOString()).toBe('2026-12-22T04:20:17.657Z');
+    const withLd = '<html><head><script type="application/ld+json">{"datePublished":"2026-12-22T05:00:00Z"}</script></head></html>';
+    expect(extractMetadata(withLd, 'https://news.example/').publishedAt?.toISOString()).toBe('2026-12-22T05:00:00.000Z');
+  });
+
+  it('refreshes placeholder dates and drops duplicate items revealed by a redirect', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'tv2', name: 'TV2', url: 'https://nyheder.tv2.dk' })
+      .returning();
+    const rows = await db
+      .insert(items)
+      .values([
+        {
+          sourceId: source!.id,
+          title: 'Original article',
+          url: 'https://nyheder.tv2.dk/samfund/2026-12-22-original',
+          canonicalUrl: 'https://nyheder.tv2.dk/samfund/2026-12-22-original',
+          publishedAt: new Date('2026-12-22T04:20:17.657Z'),
+          teaser: 'Has teaser',
+          imageKey: '11111111-1111-1111-1111-111111111111.webp',
+        },
+        {
+          sourceId: source!.id,
+          title: 'Old slug',
+          url: 'https://nyheder.tv2.dk/samfund/2026-12-22-old-slug',
+          canonicalUrl: 'https://nyheder.tv2.dk/samfund/2026-12-22-old-slug',
+          publishedAt: new Date('2026-12-22T12:00:00.000Z'),
+        },
+      ])
+      .returning();
+    const fetched: string[] = [];
+    const page = '<html><head><meta property="article:published_time" content="2026-12-22T04:20:17.657Z"></head><body><h1>Old slug</h1></body></html>';
+    await enrichItems(
+      [
+        {
+          id: rows[0]!.id,
+          sourceId: source!.id,
+          url: rows[0]!.url,
+          canonicalUrl: rows[0]!.canonicalUrl,
+          title: rows[0]!.title,
+          teaser: 'Has teaser',
+          imageKey: '11111111-1111-1111-1111-111111111111.webp',
+          publishedAt: new Date('2026-12-22T12:00:00.000Z'),
+        },
+        {
+          id: rows[1]!.id,
+          sourceId: source!.id,
+          url: rows[1]!.url,
+          canonicalUrl: rows[1]!.canonicalUrl,
+          title: rows[1]!.title,
+          teaser: null,
+          imageKey: null,
+          publishedAt: rows[1]!.publishedAt,
+        },
+      ],
+      {
+        fetcher: async (url) => {
+          fetched.push(url);
+          return {
+            text: page,
+            finalUrl: url.includes('old-slug')
+              ? 'https://nyheder.tv2.dk/samfund/2026-12-22-original'
+              : url,
+          };
+        },
+        save: async () => 'never.webp',
+      },
+    );
+    expect(fetched).toHaveLength(2);
+    const stored = await db.select().from(items).where(eq(items.sourceId, source!.id));
+    expect(stored).toHaveLength(1);
+    expect(stored[0]!.id).toBe(rows[0]!.id);
+    expect(stored[0]!.publishedAt?.toISOString()).toBe('2026-12-22T04:20:17.657Z');
   });
 
   it('skips items that already have data and survives a failing fetch', async () => {
