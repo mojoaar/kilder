@@ -119,7 +119,7 @@ export default async function LocaleLayout({
     siteDefaultTheme: defaultTheme,
   });
   const initialMode = initial.mode === 'light' ? 'light' : 'dark';
-  const width = parseWidth((user as { width?: string | null } | null)?.width);
+  const width = parseWidth((user as { width?: string | null } | null)?.width, settings.defaultWidth);
   const userImage = (user as { image?: string | null } | null)?.image ?? null;
   const labels: NavLabels = {
     sources: t('sources'),

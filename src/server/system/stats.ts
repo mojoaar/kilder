@@ -1,4 +1,4 @@
-import { mkdir, readFile, statfs } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat, statfs } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { asc, gte, lt, sql } from 'drizzle-orm';
@@ -213,4 +213,74 @@ export function startResourceSampler(): void {
   run();
   state.timer = setInterval(run, SAMPLE_INTERVAL_MS);
   state.timer.unref();
+}
+
+const FOOTPRINT_TTL_MS = 5 * 60_000;
+const APP_SKIP = new Set(['node_modules', '.git', '.next', 'data', 'tmp', '.superpowers', 'test-results', 'playwright-report']);
+type FootprintCache = { at: number; appBytes: number; mediaBytes: number; mailBytes: number };
+let footprintCache: FootprintCache | null = null;
+
+async function measureDirectory(root: string, skip: Set<string> = new Set(), maxEntries = 20_000): Promise<number> {
+  let total = 0;
+  let seen = 0;
+  const walk = async (dir: string, depth: number) => {
+    if (seen >= maxEntries) return;
+    let entries;
+    try {
+      entries = await readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (seen >= maxEntries) return;
+      seen++;
+      if (entry.isSymbolicLink()) continue;
+      if (entry.isDirectory()) {
+        if (skip.has(entry.name)) continue;
+        await walk(path.join(dir, entry.name), depth + 1);
+      } else if (entry.isFile()) {
+        try {
+          const info = await stat(path.join(dir, entry.name));
+          total += info.size;
+        } catch {
+          // file disappeared during measurement
+        }
+      }
+    }
+  };
+  await walk(root, 0);
+  return total;
+}
+
+export type AppFootprint = {
+  appBytes: number;
+  mediaBytes: number;
+  mailBytes: number;
+  dbBytes: number;
+  totalBytes: number;
+  appPath: string;
+};
+
+/** Measures what Kilder itself stores: app files (excluding deps/data), media, mail and the database. */
+export async function collectAppFootprint(dbBytes: number): Promise<AppFootprint> {
+  const now = Date.now();
+  if (!footprintCache || now - footprintCache.at > FOOTPRINT_TTL_MS) {
+    const env = getEnv();
+    const appPath = path.resolve(/*turbopackIgnore: true*/ process.cwd());
+    const [appBytes, mediaBytes, mailBytes] = await Promise.all([
+      measureDirectory(appPath, APP_SKIP),
+      measureDirectory(path.resolve(/*turbopackIgnore: true*/ env.MEDIA_DIR), new Set(), 50_000),
+      measureDirectory(path.resolve(/*turbopackIgnore: true*/ env.MAIL_DIR), new Set(), 10_000),
+    ]);
+    footprintCache = { at: now, appBytes, mediaBytes, mailBytes };
+  }
+  const { appBytes, mediaBytes, mailBytes } = footprintCache;
+  return {
+    appBytes,
+    mediaBytes,
+    mailBytes,
+    dbBytes,
+    totalBytes: appBytes + mediaBytes + mailBytes + dbBytes,
+    appPath: process.cwd(),
+  };
 }

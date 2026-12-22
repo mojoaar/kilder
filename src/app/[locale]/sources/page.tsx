@@ -2,6 +2,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
 import { SourceList } from '@/components/sources/source-list';
+import { SuggestionForm } from '@/components/sources/suggestion-form';
+import { listUserSuggestions } from '@/server/suggestions/service';
+import { formatDateTime } from '@/lib/datetime';
 import { requireUser } from '@/server/auth/guard';
 import { getRequestSettings } from '@/server/settings/service';
 import { filterSources } from '@/lib/source-filter';
@@ -27,10 +30,11 @@ export default async function SourcesPage({
   setRequestLocale(locale);
   const user = await requireUser();
   const t = await getTranslations('sources');
-  const [sources, subscriptions, settings] = await Promise.all([
+  const [sources, subscriptions, settings, suggestions] = await Promise.all([
     listSources(),
     listSubscriptions(user.id),
     getRequestSettings(),
+    listUserSuggestions(user.id),
   ]);
 
   const subscribedIds = new Set(subscriptions.map((sub) => sub.sourceId));
@@ -64,6 +68,41 @@ export default async function SourcesPage({
           intervalMinutes={settings.scrapeIntervalMinutes}
         />
       </div>
+      <article className="k-card mt-6 space-y-3">
+        <header>
+          <h2 className="font-mono text-base font-bold">{t('suggestTitle')}</h2>
+          <p className="mt-1 max-w-prose text-sm text-muted">{t('suggestLead')}</p>
+        </header>
+        <SuggestionForm />
+        {suggestions.length > 0 ? (
+          <div className="space-y-2 border-t border-border pt-3">
+            <h3 className="font-mono text-xs uppercase tracking-wide text-muted">{t('suggestionsListTitle')}</h3>
+            <ul className="space-y-2">
+              {suggestions.map((row) => (
+                <li key={row.id} className="flex flex-wrap items-start justify-between gap-2 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-mono text-sm font-bold">{row.name}</p>
+                    <p className="text-xs text-muted break-all">{row.url}</p>
+                    <p className="text-xs text-muted">{formatDateTime(row.createdAt)}</p>
+                    {row.adminNote ? <p className="mt-1 text-xs text-muted">{row.adminNote}</p> : null}
+                  </div>
+                  <span
+                    className={`rounded border px-1.5 py-0.5 text-xs ${
+                      row.status === 'pending'
+                        ? 'border-warning text-warning'
+                        : row.status === 'done'
+                          ? 'border-success text-success'
+                          : 'border-danger text-danger'
+                    }`}
+                  >
+                    {t(`suggestionStatus_${row.status}` as 'suggestionStatus_pending')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </article>
     </section>
   );
 }

@@ -80,10 +80,10 @@ describe('subscriptions service', () => {
     const base = { sourceEnabled: true, sourceCreatedAt: new Date(now.getTime() - 86_400_000) };
     const summary = summarizeSubscriptionHealth(
       [
-        { ...base, sourceKey: 'ok', sourceName: 'OK', lastOkAt: new Date(now.getTime() - 60_000), consecutiveFailures: 0 },
-        { ...base, sourceKey: 'stale', sourceName: 'Stale', lastOkAt: new Date(now.getTime() - 60 * 60_000), consecutiveFailures: 0 },
-        { ...base, sourceKey: 'fail', sourceName: 'Fail', lastOkAt: now, consecutiveFailures: 2 },
-        { ...base, sourceKey: 'off', sourceName: 'Off', sourceEnabled: false, lastOkAt: null, consecutiveFailures: 3 },
+        { ...base, sourceId: 'id-ok', sourceKey: 'ok', sourceName: 'OK', lastOkAt: new Date(now.getTime() - 60_000), consecutiveFailures: 0 },
+        { ...base, sourceId: 'id-stale', sourceKey: 'stale', sourceName: 'Stale', lastOkAt: new Date(now.getTime() - 60 * 60_000), consecutiveFailures: 0 },
+        { ...base, sourceId: 'id-fail', sourceKey: 'fail', sourceName: 'Fail', lastOkAt: now, consecutiveFailures: 2 },
+        { ...base, sourceId: 'id-off', sourceKey: 'off', sourceName: 'Off', sourceEnabled: false, lastOkAt: null, consecutiveFailures: 3 },
       ],
       10,
       now,

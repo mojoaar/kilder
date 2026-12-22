@@ -111,3 +111,18 @@ describe('scheduler', () => {
     expect(g.__kilderScheduler?.timer).toBeNull();
   });
 });
+
+describe('failing source retry backoff', () => {
+  beforeEach(async () => {
+    await runMigrations();
+    await resetDb();
+  });
+  it('retries failing sources after 1, 2, 4, 8 minutes capped at the interval', async () => {
+    const due = await makeSource('retry-due', { lastRunAt: minutesAgo(2), consecutiveFailures: 2 });
+    const fresh = await makeSource('retry-fresh', { lastRunAt: minutesAgo(1), consecutiveFailures: 2 });
+    await makeSource('ok-fresh', { lastRunAt: minutesAgo(5), consecutiveFailures: 0 });
+    const ids = await dueSourceIds(now, 10);
+    expect(ids).toContain(due.id);
+    expect(ids).not.toContain(fresh.id);
+  });
+});

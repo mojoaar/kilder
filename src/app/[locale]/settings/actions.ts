@@ -87,7 +87,7 @@ export async function setAppearanceAction(formData: FormData): Promise<void> {
   const rawColumns = formData.get('columns');
   const columns = rawColumns === null ? undefined : parseColumns(rawColumns, 2);
   const rawWidth = formData.get('width');
-  const width = rawWidth === null ? undefined : parseWidth(rawWidth);
+  const width = rawWidth === null ? undefined : parseWidth(rawWidth, 'medium');
   await db
     .update(user)
     .set({

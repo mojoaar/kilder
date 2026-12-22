@@ -1,0 +1,53 @@
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { closeDb, db } from '@/server/db';
+import { user } from '@/server/db/auth-schema';
+import { resetDb } from '@/test/db';
+import { runMigrations } from '@/server/db/migrate';
+import { createSuggestion, listSuggestionsForAdmin, listUserSuggestions, reviewSuggestion } from './service';
+
+async function makeUser(email: string, role: 'user' | 'admin' = 'user') {
+  const id = randomUUID();
+  await db.insert(user).values({
+    id,
+    name: role,
+    email,
+    emailVerified: true,
+    role,
+  });
+  return id;
+}
+
+describe('source suggestions', () => {
+  beforeEach(async () => {
+    await runMigrations();
+    await resetDb();
+  });
+  afterAll(async () => {
+    await closeDb();
+  });
+
+  it('creates a suggestion, rejects duplicates and invalid URLs', async () => {
+    const userId = await makeUser('suggest@example.test');
+    const first = await createSuggestion(userId, { name: 'Example', url: 'https://Example.com/feed/?utm_source=x', note: 'Nice' });
+    expect('ok' in first).toBe(true);
+    expect(await createSuggestion(userId, { name: 'Example', url: 'https://example.com/feed', note: '' })).toEqual({ error: 'duplicate' });
+    expect(await createSuggestion(userId, { name: 'Bad', url: 'ftp://example.com', note: '' })).toEqual({ error: 'invalid_input' });
+    const own = await listUserSuggestions(userId);
+    expect(own).toHaveLength(1);
+    expect(own[0]).toMatchObject({ name: 'Example', url: 'https://example.com/feed', status: 'pending', note: 'Nice' });
+  });
+
+  it('lets an admin review a suggestion and stores the note', async () => {
+    const userId = await makeUser('suggest2@example.test');
+    const adminId = await makeUser('admin-suggest@example.test', 'admin');
+    const created = await createSuggestion(userId, { name: 'Feed', url: 'https://feed.example/', note: '' });
+    if (!('ok' in created)) throw new Error('create failed');
+    const rows = await listSuggestionsForAdmin();
+    expect(rows[0]).toMatchObject({ id: created.id, userEmail: 'suggest2@example.test' });
+    expect(await reviewSuggestion(created.id, adminId, 'done', 'Added as RSS source')).toBe(true);
+    const [updated] = await listSuggestionsForAdmin();
+    expect(updated).toMatchObject({ status: 'done', adminNote: 'Added as RSS source' });
+    expect(updated?.reviewedAt).toBeTruthy();
+  });
+});

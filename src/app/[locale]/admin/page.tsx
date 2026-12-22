@@ -13,7 +13,7 @@ import { requireAdmin } from '@/server/auth/guard';
 import { getAdminStats } from '@/server/admin/stats';
 import { getRequestSettings } from '@/server/settings/service';
 import { listRecentRuns, listSourcesWithHealth } from '@/server/sources/health';
-import { collectContainerSnapshot, collectDbStats, listResourceSamples } from '@/server/system/stats';
+import { collectAppFootprint, collectContainerSnapshot, collectDbStats, listResourceSamples } from '@/server/system/stats';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -46,6 +46,7 @@ export default async function AdminPage({
     collectDbStats(),
     listResourceSamples(24),
   ]);
+  const footprint = await collectAppFootprint(dbStats.sizeBytes);
   return (
     <section className="space-y-6">
       <header>
@@ -59,7 +60,7 @@ export default async function AdminPage({
 
       <StatsCards stats={stats} />
 
-      <SystemPanel snapshot={systemSnapshot} dbStats={dbStats} samples={resourceSamples} />
+      <SystemPanel snapshot={systemSnapshot} dbStats={dbStats} samples={resourceSamples} footprint={footprint} />
 
       <RssSourceForm />
       <article className="k-card space-y-3">

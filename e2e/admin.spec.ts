@@ -25,6 +25,14 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
 
   await page.goto('/admin/users');
   await expect(page.getByRole('heading', { name: en.admin.users.title })).toBeVisible();
+  const createForm = page.locator('article', { has: page.getByRole('heading', { name: en.admin.users.createTitle }) });
+  const createdEmail = uniqueEmail('admin-created');
+  await createForm.locator('input[name="name"]').fill('Created User');
+  await createForm.locator('input[name="email"]').fill(createdEmail);
+  await createForm.locator('input[name="password"]').fill('password123');
+  await createForm.getByRole('button', { name: en.admin.users.createSubmit }).click();
+  await expect(createForm.getByText(en.admin.users.created)).toBeVisible();
+  await expect(page.locator('tr', { hasText: createdEmail })).toBeVisible();
   const usersSection = page.locator('article');
   const targetRow = usersSection.locator('tr', { hasText: normal.email });
   const ownerRow = usersSection.locator('tr', { hasText: ADMIN_EMAIL });

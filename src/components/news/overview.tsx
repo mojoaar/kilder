@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import type { ItemView } from '@/server/items/service';
 import type { SubscriptionHealth, SubscriptionView } from '@/server/subscriptions/service';
 import { ItemCard } from './item-card';
+import { RefreshSourceButton } from './refresh-source-button';
 
 import type { ColumnCount } from '@/lib/layout';
 
@@ -177,10 +178,17 @@ export async function Overview({
       </nav>
 
       {health.stale.length > 0 || health.failing.length > 0 ? (
-        <p className="rounded border border-warning px-3 py-2 text-xs text-warning" role="status">
-          {t('staleNote')}{' '}
-          {[...health.failing, ...health.stale].map((s) => s.sourceName).join(', ')}
-        </p>
+        <div className="rounded border border-warning px-3 py-2 text-xs text-warning" role="status">
+          <span>{t('staleNote')}</span>
+          <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            {[...health.failing, ...health.stale].map((s) => (
+              <li key={s.sourceId} className="inline-flex flex-wrap items-center gap-2">
+                <span>{s.sourceName}</span>
+                <RefreshSourceButton sourceId={s.sourceId} />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
 
       {tags.length > 0 ? (

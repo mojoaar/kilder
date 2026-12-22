@@ -174,3 +174,26 @@ export const pushSubscriptions = pgTable(
   },
   (t) => [index('push_subscriptions_user_idx').on(t.userId)],
 );
+
+export type SourceSuggestionStatus = 'pending' | 'done' | 'denied';
+
+export const sourceSuggestions = pgTable(
+  'source_suggestions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    url: text('url').notNull(),
+    homeUrl: text('home_url'),
+    note: text('note'),
+    status: text('status').$type<SourceSuggestionStatus>().notNull().default('pending'),
+    adminNote: text('admin_note'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    reviewedAt: ts('reviewed_at'),
+    reviewedBy: text('reviewed_by'),
+  },
+  (t) => [
+    index('source_suggestions_user_idx').on(t.userId),
+    index('source_suggestions_status_idx').on(t.status),
+  ],
+);

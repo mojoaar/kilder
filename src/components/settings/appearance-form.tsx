@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { setAppearanceAction } from '@/app/[locale]/settings/actions';
 import { applyThemeChoice, isMode, isTheme, MODES, THEMES, type Mode, type Theme } from '@/lib/theme';
-import type { ColumnCount, Width } from '@/lib/layout';
+import { WIDTHS, type ColumnCount, type Width } from '@/lib/layout';
 
 export function AppearanceForm({
   theme,
@@ -88,12 +88,14 @@ export function AppearanceForm({
             value={selectedWidth}
             onChange={(event) => {
               const next = event.target.value;
-              if (next === 'current' || next === 'medium' || next === 'wide') setSelectedWidth(next);
+              if (next === 'narrow' || next === 'medium' || next === 'wide') setSelectedWidth(next);
             }}
           >
-            <option value="current">{t('widthCurrent')}</option>
-            <option value="medium">{t('widthMedium')}</option>
-            <option value="wide">{t('widthWide')}</option>
+            {WIDTHS.map((item) => (
+              <option key={item} value={item}>
+                {t(`width${item[0]!.toUpperCase()}${item.slice(1)}` as 'widthNarrow')}
+              </option>
+            ))}
           </select>
         </label>
         <label className="block text-sm">

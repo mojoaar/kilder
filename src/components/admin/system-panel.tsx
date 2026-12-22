@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { formatDateTime } from '@/lib/datetime';
-import type { ContainerSnapshot, DbStats, ResourceSampleRow } from '@/server/system/stats';
+import type { AppFootprint, ContainerSnapshot, DbStats, ResourceSampleRow } from '@/server/system/stats';
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
@@ -45,10 +45,12 @@ export async function SystemPanel({
   snapshot,
   dbStats,
   samples,
+  footprint,
 }: {
   snapshot: ContainerSnapshot;
   dbStats: DbStats;
   samples: ResourceSampleRow[];
+  footprint: AppFootprint;
 }) {
   const t = await getTranslations('admin.system');
   const memPct = snapshot.memLimit ? (snapshot.memUsed / snapshot.memLimit) * 100 : null;
@@ -103,6 +105,26 @@ export async function SystemPanel({
           </div>
         ))}
       </div>
+
+      <section className="space-y-2">
+        <h3 className="font-mono text-sm font-bold">{t('footprintTitle')}</h3>
+        <p className="font-mono text-xs text-muted">
+          {t('footprintTotal')}: {formatBytes(footprint.totalBytes)} · {t('footprintNote')}
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { key: 'app', label: t('footprintApp'), value: formatBytes(footprint.appBytes) },
+            { key: 'media', label: t('footprintMedia'), value: formatBytes(footprint.mediaBytes) },
+            { key: 'mail', label: t('footprintMail'), value: formatBytes(footprint.mailBytes) },
+            { key: 'db', label: t('footprintDb'), value: formatBytes(footprint.dbBytes) },
+          ].map((item) => (
+            <div key={item.key} className="rounded border border-border p-3">
+              <p className="font-mono text-xs uppercase tracking-wide text-muted">{item.label}</p>
+              <p className="mt-1 font-mono text-sm font-bold">{item.value}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="space-y-2">
         <h3 className="font-mono text-sm font-bold">{t('trends')}</h3>

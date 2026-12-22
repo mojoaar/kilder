@@ -129,14 +129,20 @@ export async function resolveFetchableUrl(url: URL, lookup: Lookup = defaultLook
     if (isPrivateIp(host)) throw new ScrapeError('fetch', `Private address not allowed: ${host}`);
     return [host];
   }
-  let resolved: { address: string }[];
-  try {
-    resolved = await lookup(host);
-  } catch {
-    throw new ScrapeError('fetch', `DNS lookup failed for ${host}`);
+  let resolved: { address: string }[] | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const result = await lookup(host);
+      if (result.length > 0) {
+        resolved = result;
+        break;
+      }
+    } catch {
+      // transient resolver failure: one quick retry
+    }
   }
+  if (!resolved) throw new ScrapeError('fetch', `DNS lookup failed for ${host}`);
   const addresses = resolved.map((entry) => entry.address);
-  if (addresses.length === 0) throw new ScrapeError('fetch', `DNS lookup returned no addresses for ${host}`);
   if (addresses.some((address) => isPrivateIp(address))) {
     throw new ScrapeError('fetch', `Host resolves to a private address: ${host}`);
   }

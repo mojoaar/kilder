@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertFetchableUrl, fetchBytes, isPrivateIp, pinnedLookup, ScrapeError } from './fetch';
+import { assertFetchableUrl, fetchBytes, isPrivateIp, pinnedLookup, resolveFetchableUrl, ScrapeError } from './fetch';
 
 const publicLookup = async () => [{ address: '93.184.216.34' }];
 
@@ -137,5 +137,28 @@ describe('fetchBytes', () => {
     await expect(
       fetchBytes('https://example.com/', { lookup: publicLookup, request }),
     ).rejects.toThrow(/500/);
+  });
+});
+
+describe('DNS retry', () => {
+  it('retries a transient lookup failure once', async () => {
+    let calls = 0;
+    const lookup = async () => {
+      calls++;
+      if (calls === 1) throw new Error('temporary');
+      return [{ address: '93.184.216.34' }];
+    };
+    await expect(resolveFetchableUrl(new URL('https://retry.example/'), lookup)).resolves.toEqual(['93.184.216.34']);
+    expect(calls).toBe(2);
+  });
+
+  it('gives up after two failed lookups', async () => {
+    let calls = 0;
+    const lookup = async () => {
+      calls++;
+      throw new Error('down');
+    };
+    await expect(resolveFetchableUrl(new URL('https://down.example/'), lookup)).rejects.toThrow(/DNS lookup failed/);
+    expect(calls).toBe(2);
   });
 });

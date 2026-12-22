@@ -111,15 +111,15 @@ export async function getSubscribedSourceIds(userId: string): Promise<string[]> 
 }
 
 export type SubscriptionHealth = {
-  stale: { sourceKey: string; sourceName: string }[];
-  failing: { sourceKey: string; sourceName: string }[];
+  stale: { sourceId: string; sourceKey: string; sourceName: string }[];
+  failing: { sourceId: string; sourceKey: string; sourceName: string }[];
 };
 
 /** Summarizes subscribed sources that are stale or failing, for the overview banner and chips. */
 export function summarizeSubscriptionHealth(
   subs: Pick<
     SubscriptionView,
-    'sourceKey' | 'sourceName' | 'sourceEnabled' | 'lastOkAt' | 'sourceCreatedAt' | 'consecutiveFailures'
+    'sourceId' | 'sourceKey' | 'sourceName' | 'sourceEnabled' | 'lastOkAt' | 'sourceCreatedAt' | 'consecutiveFailures'
   >[],
   intervalMinutes: number,
   now: Date = new Date(),
@@ -128,9 +128,9 @@ export function summarizeSubscriptionHealth(
   const failing: SubscriptionHealth['failing'] = [];
   for (const sub of subs) {
     if (!sub.sourceEnabled) continue;
-    if (sub.consecutiveFailures > 0) failing.push({ sourceKey: sub.sourceKey, sourceName: sub.sourceName });
+    if (sub.consecutiveFailures > 0) failing.push({ sourceId: sub.sourceId, sourceKey: sub.sourceKey, sourceName: sub.sourceName });
     else if (isSourceStale({ lastOkAt: sub.lastOkAt, createdAt: sub.sourceCreatedAt }, intervalMinutes, now)) {
-      stale.push({ sourceKey: sub.sourceKey, sourceName: sub.sourceName });
+      stale.push({ sourceId: sub.sourceId, sourceKey: sub.sourceKey, sourceName: sub.sourceName });
     }
   }
   return { stale, failing };

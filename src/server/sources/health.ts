@@ -1,18 +1,27 @@
-import { and, asc, count, desc, eq, isNull, lt, or } from 'drizzle-orm';
+import { asc, count, desc, eq } from 'drizzle-orm';
 import { db } from '../db';
 import { items, scrapeRuns, sources } from '../db/schema';
 import { getSettings } from '../settings/service';
 
-/** Enabled sources that have never run or whose last run is older than the interval. */
+/** Failed sources retry sooner: 1, 2, 4, 8 minutes, capped at the scrape interval. */
+export function retryDelayMinutes(consecutiveFailures: number, intervalMinutes: number): number {
+  if (consecutiveFailures <= 0) return intervalMinutes;
+  return Math.min(intervalMinutes, 2 ** (consecutiveFailures - 1));
+}
+
+/** Enabled sources that are due: normal interval, or backoff while failing. */
 export async function dueSourceIds(now: Date, intervalMinutes: number): Promise<string[]> {
-  const cutoff = new Date(now.getTime() - intervalMinutes * 60_000);
   const rows = await db
-    .select({ id: sources.id })
+    .select({ id: sources.id, lastRunAt: sources.lastRunAt, consecutiveFailures: sources.consecutiveFailures })
     .from(sources)
-    .where(
-      and(eq(sources.enabled, true), or(isNull(sources.lastRunAt), lt(sources.lastRunAt, cutoff))),
-    );
-  return rows.map((row) => row.id);
+    .where(eq(sources.enabled, true));
+  return rows
+    .filter((row) => {
+      if (row.lastRunAt === null) return true;
+      const delay = retryDelayMinutes(row.consecutiveFailures, intervalMinutes) * 60_000;
+      return now.getTime() - row.lastRunAt.getTime() >= delay;
+    })
+    .map((row) => row.id);
 }
 
 /** A source is stale when it has had no successful run for three scrape intervals. */

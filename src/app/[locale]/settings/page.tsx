@@ -15,6 +15,7 @@ import { listApiTokens } from '@/server/api/token';
 import { requireUser } from '@/server/auth/guard';
 import { isMode, isTheme } from '@/lib/theme';
 import { parseColumns, parseWidth } from '@/lib/layout';
+import { getRequestSettings } from '@/server/settings/service';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -28,7 +29,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   setRequestLocale(locale);
   const user = await requireUser();
   const t = await getTranslations('settings');
-  const [tokens, feedToken] = await Promise.all([listApiTokens(user.id), getFeedToken(user.id)]);
+  const [tokens, feedToken, settings] = await Promise.all([
+    listApiTokens(user.id),
+    getFeedToken(user.id),
+    getRequestSettings(),
+  ]);
   const urls = feedUrls(feedToken);
   const rows: TokenRow[] = tokens.map((token) => ({
     id: token.id,
@@ -66,7 +71,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           theme={theme}
           mode={mode}
           columns={parseColumns((user as { columns?: string | null }).columns)}
-          width={parseWidth((user as { width?: string | null }).width)}
+          width={parseWidth((user as { width?: string | null }).width, settings.defaultWidth)}
         />,
     },
     {

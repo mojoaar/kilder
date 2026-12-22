@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { parseTags } from '@/lib/tags';
 import { requireUser } from '@/server/auth/guard';
+import { createSuggestion } from '@/server/suggestions/service';
 import {
   removeSubscription,
   setSubscriptionDisplayMode,
@@ -49,4 +50,17 @@ export async function unsubscribeAction(formData: FormData): Promise<void> {
   const sourceId = sourceIdSchema.parse(formData.get('sourceId'));
   await removeSubscription(user.id, sourceId);
   revalidate();
+}
+
+export async function suggestSourceAction(
+  formData: FormData,
+): Promise<{ ok: true } | { error: 'invalid_input' | 'duplicate' }> {
+  const user = await requireUser();
+  const name = String(formData.get('name') ?? '');
+  const url = String(formData.get('url') ?? '');
+  const note = String(formData.get('note') ?? '');
+  const result = await createSuggestion(user.id, { name, url, note });
+  if ('error' in result) return result;
+  revalidate();
+  return { ok: true };
 }

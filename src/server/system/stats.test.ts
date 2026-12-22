@@ -5,7 +5,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb } from '@/server/db';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
-import { collectContainerSnapshot, collectDbStats, listResourceSamples, sampleResources } from './stats';
+import { collectAppFootprint, collectContainerSnapshot, collectDbStats, listResourceSamples, sampleResources } from './stats';
 
 describe('system stats', () => {
   beforeEach(async () => {
@@ -54,5 +54,14 @@ describe('system stats', () => {
     expect(samples.length).toBeGreaterThanOrEqual(2);
     expect(samples[0]!.sampledAt.getTime()).toBeLessThanOrEqual(samples[samples.length - 1]!.sampledAt.getTime());
     expect(samples[samples.length - 1]!.heapUsed).toBeGreaterThan(0);
+  });
+});
+
+describe('app footprint', () => {
+  it('combines app, media, mail and database sizes', async () => {
+    const footprint = await collectAppFootprint(1234);
+    expect(footprint.dbBytes).toBe(1234);
+    expect(footprint.appBytes).toBeGreaterThanOrEqual(0);
+    expect(footprint.totalBytes).toBe(footprint.appBytes + footprint.mediaBytes + footprint.mailBytes + footprint.dbBytes);
   });
 });

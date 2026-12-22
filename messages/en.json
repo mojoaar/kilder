@@ -38,7 +38,7 @@
       "eyebrow": "kilder",
       "titleBefore": "All your sources,",
       "titleAccent": "one clean overview.",
-      "lead": "Kilder watches the publishers you follow, pulls out the stories, and gives you one calm place to read them — in the browser, in your feed reader, or straight from your own agents.",
+      "lead": "Kilder watches the publishers you follow, pulls out the stories, and gives you one calm place to read them - in the browser, in your feed reader, or straight from your own agents.",
       "selfHosted": "Self-hosted",
       "container": "One container",
       "protocols": "RSS + API + MCP",
@@ -72,7 +72,7 @@
     "why": {
       "eyebrow": "Why the name",
       "title": "Kilder is Danish for “sources”.",
-      "body": "You follow many publishers, each with its own site, feed and habits. Kilder brings them into one place, keeps only what is new, and lets you subscribe to the sources you actually care about — without an algorithm deciding for you."
+      "body": "You follow many publishers, each with its own site, feed and habits. Kilder brings them into one place, keeps only what is new, and lets you subscribe to the sources you actually care about - without an algorithm deciding for you."
     },
     "features": {
       "title": "Everything you need to follow the news",
@@ -115,7 +115,7 @@
       },
       "read": {
         "title": "Read anywhere",
-        "body": "Use the overview, your personal feeds, the REST API or your MCP client — same items everywhere."
+        "body": "Use the overview, your personal feeds, the REST API or your MCP client - same items everywhere."
       },
       "notify": {
         "title": "Get notified",
@@ -134,10 +134,10 @@
       "title": "Self-hosted, not rented",
       "body": "Kilder runs on your own server next to a Postgres you already control. There is no Kilder account, no shared cloud, and no tracking.",
       "points": [
-        "One container and a Postgres database — no external services required",
+        "One container and a Postgres database - no external services required",
         "Only fetches the publishers you choose",
         "Optional Umami analytics can point at your own instance",
-        "MIT licensed — fork it, change it, keep it"
+        "MIT licensed - fork it, change it, keep it"
       ]
     },
     "final": {
@@ -554,7 +554,21 @@
     "failing": "Failing",
     "filterPlaceholder": "Filter sources by name",
     "subscribedOnly": "Subscribed only",
-    "filterSubmit": "Filter"
+    "filterSubmit": "Filter",
+    "suggestTitle": "Suggest a source",
+    "suggestLead": "Missing a publisher? Send it to the admins and they can add it as a built-in or RSS source.",
+    "suggestName": "Name",
+    "suggestUrl": "Website or feed URL",
+    "suggestNote": "Note (optional)",
+    "suggestSubmit": "Send suggestion",
+    "suggestSubmitting": "Sending...",
+    "suggestSuccess": "Suggestion sent.",
+    "suggestDuplicate": "You already have a pending suggestion for this URL.",
+    "suggestInvalid": "Enter a name and a valid http(s) URL.",
+    "suggestionsListTitle": "Your suggestions",
+    "suggestionStatus_pending": "Pending",
+    "suggestionStatus_done": "Added",
+    "suggestionStatus_denied": "Not added"
   },
   "overview": {
     "eyebrow": "Overview",
@@ -582,7 +596,11 @@
     "clearSearch": "Clear search",
     "pageOf": "Page {page} of {pages}",
     "sortRelevance": "Relevance",
-    "noSearchResults": "No articles match “{q}”."
+    "noSearchResults": "No articles match “{q}”.",
+    "refresh": "Refresh now",
+    "refreshing": "Refreshing...",
+    "refreshSoon": "Just refreshed",
+    "refreshFailed": "Could not refresh"
   },
   "items": {
     "published": "Published",
@@ -662,7 +680,7 @@
     },
     "users": {
       "title": "Users",
-      "lead": "Manage users: change roles, verify emails, ban accounts, revoke sessions or delete accounts.",
+      "lead": "Promote or demote users, verify email addresses, ban accounts, revoke sessions or delete users.",
       "name": "Name",
       "email": "Email",
       "role": "Role",
@@ -675,8 +693,9 @@
         "last_admin": "The last admin cannot be demoted.",
         "not_found": "User not found.",
         "forbidden": "Not allowed.",
-        "invalid_input": "Invalid input.",
-        "self": "You cannot do this to your own account."
+        "self": "You cannot do this to your own account.",
+        "duplicate_email": "A user with that email already exists.",
+        "invalid_input": "Invalid input."
       },
       "verified": "Email",
       "verifiedYes": "Verified",
@@ -692,7 +711,13 @@
       "revokeSessions": "Revoke sessions",
       "delete": "Delete",
       "deleteConfirm": "Delete {email} and all their data? This cannot be undone.",
-      "actions": "Actions"
+      "actions": "Actions",
+      "createTitle": "Create user",
+      "createLead": "Create a verified account with an initial password. Share the password with the user directly.",
+      "createPassword": "Initial password",
+      "createSubmit": "Create user",
+      "creating": "Creating...",
+      "created": "User created."
     },
     "settings": {
       "title": "Site settings",
@@ -725,7 +750,11 @@
       "testEmailError": "Test email failed.",
       "testEmailHint": "Save settings first so the test uses your latest transport, sender and key.",
       "feedMaxItems": "Feed items cap (1-500)",
-      "failureAlerts": "Email admins when a source starts failing"
+      "failureAlerts": "Email admins when a source starts failing",
+      "defaultWidth": "Default content width",
+      "defaultWidth_narrow": "Narrow",
+      "defaultWidth_medium": "Medium",
+      "defaultWidth_wide": "Wide"
     },
     "system": {
       "title": "System & resource trends",
@@ -755,7 +784,14 @@
       "table": "Table",
       "rows": "Rows (est.)",
       "size": "Size",
-      "cpuProcess": "Process CPU"
+      "cpuProcess": "Process CPU",
+      "footprintTitle": "App footprint",
+      "footprintTotal": "Total",
+      "footprintNote": "app files + media + mail + database; Docker image layers are not included",
+      "footprintApp": "App files",
+      "footprintMedia": "Media",
+      "footprintMail": "Mail",
+      "footprintDb": "Database"
     },
     "navOverview": "Overview",
     "navUsers": "Users",
@@ -769,6 +805,18 @@
       "addSubmit": "Add source",
       "added": "Source added.",
       "addError": "Could not add the source. Check name and URLs."
+    },
+    "navSuggestions": "Suggestions",
+    "suggestions": {
+      "title": "Source suggestions",
+      "lead": "Review sources suggested by users. Mark as added or not added and leave a short note.",
+      "empty": "No suggestions yet.",
+      "status": "Status",
+      "adminNote": "Note to user",
+      "save": "Save",
+      "status_pending": "Pending",
+      "status_done": "Added",
+      "status_denied": "Not added"
     }
   },
   "settings": {
@@ -876,9 +924,9 @@
       "layout3": "3 columns",
       "layout4": "4 columns",
       "width": "Content width",
-      "widthCurrent": "Current",
       "widthMedium": "Medium",
-      "widthWide": "Wide"
+      "widthWide": "Wide",
+      "widthNarrow": "Narrow"
     },
     "danger": {
       "title": "Danger zone",

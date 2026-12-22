@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { sendTestEmailAction, updateSettingsAction } from '@/app/[locale]/admin/actions';
 import { THEMES } from '@/lib/theme';
+import { WIDTHS } from '@/lib/layout';
 import type { Settings } from '@/server/settings/service';
 
 export function SiteSettingsForm({
@@ -81,6 +82,16 @@ export function SiteSettingsForm({
             {THEMES.map((theme) => (
               <option key={theme} value={theme}>
                 {tThemes(theme)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('defaultWidth')}</span>
+          <select name="defaultWidth" defaultValue={settings.defaultWidth} className="k-input mt-1 w-full">
+            {WIDTHS.map((width) => (
+              <option key={width} value={width}>
+                {t(`defaultWidth_${width}` as 'defaultWidth_narrow')}
               </option>
             ))}
           </select>

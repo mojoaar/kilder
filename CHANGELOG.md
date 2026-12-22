@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Admin can create verified email/password users from the Users page.
+- Users can suggest new sources on the Sources page; admins review suggestions in a dedicated admin page.
+- Stale/failing overview banner has a per-source refresh button; failed sources retry with short backoff and DNS lookups get one retry.
+- Admin system panel shows the app footprint (app files, media, mail, database).
+- Site default content width setting and Narrow/Medium/Wide user width preference.
+
+### Changed
+
+- Landing copy uses hyphens instead of em dashes.
+- Width options renamed to Narrow/Medium/Wide; users inherit the site default width until they choose one.
+
 ## [1.6.0](https://github.com/mojoaar/kilder/compare/v1.5.0...v1.6.0) (2026-12-22)
 
 

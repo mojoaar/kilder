@@ -38,7 +38,7 @@
       "eyebrow": "kilder",
       "titleBefore": "Alle dine kilder,",
       "titleAccent": "ét rent overblik.",
-      "lead": "Kilder holder øje med de udgivere, du følger, trækker historierne ud og giver dig ét roligt sted at læse dem — i browseren, i din feedlæser eller direkte fra dine egne agenter.",
+      "lead": "Kilder holder øje med de udgivere, du følger, trækker historierne ud og giver dig ét roligt sted at læse dem - i browseren, i din feedlæser eller direkte fra dine egne agenter.",
       "selfHosted": "Selvhostet",
       "container": "Én container",
       "protocols": "RSS + API + MCP",
@@ -72,7 +72,7 @@
     "why": {
       "eyebrow": "Hvorfor navnet",
       "title": "Kilder betyder netop “sources”.",
-      "body": "Du følger mange udgivere, hver med sin egen side, sit eget feed og sine egne vaner. Kilder samler dem ét sted, gemmer kun det nye og lader dig abonnere på de kilder, du faktisk går op i — uden en algoritme, der bestemmer for dig."
+      "body": "Du følger mange udgivere, hver med sin egen side, sit eget feed og sine egne vaner. Kilder samler dem ét sted, gemmer kun det nye og lader dig abonnere på de kilder, du faktisk går op i - uden en algoritme, der bestemmer for dig."
     },
     "features": {
       "title": "Alt du skal bruge for at følge nyhederne",
@@ -115,7 +115,7 @@
       },
       "read": {
         "title": "Læs overalt",
-        "body": "Brug overblikket, dine personlige feeds, REST-API’et eller din MCP-klient — samme artikler alle steder."
+        "body": "Brug overblikket, dine personlige feeds, REST-API’et eller din MCP-klient - samme artikler alle steder."
       },
       "notify": {
         "title": "Få besked",
@@ -134,10 +134,10 @@
       "title": "Selvhostet, ikke lejet",
       "body": "Kilder kører på din egen server ved siden af en Postgres, du allerede kontrollerer. Der er ingen Kilder-konto, ingen fælles cloud og ingen sporing.",
       "points": [
-        "Én container og en Postgres-database — ingen eksterne tjenester kræves",
+        "Én container og en Postgres-database - ingen eksterne tjenester kræves",
         "Henter kun de udgivere, du vælger",
         "Valgfri Umami-analyse kan pege på din egen instans",
-        "MIT-licenseret — fork det, ændr det, behold det"
+        "MIT-licenseret - fork det, ændr det, behold det"
       ]
     },
     "final": {
@@ -554,7 +554,21 @@
     "failing": "Fejler",
     "filterPlaceholder": "Filtrér kilder efter navn",
     "subscribedOnly": "Kun abonnementer",
-    "filterSubmit": "Filtrér"
+    "filterSubmit": "Filtrér",
+    "suggestTitle": "Foreslå en kilde",
+    "suggestLead": "Mangler der en udgiver? Send den til administratorerne, så kan de tilføje den som indbygget eller RSS-kilde.",
+    "suggestName": "Navn",
+    "suggestUrl": "Websted eller feed-URL",
+    "suggestNote": "Bemærkning (valgfri)",
+    "suggestSubmit": "Send forslag",
+    "suggestSubmitting": "Sender...",
+    "suggestSuccess": "Forslag sendt.",
+    "suggestDuplicate": "Du har allerede et afventende forslag til denne URL.",
+    "suggestInvalid": "Indtast et navn og en gyldig http(s)-URL.",
+    "suggestionsListTitle": "Dine forslag",
+    "suggestionStatus_pending": "Afventer",
+    "suggestionStatus_done": "Tilføjet",
+    "suggestionStatus_denied": "Ikke tilføjet"
   },
   "overview": {
     "eyebrow": "Overblik",
@@ -582,7 +596,11 @@
     "clearSearch": "Ryd søgning",
     "pageOf": "Side {page} af {pages}",
     "sortRelevance": "Relevans",
-    "noSearchResults": "Ingen artikler matcher “{q}”."
+    "noSearchResults": "Ingen artikler matcher “{q}”.",
+    "refresh": "Opdatér nu",
+    "refreshing": "Opdaterer...",
+    "refreshSoon": "Lige opdateret",
+    "refreshFailed": "Kunne ikke opdatere"
   },
   "items": {
     "published": "Udgivet",
@@ -662,7 +680,7 @@
     },
     "users": {
       "title": "Brugere",
-      "lead": "Administrer brugere: skift roller, bekræft e-mails, ban konti, tilbagekald sessioner eller slet konti.",
+      "lead": "Forfrem eller nedgradér brugere, bekræft e-mailadresser, ban konti, tilbagekald sessioner eller slet brugere.",
       "name": "Navn",
       "email": "E-mail",
       "role": "Rolle",
@@ -675,8 +693,9 @@
         "last_admin": "Den sidste administrator kan ikke nedgraderes.",
         "not_found": "Brugeren blev ikke fundet.",
         "forbidden": "Ikke tilladt.",
-        "invalid_input": "Ugyldigt input.",
-        "self": "Du kan ikke gøre dette mod din egen konto."
+        "self": "Du kan ikke gøre dette mod din egen konto.",
+        "duplicate_email": "Der findes allerede en bruger med den e-mail.",
+        "invalid_input": "Ugyldigt input."
       },
       "verified": "E-mail",
       "verifiedYes": "Bekræftet",
@@ -692,7 +711,13 @@
       "revokeSessions": "Tilbagekald sessioner",
       "delete": "Slet",
       "deleteConfirm": "Slet {email} og alle deres data? Det kan ikke fortrydes.",
-      "actions": "Handlinger"
+      "actions": "Handlinger",
+      "createTitle": "Opret bruger",
+      "createLead": "Opret en bekræftet konto med en startadgangskode. Del adgangskoden med brugeren direkte.",
+      "createPassword": "Startadgangskode",
+      "createSubmit": "Opret bruger",
+      "creating": "Opretter...",
+      "created": "Bruger oprettet."
     },
     "settings": {
       "title": "Indstillinger for siden",
@@ -725,7 +750,11 @@
       "testEmailError": "Testmail fejlede.",
       "testEmailHint": "Gem indstillingerne først, så testen bruger din nyeste transport, afsender og nøgle.",
       "feedMaxItems": "Maks. antal feed-artikler (1-500)",
-      "failureAlerts": "Send mail til admins, når en kilde begynder at fejle"
+      "failureAlerts": "Send mail til admins, når en kilde begynder at fejle",
+      "defaultWidth": "Standard indholdsbredde",
+      "defaultWidth_narrow": "Smal",
+      "defaultWidth_medium": "Mellem",
+      "defaultWidth_wide": "Bred"
     },
     "system": {
       "title": "System og ressourceudvikling",
@@ -755,7 +784,14 @@
       "table": "Tabel",
       "rows": "Rækker (est.)",
       "size": "Størrelse",
-      "cpuProcess": "Proces-CPU"
+      "cpuProcess": "Proces-CPU",
+      "footprintTitle": "App-forbrug",
+      "footprintTotal": "I alt",
+      "footprintNote": "app-filer + medier + mail + database; Docker-image-lag er ikke inkluderet",
+      "footprintApp": "App-filer",
+      "footprintMedia": "Medier",
+      "footprintMail": "Mail",
+      "footprintDb": "Database"
     },
     "navOverview": "Overblik",
     "navUsers": "Brugere",
@@ -769,6 +805,18 @@
       "addSubmit": "Tilføj kilde",
       "added": "Kilde tilføjet.",
       "addError": "Kunne ikke tilføje kilden. Tjek navn og URL."
+    },
+    "navSuggestions": "Forslag",
+    "suggestions": {
+      "title": "Kildeforslag",
+      "lead": "Gennemgå kilder, som brugere har foreslået. Markér som tilføjet eller ikke tilføjet, og skriv en kort bemærkning.",
+      "empty": "Ingen forslag endnu.",
+      "status": "Status",
+      "adminNote": "Bemærkning til bruger",
+      "save": "Gem",
+      "status_pending": "Afventer",
+      "status_done": "Tilføjet",
+      "status_denied": "Ikke tilføjet"
     }
   },
   "settings": {
@@ -876,9 +924,9 @@
       "layout3": "3 kolonner",
       "layout4": "4 kolonner",
       "width": "Indholdsbredde",
-      "widthCurrent": "Nuværende",
       "widthMedium": "Mellem",
-      "widthWide": "Bred"
+      "widthWide": "Bred",
+      "widthNarrow": "Smal"
     },
     "danger": {
       "title": "Farezone",

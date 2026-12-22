@@ -9,6 +9,7 @@ export function AdminNav() {
   const items = [
     { href: '/admin', label: t('navOverview') },
     { href: '/admin/users', label: t('navUsers') },
+    { href: '/admin/suggestions', label: t('navSuggestions') },
   ];
   return (
     <nav aria-label={t('title')} className="flex flex-wrap gap-2">

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { UsersTable, type AdminUserRow } from '@/components/admin/users-table';
+import { CreateUserForm } from '@/components/admin/create-user-form';
 import { requireAdmin } from '@/server/auth/guard';
 import { db } from '@/server/db';
 import { user } from '@/server/db/auth-schema';
@@ -52,6 +53,13 @@ export default async function AdminUsersPage({ params }: { params: Promise<{ loc
         <p className="max-w-prose text-sm text-muted">{tu('lead')}</p>
         <AdminNav />
       </header>
+      <article className="k-card space-y-3">
+        <header>
+          <h2 className="font-mono text-base font-bold">{tu('createTitle')}</h2>
+          <p className="mt-1 max-w-prose text-sm text-muted">{tu('createLead')}</p>
+        </header>
+        <CreateUserForm />
+      </article>
       <article className="k-card space-y-3">
         <UsersTable users={userRows} />
       </article>

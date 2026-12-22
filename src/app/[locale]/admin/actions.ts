@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { requireAdmin } from '@/server/auth/guard';
 import {
+  createUserByAdmin,
   deleteUserByAdmin,
   revokeUserSessions,
   setUserBannedByAdmin,
@@ -22,6 +23,7 @@ import { sendEmail } from '@/server/email/send';
 import { translate } from '@/i18n/messages';
 import { toLocale } from '@/i18n/routing';
 import { logger } from '@/server/logger';
+import { reviewSuggestion } from '@/server/suggestions/service';
 
 type ActionResult = { ok: true } | { error: string };
 
@@ -132,6 +134,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
     retentionDays: Number(formData.get('retentionDays')),
     retentionMaxItems: Number(formData.get('retentionMaxItems')),
     defaultTheme: formData.get('defaultTheme'),
+    defaultWidth: formData.get('defaultWidth') ?? current.defaultWidth,
     showTags: showTagsRaw === 'true' || showTagsRaw === 'on' || showTagsRaw === '1',
     pageSize: pageSizeRaw === null ? 30 : Number(pageSizeRaw),
     emailTransport: formData.get('emailTransport') ?? current.emailTransport,
@@ -302,6 +305,39 @@ export async function setSourceEnabledAction(formData: FormData): Promise<Action
     .update(sources)
     .set({ enabled: enabled === 'true', updatedAt: new Date() })
     .where(eq(sources.id, sourceId.data));
+  revalidateAdmin();
+  return { ok: true };
+}
+
+export async function reviewSuggestionAction(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  const id = z.uuid().safeParse(formData.get('id'));
+  const status = z.enum(['done', 'denied']).safeParse(formData.get('status'));
+  if (!id.success || !status.success) return;
+  const note = String(formData.get('adminNote') ?? '');
+  await reviewSuggestion(id.data, admin.id, status.data, note);
+  revalidatePath('/[locale]/admin/suggestions', 'page');
+  revalidateAdmin();
+}
+
+export async function createUserAction(formData: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const parsed = z
+    .object({
+      name: z.string().trim().min(1).max(80),
+      email: z.email().max(200),
+      password: z.string().min(8).max(128),
+      role: roleSchema,
+    })
+    .safeParse({
+      name: formData.get('name'),
+      email: formData.get('email'),
+      password: formData.get('password'),
+      role: formData.get('role'),
+    });
+  if (!parsed.success) return { error: 'invalid_input' };
+  const result = await createUserByAdmin(admin.id, parsed.data);
+  if ('error' in result) return { error: result.error };
   revalidateAdmin();
   return { ok: true };
 }

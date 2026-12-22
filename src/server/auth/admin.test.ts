@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
-import { user } from '@/server/db/auth-schema';
+import { account, user } from '@/server/db/auth-schema';
+import { verifyPassword } from 'better-auth/crypto';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
-import { countAdmins, setUserRoleByAdmin } from './admin';
+import { countAdmins, createUserByAdmin, setUserRoleByAdmin } from './admin';
 
 async function makeUser(role: 'user' | 'admin') {
   const id = randomUUID();
@@ -74,5 +75,46 @@ describe('admin role management', () => {
     // The loser sees either the last-admin rule or that its actor was already demoted.
     expect(String(rejected[0]!.reason?.message ?? rejected[0]!.reason)).toMatch(/last_admin|forbidden/);
     expect(await countAdmins()).toBe(1);
+  });
+});
+
+describe('admin user creation', () => {
+  beforeEach(async () => {
+    await runMigrations();
+    await resetDb();
+  });
+  it('creates a verified credential user and rejects duplicate emails', async () => {
+    const admin = await makeUser('admin');
+    const result = await createUserByAdmin(admin, {
+      name: 'New Person',
+      email: 'New.Person@example.test',
+      password: 'password123',
+      role: 'user',
+    });
+    expect('ok' in result).toBe(true);
+    if (!('ok' in result)) return;
+    const [created] = await db.select().from(user).where(eq(user.id, result.id));
+    expect(created).toMatchObject({ name: 'New Person', email: 'new.person@example.test', emailVerified: true, role: 'user' });
+    const [cred] = await db.select().from(account).where(eq(account.userId, result.id));
+    expect(cred?.providerId).toBe('credential');
+    expect(cred?.password).toBeTruthy();
+    expect(await verifyPassword({ hash: cred!.password!, password: 'password123' })).toBe(true);
+    const duplicate = await createUserByAdmin(admin, {
+      name: 'Other',
+      email: 'new.person@example.test',
+      password: 'password123',
+      role: 'user',
+    });
+    expect(duplicate).toEqual({ error: 'duplicate_email' });
+  });
+  it('rejects a non-admin actor and invalid input', async () => {
+    const actor = await makeUser('user');
+    const admin = await makeUser('admin');
+    expect(
+      await createUserByAdmin(actor, { name: 'X', email: 'x@example.test', password: 'password123', role: 'user' }),
+    ).toEqual({ error: 'forbidden' });
+    expect(
+      await createUserByAdmin(admin, { name: 'X', email: 'x@example.test', password: 'short', role: 'user' }),
+    ).toEqual({ error: 'invalid_input' });
   });
 });

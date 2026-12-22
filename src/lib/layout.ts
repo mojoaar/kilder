@@ -15,9 +15,12 @@ export function parseColumns(value: unknown, fallback: ColumnCount = 2): ColumnC
 }
 
 
-export type Width = 'current' | 'medium' | 'wide';
+export const WIDTHS = ['narrow', 'medium', 'wide'] as const;
+export type Width = (typeof WIDTHS)[number];
 
-/** Accepts a known width preference and falls back to current. */
-export function parseWidth(value: unknown): Width {
-  return value === 'medium' || value === 'wide' ? value : 'current';
+/** Accepts a known width preference and falls back to the site default. */
+export function parseWidth(value: unknown, fallback: Width = 'narrow'): Width {
+  if (value === 'narrow' || value === 'current') return 'narrow';
+  if (value === 'medium' || value === 'wide') return value;
+  return fallback;
 }

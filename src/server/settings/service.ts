@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '../db';
 import { settings } from '../db/schema';
 import { THEMES } from '../../lib/theme';
+import { WIDTHS } from '../../lib/layout';
 import { decryptSecret, encryptSecret, isEncryptedSecret } from '../../lib/crypto';
 import { getEnv } from '../env';
 
@@ -15,6 +16,7 @@ export const settingsSchema = z.object({
   retentionDays: z.number().int().min(1).max(365),
   retentionMaxItems: z.number().int().min(1).max(1000),
   defaultTheme: z.enum(THEMES),
+  defaultWidth: z.enum(WIDTHS),
   showTags: z.boolean(),
   pageSize: z.number().int().min(5).max(200),
   emailTransport: z.enum(['auto', 'resend', 'file']),
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   retentionDays: 7,
   retentionMaxItems: 50,
   defaultTheme: 'fjord',
+  defaultWidth: 'medium',
   showTags: true,
   pageSize: 30,
   emailTransport: 'auto',

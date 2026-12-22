@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
+import { hashPassword } from 'better-auth/crypto';
 import { count, eq, sql } from 'drizzle-orm';
 import { db } from '../db';
-import { session, user } from '../db/auth-schema';
+import { account, session, user } from '../db/auth-schema';
 import { apiTokens, feedTokens, pushSubscriptions, subscriptions, type Role } from '../db/schema';
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -94,4 +96,55 @@ export async function deleteUserByAdmin(actorUserId: string, targetUserId: strin
     await assertNotLastAdmin(tx, target);
     await deleteUserData(tx, targetUserId);
   });
+}
+
+export type CreateUserInput = { name: string; email: string; password: string; role: Role };
+
+/** Creates a verified email/password user and their credential account from the admin dashboard. */
+export async function createUserByAdmin(
+  actorUserId: string,
+  input: CreateUserInput,
+): Promise<{ ok: true; id: string } | { error: 'duplicate_email' | 'forbidden' | 'invalid_input' }> {
+  const name = input.name.trim();
+  const email = input.email.trim().toLowerCase();
+  const role = input.role;
+  if (!name || name.length > 80 || !email || email.length > 200 || input.password.length < 8 || input.password.length > 128) {
+    return { error: 'invalid_input' };
+  }
+  const password = await hashPassword(input.password);
+  try {
+    return await withAdminLock(async (tx) => {
+    await requireAdminActor(tx, actorUserId);
+    const [existing] = await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(sql`lower(${user.email}) = ${email}`)
+      .limit(1);
+    if (existing) return { error: 'duplicate_email' as const };
+    const id = randomUUID();
+    const now = new Date();
+    await tx.insert(user).values({
+      id,
+      name,
+      email,
+      emailVerified: true,
+      role,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await tx.insert(account).values({
+      id: randomUUID(),
+      accountId: id,
+      providerId: 'credential',
+      userId: id,
+      password,
+      createdAt: now,
+      updatedAt: now,
+    });
+    return { ok: true as const, id };
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === 'forbidden') return { error: 'forbidden' };
+    throw error;
+  }
 }

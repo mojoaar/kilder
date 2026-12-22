@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseColumns } from './layout';
+import { parseColumns, parseWidth } from './layout';
 
 describe('layout columns', () => {
   it('parses list, numeric strings and numbers', () => {
@@ -14,5 +14,16 @@ describe('layout columns', () => {
     expect(parseColumns(undefined)).toBe(2);
     expect(parseColumns('nope')).toBe(2);
     expect(parseColumns('nope', 4)).toBe(4);
+  });
+});
+
+describe('parseWidth', () => {
+  it('accepts narrow/medium/wide and maps legacy current to narrow', () => {
+    expect(parseWidth('narrow')).toBe('narrow');
+    expect(parseWidth('current')).toBe('narrow');
+    expect(parseWidth('medium')).toBe('medium');
+    expect(parseWidth('wide')).toBe('wide');
+    expect(parseWidth(null, 'medium')).toBe('medium');
+    expect(parseWidth('nonsense', 'wide')).toBe('wide');
   });
 });
