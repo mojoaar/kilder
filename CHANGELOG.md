@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.3](https://github.com/mojoaar/kilder/compare/v1.4.2...v1.4.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* show current version in docs header ([1a82e48](https://github.com/mojoaar/kilder/commit/1a82e4812dc27711ed59619c6e43ca74502cd625))
+
 ## [Unreleased]
 
 ### Fixed
