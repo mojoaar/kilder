@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { hashPassword } from 'better-auth/crypto';
 import { and, count, eq, sql } from 'drizzle-orm';
 import { db } from '../db';
-import { account, session, user } from '../db/auth-schema';
-import { apiTokens, feedTokens, pushSubscriptions, subscriptions, type Role } from '../db/schema';
+import { account, session, user, verification } from '../db/auth-schema';
+import { pushSubscriptions, type Role } from '../db/schema';
 import { activeUserWhere, isUserBanned } from './ban';
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -92,12 +92,12 @@ export async function revokeUserSessions(targetUserId: string): Promise<void> {
   await db.delete(session).where(eq(session.userId, targetUserId));
 }
 
-/** Deletes the user row plus application data owned by the user id. */
+/** Deletes the user row (cascading to user-owned rows) plus matching verification tokens. */
 export async function deleteUserData(tx: Tx, userId: string): Promise<void> {
-  await tx.delete(subscriptions).where(eq(subscriptions.userId, userId));
-  await tx.delete(apiTokens).where(eq(apiTokens.userId, userId));
-  await tx.delete(feedTokens).where(eq(feedTokens.userId, userId));
-  await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
+  const [target] = await tx.select({ email: user.email }).from(user).where(eq(user.id, userId));
+  if (target?.email) {
+    await tx.delete(verification).where(eq(verification.identifier, target.email));
+  }
   await tx.delete(user).where(eq(user.id, userId));
 }
 

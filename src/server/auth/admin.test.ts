@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
-import { account, user } from '@/server/db/auth-schema';
+import { account, user, verification } from '@/server/db/auth-schema';
+import { apiTokens, feedTokens, pushSubscriptions, sourceSuggestions, sources, subscriptions } from '@/server/db/schema';
 import { verifyPassword } from 'better-auth/crypto';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
@@ -133,5 +134,57 @@ describe('admin user creation', () => {
     expect(
       await createUserByAdmin(admin, { name: 'X', email: 'x@example.test', password: 'short', role: 'user' }),
     ).toEqual({ error: 'invalid_input' });
+  });
+
+  it('cascades user deletion to suggestions/tokens/subscriptions and nulls reviewedBy when deleting reviewer', async () => {
+    const admin = await makeUser('admin');
+    const reviewer = await makeUser('admin');
+    const target = await makeUser('user');
+    const survivor = await makeUser('user');
+    const [targetRow] = await db.select().from(user).where(eq(user.id, target));
+    const [src] = await db.insert(sources).values({ key: 'dr', name: 'DR', url: 'https://dr.dk' }).returning();
+
+    await db.insert(subscriptions).values({ userId: target, sourceId: src!.id });
+    await db.insert(apiTokens).values({ userId: target, name: 'T', tokenHash: 'hash-u', prefix: 'p', scopes: ['read:me'] });
+    await db.insert(feedTokens).values({ userId: target, version: 0 });
+    await db.insert(pushSubscriptions).values({ userId: target, endpoint: 'https://example.com/p', p256dh: 'p', auth: 'a' });
+    await db.insert(verification).values({
+      id: randomUUID(),
+      identifier: targetRow!.email,
+      value: 'tok',
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    await db.insert(sourceSuggestions).values({
+      userId: target,
+      name: 'Target Feed',
+      url: 'https://target.example/rss',
+      status: 'pending',
+    });
+    const [reviewed] = await db
+      .insert(sourceSuggestions)
+      .values({
+        userId: survivor,
+        name: 'Survivor Feed',
+        url: 'https://survivor.example/rss',
+        status: 'done',
+        reviewedBy: reviewer,
+        reviewedAt: new Date(),
+      })
+      .returning();
+
+    await deleteUserByAdmin(admin, target);
+    expect(await db.select().from(sourceSuggestions).where(eq(sourceSuggestions.userId, target))).toHaveLength(0);
+    expect(await db.select().from(subscriptions).where(eq(subscriptions.userId, target))).toHaveLength(0);
+    expect(await db.select().from(apiTokens).where(eq(apiTokens.userId, target))).toHaveLength(0);
+    expect(await db.select().from(feedTokens).where(eq(feedTokens.userId, target))).toHaveLength(0);
+    expect(await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, target))).toHaveLength(0);
+    expect(await db.select().from(verification).where(eq(verification.identifier, targetRow!.email))).toHaveLength(0);
+
+    await deleteUserByAdmin(admin, reviewer);
+    const [afterReviewerDelete] = await db
+      .select()
+      .from(sourceSuggestions)
+      .where(eq(sourceSuggestions.id, reviewed!.id));
+    expect(afterReviewerDelete?.reviewedBy).toBeNull();
   });
 });

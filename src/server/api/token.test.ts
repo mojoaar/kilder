@@ -27,6 +27,7 @@ describe('api tokens', () => {
   });
 
   it('creates a prefixed token and stores only its hash', async () => {
+    await makeUser('user-1');
     const created = await createApiToken('user-1', 'Kinfolk', ['read:items', 'read:me']);
     expect(created.raw.startsWith(TOKEN_PREFIX)).toBe(true);
     expect(created.prefix).toBe(created.raw.slice(0, 16));

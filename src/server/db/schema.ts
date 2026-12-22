@@ -14,6 +14,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { user } from './auth-schema';
 
 export type Role = 'user' | 'admin';
 export type DisplayMode = 'headline' | 'teaser';
@@ -71,7 +72,9 @@ export const items = pgTable(
 export const subscriptions = pgTable(
   'subscriptions',
   {
-    userId: text('user_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
     sourceId: uuid('source_id')
       .notNull()
       .references(() => sources.id, { onDelete: 'cascade' }),
@@ -86,7 +89,9 @@ export const apiTokens = pgTable(
   'api_tokens',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    userId: text('user_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     tokenHash: text('token_hash').notNull().unique(),
     prefix: text('prefix').notNull(),
@@ -99,7 +104,9 @@ export const apiTokens = pgTable(
 );
 
 export const feedTokens = pgTable('feed_tokens', {
-  userId: text('user_id').primaryKey(),
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
   version: integer('version').notNull().default(0),
   rotatedAt: ts('rotated_at').notNull().defaultNow(),
 });
@@ -163,7 +170,9 @@ export const pushSubscriptions = pgTable(
   'push_subscriptions',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    userId: text('user_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
     endpoint: text('endpoint').notNull().unique(),
     p256dh: text('p256dh').notNull(),
     auth: text('auth').notNull(),
@@ -181,7 +190,9 @@ export const sourceSuggestions = pgTable(
   'source_suggestions',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    userId: text('user_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     url: text('url').notNull(),
     homeUrl: text('home_url'),
@@ -190,7 +201,7 @@ export const sourceSuggestions = pgTable(
     adminNote: text('admin_note'),
     createdAt: ts('created_at').notNull().defaultNow(),
     reviewedAt: ts('reviewed_at'),
-    reviewedBy: text('reviewed_by'),
+    reviewedBy: text('reviewed_by').references(() => user.id, { onDelete: 'set null' }),
   },
   (t) => [
     index('source_suggestions_user_idx').on(t.userId),

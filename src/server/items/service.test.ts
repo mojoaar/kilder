@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, db } from '@/server/db';
-import { items, sources } from '@/server/db/schema';
+import { items, sources, user } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import { setSubscriptionTags, upsertSubscription } from '../subscriptions/service';
@@ -13,6 +13,7 @@ describe('items service', () => {
   beforeEach(async () => {
     await runMigrations();
     await resetDb();
+    await db.insert(user).values({ id: USER, name: 'U', email: 'u@example.test', emailVerified: true });
   });
   afterAll(async () => {
     await closeDb();

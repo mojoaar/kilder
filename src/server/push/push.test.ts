@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { closeDb } from '@/server/db';
+import { closeDb, db } from '@/server/db';
+import { user } from '@/server/db/auth-schema';
 import { runMigrations } from '@/server/db/migrate';
 import { resetDb } from '@/test/db';
 import {
@@ -14,6 +15,10 @@ describe('push endpoint validation & ownership', () => {
   beforeEach(async () => {
     await runMigrations();
     await resetDb();
+    await db.insert(user).values([
+      { id: 'user-a', name: 'A', email: 'a@example.test', emailVerified: true },
+      { id: 'user-b', name: 'B', email: 'b@example.test', emailVerified: true },
+    ]);
   });
   afterAll(async () => {
     await closeDb();
