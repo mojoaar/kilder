@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { buildPageMetadata } from '@/lib/seo';
+import { APP_VERSION } from '@/lib/version';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -40,7 +41,7 @@ export default async function DocsOverviewPage({ params }: { params: Promise<{ l
   return (
     <article className="space-y-10">
       <header className="space-y-3">
-        <p className="k-eyebrow">{"// "}docs / v0.1.0</p>
+        <p className="k-eyebrow">{"// "}docs / v{APP_VERSION}</p>
         <h1 className="font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
         <p className="max-w-prose text-sm leading-relaxed text-muted">{t('lead')}</p>
         <p className="max-w-prose text-sm leading-relaxed">{t('intro')}</p>
