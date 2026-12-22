@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0](https://github.com/mojoaar/kilder/compare/v1.5.0...v1.6.0) (2026-12-22)
+
+
+### Features
+
+* content width selector, cover images and duplicate fixes ([a3d6941](https://github.com/mojoaar/kilder/commit/a3d6941bcbeacf70567f5fff9bcd030419569a1f))
+
 ## [Unreleased]
 
 ### Added
