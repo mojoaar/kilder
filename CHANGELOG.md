@@ -12,20 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * improve search, add source management, stale indicators and PWA push notifications ([a757591](https://github.com/mojoaar/kilder/commit/a7575916e71f5e28b0004cc41ee4855b45dfeb1f))
 
-## [Unreleased]
-
-### Added
-
-- Stale/failing source warning on the overview with affected source chips, and a Failing badge on `/sources`.
-- Search improvements: relevance ordering (`order=relevance` with `q`, default in the web UI when searching), search across source names and sections, match highlighting, relevance cursor pagination, and a no-results message.
-- Source management: admin can add custom RSS/Atom sources (with optional site URL and per-source retention overrides), edit/delete them, set per-source retention for any source, and enable/disable all sources at once; `/sources` gains name filtering and a "Subscribed only" toggle.
-- PWA push notifications: per-device subscriptions (Settings → Push notifications), VAPID env config, push/notificationclick handlers in the service worker, test notification, and a push when a scrape inserts new items for a source.
-- Manifest `id`/`scope`; service worker cache bumped to `kilder-v2`.
-
-### Changed
-
-- Docs updated for search relevance/highlighting, source management, stale indicators and push notifications.
-
 ## [1.3.0](https://github.com/mojoaar/kilder/compare/v1.2.0...v1.3.0) (2026-12-21)
 
 
