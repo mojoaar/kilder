@@ -8,6 +8,7 @@ import { ADAPTERS } from '@/server/sources/registry';
 import { AutoRefresh } from '@/components/news/auto-refresh';
 import { parseColumns } from '@/lib/layout';
 import { Link } from '@/i18n/navigation';
+import { LOCALES } from '@/i18n/routing';
 import { buildPageMetadata } from '@/lib/seo';
 import { getCurrentUser } from '@/server/auth/session';
 import { listItems } from '@/server/items/service';
@@ -117,7 +118,7 @@ export default async function HomePage({
             { value: String(ADAPTERS.length), label: t('stats.sources') },
             { value: '4', label: t('stats.ways') },
             { value: '1', label: t('stats.container') },
-            { value: '2', label: t('stats.languages') },
+            { value: String(LOCALES.length), label: t('stats.languages') },
           ].map((stat) => (
             <div key={stat.label} className="k-card text-center sm:text-left">
               <div className="font-mono text-2xl font-bold text-accent">{stat.value}</div>

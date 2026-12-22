@@ -18,18 +18,24 @@ to your own subscriptions.
 
 ## Features
 
-- **Sources:** built-in adapters for many publishers plus your own RSS/Atom
-  sources, managed from Admin with per-source retention.
+- **Sources:** built-in adapters for many publishers plus custom RSS/Atom
+  sources with live feed preview, user source suggestions, and per-source
+  retention.
 - **Scraping and enrichment:** teasers, real publication times and 640px WebP
-  thumbnails, with stale/failing source indicators when a publisher changes.
-- **Reading:** list or 2–4 column overview, source/tag filters, full-text search
-  with relevance ordering and highlighted matches, light/dark themes in four
-  palettes, English and Danish.
-- **Personal feeds:** RSS 2.0 and Atom URLs per account, rotatable in Settings.
+  thumbnails, with stale/failing source indicators and one-click refresh.
+- **Reading:** list or 2–4 column overview, narrow/medium/wide content widths,
+  source/tag filters, bookmarks and read/unread tracking, full-text search with
+  relevance ordering and highlighted matches, light/dark themes in four
+  palettes, and 8 languages (English, Danish, German, Spanish, Italian, French,
+  Swedish and Norwegian).
+- **Personal feeds and OPML:** RSS 2.0 and Atom URLs per account with
+  `?tag`, `?source` and `?q` filters, rotatable in Settings, plus OPML 2.0
+  import and export.
 - **REST API and MCP:** personal tokens with scopes and rate limits, an OpenAPI
-  3.1 description and a Streamable HTTP MCP server for agents.
-- **Push notifications:** installable PWA with Web Push for new items from
-  subscribed sources (requires VAPID keys).
+  3.1 description and a Streamable HTTP MCP server for reading, bookmarks and
+  subscriptions.
+- **Push notifications:** installable PWA with Web Push for new items,
+  per-source mute toggles and configurable quiet hours (requires VAPID keys).
 
 ## Quick start
 
@@ -114,7 +120,7 @@ APP_URL=http://127.0.0.1:3199 npm run test:e2e
 
 ## Documentation
 
-In-app documentation lives at `/docs` (Danish at `/da/docs`):
+In-app documentation lives at `/docs` (and localized paths `/da/docs`, `/de/docs`, `/es/docs`, `/it/docs`, `/fr/docs`, `/sv/docs`, `/no/docs`):
 
 - [REST API](https://kilder.johansen.foo/docs/api) with request/response examples and OpenAPI 3.1 at `/api/openapi.json`
 - [MCP server](https://kilder.johansen.foo/docs/mcp) with client examples for OpenCode, Pi and Oh My Pi
