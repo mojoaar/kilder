@@ -14,6 +14,7 @@ export default async function DocsFeedsPage({ params }: { params: Promise<{ loca
   setRequestLocale(locale);
   const t = await getTranslations('docs.feeds');
   const urls = `$APP_URL/feeds/<token>/rss.xml\n$APP_URL/feeds/<token>/atom.xml`;
+  const filteredUrls = `$APP_URL/feeds/<token>/rss.xml?tag=denmark\n$APP_URL/feeds/<token>/atom.xml?source=dr\n$APP_URL/feeds/<token>/rss.xml?q=cybersecurity&tag=security`;
 
   return (
     <article className="space-y-6">
@@ -27,6 +28,12 @@ export default async function DocsFeedsPage({ params }: { params: Promise<{ loca
         <h2 className="font-mono text-base font-bold">{t('urlsTitle')}</h2>
         <p className="max-w-prose text-sm leading-relaxed text-muted">{t('urlsBody')}</p>
         <CodeBlock code={urls} language="text" label="feeds" />
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-mono text-base font-bold">{t('filtersTitle')}</h2>
+        <p className="max-w-prose text-sm leading-relaxed text-muted">{t('filtersBody')}</p>
+        <CodeBlock code={filteredUrls} language="text" label="filtered feeds" />
       </section>
 
       <section className="space-y-2">

@@ -13,6 +13,8 @@ export type FeedRenderOptions = {
   items: ItemView[];
   now: Date;
   maxItems?: number;
+  queryString?: string;
+  filterLabel?: string;
 };
 
 // The feed library wraps RSS text in CDATA and marks Atom text as type="html".
@@ -35,18 +37,21 @@ function itemDescription(item: ItemView): string {
 async function buildFeed(options: FeedRenderOptions, mode: 'rss' | 'atom'): Promise<Feed> {
   const base = options.siteUrl.replace(/\/+$/, '');
   const urls = feedUrls(options.token);
+  const qs = options.queryString ? `?${options.queryString}` : '';
+  const baseTitle = options.siteName === 'Kilder' ? 'Kilder' : `Kilder - ${options.siteName}`;
+  const title = options.filterLabel ? `${baseTitle} (${options.filterLabel})` : baseTitle;
   const description = await translate(options.locale, 'feeds.description', {
     siteName: options.siteName,
   });
   const clean = mode === 'atom' ? escapeHtml : cdataSafe;
   const feed = new Feed({
-    title: options.siteName === 'Kilder' ? 'Kilder' : `Kilder - ${options.siteName}`,
-    id: base,
+    title: clean(title),
+    id: qs ? `${base}/feeds/${options.token}${qs}` : base,
     link: base,
     description: clean(description),
     language: options.locale,
     updated: options.now,
-    feedLinks: { rss: urls.rss, atom: urls.atom },
+    feedLinks: { rss: `${urls.rss}${qs}`, atom: `${urls.atom}${qs}` },
   });
 
   for (const item of options.items.slice(0, options.maxItems ?? 100)) {

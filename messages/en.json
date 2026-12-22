@@ -377,6 +377,8 @@
       "lead": "Personal RSS and Atom feeds for your subscribed sources.",
       "urlsTitle": "Your feed URLs",
       "urlsBody": "Every account has a private feed token. The RSS and Atom URLs are shown under Settings → Feeds and are added as autodiscovery links in your overview.",
+      "filtersTitle": "Filtering feeds",
+      "filtersBody": "Append ?tag=<tag>, ?source=<key> or ?q=<query> (or combine them) to create dedicated topic, publisher or keyword feeds in your reader using the same feed token.",
       "privacyTitle": "Keep the URL private",
       "privacyBody": "Anyone with the feed URL can read your subscriptions, so treat it like a password.",
       "regenerateTitle": "Regenerating",

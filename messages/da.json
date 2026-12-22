@@ -377,6 +377,8 @@
       "lead": "Personlige RSS- og Atom-feeds for de kilder, du abonnerer på.",
       "urlsTitle": "Dine feed-adresser",
       "urlsBody": "Hver konto har et privat feed-token. RSS- og Atom-adresserne vises under Indstillinger → Feeds og tilføjes som autodiscovery-links i dit overblik.",
+      "filtersTitle": "Filtrering af feeds",
+      "filtersBody": "Tilføj ?tag=<tag>, ?source=<key> eller ?q=<søgeord> (eller kombinér dem) for at oprette særskilte emne-, udgiver- eller søgeordsfeeds i din feedlæser med det samme feed-token.",
       "privacyTitle": "Hold adressen hemmelig",
       "privacyBody": "Alle med feed-adressen kan læse dine abonnementer, så behandl den som en adgangskode.",
       "regenerateTitle": "Generér nye",

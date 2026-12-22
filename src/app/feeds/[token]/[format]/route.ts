@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/routing';
 import { db } from '@/server/db';
 import { user } from '@/server/db/schema';
@@ -10,6 +11,12 @@ import { listFeedItems } from '@/server/items/service';
 import { getSettings } from '@/server/settings/service';
 
 export const dynamic = 'force-dynamic';
+
+const feedFilterSchema = z.object({
+  source: z.string().trim().max(50).optional(),
+  tag: z.string().trim().max(50).optional(),
+  q: z.string().trim().max(100).optional(),
+});
 
 export async function GET(
   request: Request,
@@ -23,9 +30,26 @@ export async function GET(
   if (!userId) return new Response('Not found', { status: 404 });
 
   const url = new URL(request.url);
-  const sourceKey = url.searchParams.get('source') ?? undefined;
-  const tag = url.searchParams.get('tag') ?? undefined;
-  const q = url.searchParams.get('q') ?? undefined;
+  const parsed = feedFilterSchema.safeParse({
+    source: url.searchParams.get('source') ?? undefined,
+    tag: url.searchParams.get('tag') ?? undefined,
+    q: url.searchParams.get('q') ?? undefined,
+  });
+  if (!parsed.success) {
+    return new Response('Invalid filter parameters', { status: 400 });
+  }
+  const sourceKey = parsed.data.source || undefined;
+  const tag = parsed.data.tag || undefined;
+  const q = parsed.data.q || undefined;
+  const filterQuery = new URLSearchParams();
+  if (sourceKey) filterQuery.set('source', sourceKey);
+  if (tag) filterQuery.set('tag', tag);
+  if (q) filterQuery.set('q', q);
+  const queryString = filterQuery.toString() || undefined;
+  const filterLabel =
+    [sourceKey, tag ? `#${tag}` : null, q ? `"${q}"` : null].filter(Boolean).join(' · ') ||
+    undefined;
+
   const [settings, rows] = await Promise.all([
     getSettings(),
     db.select({ locale: user.locale }).from(user).where(eq(user.id, userId)).limit(1),
@@ -42,6 +66,8 @@ export async function GET(
     items,
     now: new Date(),
     maxItems: settings.feedMaxItems,
+    queryString,
+    filterLabel,
   };
   const isRss = format === 'rss.xml';
   const body = isRss ? await renderRss(options) : await renderAtom(options);
