@@ -1,0 +1,71 @@
+import { sendNotification } from 'web-push';
+import { eq, inArray } from 'drizzle-orm';
+import { db } from '../db';
+import { pushSubscriptions } from '../db/schema';
+import { getEnv } from '../env';
+import { logger } from '../logger';
+import { deletePushSubscriptionById, listPushSubscriptions } from './subscriptions';
+
+export type PushPayload = { title: string; body: string; url: string; tag?: string };
+
+export function pushConfigured(): boolean {
+  const env = getEnv();
+  return Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
+}
+
+function vapidDetails() {
+  const env = getEnv();
+  const subject = env.VAPID_SUBJECT || env.APP_URL;
+  return { subject, publicKey: env.VAPID_PUBLIC_KEY!, privateKey: env.VAPID_PRIVATE_KEY! };
+}
+
+/** Sends one payload to all of a user's devices; removes gone endpoints, counts other failures. */
+export async function sendPushToUser(
+  userId: string,
+  payload: PushPayload,
+): Promise<{ sent: number; removed: number; failed: number }> {
+  if (!pushConfigured()) return { sent: 0, removed: 0, failed: 0 };
+  const subs = await listPushSubscriptions(userId);
+  let sent = 0;
+  let removed = 0;
+  let failed = 0;
+  for (const sub of subs) {
+    try {
+      await sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        JSON.stringify(payload),
+        { vapidDetails: vapidDetails(), TTL: 3_600 },
+      );
+      sent++;
+    } catch (error) {
+      const status = (error as { statusCode?: number }).statusCode;
+      if (status === 404 || status === 410) {
+        await deletePushSubscriptionById(sub.id);
+        removed++;
+      } else {
+        failed++;
+        await db
+          .update(pushSubscriptions)
+          .set({ failureCount: sub.failureCount + 1, lastFailureAt: new Date() })
+          .where(eq(pushSubscriptions.id, sub.id));
+        logger.error({ err: error, subscriptionId: sub.id }, 'push send failed');
+      }
+    }
+  }
+  return { sent, removed, failed };
+}
+
+/** Sends the payload to every user in the list that has at least one push subscription. */
+export async function sendPushToUsers(userIds: string[], payload: PushPayload): Promise<number> {
+  if (!pushConfigured() || userIds.length === 0) return 0;
+  const rows = await db
+    .selectDistinct({ userId: pushSubscriptions.userId })
+    .from(pushSubscriptions)
+    .where(inArray(pushSubscriptions.userId, userIds));
+  let sent = 0;
+  for (const row of rows) {
+    const result = await sendPushToUser(row.userId, payload);
+    sent += result.sent;
+  }
+  return sent;
+}

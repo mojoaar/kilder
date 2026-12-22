@@ -82,18 +82,43 @@ function encodeCursor(row: { sortTime: Date; id: string }): string {
   return Buffer.from(`${new Date(row.sortTime).toISOString()}|${row.id}`, 'utf8').toString('base64url');
 }
 
+function encodeRelevanceCursor(row: { rank: number; sortTime: Date; id: string }): string {
+  return Buffer.from(
+    `r|${Number(row.rank)}|${new Date(row.sortTime).toISOString()}|${row.id}`,
+    'utf8',
+  ).toString('base64url');
+}
+
 const ISO_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+function parseCursorTime(stamp: string): Date | null {
+  if (!ISO_PATTERN.test(stamp)) return null;
+  const date = new Date(stamp);
+  return Number.isNaN(date.getTime()) || date.toISOString() !== stamp ? null : date;
+}
 
 function decodeCursor(cursor: string): { firstSeenAt: Date; id: string } {
   const decoded = Buffer.from(cursor, 'base64url').toString('utf8');
   const separator = decoded.indexOf('|');
   const stamp = separator > 0 ? decoded.slice(0, separator) : '';
   const id = separator > 0 ? decoded.slice(separator + 1) : '';
-  const date = ISO_PATTERN.test(stamp) ? new Date(stamp) : null;
-  if (!date || Number.isNaN(date.getTime()) || date.toISOString() !== stamp || !UUID_PATTERN.test(id)) {
+  const date = parseCursorTime(stamp);
+  if (!date || !UUID_PATTERN.test(id)) {
     throw new ApiError(400, 'invalid_cursor', 'Invalid cursor');
   }
   return { firstSeenAt: date, id };
+}
+
+function decodeRelevanceCursor(cursor: string): { rank: number; sortTime: Date; id: string } {
+  const parts = Buffer.from(cursor, 'base64url').toString('utf8').split('|');
+  if (parts.length !== 4 || parts[0] !== 'r') throw new ApiError(400, 'invalid_cursor', 'Invalid cursor');
+  const rank = Number(parts[1]);
+  const sortTime = parseCursorTime(parts[2] ?? '');
+  const id = parts[3] ?? '';
+  if (!Number.isFinite(rank) || !sortTime || !UUID_PATTERN.test(id)) {
+    throw new ApiError(400, 'invalid_cursor', 'Invalid cursor');
+  }
+  return { rank, sortTime, id };
 }
 
 export type ListItemsParams = {
@@ -105,7 +130,7 @@ export type ListItemsParams = {
   cursor?: string;
   limit?: number;
   offset?: number;
-  order?: 'asc' | 'desc';
+  order?: 'asc' | 'desc' | 'relevance';
   includeTotal?: boolean;
 };
 
@@ -118,37 +143,55 @@ export async function listItems(
   if (params.sourceKey) conditions.push(eq(sources.key, params.sourceKey));
   if (params.tag) conditions.push(sql`${params.tag} = ANY(${subscriptions.tags})`);
   if (params.since) conditions.push(gte(items.firstSeenAt, params.since));
-  if (params.q) {
-    const needle = `%${params.q.replace(/[\\%_]/g, '\\$&')}%`;
+  const q = params.q?.trim() || undefined;
+  if (q) {
+    const needle = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
     conditions.push(
-      sql`(${items.searchVector} @@ websearch_to_tsquery('simple', ${params.q}) or ${items.title} ilike ${needle} or ${items.teaser} ilike ${needle})`,
+      sql`(${items.searchVector} @@ websearch_to_tsquery('simple', ${q}) or ${items.title} ilike ${needle} or ${items.teaser} ilike ${needle} or ${sources.name} ilike ${needle} or coalesce(${items.section}, '') ilike ${needle})`,
     );
   }
+  const relevanceOrder = params.order === 'relevance';
+  if (relevanceOrder && !q) throw new ApiError(400, 'invalid_input', 'Relevance order requires q');
   const baseConditions = [...conditions];
   const ascending = params.order === 'asc';
+  const rankExpr = relevanceOrder ? sql<number>`ts_rank_cd(${items.searchVector}, websearch_to_tsquery('simple', ${q!}))` : null;
   if (params.cursor !== undefined) {
-    const cursor = decodeCursor(params.cursor);
-    const cursorTime = sql`${cursor.firstSeenAt.toISOString()}::timestamptz`;
-    conditions.push(
-      ascending
-        ? or(
-            gt(sortTime, cursorTime),
-            and(eq(sortTime, cursorTime), gt(items.id, cursor.id)),
-          )!
-        : or(
-            lt(sortTime, cursorTime),
-            and(eq(sortTime, cursorTime), lt(items.id, cursor.id)),
-          )!,
-    );
+    if (relevanceOrder) {
+      const cursor = decodeRelevanceCursor(params.cursor);
+      conditions.push(
+        sql`(${rankExpr!}, ${sortTime}, ${items.id}) < (${cursor.rank}::real, ${cursor.sortTime.toISOString()}::timestamptz, ${cursor.id}::uuid)`,
+      );
+    } else {
+      const cursor = decodeCursor(params.cursor);
+      const cursorTime = sql`${cursor.firstSeenAt.toISOString()}::timestamptz`;
+      conditions.push(
+        ascending
+          ? or(
+              gt(sortTime, cursorTime),
+              and(eq(sortTime, cursorTime), gt(items.id, cursor.id)),
+            )!
+          : or(
+              lt(sortTime, cursorTime),
+              and(eq(sortTime, cursorTime), lt(items.id, cursor.id)),
+            )!,
+      );
+    }
   }
 
+  const selected = relevanceOrder ? { ...selection, rank: rankExpr! } : selection;
   const rows = await db
-    .select(selection)
+    .select(selected)
     .from(items)
     .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
     .innerJoin(sources, eq(sources.id, items.sourceId))
     .where(and(...conditions))
-    .orderBy(...(ascending ? [asc(sortTime), asc(items.id)] : [desc(sortTime), desc(items.id)]))
+    .orderBy(
+      ...(relevanceOrder
+        ? [desc(rankExpr!), desc(sortTime), desc(items.id)]
+        : ascending
+          ? [asc(sortTime), asc(items.id)]
+          : [desc(sortTime), desc(items.id)]),
+    )
     .limit(limit + 1)
     .offset(params.cursor === undefined ? Math.max(0, params.offset ?? 0) : 0);
 
@@ -165,9 +208,15 @@ export async function listItems(
       .where(and(...baseConditions));
     total = Number(row?.value ?? 0);
   }
+  const lastRank = last && 'rank' in last ? Number((last as { rank: number }).rank) : 0;
   return {
-    data: page.map(toView),
-    nextCursor: hasMore && last ? encodeCursor(last) : null,
+    data: page.map((row) => toView(row)),
+    nextCursor:
+      hasMore && last
+        ? relevanceOrder
+          ? encodeRelevanceCursor({ rank: lastRank, sortTime: last.sortTime, id: last.id })
+          : encodeCursor(last)
+        : null,
     total,
   };
 }

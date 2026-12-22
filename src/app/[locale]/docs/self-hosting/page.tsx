@@ -25,6 +25,9 @@ const ENV_KEYS = [
   'UMAMI_WEBSITE_ID',
   'CORS_ORIGINS',
   'LOG_LEVEL',
+  'VAPID_PUBLIC_KEY',
+  'VAPID_PRIVATE_KEY',
+  'VAPID_SUBJECT',
 ] as const;
 
 const COMPOSE = `git clone https://github.com/mojoaar/kilder.git

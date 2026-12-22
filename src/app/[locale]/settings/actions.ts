@@ -14,6 +14,9 @@ import { regenerateFeedToken } from '@/server/feeds/tokens';
 import { deleteAvatar, MAX_AVATAR_BYTES, saveAvatar } from '@/server/media/avatar';
 import { getAuth } from '@/server/auth/auth';
 import { deleteUserData } from '@/server/auth/admin';
+import { savePushSubscription, removePushSubscription } from '@/server/push/subscriptions';
+import { pushConfigured, sendPushToUser } from '@/server/push/send';
+import { getSettings } from '@/server/settings/service';
 
 const nameSchema = z.string().trim().min(1).max(60);
 
@@ -120,4 +123,46 @@ export async function deleteAccountAction(
     }
   }
   return { ok: true };
+}
+
+const pushSubscriptionSchema = z.object({
+  endpoint: z.string().url().refine((u) => u.startsWith('https://') || u.startsWith('http://')),
+  keys: z.object({ p256dh: z.string().min(1).max(500), auth: z.string().min(1).max(500) }),
+});
+
+export async function subscribePushAction(
+  formData: FormData,
+): Promise<{ ok: true } | { error: 'invalid_subscription' }> {
+  const current = await requireUser();
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(String(formData.get('subscription') ?? ''));
+  } catch {
+    return { error: 'invalid_subscription' };
+  }
+  const parsed = pushSubscriptionSchema.safeParse(parsedJson);
+  if (!parsed.success) return { error: 'invalid_subscription' };
+  await savePushSubscription(current.id, parsed.data, String(formData.get('userAgent') ?? '') || null);
+  return { ok: true };
+}
+
+export async function unsubscribePushAction(formData: FormData): Promise<{ ok: true }> {
+  const current = await requireUser();
+  const endpoint = String(formData.get('endpoint') ?? '');
+  if (endpoint) await removePushSubscription(current.id, endpoint);
+  return { ok: true };
+}
+
+export async function sendTestPushAction(): Promise<{ ok: true; sent: number } | { error: 'push_not_configured' | 'no_subscription' }> {
+  const current = await requireUser();
+  if (!pushConfigured()) return { error: 'push_not_configured' };
+  const settings = await getSettings();
+  const result = await sendPushToUser(current.id, {
+    title: settings.siteName,
+    body: 'Test notification',
+    url: '/settings',
+    tag: 'kilder-test',
+  });
+  if (result.sent === 0 && result.removed === 0) return { error: 'no_subscription' };
+  return { ok: true, sent: result.sent };
 }

@@ -91,6 +91,23 @@ describe('items service', () => {
     expect((await listItems({ userId: USER, q: '"quoted" OR -' })).data).toEqual([]);
   });
 
+  it('ranks by relevance when requested and paginates with a relevance cursor', async () => {
+    const { dr } = await setup();
+    await upsertSubscription(USER, dr.id);
+    const ranked = await listItems({ userId: USER, q: 'climate', order: 'relevance' });
+    expect(ranked.data[0]!.title).toBe('Danish climate news');
+
+    const bySourceName = await listItems({ userId: USER, q: 'DR', order: 'relevance' });
+    expect(bySourceName.data.length).toBeGreaterThanOrEqual(3);
+
+    const first = await listItems({ userId: USER, q: 'story', order: 'relevance', limit: 1 });
+    expect(first.nextCursor).toBeTruthy();
+    const second = await listItems({ userId: USER, q: 'story', order: 'relevance', limit: 1, cursor: first.nextCursor! });
+    expect(second.data[0]!.id).not.toBe(first.data[0]!.id);
+    await expect(listItems({ userId: USER, order: 'relevance' })).rejects.toMatchObject({ status: 400, code: 'invalid_input' });
+    await expect(listItems({ userId: USER, q: 'story', order: 'relevance', cursor: 'r|NaN|x|y' })).rejects.toMatchObject({ status: 400, code: 'invalid_cursor' });
+  });
+
   it('returns an empty list for unsubscribed or unknown sources', async () => {
     const { dr } = await setup();
     await upsertSubscription(USER, dr.id);

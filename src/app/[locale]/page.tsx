@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { buildPageMetadata } from '@/lib/seo';
 import { getCurrentUser } from '@/server/auth/session';
 import { listItems } from '@/server/items/service';
-import { listSubscriptions } from '@/server/subscriptions/service';
+import { listSubscriptions, summarizeSubscriptionHealth } from '@/server/subscriptions/service';
 import { getRequestSettings } from '@/server/settings/service';
 import { feedUrls, getFeedToken } from '@/server/feeds/tokens';
 
@@ -95,7 +95,16 @@ export default async function HomePage({
 
   const { source, tag: rawTag, q: rawQ, sort: rawSort, page: rawPage, cols: rawCols } = await searchParams;
   const q = rawQ?.trim().slice(0, 100) || undefined;
-  const sort = rawSort === 'asc' ? 'asc' : 'desc';
+  const sort =
+    rawSort === 'asc'
+      ? 'asc'
+      : rawSort === 'desc'
+        ? 'desc'
+        : rawSort === 'relevance'
+          ? 'relevance'
+          : q
+            ? 'relevance'
+            : 'desc';
   const savedCols = parseColumns((user as { columns?: string | null }).columns);
   const cols = rawCols === undefined ? savedCols : parseColumns(rawCols, savedCols);
   const parsedPage = Number.parseInt(rawPage ?? '1', 10);
@@ -106,6 +115,7 @@ export default async function HomePage({
     source && subscriptions.some((sub) => sub.sourceKey === source) ? source : undefined;
   const availableTags = [...new Set(subscriptions.flatMap((sub) => sub.tags))].sort();
   const activeTag = rawTag && availableTags.includes(rawTag) ? rawTag : undefined;
+  const health = summarizeSubscriptionHealth(subscriptions, settings.scrapeIntervalMinutes);
   const result =
     subscriptions.length > 0
       ? await listItems({
@@ -140,6 +150,7 @@ export default async function HomePage({
         {activeSource ? <input type="hidden" name="source" value={activeSource} /> : null}
         {activeTag ? <input type="hidden" name="tag" value={activeTag} /> : null}
         {sort === 'asc' ? <input type="hidden" name="sort" value="asc" /> : null}
+        {sort === 'relevance' && q ? <input type="hidden" name="sort" value="relevance" /> : null}
         <input type="hidden" name="cols" value={String(cols)} />
         <input
           type="search"
@@ -153,7 +164,7 @@ export default async function HomePage({
           {t('searchSubmit')}
         </button>
         {q ? (
-          <Link href={{ pathname: '/', query: { ...(activeSource ? { source: activeSource } : {}), ...(activeTag ? { tag: activeTag } : {}), ...(sort === 'asc' ? { sort: 'asc' as const } : {}), cols: String(cols) } }} className="text-xs text-muted hover:text-text">
+          <Link href={{ pathname: '/', query: { ...(activeSource ? { source: activeSource } : {}), ...(activeTag ? { tag: activeTag } : {}), ...(sort === 'asc' ? { sort: 'asc' as const } : sort === 'relevance' ? { sort: 'relevance' as const } : {}), cols: String(cols) } }} className="text-xs text-muted hover:text-text">
             {t('clearSearch')}
           </Link>
         ) : null}
@@ -166,6 +177,7 @@ export default async function HomePage({
           tag={activeTag}
           q={q}
           tags={availableTags}
+          health={health}
           showTags={settings.showTags}
           sort={sort}
           cols={cols}

@@ -106,15 +106,15 @@
         },
         "reading": {
           "title": "Reading, layouts and data shapes",
-          "body": "The overview lists items from your subscriptions. Toggle Newest/Oldest first, filter by source or by your per-subscription tags, and pick List, 2, 3 or 4 columns (the page widens for 3-4 columns). Your saved default layout is in Settings → Appearance; an explicit cols= query overrides it. Headline cards show only the title; teaser cards also show the description. Every output shares the same core fields: headline/title, article url, plain-text teaser (description), absolute thumbnail imageUrl (640px WebP), source name/key, section and ISO-8601 UTC timestamps. Feeds always include teaser and image regardless of card mode. A search box on the overview filters titles and descriptions with Postgres full-text search plus substring matching; pagination shows the total number of matching items (also returned as page.total by the REST API)."
+          "body": "The overview lists items from your subscriptions. Toggle Newest/Oldest first, filter by source or by your per-subscription tags, and pick List, 2, 3 or 4 columns (the page widens for 3-4 columns). Your saved default layout is in Settings → Appearance; an explicit cols= query overrides it. Headline cards show only the title; teaser cards also show the description. Every output shares the same core fields: headline/title, article url, plain-text teaser (description), absolute thumbnail imageUrl (640px WebP), source name/key, section and ISO-8601 UTC timestamps. Feeds always include teaser and image regardless of card mode. A search box on the overview filters titles and descriptions with Postgres full-text search plus substring matching; pagination shows the total number of matching items (also returned as page.total by the REST API). When searching, results can be ordered by Relevance (default with a query) or date, matched terms are highlighted, and source names/sections are searchable too."
         },
         "security": {
           "title": "Accounts, roles and security",
-          "body": "Users sign up with email and password and must verify the address through the emailed link (Resend or file transport) before signing in; password reset is emailed. TOTP MFA with backup codes is optional per user and enabled in Settings. Roles are user and admin; ADMIN_EMAIL promotes the first matching account, admins can promote or demote others, the last admin cannot be removed, role changes are serialized with a Postgres advisory lock and Better Auth admin mutation endpoints are blocked. Registration can be closed in Admin settings; unverified users can request a new verification email from the login page. On /admin/users admins can verify pending accounts, ban or unban users (banning drops sessions and blocks API tokens and feeds), revoke sessions and delete users with their data. Users can delete their own account from Settings by confirming their password. API tokens use the kilder_pat_ prefix, are stored only as SHA-256 hashes, carry scopes (read:me, read:sources, read:items, write:subscriptions), can be revoked and stop working for banned or deleted users; requests are rate-limited in Postgres to 60/min per token, with extra per-IP limits for invalid tokens and auth attempts (20 attempts / 5 min for sign-in, reset and TOTP; 10 sign-ups / 10 min). Feeds use HMAC-signed per-user URLs that can be rotated in Settings. The stored Resend API key is encrypted at rest with a key derived from BETTER_AUTH_SECRET. Scraped text is rendered as plain text, never HTML; feeds escape it. CORS is off by default and can be enabled for browser clients with CORS_ORIGINS."
+          "body": "Users sign up with email and password and must verify the address through the emailed link (Resend or file transport) before signing in; password reset is emailed. TOTP MFA with backup codes is optional per user and enabled in Settings. Roles are user and admin; ADMIN_EMAIL promotes the first matching account, admins can promote or demote others, the last admin cannot be removed, role changes are serialized with a Postgres advisory lock and Better Auth admin mutation endpoints are blocked. Registration can be closed in Admin settings; unverified users can request a new verification email from the login page. On /admin/users admins can verify pending accounts, ban or unban users (banning drops sessions and blocks API tokens and feeds), revoke sessions and delete users with their data. Users can delete their own account from Settings by confirming their password. API tokens use the kilder_pat_ prefix, are stored only as SHA-256 hashes, carry scopes (read:me, read:sources, read:items, write:subscriptions), can be revoked and stop working for banned or deleted users; requests are rate-limited in Postgres to 60/min per token, with extra per-IP limits for invalid tokens and auth attempts (20 attempts / 5 min for sign-in, reset and TOTP; 10 sign-ups / 10 min). Feeds use HMAC-signed per-user URLs that can be rotated in Settings. The stored Resend API key is encrypted at rest with a key derived from BETTER_AUTH_SECRET. Scraped text is rendered as plain text, never HTML; feeds escape it. CORS is off by default and can be enabled for browser clients with CORS_ORIGINS. Web push subscriptions (endpoint and keys per device) are stored per user, removed on unsubscribe and when an account is deleted; push requires VAPID keys in the environment."
         },
         "admin": {
           "title": "Admin and monitoring",
-          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Run now and enable/disable. Recent runs can be filtered by All, Successful only or Failed only and show status, counts, error and duration. Users live on /admin/users: promote or demote (the last admin cannot be demoted), see MFA status, verify pending email accounts manually, ban/unban, revoke sessions and delete accounts. Site settings control site name, SEO description, failure alert emails to admins, registration open, scrape interval, retention days/max items, default theme, show tags on cards, articles per page, email transport (auto/resend/file), sender address, Resend API key and a test email button. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce. Prometheus metrics are exposed publicly at /api/metrics for scraping."
+          "body": "Admin shows user, source, item and run counts; a container snapshot (container CPU and memory from cgroup v2, disk usage of the media volume, Node heap/RSS, uptime and load); database size, connections and per-table sizes; and 24-hour resource trend sparklines sampled every minute (kept 7 days). The Sources table shows status (ok, failing, stale, pending), last success, last error, failures, item count, Run now and enable/disable. Recent runs can be filtered by All, Successful only or Failed only and show status, counts, error and duration. Users live on /admin/users: promote or demote (the last admin cannot be demoted), see MFA status, verify pending email accounts manually, ban/unban, revoke sessions and delete accounts. Site settings control site name, SEO description, failure alert emails to admins, registration open, scrape interval, retention days/max items, default theme, show tags on cards, articles per page, email transport (auto/resend/file), sender address, Resend API key and a test email button. Umami analytics is supported through UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID, injected with the CSP nonce. Prometheus metrics are exposed publicly at /api/metrics for scraping. Admins can add custom RSS/Atom sources (name, feed URL, optional site URL), edit or delete them, set per-source retention overrides, and enable/disable or queue all sources at once. The overview shows a warning when subscribed sources are stale or failing."
         },
         "config": {
           "title": "Configuration",
@@ -264,7 +264,10 @@
         "UMAMI_SCRIPT_URL": "Umami analytics script URL, e.g. https://umami.example.com/script.js.",
         "UMAMI_WEBSITE_ID": "Umami website id (enables analytics when set together with the script URL).",
         "CORS_ORIGINS": "Comma-separated browser origins allowed to call the REST API and MCP (empty keeps it same-origin only).",
-        "LOG_LEVEL": "Optional pino log level (default info)."
+        "LOG_LEVEL": "Optional pino log level (default info).",
+        "VAPID_PUBLIC_KEY": "Web Push public key (optional; enables push notifications together with the private key).",
+        "VAPID_PRIVATE_KEY": "Web Push private key.",
+        "VAPID_SUBJECT": "Contact for Web Push (mailto: or URL)."
       },
       "volumesTitle": "Volumes and data",
       "volumesBody": "The Postgres volume stores users, sources, items and runs. The media volume stores WebP thumbnails. Back up both. Migrations run automatically at startup.",
@@ -400,7 +403,11 @@
     "open": "Open",
     "savingTags": "Saving…",
     "tagsSaved": "Saved",
-    "tagsError": "Could not save tags"
+    "tagsError": "Could not save tags",
+    "failing": "Failing",
+    "filterPlaceholder": "Filter sources by name",
+    "subscribedOnly": "Subscribed only",
+    "filterSubmit": "Filter"
   },
   "overview": {
     "eyebrow": "Overview",
@@ -426,7 +433,9 @@
     "searchPlaceholder": "Search headlines and descriptions",
     "searchSubmit": "Search",
     "clearSearch": "Clear search",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "sortRelevance": "Relevance",
+    "noSearchResults": "No articles match “{q}”."
   },
   "items": {
     "published": "Published",
@@ -473,7 +482,18 @@
       "disable": "Disable",
       "enabled": "Enabled",
       "disabled": "Disabled",
-      "queueAll": "Queue all sources"
+      "queueAll": "Queue all sources",
+      "enableAll": "Enable all",
+      "disableAll": "Deaktivér alle",
+      "retention": "Retention",
+      "retentionDays": "Days",
+      "retentionMaxItems": "Max items",
+      "daysPlaceholder": "days",
+      "itemsPlaceholder": "max",
+      "saveRetention": "Save",
+      "edit": "Edit source",
+      "save": "Save",
+      "delete": "Delete"
     },
     "runs": {
       "title": "Recent runs",
@@ -590,7 +610,18 @@
       "cpuProcess": "Process CPU"
     },
     "navOverview": "Overview",
-    "navUsers": "Users"
+    "navUsers": "Users",
+    "sources": {
+      "addTitle": "Add RSS source",
+      "name": "Name",
+      "feedUrl": "Feed URL",
+      "homeUrl": "Website URL (optional)",
+      "retentionDays": "Retention days",
+      "retentionMaxItems": "Max items",
+      "addSubmit": "Add source",
+      "added": "Source added.",
+      "addError": "Could not add the source. Check name and URLs."
+    }
   },
   "settings": {
     "eyebrow": "Settings",
@@ -707,6 +738,25 @@
       "deleting": "Deleting...",
       "errorPassword": "Password was not accepted.",
       "errorConfirm": "Type DELETE exactly to confirm."
+    },
+    "push": {
+      "title": "Push notifications",
+      "lead": "Get a browser notification when your subscribed sources publish new items.",
+      "enable": "Enable notifications",
+      "disable": "Disable",
+      "test": "Send test",
+      "enabled": "Notifications enabled on this device.",
+      "disabled": "Notifications disabled on this device.",
+      "sent": "Test notification sent.",
+      "denied": "Permission was denied in the browser.",
+      "unsupported": "This browser does not support push notifications.",
+      "notConfigured": "Push notifications are not configured on the server (VAPID keys missing).",
+      "iosHint": "On iPhone/iPad, add Kilder to your Home Screen first, then enable notifications here.",
+      "error": "Could not update notifications.",
+      "errors": {
+        "push_not_configured": "Push is not configured.",
+        "no_subscription": "Enable notifications on this device first."
+      }
     }
   },
   "pwa": {

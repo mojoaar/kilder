@@ -48,7 +48,7 @@ export const itemsQuerySchema = z.object({
   since: z.iso.datetime().optional(),
   source: z.string().optional(),
   tag: z.string().max(50).optional(),
-  order: z.enum(['asc', 'desc']).optional(),
+  order: z.enum(['asc', 'desc', 'relevance']).optional(),
   q: z.string().max(100).optional(),
 });
 

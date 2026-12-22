@@ -18,6 +18,9 @@ const schema = z
     UMAMI_SCRIPT_URL: z.url().optional(),
     UMAMI_WEBSITE_ID: z.string().optional(),
     CORS_ORIGINS: z.string().optional(),
+    VAPID_PUBLIC_KEY: z.string().optional(),
+    VAPID_PRIVATE_KEY: z.string().optional(),
+    VAPID_SUBJECT: z.string().optional(),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   })
   .transform((v) => ({

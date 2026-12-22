@@ -156,7 +156,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
       inputSchema: {
         source: z.string().optional(),
         tag: z.string().max(50).optional(),
-        order: z.enum(['asc', 'desc']).optional(),
+        order: z.enum(['asc', 'desc', 'relevance']).optional(),
         since: z.iso.datetime().optional(),
         q: z.string().max(100).optional(),
         cursor: z.string().optional(),

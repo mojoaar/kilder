@@ -9,6 +9,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     name: settings.siteName,
     short_name: settings.siteName,
     description: settings.siteDescription,
+    id: '/',
+    scope: '/',
     start_url: '/',
     display: 'standalone',
     background_color: '#0e1620',

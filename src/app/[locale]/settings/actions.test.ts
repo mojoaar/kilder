@@ -12,7 +12,7 @@ vi.mock('@/server/auth/auth', () => ({ getAuth: () => ({ api: { verifyPassword: 
 vi.mock('@/server/auth/guard', () => ({ requireUser: () => requireUser() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
-const { setAppearanceAction, deleteAccountAction } = await import('./actions');
+const { setAppearanceAction, deleteAccountAction, subscribePushAction, unsubscribePushAction } = await import('./actions');
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -64,6 +64,16 @@ describe('settings actions', () => {
     expect(await db.select().from(subscriptions)).toHaveLength(0);
     expect(await db.select().from(apiTokens)).toHaveLength(0);
     expect(await db.select().from(feedTokens)).toHaveLength(0);
+  });
+
+  it('saves and removes push subscriptions and rejects malformed ones', async () => {
+    expect(await subscribePushAction(form({ subscription: 'not json' }))).toEqual({ error: 'invalid_subscription' });
+    expect(await subscribePushAction(form({ subscription: JSON.stringify({ endpoint: 'ftp://x' }) }))).toEqual({
+      error: 'invalid_subscription',
+    });
+    const subscription = JSON.stringify({ endpoint: 'https://push.example/sub', keys: { p256dh: 'p', auth: 'a' } });
+    expect(await subscribePushAction(form({ subscription, userAgent: 'test' }))).toEqual({ ok: true });
+    expect(await unsubscribePushAction(form({ endpoint: 'https://push.example/sub' }))).toEqual({ ok: true });
   });
 
   it('propagates the guard when there is no session', async () => {

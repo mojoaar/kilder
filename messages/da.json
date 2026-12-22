@@ -106,15 +106,15 @@
         },
         "reading": {
           "title": "Læsning, layouts og datafelter",
-          "body": "Overblikket viser artikler fra dine abonnementer. Skift mellem Nyeste/Ældste først, filtrér efter kilde eller dine tags pr. abonnement, og vælg Liste, 2, 3 eller 4 kolonner (siden bliver bredere ved 3-4 kolonner). Dit gemte standardlayout ligger i Indstillinger → Udseende; en eksplicit cols=-parameter i URL'en overstyrer det. Overskriftskort viser kun titlen; resumékort viser også beskrivelsen. Alle udgange deler de samme kernefelter: overskrift/titel, artikel-url, rentekst-resumé (beskrivelse), absolut miniature-imageUrl (640px WebP), kildenavn/nøgle, sektion og ISO-8601 UTC-tidsstempler. Feeds indeholder altid resumé og billede uanset korttilstand. Et søgefelt på overblikket filtrerer titler og beskrivelser med Postgres fuldtekstsøgning plus substring-match; sidenavigation viser det samlede antal matchende artikler (returneres også som page.total af REST-API'et)."
+          "body": "Overblikket viser artikler fra dine abonnementer. Skift mellem Nyeste/Ældste først, filtrér efter kilde eller dine tags pr. abonnement, og vælg Liste, 2, 3 eller 4 kolonner (siden bliver bredere ved 3-4 kolonner). Dit gemte standardlayout ligger i Indstillinger → Udseende; en eksplicit cols=-parameter i URL'en overstyrer det. Overskriftskort viser kun titlen; resumékort viser også beskrivelsen. Alle udgange deler de samme kernefelter: overskrift/titel, artikel-url, rentekst-resumé (beskrivelse), absolut miniature-imageUrl (640px WebP), kildenavn/nøgle, sektion og ISO-8601 UTC-tidsstempler. Feeds indeholder altid resumé og billede uanset korttilstand. Et søgefelt på overblikket filtrerer titler og beskrivelser med Postgres fuldtekstsøgning plus substring-match; sidenavigation viser det samlede antal matchende artikler (returneres også som page.total af REST-API'et). Ved søgning kan resultater sorteres efter Relevans (standard med en søgning) eller dato, matchende ord fremhæves, og kildenavne/sektioner kan også søges i."
         },
         "security": {
           "title": "Konti, roller og sikkerhed",
-          "body": "Brugere opretter sig med e-mail og adgangskode og skal bekræfte adressen via linket i mailen (Resend eller filtransport), før de kan logge ind; nulstilling af adgangskode sendes som mail. TOTP-MFA med backup-koder er valgfrit pr. bruger og slås til i Indstillinger. Roller er user og admin; ADMIN_EMAIL forfremmer den første matchende konto, admins kan forfremme eller degradere andre, den sidste admin kan ikke fjernes, rollegrundinger serialiseres med en Postgres advisory lock, og Better Auth's admin-mutationsendpoints er blokeret. Tilmelding kan lukkes i Admin-indstillinger; ubekræftede brugere kan bede om en ny bekræftelsesmail fra login-siden. På /admin/users kan admins bekræfte afventende konti, banne eller fjerne ban (banning fjerner sessioner og blokerer API-tokens og feeds), tilbagekalde sessioner og slette brugere med deres data. Brugere kan slette deres egen konto i Indstillinger ved at bekræfte adgangskoden. API-tokens bruger præfikset kilder_pat_, gemmes kun som SHA-256-hashes, har scopes (read:me, read:sources, read:items, write:subscriptions), kan tilbagekaldes og stopper med at virke for bannlyste eller slettede brugere; forespørgsler er ratelimitet i Postgres til 60/min pr. token med ekstra IP-grænser for ugyldige tokens og login-forsøg (20 forsøg / 5 min for login, nulstilling og TOTP; 10 tilmeldinger / 10 min). Feeds bruger HMAC-signerede bruger-URL'er, som kan roteres i Indstillinger. Den gemte Resend API-nøgle er krypteret i hvile med en nøgle afledt af BETTER_AUTH_SECRET. Skrabet tekst vises som ren tekst, aldrig HTML; feeds escaper den. CORS er slået fra som standard og kan aktiveres for browserklienter med CORS_ORIGINS."
+          "body": "Brugere opretter sig med e-mail og adgangskode og skal bekræfte adressen via linket i mailen (Resend eller filtransport), før de kan logge ind; nulstilling af adgangskode sendes som mail. TOTP-MFA med backup-koder er valgfrit pr. bruger og slås til i Indstillinger. Roller er user og admin; ADMIN_EMAIL forfremmer den første matchende konto, admins kan forfremme eller degradere andre, den sidste admin kan ikke fjernes, rollegrundinger serialiseres med en Postgres advisory lock, og Better Auth's admin-mutationsendpoints er blokeret. Tilmelding kan lukkes i Admin-indstillinger; ubekræftede brugere kan bede om en ny bekræftelsesmail fra login-siden. På /admin/users kan admins bekræfte afventende konti, banne eller fjerne ban (banning fjerner sessioner og blokerer API-tokens og feeds), tilbagekalde sessioner og slette brugere med deres data. Brugere kan slette deres egen konto i Indstillinger ved at bekræfte adgangskoden. API-tokens bruger præfikset kilder_pat_, gemmes kun som SHA-256-hashes, har scopes (read:me, read:sources, read:items, write:subscriptions), kan tilbagekaldes og stopper med at virke for bannlyste eller slettede brugere; forespørgsler er ratelimitet i Postgres til 60/min pr. token med ekstra IP-grænser for ugyldige tokens og login-forsøg (20 forsøg / 5 min for login, nulstilling og TOTP; 10 tilmeldinger / 10 min). Feeds bruger HMAC-signerede bruger-URL'er, som kan roteres i Indstillinger. Den gemte Resend API-nøgle er krypteret i hvile med en nøgle afledt af BETTER_AUTH_SECRET. Skrabet tekst vises som ren tekst, aldrig HTML; feeds escaper den. CORS er slået fra som standard og kan aktiveres for browserklienter med CORS_ORIGINS. Web push-abonnementer (endpoint og nøgler pr. enhed) gemmes pr. bruger, fjernes ved afmelding og når en konto slettes; push kræver VAPID-nøgler i miljøet."
         },
         "admin": {
           "title": "Admin og overvågning",
-          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, Kør nu og aktivér/deaktivér. Seneste kørsler kan filtreres efter Alle, Kun gennemførte eller Kun fejlede og viser status, antal, fejl og varighed. Brugere ligger på /admin/users: forfrem eller degradér (den sidste admin kan ikke degraderes), se MFA-status, bekræft afventende e-mailkonti manuelt, ban/fjern ban, tilbagekald sessioner og slet konti. Siteindstillinger styrer sidenavn, SEO-beskrivelse, fejladvarselsmails til admins, åben tilmelding, skrabeinterval, opbevaringsdage/-antal, standardtema, vis tags på kort, artikler pr. side, mailtransport (auto/resend/file), afsenderadresse, Resend API-nøgle og en testmail-knap. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen. Prometheus-metrikker er offentligt tilgængelige på /api/metrics til scraping."
+          "body": "Admin viser antal brugere, kilder, artikler og kørsler; et container-snapshot (container-CPU og -hukommelse fra cgroup v2, diskforbrug for medievolume, Node-heap/RSS, oppetid og load); databasestørrelse, forbindelser og størrelse pr. tabel; og 24-timers ressourcegrafer samplet hvert minut (gemt 7 dage). Kildetabellen viser status (ok, fejlende, forældet, afventer), seneste succes, seneste fejl, fejl, antal artikler, Kør nu og aktivér/deaktivér. Seneste kørsler kan filtreres efter Alle, Kun gennemførte eller Kun fejlede og viser status, antal, fejl og varighed. Brugere ligger på /admin/users: forfrem eller degradér (den sidste admin kan ikke degraderes), se MFA-status, bekræft afventende e-mailkonti manuelt, ban/fjern ban, tilbagekald sessioner og slet konti. Siteindstillinger styrer sidenavn, SEO-beskrivelse, fejladvarselsmails til admins, åben tilmelding, skrabeinterval, opbevaringsdage/-antal, standardtema, vis tags på kort, artikler pr. side, mailtransport (auto/resend/file), afsenderadresse, Resend API-nøgle og en testmail-knap. Umami-analytics understøttes via UMAMI_SCRIPT_URL og UMAMI_WEBSITE_ID, injiceret med CSP-noncen. Prometheus-metrikker er offentligt tilgængelige på /api/metrics til scraping. Admins kan tilføje brugerdefinerede RSS/Atom-kilder (navn, feed-URL, valgfri site-URL), redigere eller slette dem, sætte opbevaringsgrænser pr. kilde og aktivere/deaktivere eller sætte alle kilder i kø på én gang. Overblikket viser en advarsel, når abonnerede kilder er forældede eller fejler."
         },
         "config": {
           "title": "Konfiguration",
@@ -264,7 +264,10 @@
         "UMAMI_SCRIPT_URL": "Umami-analytics script-URL, f.eks. https://umami.example.com/script.js.",
         "UMAMI_WEBSITE_ID": "Umami website-id (aktiverer analytics sammen med script-URL).",
         "CORS_ORIGINS": "Kommaseparerede browser-origins, der må kalde REST-API og MCP (tom = kun samme origin).",
-        "LOG_LEVEL": "Valgfrit pino-logniveau (standard info)."
+        "LOG_LEVEL": "Valgfrit pino-logniveau (standard info).",
+        "VAPID_PUBLIC_KEY": "Web Push offentlig nøgle (valgfri; aktiverer push-notifikationer sammen med den private nøgle).",
+        "VAPID_PRIVATE_KEY": "Web Push privat nøgle.",
+        "VAPID_SUBJECT": "Kontakt til Web Push (mailto: eller URL)."
       },
       "volumesTitle": "Volumes og data",
       "volumesBody": "Postgres-volumet gemmer brugere, kilder, artikler og kørsler. Medie-volumet gemmer WebP-miniaturer. Tag backup af begge. Migreringer kører automatisk ved opstart.",
@@ -400,7 +403,11 @@
     "open": "Åbn",
     "savingTags": "Gemmer…",
     "tagsSaved": "Gemt",
-    "tagsError": "Kunne ikke gemme tags"
+    "tagsError": "Kunne ikke gemme tags",
+    "failing": "Fejler",
+    "filterPlaceholder": "Filtrér kilder efter navn",
+    "subscribedOnly": "Kun abonnementer",
+    "filterSubmit": "Filtrér"
   },
   "overview": {
     "eyebrow": "Overblik",
@@ -426,7 +433,9 @@
     "searchPlaceholder": "Søg i overskrifter og beskrivelser",
     "searchSubmit": "Søg",
     "clearSearch": "Ryd søgning",
-    "pageOf": "Side {page} af {pages}"
+    "pageOf": "Side {page} af {pages}",
+    "sortRelevance": "Relevans",
+    "noSearchResults": "Ingen artikler matcher “{q}”."
   },
   "items": {
     "published": "Udgivet",
@@ -473,7 +482,18 @@
       "disable": "Deaktivér",
       "enabled": "Aktiv",
       "disabled": "Deaktiveret",
-      "queueAll": "Sæt alle kilder i kø"
+      "queueAll": "Sæt alle kilder i kø",
+      "enableAll": "Aktivér alle",
+      "disableAll": "Disable all",
+      "retention": "Opbevaring",
+      "retentionDays": "Dage",
+      "retentionMaxItems": "Maks. artikler",
+      "daysPlaceholder": "dage",
+      "itemsPlaceholder": "maks",
+      "saveRetention": "Gem",
+      "edit": "Redigér kilde",
+      "save": "Gem",
+      "delete": "Slet"
     },
     "runs": {
       "title": "Seneste kørsler",
@@ -590,7 +610,18 @@
       "cpuProcess": "Proces-CPU"
     },
     "navOverview": "Overblik",
-    "navUsers": "Brugere"
+    "navUsers": "Brugere",
+    "sources": {
+      "addTitle": "Tilføj RSS-kilde",
+      "name": "Navn",
+      "feedUrl": "Feed-URL",
+      "homeUrl": "Websitets-URL (valgfri)",
+      "retentionDays": "Opbevaringsdage",
+      "retentionMaxItems": "Maks. artikler",
+      "addSubmit": "Tilføj kilde",
+      "added": "Kilde tilføjet.",
+      "addError": "Kunne ikke tilføje kilden. Tjek navn og URL."
+    }
   },
   "settings": {
     "eyebrow": "Indstillinger",
@@ -707,6 +738,25 @@
       "deleting": "Sletter...",
       "errorPassword": "Adgangskoden blev ikke accepteret.",
       "errorConfirm": "Skriv DELETE præcist for at bekræfte."
+    },
+    "push": {
+      "title": "Push-notifikationer",
+      "lead": "Få en browsernotifikation, når dine abonnerede kilder udgiver nye artikler.",
+      "enable": "Aktivér notifikationer",
+      "disable": "Deaktivér",
+      "test": "Send test",
+      "enabled": "Notifikationer aktiveret på denne enhed.",
+      "disabled": "Notifikationer deaktiveret på denne enhed.",
+      "sent": "Testnotifikation sendt.",
+      "denied": "Tilladelsen blev afvist i browseren.",
+      "unsupported": "Denne browser understøtter ikke push-notifikationer.",
+      "notConfigured": "Push-notifikationer er ikke konfigureret på serveren (VAPID-nøgler mangler).",
+      "iosHint": "På iPhone/iPad skal du først føje Kilder til hjemmeskærmen og derefter aktivere notifikationer her.",
+      "error": "Kunne ikke opdatere notifikationer.",
+      "errors": {
+        "push_not_configured": "Push er ikke konfigureret.",
+        "no_subscription": "Aktivér først notifikationer på denne enhed."
+      }
     }
   },
   "pwa": {

@@ -6,10 +6,14 @@ import { deleteMedia, saveThumbnail } from '../media/store';
 import { enrichSourcePending } from './enrich';
 import { fetchText } from './fetch';
 import { ADAPTERS, getAdapter } from './registry';
+import { rssFeedAdapter } from './adapters/rss-adapter';
 import { pruneSource } from './retention';
 import { canonicalizeUrl } from './url';
 import { validateItems } from './validate';
 import { notifySourceFailure } from './alerts';
+import { sendPushToUsers } from '../push/send';
+import { subscriptions } from '../db/schema';
+import { getEnv } from '../env';
 
 export type ScrapeResult = {
   sourceId: string;
@@ -39,10 +43,10 @@ export async function seedSources(): Promise<void> {
   for (const adapter of ADAPTERS) {
     await db
       .insert(sources)
-      .values({ key: adapter.key, name: adapter.name, url: adapter.homeUrl ?? adapter.url })
+      .values({ key: adapter.key, name: adapter.name, url: adapter.homeUrl ?? adapter.url, kind: 'builtin', homeUrl: adapter.homeUrl ?? adapter.url })
       .onConflictDoUpdate({
         target: sources.key,
-        set: { name: adapter.name, url: adapter.homeUrl ?? adapter.url, updatedAt: new Date() },
+        set: { name: adapter.name, url: adapter.homeUrl ?? adapter.url, homeUrl: adapter.homeUrl ?? adapter.url, updatedAt: new Date() },
       });
   }
 }
@@ -98,7 +102,15 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
     .set({ lastRunAt: startedAt, updatedAt: startedAt })
     .where(eq(sources.id, sourceId));
 
-  const adapter = getAdapter(source.key);
+  const adapter =
+    source.kind === 'rss'
+      ? rssFeedAdapter({
+          key: source.key,
+          name: source.name,
+          url: source.url,
+          homeUrl: source.homeUrl ?? source.url,
+        })
+      : getAdapter(source.key);
   const notify = { sourceName: source.name, wasHealthy: source.consecutiveFailures === 0 };
   if (!adapter) return recordFailure(sourceId, startedAt, `Unknown adapter: ${source.key}`, finish(), notify);
 
@@ -134,6 +146,7 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
     .onConflictDoNothing({ target: [items.sourceId, items.canonicalUrl] })
     .returning({
       id: items.id,
+      title: items.title,
       url: items.url,
       canonicalUrl: items.canonicalUrl,
       teaser: items.teaser,
@@ -188,6 +201,27 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
       ),
     );
 
+  if (inserted.length > 0) {
+    try {
+      const subscribers = await db
+        .select({ userId: subscriptions.userId })
+        .from(subscriptions)
+        .where(eq(subscriptions.sourceId, sourceId));
+      const title = `${source.name}: ${inserted.length} new`;
+      await sendPushToUsers(
+        subscribers.map((s) => s.userId),
+        {
+          title,
+          body: inserted[0]!.title,
+          url: `${getEnv().APP_URL.replace(/\/+$/, '')}/?source=${source.key}`,
+          tag: `source-${source.key}`,
+        },
+      ).catch(() => 0);
+    } catch {
+      // push is best effort
+    }
+  }
+
   // Enrich before pruning so newly saved thumbnails are seen and deleted with pruned items.
   if (opts.afterInsert) {
     if (inserted.length > 0) await opts.afterInsert(inserted);
@@ -199,7 +233,10 @@ export async function runSource(sourceId: string, opts: RunOptions = {}): Promis
   const settings = await getSettings();
   const pruned = await pruneSource(
     sourceId,
-    { retentionDays: settings.retentionDays, retentionMaxItems: settings.retentionMaxItems },
+    {
+      retentionDays: source.retentionDays ?? settings.retentionDays,
+      retentionMaxItems: source.retentionMaxItems ?? settings.retentionMaxItems,
+    },
     finishedAt,
   );
   for (const key of pruned.imageKeys) await deleteMedia(key);

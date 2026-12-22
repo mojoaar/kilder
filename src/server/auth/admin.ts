@@ -1,7 +1,7 @@
 import { count, eq, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { session, user } from '../db/auth-schema';
-import { apiTokens, feedTokens, subscriptions, type Role } from '../db/schema';
+import { apiTokens, feedTokens, pushSubscriptions, subscriptions, type Role } from '../db/schema';
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -82,6 +82,7 @@ export async function deleteUserData(tx: Tx, userId: string): Promise<void> {
   await tx.delete(subscriptions).where(eq(subscriptions.userId, userId));
   await tx.delete(apiTokens).where(eq(apiTokens.userId, userId));
   await tx.delete(feedTokens).where(eq(feedTokens.userId, userId));
+  await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
   await tx.delete(user).where(eq(user.id, userId));
 }
 

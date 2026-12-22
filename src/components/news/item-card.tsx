@@ -3,8 +3,17 @@
 import { useState } from 'react';
 import { formatDateTime, toIsoDate } from '@/lib/datetime';
 import type { ItemView } from '@/server/items/service';
+import { HighlightedText } from './highlight';
 
-export function ItemCard({ item, showTags = true }: { item: ItemView; showTags?: boolean }) {
+export function ItemCard({
+  item,
+  showTags = true,
+  query,
+}: {
+  item: ItemView;
+  showTags?: boolean;
+  query?: string;
+}) {
   const when = new Date(item.publishedAt ?? item.firstSeenAt);
   const [broken, setBroken] = useState(false);
 
@@ -38,11 +47,13 @@ export function ItemCard({ item, showTags = true }: { item: ItemView; showTags?:
         </div>
         <h2 className="font-mono text-base leading-snug font-bold">
           <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
-            {item.title}
+            <HighlightedText text={item.title} query={query} />
           </a>
         </h2>
         {item.displayMode === 'teaser' && item.teaser ? (
-          <p className="text-sm text-muted">{item.teaser}</p>
+          <p className="text-sm text-muted">
+            <HighlightedText text={item.teaser} query={query} />
+          </p>
         ) : null}
         {showTags && item.tags.length > 0 ? (
           <div className="mt-auto flex flex-wrap justify-end gap-1.5 pt-2 font-mono text-[11px] text-muted">

@@ -8,6 +8,8 @@ import { MfaSection } from '@/components/settings/mfa-section';
 import { PasswordForm } from '@/components/settings/password-form';
 import { ProfileForm } from '@/components/settings/profile-form';
 import { DangerZone } from '@/components/settings/danger-zone';
+import { PushNotifications } from '@/components/settings/push-notifications';
+import { env } from '@/server/env';
 import { feedUrls, getFeedToken } from '@/server/feeds/tokens';
 import { listApiTokens } from '@/server/api/token';
 import { requireUser } from '@/server/auth/guard';
@@ -61,6 +63,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       title: t('appearance.title'),
       lead: t('appearance.lead'),
       body: <AppearanceForm theme={theme} mode={mode} columns={parseColumns((user as { columns?: string | null }).columns)} />,
+    },
+    {
+      key: 'notifications',
+      title: t('push.title'),
+      lead: t('push.lead'),
+      body: <PushNotifications publicKey={env.VAPID_PUBLIC_KEY ?? null} />,
     },
     { key: 'danger', title: t('danger.title'), lead: t('danger.lead'), body: <DangerZone /> },
   ];

@@ -1,6 +1,7 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { db } from '../db';
 import { sources, subscriptions, type DisplayMode } from '../db/schema';
+import { isSourceStale } from '../sources/health';
 
 export type SubscriptionView = {
   sourceId: string;
@@ -9,6 +10,10 @@ export type SubscriptionView = {
   displayMode: DisplayMode;
   tags: string[];
   createdAt: Date;
+  sourceEnabled: boolean;
+  lastOkAt: Date | null;
+  sourceCreatedAt: Date;
+  consecutiveFailures: number;
 };
 
 export async function listSubscriptions(userId: string): Promise<SubscriptionView[]> {
@@ -20,6 +25,10 @@ export async function listSubscriptions(userId: string): Promise<SubscriptionVie
       displayMode: subscriptions.displayMode,
       tags: subscriptions.tags,
       createdAt: subscriptions.createdAt,
+      sourceEnabled: sources.enabled,
+      lastOkAt: sources.lastOkAt,
+      sourceCreatedAt: sources.createdAt,
+      consecutiveFailures: sources.consecutiveFailures,
     })
     .from(subscriptions)
     .innerJoin(sources, eq(sources.id, subscriptions.sourceId))
@@ -99,4 +108,30 @@ export async function getSubscribedSourceIds(userId: string): Promise<string[]> 
     .from(subscriptions)
     .where(eq(subscriptions.userId, userId));
   return rows.map((row) => row.sourceId);
+}
+
+export type SubscriptionHealth = {
+  stale: { sourceKey: string; sourceName: string }[];
+  failing: { sourceKey: string; sourceName: string }[];
+};
+
+/** Summarizes subscribed sources that are stale or failing, for the overview banner and chips. */
+export function summarizeSubscriptionHealth(
+  subs: Pick<
+    SubscriptionView,
+    'sourceKey' | 'sourceName' | 'sourceEnabled' | 'lastOkAt' | 'sourceCreatedAt' | 'consecutiveFailures'
+  >[],
+  intervalMinutes: number,
+  now: Date = new Date(),
+): SubscriptionHealth {
+  const stale: SubscriptionHealth['stale'] = [];
+  const failing: SubscriptionHealth['failing'] = [];
+  for (const sub of subs) {
+    if (!sub.sourceEnabled) continue;
+    if (sub.consecutiveFailures > 0) failing.push({ sourceKey: sub.sourceKey, sourceName: sub.sourceName });
+    else if (isSourceStale({ lastOkAt: sub.lastOkAt, createdAt: sub.sourceCreatedAt }, intervalMinutes, now)) {
+      stale.push({ sourceKey: sub.sourceKey, sourceName: sub.sourceName });
+    }
+  }
+  return { stale, failing };
 }

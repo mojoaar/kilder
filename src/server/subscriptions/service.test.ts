@@ -8,6 +8,7 @@ import {
   getSubscription,
   listSubscriptions,
   removeSubscription,
+  summarizeSubscriptionHealth,
   setSubscriptionDisplayMode,
   upsertSubscription,
 } from './service';
@@ -72,5 +73,22 @@ describe('subscriptions service', () => {
     expect(await removeSubscription('user-1', dr.id)).toBe(false);
     expect(await getSubscribedSourceIds('user-1')).toEqual([tv2.id]);
     expect(await getSubscription('user-1', dr.id)).toBeNull();
+  });
+
+  it('summarizes stale and failing subscribed sources', () => {
+    const now = new Date('2026-12-22T12:00:00Z');
+    const base = { sourceEnabled: true, sourceCreatedAt: new Date(now.getTime() - 86_400_000) };
+    const summary = summarizeSubscriptionHealth(
+      [
+        { ...base, sourceKey: 'ok', sourceName: 'OK', lastOkAt: new Date(now.getTime() - 60_000), consecutiveFailures: 0 },
+        { ...base, sourceKey: 'stale', sourceName: 'Stale', lastOkAt: new Date(now.getTime() - 60 * 60_000), consecutiveFailures: 0 },
+        { ...base, sourceKey: 'fail', sourceName: 'Fail', lastOkAt: now, consecutiveFailures: 2 },
+        { ...base, sourceKey: 'off', sourceName: 'Off', sourceEnabled: false, lastOkAt: null, consecutiveFailures: 3 },
+      ],
+      10,
+      now,
+    );
+    expect(summary.stale.map((s) => s.sourceKey)).toEqual(['stale']);
+    expect(summary.failing.map((s) => s.sourceKey)).toEqual(['fail']);
   });
 });

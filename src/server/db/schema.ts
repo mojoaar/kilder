@@ -26,6 +26,10 @@ export const sources = pgTable('sources', {
   key: text('key').notNull().unique(),
   name: text('name').notNull(),
   url: text('url').notNull(),
+  kind: text('kind').$type<'builtin' | 'rss'>().notNull().default('builtin'),
+  homeUrl: text('home_url'),
+  retentionDays: integer('retention_days'),
+  retentionMaxItems: integer('retention_max_items'),
   enabled: boolean('enabled').notNull().default(true),
   lastRunAt: ts('last_run_at'),
   lastOkAt: ts('last_ok_at'),
@@ -154,3 +158,19 @@ export const rateLimits = pgTable('rate_limits', {
   count: integer('count').notNull().default(0),
   resetAt: ts('reset_at').notNull(),
 });
+
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id').notNull(),
+    endpoint: text('endpoint').notNull().unique(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    userAgent: text('user_agent'),
+    failureCount: integer('failure_count').notNull().default(0),
+    lastFailureAt: ts('last_failure_at'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('push_subscriptions_user_idx').on(t.userId)],
+);

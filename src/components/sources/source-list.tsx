@@ -22,6 +22,7 @@ export async function SourceList({ sources, subscriptions, intervalMinutes }: Pr
       {sources.map((source) => {
         const sub = bySource.get(source.id);
         const stale = source.enabled && isSourceStale(source, intervalMinutes, now);
+        const failing = source.enabled && source.consecutiveFailures > 0;
         return (
           <li
             key={source.id}
@@ -35,6 +36,11 @@ export async function SourceList({ sources, subscriptions, intervalMinutes }: Pr
                     {t('disabled')}
                   </span>
                 ) : null}
+                {failing ? (
+                  <span className="rounded border border-danger px-1.5 py-0.5 text-xs text-danger">
+                    {t('failing')}
+                  </span>
+                ) : null}
                 {stale ? (
                   <span className="rounded border border-warning px-1.5 py-0.5 text-xs text-warning">
                     {t('stale')}
@@ -42,7 +48,7 @@ export async function SourceList({ sources, subscriptions, intervalMinutes }: Pr
                 ) : null}
               </div>
               <a
-                href={source.url}
+                href={source.homeUrl ?? source.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs text-muted hover:text-accent"

@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import type { ItemView } from '@/server/items/service';
-import type { SubscriptionView } from '@/server/subscriptions/service';
+import type { SubscriptionHealth, SubscriptionView } from '@/server/subscriptions/service';
 import { ItemCard } from './item-card';
 
 import type { ColumnCount } from '@/lib/layout';
@@ -15,8 +15,9 @@ type Props = {
   activeSource?: string;
   tag?: string;
   tags?: string[];
+  health?: SubscriptionHealth;
   showTags?: boolean;
-  sort?: 'asc' | 'desc';
+  sort?: 'asc' | 'desc' | 'relevance';
   cols?: ColumnCount;
   page?: number;
   hasMore?: boolean;
@@ -37,11 +38,11 @@ function gridClass(cols: ColumnCount): string {
   return 'grid gap-3 md:grid-cols-2';
 }
 
-type ViewQuery = { source?: string; tag?: string; q?: string; sort?: 'asc'; cols?: string };
+type ViewQuery = { source?: string; tag?: string; q?: string; sort?: 'asc' | 'relevance'; cols?: string };
 
 function viewQuery(
   activeSource?: string,
-  sort: 'asc' | 'desc' = 'desc',
+  sort: 'asc' | 'desc' | 'relevance' = 'desc',
   cols: ColumnCount = 2,
   tag?: string,
   q?: string,
@@ -50,7 +51,7 @@ function viewQuery(
     ...(activeSource ? { source: activeSource } : {}),
     ...(tag ? { tag } : {}),
     ...(q ? { q } : {}),
-    ...(sort === 'asc' ? { sort: 'asc' as const } : {}),
+    ...(sort === 'asc' ? { sort: 'asc' as const } : sort === 'relevance' ? { sort: 'relevance' as const } : {}),
     cols: String(cols),
   };
 }
@@ -62,7 +63,7 @@ export async function SortToggle({
   tag,
   q,
 }: {
-  sort?: 'asc' | 'desc';
+  sort?: 'asc' | 'desc' | 'relevance';
   activeSource?: string;
   cols?: ColumnCount;
   tag?: string;
@@ -89,7 +90,7 @@ export async function ColumnsToggle({
   tag,
   q,
 }: {
-  sort?: 'asc' | 'desc';
+  sort?: 'asc' | 'desc' | 'relevance';
   activeSource?: string;
   cols?: ColumnCount;
   tag?: string;
@@ -124,6 +125,7 @@ export async function Overview({
   tag,
   q,
   tags = [],
+  health = { stale: [], failing: [] },
   showTags = true,
   sort = 'desc',
   cols = 2,
@@ -165,9 +167,21 @@ export async function Overview({
             className={chipClass(activeSource === sub.sourceKey)}
           >
             {sub.sourceName}
+            {[...health.failing, ...health.stale].some((h) => h.sourceKey === sub.sourceKey) ? (
+              <span className="ml-1 text-warning" aria-hidden="true">
+                !
+              </span>
+            ) : null}
           </Link>
         ))}
       </nav>
+
+      {health.stale.length > 0 || health.failing.length > 0 ? (
+        <p className="rounded border border-warning px-3 py-2 text-xs text-warning" role="status">
+          {t('staleNote')}{' '}
+          {[...health.failing, ...health.stale].map((s) => s.sourceName).join(', ')}
+        </p>
+      ) : null}
 
       {tags.length > 0 ? (
         <nav className="flex flex-wrap gap-2" aria-label={t('tagsAria')}>
@@ -187,12 +201,22 @@ export async function Overview({
       ) : null}
 
       {items.length === 0 ? (
-        <p className="text-sm text-muted">{t('emptyNoItems')}</p>
+        <div className="space-y-2">
+          <p className="text-sm text-muted">{q ? t('noSearchResults', { q }) : t('emptyNoItems')}</p>
+          {q ? (
+            <Link
+              href={{ pathname: '/', query: viewQuery(activeSource, 'desc', cols, tag) }}
+              className={chipClass(false)}
+            >
+              {t('clearSearch')}
+            </Link>
+          ) : null}
+        </div>
       ) : (
         <>
           <div className={gridClass(cols)} data-columns={cols} data-view={current.sort ?? 'desc'}>
             {items.map((item) => (
-              <ItemCard key={item.id} item={item} showTags={showTags} />
+              <ItemCard key={item.id} item={item} showTags={showTags} query={q} />
             ))}
           </div>
           {page > 1 || hasMore ? (

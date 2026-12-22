@@ -31,6 +31,10 @@ export type SourceHealthView = {
   key: string;
   name: string;
   url: string;
+  kind: 'builtin' | 'rss';
+  homeUrl: string | null;
+  retentionDays: number | null;
+  retentionMaxItems: number | null;
   enabled: boolean;
   lastRunAt: Date | null;
   lastOkAt: Date | null;
@@ -51,6 +55,10 @@ export async function listSourcesWithHealth(now: Date = new Date()): Promise<Sou
         key: sources.key,
         name: sources.name,
         url: sources.url,
+        kind: sources.kind,
+        homeUrl: sources.homeUrl,
+        retentionDays: sources.retentionDays,
+        retentionMaxItems: sources.retentionMaxItems,
         enabled: sources.enabled,
         lastRunAt: sources.lastRunAt,
         lastOkAt: sources.lastOkAt,

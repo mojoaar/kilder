@@ -12,7 +12,9 @@ import {
 } from '@/server/auth/admin';
 import { deleteAvatar } from '@/server/media/avatar';
 import { db } from '@/server/db';
-import { sources } from '@/server/db/schema';
+import { items, sources } from '@/server/db/schema';
+import { deleteMedia } from '@/server/media/store';
+import { siteSlug } from '@/lib/site';
 import { user as userTable } from '@/server/db/auth-schema';
 import { getSettings, settingsSchema, updateSettings } from '@/server/settings/service';
 import { runSource } from '@/server/sources/scrape';
@@ -140,6 +142,125 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   });
   if (!parsed.success) return { error: 'invalid_input' };
   await updateSettings(parsed.data);
+  revalidatePath('/[locale]', 'layout');
+  revalidateAdmin();
+  return { ok: true };
+}
+
+const rssSourceSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  url: z.string().url().refine((u) => u.startsWith('http://') || u.startsWith('https://'), 'http(s) only'),
+  homeUrl: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v : undefined))
+    .refine((v) => v === undefined || v.startsWith('http://') || v.startsWith('https://'), 'http(s) only'),
+  retentionDays: z.number().int().min(1).max(365).nullable(),
+  retentionMaxItems: z.number().int().min(1).max(1000).nullable(),
+});
+
+function optionalNumber(value: FormDataEntryValue | null): number | null {
+  if (value === null || String(value).trim() === '') return null;
+  return Number(value);
+}
+
+export async function createRssSourceAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = rssSourceSchema.safeParse({
+    name: formData.get('name'),
+    url: formData.get('url'),
+    homeUrl: formData.get('homeUrl') ?? undefined,
+    retentionDays: optionalNumber(formData.get('retentionDays')),
+    retentionMaxItems: optionalNumber(formData.get('retentionMaxItems')),
+  });
+  if (!parsed.success) return { error: 'invalid_input' };
+  const base = siteSlug(parsed.data.name);
+  let key = base;
+  for (let i = 2; ; i++) {
+    const [existing] = await db.select({ id: sources.id }).from(sources).where(eq(sources.key, key)).limit(1);
+    if (!existing) break;
+    key = `${base}-${i}`;
+  }
+  await db.insert(sources).values({
+    key,
+    name: parsed.data.name,
+    url: parsed.data.url,
+    homeUrl: parsed.data.homeUrl ?? parsed.data.url,
+    kind: 'rss',
+    retentionDays: parsed.data.retentionDays,
+    retentionMaxItems: parsed.data.retentionMaxItems,
+  });
+  revalidatePath('/[locale]', 'layout');
+  revalidateAdmin();
+  return { ok: true };
+}
+
+export async function updateSourceAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const sourceId = sourceIdSchema.safeParse(formData.get('sourceId'));
+  if (!sourceId.success) return { error: 'invalid_input' };
+  const [source] = await db.select().from(sources).where(eq(sources.id, sourceId.data)).limit(1);
+  if (!source) return { error: 'not_found' };
+  const patch: Partial<typeof sources.$inferInsert> = {};
+  const retentionDays = optionalNumber(formData.get('retentionDays'));
+  const retentionMaxItems = optionalNumber(formData.get('retentionMaxItems'));
+  if (formData.has('retentionDays') || formData.has('retentionMaxItems')) {
+    if (
+      (retentionDays !== null && (!Number.isInteger(retentionDays) || retentionDays < 1 || retentionDays > 365)) ||
+      (retentionMaxItems !== null && (!Number.isInteger(retentionMaxItems) || retentionMaxItems < 1 || retentionMaxItems > 1000))
+    ) {
+      return { error: 'invalid_input' };
+    }
+    patch.retentionDays = retentionDays;
+    patch.retentionMaxItems = retentionMaxItems;
+  }
+  if (source.kind === 'rss') {
+    const name = formData.get('name');
+    const url = formData.get('url');
+    const homeUrl = formData.get('homeUrl');
+    if (typeof name === 'string' && name.trim()) {
+      if (name.trim().length > 60) return { error: 'invalid_input' };
+      patch.name = name.trim();
+    }
+    if (typeof url === 'string' && url.trim()) {
+      if (!/^https?:\/\//.test(url.trim())) return { error: 'invalid_input' };
+      patch.url = url.trim();
+    }
+    if (typeof homeUrl === 'string') {
+      if (homeUrl.trim() && !/^https?:\/\//.test(homeUrl.trim())) return { error: 'invalid_input' };
+      patch.homeUrl = homeUrl.trim() || null;
+    }
+  }
+  patch.updatedAt = new Date();
+  await db.update(sources).set(patch).where(eq(sources.id, sourceId.data));
+  revalidatePath('/[locale]', 'layout');
+  revalidateAdmin();
+  return { ok: true };
+}
+
+export async function deleteSourceAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const sourceId = sourceIdSchema.safeParse(formData.get('sourceId'));
+  if (!sourceId.success) return { error: 'invalid_input' };
+  const [source] = await db.select().from(sources).where(eq(sources.id, sourceId.data)).limit(1);
+  if (!source) return { error: 'not_found' };
+  if (source.kind !== 'rss') return { error: 'builtin_source' };
+  const rows = await db.select({ imageKey: items.imageKey }).from(items).where(eq(items.sourceId, source.id));
+  await db.delete(sources).where(eq(sources.id, source.id));
+  for (const row of rows) if (row.imageKey) await deleteMedia(row.imageKey);
+  revalidatePath('/[locale]', 'layout');
+  revalidateAdmin();
+  return { ok: true };
+}
+
+export async function setAllSourcesEnabledAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const enabled = formData.get('enabled');
+  if (enabled !== 'true' && enabled !== 'false') return { error: 'invalid_input' };
+  await db
+    .update(sources)
+    .set({ enabled: enabled === 'true', updatedAt: new Date() });
   revalidatePath('/[locale]', 'layout');
   revalidateAdmin();
   return { ok: true };

@@ -11,6 +11,9 @@ export const getItems = defineRoute({
   input: itemsQuerySchema,
   output: itemsResponseSchema,
   handler: async ({ identity, input }) => {
+    if (input.order === 'relevance' && !input.q) {
+      throw new ApiError(400, 'invalid_input', 'Relevance order requires q');
+    }
     const result = await listItems({
       userId: identity.userId,
       sourceKey: input.source,

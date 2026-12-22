@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { SiteSettingsForm } from '@/components/admin/site-settings-form';
 import { SourceHealthTable } from '@/components/admin/source-health-table';
+import { RssSourceForm } from '@/components/admin/rss-source-form';
 import { StatsCards } from '@/components/admin/stats-cards';
 import { SystemPanel } from '@/components/admin/system-panel';
 import { AdminNav } from '@/components/admin/admin-nav';
@@ -60,6 +61,7 @@ export default async function AdminPage({
 
       <SystemPanel snapshot={systemSnapshot} dbStats={dbStats} samples={resourceSamples} />
 
+      <RssSourceForm />
       <article className="k-card space-y-3">
         <header>
           <h2 className="font-mono text-base font-bold">{t('health.title')}</h2>

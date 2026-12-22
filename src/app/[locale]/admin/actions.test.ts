@@ -28,6 +28,10 @@ const {
   setUserBannedAction,
   revokeUserSessionsAction,
   deleteUserAction,
+  createRssSourceAction,
+  updateSourceAction,
+  deleteSourceAction,
+  setAllSourcesEnabledAction,
 } = await import('./actions');
 
 function form(values: Record<string, string>) {
@@ -230,6 +234,43 @@ describe('admin actions', () => {
     const other = await makeUser('admin');
     requireAdmin.mockResolvedValue({ id: other, role: 'admin' });
     expect(await deleteUserAction(form({ targetUserId: sole }))).toEqual({ ok: true });
+  });
+
+  it('creates, updates and deletes RSS sources with retention overrides', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    expect(
+      await createRssSourceAction(
+        form({ name: 'My Feed', url: 'https://example.com/rss', homeUrl: '', retentionDays: '3', retentionMaxItems: '10' }),
+      ),
+    ).toEqual({ ok: true });
+    const [created] = await db.select().from(sources).where(eq(sources.key, 'my-feed'));
+    expect(created).toMatchObject({ kind: 'rss', url: 'https://example.com/rss', retentionDays: 3, retentionMaxItems: 10 });
+    expect(await createRssSourceAction(form({ name: 'Bad', url: 'ftp://example.com/rss' }))).toEqual({ error: 'invalid_input' });
+
+    expect(
+      await updateSourceAction(form({ sourceId: created!.id, retentionDays: '5', retentionMaxItems: '20' })),
+    ).toEqual({ ok: true });
+    const [updated] = await db.select().from(sources).where(eq(sources.id, created!.id));
+    expect(updated).toMatchObject({ retentionDays: 5, retentionMaxItems: 20 });
+
+    const [builtin] = await db.insert(sources).values({ key: 'dr', name: 'DR', url: 'https://dr.dk' }).returning();
+    expect(await deleteSourceAction(form({ sourceId: builtin!.id }))).toEqual({ error: 'builtin_source' });
+    expect(await deleteSourceAction(form({ sourceId: created!.id }))).toEqual({ ok: true });
+    expect(await db.select().from(sources).where(eq(sources.id, created!.id))).toHaveLength(0);
+  });
+
+  it('toggles all sources and a single source', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    await db.insert(sources).values([
+      { key: 'a', name: 'A', url: 'https://a.example' },
+      { key: 'b', name: 'B', url: 'https://b.example' },
+    ]);
+    expect(await setAllSourcesEnabledAction(form({ enabled: 'false' }))).toEqual({ ok: true });
+    expect((await db.select().from(sources)).every((row) => !row.enabled)).toBe(true);
+    expect(await setAllSourcesEnabledAction(form({ enabled: 'true' }))).toEqual({ ok: true });
+    expect((await db.select().from(sources)).every((row) => row.enabled)).toBe(true);
   });
 
   it('toggles a source enabled flag', async () => {
