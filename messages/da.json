@@ -297,7 +297,7 @@
         },
         "metrics": {
           "route": "/api/metrics",
-          "access": "Offentlig",
+          "access": "Admin / Token",
           "purpose": "Prometheus-metrikker: brugere, kilder, artikler, skrabekørsler, containerressourcer, Node- og databasestatistik."
         }
       },
@@ -403,6 +403,7 @@
         "UMAMI_SCRIPT_URL": "Umami-analytics script-URL, f.eks. https://umami.example.com/script.js.",
         "UMAMI_WEBSITE_ID": "Umami website-id (aktiverer analytics sammen med script-URL).",
         "CORS_ORIGINS": "Kommaseparerede browser-origins, der må kalde REST-API og MCP (tom = kun samme origin).",
+        "METRICS_TOKEN": "Valgfrit Bearer-token (mindst 16 tegn) til Prometheus-skrab af /api/metrics; admin-sessioner virker også.",
         "LOG_LEVEL": "Valgfrit pino-logniveau (standard info).",
         "VAPID_PUBLIC_KEY": "Web Push offentlig nøgle (valgfri; aktiverer push-notifikationer sammen med den private nøgle).",
         "VAPID_PRIVATE_KEY": "Web Push privat nøgle.",

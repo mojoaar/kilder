@@ -23,7 +23,7 @@ describe('GET /api/media/[key]', () => {
     const res = await GET(new Request('http://localhost/api/media/x'), ctx('../etc/passwd'));
     expect(res.status).toBe(404);
   });
-  it('returns 404 for missing media and clears the dangling image key', async () => {
+  it('returns 404 for missing media without mutating items', async () => {
     const key = '99999999-9999-9999-9999-999999999999.webp';
     const [source] = await db
       .insert(sources)
@@ -42,6 +42,6 @@ describe('GET /api/media/[key]', () => {
     const res = await GET(new Request('http://localhost/api/media/x'), ctx(key));
     expect(res.status).toBe(404);
     const [after] = await db.select().from(items).where(eq(items.id, row!.id));
-    expect(after!.imageKey).toBeNull();
+    expect(after!.imageKey).toBe(key);
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DELETE as mcpDelete, GET as mcpGet } from '@/app/api/mcp/route';
 import { corsHeaders, parseCorsOrigins, preflight, withCors } from './cors';
 
 describe('CORS helpers', () => {
@@ -29,10 +30,29 @@ describe('CORS helpers', () => {
       const pre = preflight(request);
       expect(pre.status).toBe(204);
       expect(pre.headers.get('access-control-allow-origin')).toBe('https://app.example');
+      expect(pre.headers.get('access-control-allow-methods')).toContain('POST');
       const wrapped = withCors(request, Response.json({ ok: true }, { status: 400 }));
       expect(wrapped.status).toBe(400);
       expect(wrapped.headers.get('access-control-allow-origin')).toBe('https://app.example');
       expect(await wrapped.json()).toEqual({ ok: true });
+
+      const mcpGetRes = await mcpGet(
+        new Request('https://kilder.example/api/mcp', {
+          method: 'GET',
+          headers: { origin: 'https://app.example' },
+        }),
+      );
+      expect(mcpGetRes.status).toBe(405);
+      expect(mcpGetRes.headers.get('access-control-allow-origin')).toBe('https://app.example');
+
+      const mcpDelRes = await mcpDelete(
+        new Request('https://kilder.example/api/mcp', {
+          method: 'DELETE',
+          headers: { origin: 'https://app.example' },
+        }),
+      );
+      expect(mcpDelRes.status).toBe(405);
+      expect(mcpDelRes.headers.get('access-control-allow-origin')).toBe('https://app.example');
     } finally {
       delete process.env.CORS_ORIGINS;
     }

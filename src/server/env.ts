@@ -18,6 +18,7 @@ const schema = z
     UMAMI_SCRIPT_URL: z.url().optional(),
     UMAMI_WEBSITE_ID: z.string().optional(),
     CORS_ORIGINS: z.string().optional(),
+    METRICS_TOKEN: z.string().min(16).optional(),
     VAPID_PUBLIC_KEY: z.string().optional(),
     VAPID_PRIVATE_KEY: z.string().optional(),
     VAPID_SUBJECT: z.string().optional(),

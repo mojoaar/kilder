@@ -297,7 +297,7 @@
         },
         "metrics": {
           "route": "/api/metrics",
-          "access": "Public",
+          "access": "Admin / Token",
           "purpose": "Prometheus metrics: users, sources, items, scrape runs, container resources, Node and database stats."
         }
       },
@@ -403,6 +403,7 @@
         "UMAMI_SCRIPT_URL": "Umami analytics script URL, e.g. https://umami.example.com/script.js.",
         "UMAMI_WEBSITE_ID": "Umami website id (enables analytics when set together with the script URL).",
         "CORS_ORIGINS": "Comma-separated browser origins allowed to call the REST API and MCP (empty keeps it same-origin only).",
+        "METRICS_TOKEN": "Optional bearer token (min 16 characters) for Prometheus scraping of /api/metrics; admin sessions also work.",
         "LOG_LEVEL": "Optional pino log level (default info).",
         "VAPID_PUBLIC_KEY": "Web Push public key (optional; enables push notifications together with the private key).",
         "VAPID_PRIVATE_KEY": "Web Push private key.",

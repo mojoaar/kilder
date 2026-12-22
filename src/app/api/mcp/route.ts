@@ -9,10 +9,13 @@ export async function POST(request: Request) {
 
 export const OPTIONS = preflight;
 
-function methodNotAllowed() {
-  return Response.json(
-    { error: { code: 'method_not_allowed', message: 'Use POST for MCP requests' } },
-    { status: 405, headers: { Allow: 'POST' } },
+function methodNotAllowed(request: Request) {
+  return withCors(
+    request,
+    Response.json(
+      { error: { code: 'method_not_allowed', message: 'Use POST for MCP requests' } },
+      { status: 405, headers: { Allow: 'POST' } },
+    ),
   );
 }
 

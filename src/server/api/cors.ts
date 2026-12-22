@@ -26,7 +26,7 @@ export function corsHeaders(
   return {
     'Access-Control-Allow-Origin': origin,
     Vary: 'Origin',
-    'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers':
       'Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id',
     'Access-Control-Max-Age': '600',
