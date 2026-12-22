@@ -12,12 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * remove duplicated intro text in push notifications and danger zone ([b184796](https://github.com/mojoaar/kilder/commit/b1847966d2b676377fe0069b6ef66496bae14442))
 
-## [Unreleased]
-
-### Fixed
-
-- Removed duplicated intro text in Settings → Push notifications and Danger zone.
-
 ## [1.4.0](https://github.com/mojoaar/kilder/compare/v1.3.0...v1.4.0) (2026-12-22)
 
 
