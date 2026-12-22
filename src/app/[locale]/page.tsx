@@ -293,45 +293,9 @@ export default async function HomePage({
           </div>
         ) : null}
       </div>
-      <form method="get" action={locale === 'en' ? '/' : `/${locale}`} className="mt-4 flex flex-wrap items-center gap-2">
-        {activeSource ? <input type="hidden" name="source" value={activeSource} /> : null}
-        {activeTag ? <input type="hidden" name="tag" value={activeTag} /> : null}
-        {state !== 'all' ? <input type="hidden" name="state" value={state} /> : null}
-        {sort === 'asc' ? <input type="hidden" name="sort" value="asc" /> : null}
-        {sort === 'desc' && q ? <input type="hidden" name="sort" value="desc" /> : null}
-        {sort === 'relevance' && q ? <input type="hidden" name="sort" value="relevance" /> : null}
-        <input type="hidden" name="cols" value={String(cols)} />
-        <input
-          type="search"
-          name="q"
-          defaultValue={q ?? ''}
-          placeholder={t('searchPlaceholder')}
-          maxLength={100}
-          className="k-input w-64 max-w-full py-1.5 text-sm"
-        />
-        <button type="submit" className="k-btn px-3 py-1.5 text-sm">
-          {t('searchSubmit')}
-        </button>
-        {q ? (
-          <Link
-            href={{
-              pathname: '/',
-              query: {
-                ...(activeSource ? { source: activeSource } : {}),
-                ...(activeTag ? { tag: activeTag } : {}),
-                ...(state !== 'all' ? { state } : {}),
-                ...(sort === 'asc' ? { sort: 'asc' as const } : {}),
-                cols: String(cols),
-              },
-            }}
-            className="text-xs text-muted hover:text-text"
-          >
-            {t('clearSearch')}
-          </Link>
-        ) : null}
-      </form>
       <div className="mt-6">
         <Overview
+          locale={locale}
           items={items}
           subscriptions={subscriptions}
           activeSource={activeSource}

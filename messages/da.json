@@ -615,7 +615,11 @@
     "savedItem": "Gemt",
     "markRead": "Markér læst",
     "markUnread": "Læst",
-    "markPageRead": "Markér synlige læst"
+    "markPageRead": "Markér synlige læst",
+    "filters": "Filtre",
+    "clearFilters": "Ryd filtre",
+    "sourcesLabel": "Kilder",
+    "tagsLabel": "Tags"
   },
   "items": {
     "published": "Udgivet",
@@ -843,7 +847,8 @@
       "status_pending": "Afventer",
       "status_done": "Tilføjet",
       "status_denied": "Ikke tilføjet"
-    }
+    },
+    "navSources": "Kilder"
   },
   "settings": {
     "eyebrow": "Indstillinger",

@@ -615,7 +615,11 @@
     "savedItem": "Salvato",
     "markRead": "Segna letto",
     "markUnread": "Letto",
-    "markPageRead": "Segna visibili letti"
+    "markPageRead": "Segna visibili letti",
+    "filters": "Filtri",
+    "clearFilters": "Cancella filtri",
+    "sourcesLabel": "Fonti",
+    "tagsLabel": "Tag"
   },
   "items": {
     "published": "Pubblicato",
@@ -843,7 +847,8 @@
       "status_pending": "In attesa",
       "status_done": "Aggiunta",
       "status_denied": "Rifiutata"
-    }
+    },
+    "navSources": "Fonti"
   },
   "settings": {
     "eyebrow": "Impostazioni",

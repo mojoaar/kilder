@@ -615,7 +615,11 @@
     "savedItem": "Gespeichert",
     "markRead": "Als gelesen markieren",
     "markUnread": "Gelesen",
-    "markPageRead": "Sichtbare als gelesen"
+    "markPageRead": "Sichtbare als gelesen",
+    "filters": "Filter",
+    "clearFilters": "Filter zurücksetzen",
+    "sourcesLabel": "Quellen",
+    "tagsLabel": "Tags"
   },
   "items": {
     "published": "Veröffentlicht",
@@ -843,7 +847,8 @@
       "status_pending": "Ausstehend",
       "status_done": "Hinzugefügt",
       "status_denied": "Abgelehnt"
-    }
+    },
+    "navSources": "Quellen"
   },
   "settings": {
     "eyebrow": "Einstellungen",

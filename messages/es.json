@@ -615,7 +615,11 @@
     "savedItem": "Guardado",
     "markRead": "Marcar leído",
     "markUnread": "Leído",
-    "markPageRead": "Marcar visibles leídos"
+    "markPageRead": "Marcar visibles leídos",
+    "filters": "Filtros",
+    "clearFilters": "Limpiar filtros",
+    "sourcesLabel": "Fuentes",
+    "tagsLabel": "Etiquetas"
   },
   "items": {
     "published": "Publicado",
@@ -843,7 +847,8 @@
       "status_pending": "Pendiente",
       "status_done": "Añadida",
       "status_denied": "Rechazada"
-    }
+    },
+    "navSources": "Fuentes"
   },
   "settings": {
     "eyebrow": "Ajustes",

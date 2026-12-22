@@ -615,7 +615,11 @@
     "savedItem": "Saved",
     "markRead": "Mark read",
     "markUnread": "Read",
-    "markPageRead": "Mark visible read"
+    "markPageRead": "Mark visible read",
+    "filters": "Filters",
+    "clearFilters": "Clear filters",
+    "sourcesLabel": "Sources",
+    "tagsLabel": "Tags"
   },
   "items": {
     "published": "Published",
@@ -843,7 +847,8 @@
       "status_pending": "Pending",
       "status_done": "Added",
       "status_denied": "Not added"
-    }
+    },
+    "navSources": "Sources"
   },
   "settings": {
     "eyebrow": "Settings",

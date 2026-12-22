@@ -615,7 +615,11 @@
     "savedItem": "Sparad",
     "markRead": "Markera som läst",
     "markUnread": "Läst",
-    "markPageRead": "Markera synliga lästa"
+    "markPageRead": "Markera synliga lästa",
+    "filters": "Filter",
+    "clearFilters": "Rensa filter",
+    "sourcesLabel": "Källor",
+    "tagsLabel": "Taggar"
   },
   "items": {
     "published": "Publicerad",
@@ -843,7 +847,8 @@
       "status_pending": "Väntar",
       "status_done": "Tillagd",
       "status_denied": "Ej tillagd"
-    }
+    },
+    "navSources": "Källor"
   },
   "settings": {
     "eyebrow": "Inställningar",

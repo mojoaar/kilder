@@ -615,7 +615,11 @@
     "savedItem": "Lagret",
     "markRead": "Marker som lest",
     "markUnread": "Lest",
-    "markPageRead": "Marker synlige lest"
+    "markPageRead": "Marker synlige lest",
+    "filters": "Filtre",
+    "clearFilters": "Nullstill filtre",
+    "sourcesLabel": "Kilder",
+    "tagsLabel": "Tagger"
   },
   "items": {
     "published": "Publisert",
@@ -843,7 +847,8 @@
       "status_pending": "Venter",
       "status_done": "Lagt til",
       "status_denied": "Ikke lagt til"
-    }
+    },
+    "navSources": "Kilder"
   },
   "settings": {
     "eyebrow": "Innstillinger",
