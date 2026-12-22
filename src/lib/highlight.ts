@@ -1,4 +1,7 @@
 import { createHighlighter, type Highlighter } from 'shiki';
+import { escapeHtml } from './html';
+
+export { escapeHtml };
 
 const LANGS = ['bash', 'json', 'http', 'text', 'yaml'] as const;
 type Lang = (typeof LANGS)[number];
@@ -11,15 +14,6 @@ function getHighlighter(): Promise<Highlighter> {
     langs: [...LANGS],
   });
   return highlighterPromise;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }
 
 export function isSupportedLanguage(lang: string | undefined): lang is Lang {
@@ -36,5 +30,3 @@ export async function highlightCode(code: string, lang: string | undefined): Pro
     defaultColor: false,
   });
 }
-
-export { escapeHtml };

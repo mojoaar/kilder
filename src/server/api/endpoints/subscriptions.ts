@@ -1,14 +1,9 @@
-import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { db } from '@/server/db';
-import { sources } from '@/server/db/schema';
 import {
-  getSubscription,
   listSubscriptions,
-  removeSubscription,
-  upsertSubscription,
+  subscribeUserBySourceKey,
+  unsubscribeUserBySourceKey,
 } from '@/server/subscriptions/service';
-import { parseTags } from '@/lib/tags';
 import { defineRoute } from '../handler';
 import { ApiError } from '../http';
 import {
@@ -37,12 +32,6 @@ export const getSubscriptions = defineRoute({
   },
 });
 
-async function findSourceByKey(key: string) {
-  const [source] = await db.select().from(sources).where(eq(sources.key, key)).limit(1);
-  if (!source) throw new ApiError(404, 'not_found', 'Source not found');
-  return source;
-}
-
 export const putSubscription = defineRoute({
   method: 'PUT',
   path: '/api/v1/subscriptions/[sourceKey]',
@@ -51,14 +40,22 @@ export const putSubscription = defineRoute({
   input: putSubscriptionSchema,
   output: putSubscriptionResponseSchema,
   handler: async ({ identity, input, params }) => {
-    const source = await findSourceByKey(params.sourceKey!);
-    const tags = input.tags ? parseTags(input.tags.join(',')) : undefined;
-    await upsertSubscription(identity.userId, source.id, input.displayMode, tags);
-    const sub = await getSubscription(identity.userId, source.id);
+    const result = await subscribeUserBySourceKey(
+      identity.userId,
+      params.sourceKey!,
+      input.displayMode,
+      input.tags,
+    );
+    if ('error' in result) {
+      if (result.error === 'source_disabled') {
+        throw new ApiError(409, 'source_disabled', 'Source is disabled');
+      }
+      throw new ApiError(404, 'not_found', 'Source not found');
+    }
     return {
-      sourceKey: source.key,
-      displayMode: sub?.displayMode ?? input.displayMode ?? 'teaser',
-      tags: sub?.tags ?? [],
+      sourceKey: result.sourceKey,
+      displayMode: result.displayMode,
+      tags: result.tags,
     };
   },
 });
@@ -69,7 +66,7 @@ export const deleteSubscription = defineRoute({
   summary: 'Unsubscribe from a source',
   scope: 'write:subscriptions',
   handler: async ({ identity, params }) => {
-    const source = await findSourceByKey(params.sourceKey!);
-    await removeSubscription(identity.userId, source.id);
+    const result = await unsubscribeUserBySourceKey(identity.userId, params.sourceKey!);
+    if ('error' in result) throw new ApiError(404, 'not_found', 'Source not found');
   },
 });

@@ -1,16 +1,8 @@
 import { translate } from '../../i18n/messages';
 import type { Locale } from '../../i18n/routing';
+import { escapeHtml } from '../../lib/html';
 
 export type RenderedEmail = { subject: string; text: string; html: string };
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 async function render(
   prefix: 'emails.verify' | 'emails.reset',

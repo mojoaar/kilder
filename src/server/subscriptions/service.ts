@@ -1,4 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
+import { parseTags } from '@/lib/tags';
 import { db } from '../db';
 import { sources, subscriptions, type DisplayMode } from '../db/schema';
 import { isSourceStale } from '../sources/health';
@@ -54,8 +55,11 @@ export async function upsertSubscription(
   displayMode?: DisplayMode,
   tags?: string[],
 ): Promise<void> {
-  const [source] = await db.select({ id: sources.id }).from(sources).where(eq(sources.id, sourceId));
-  if (!source) return;
+  const [source] = await db
+    .select({ id: sources.id, enabled: sources.enabled })
+    .from(sources)
+    .where(eq(sources.id, sourceId));
+  if (!source || !source.enabled) return;
   const existing = await getSubscription(userId, sourceId);
   if (existing) {
     if (displayMode) await setSubscriptionDisplayMode(userId, sourceId, displayMode);
@@ -100,6 +104,48 @@ export async function removeSubscription(userId: string, sourceId: string): Prom
     .where(and(eq(subscriptions.userId, userId), eq(subscriptions.sourceId, sourceId)))
     .returning({ sourceId: subscriptions.sourceId });
   return deleted.length > 0;
+}
+
+export async function subscribeUserBySourceKey(
+  userId: string,
+  sourceKey: string,
+  displayMode?: DisplayMode,
+  tags?: string[],
+): Promise<
+  | { ok: true; sourceKey: string; displayMode: DisplayMode; tags: string[] }
+  | { error: 'not_found' | 'source_disabled' }
+> {
+  const [source] = await db
+    .select({ id: sources.id, key: sources.key, enabled: sources.enabled })
+    .from(sources)
+    .where(eq(sources.key, sourceKey))
+    .limit(1);
+  if (!source) return { error: 'not_found' };
+  if (!source.enabled) return { error: 'source_disabled' };
+
+  const normalized = tags !== undefined ? parseTags(tags.join(',')) : undefined;
+  await upsertSubscription(userId, source.id, displayMode, normalized);
+  const updated = await getSubscription(userId, source.id);
+  return {
+    ok: true,
+    sourceKey: source.key,
+    displayMode: updated?.displayMode ?? displayMode ?? 'teaser',
+    tags: updated?.tags ?? normalized ?? [],
+  };
+}
+
+export async function unsubscribeUserBySourceKey(
+  userId: string,
+  sourceKey: string,
+): Promise<{ ok: true; removed: boolean } | { error: 'not_found' }> {
+  const [source] = await db
+    .select({ id: sources.id })
+    .from(sources)
+    .where(eq(sources.key, sourceKey))
+    .limit(1);
+  if (!source) return { error: 'not_found' };
+  const removed = await removeSubscription(userId, source.id);
+  return { ok: true, removed };
 }
 
 export async function getSubscribedSourceIds(userId: string): Promise<string[]> {

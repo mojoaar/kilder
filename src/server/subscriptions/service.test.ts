@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, db } from '@/server/db';
 import { sources, user } from '@/server/db/schema';
@@ -8,8 +9,10 @@ import {
   getSubscription,
   listSubscriptions,
   removeSubscription,
+  subscribeUserBySourceKey,
   summarizeSubscriptionHealth,
   setSubscriptionDisplayMode,
+  unsubscribeUserBySourceKey,
   upsertSubscription,
 } from './service';
 
@@ -91,5 +94,30 @@ describe('subscriptions service', () => {
     );
     expect(summary.stale.map((s) => s.sourceKey)).toEqual(['stale']);
     expect(summary.failing.map((s) => s.sourceKey)).toEqual(['fail']);
+  });
+
+  it('subscribes and unsubscribes by sourceKey, rejecting disabled or unknown sources on subscribe while allowing unsubscribe on disabled sources', async () => {
+    const active = await makeSource('dr', 'DR');
+    const [disabled] = await db
+      .insert(sources)
+      .values({ key: 'off', name: 'Off', url: 'https://off.dk', enabled: false })
+      .returning();
+    expect(disabled).toBeDefined();
+
+    expect(await subscribeUserBySourceKey('user-1', 'nope')).toEqual({ error: 'not_found' });
+    expect(await subscribeUserBySourceKey('user-1', 'off')).toEqual({ error: 'source_disabled' });
+
+    const ok = await subscribeUserBySourceKey('user-1', 'dr', 'teaser', ['News', 'DK']);
+    expect(ok).toEqual({
+      ok: true,
+      sourceKey: 'dr',
+      displayMode: 'teaser',
+      tags: ['news', 'dk'],
+    });
+
+    await db.update(sources).set({ enabled: false }).where(eq(sources.id, active.id));
+    expect(await unsubscribeUserBySourceKey('user-1', 'nope')).toEqual({ error: 'not_found' });
+    expect(await unsubscribeUserBySourceKey('user-1', 'dr')).toEqual({ ok: true, removed: true });
+    expect(await getSubscribedSourceIds('user-1')).toEqual([]);
   });
 });

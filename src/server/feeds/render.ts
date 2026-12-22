@@ -1,6 +1,7 @@
 import { Feed } from 'feed';
 import { translate } from '@/i18n/messages';
 import type { Locale } from '@/i18n/routing';
+import { escapeHtml } from '@/lib/html';
 import type { ItemView } from '@/server/items/service';
 import { feedUrls } from './tokens';
 
@@ -21,15 +22,6 @@ function cdataSafe(value: string): string {
   if (first === -1) return value;
   const rest = value.slice(first + 3).replaceAll(']]>', ']]]]><![CDATA[>');
   return value.slice(0, first + 3) + rest;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }
 
 /** Safe HTML description: escaped teaser plus the thumbnail for readers that ignore enclosures. */

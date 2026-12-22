@@ -1,23 +1,18 @@
-import { eq } from 'drizzle-orm';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { z } from 'zod';
 import { APP_VERSION } from '@/lib/version';
 import { ApiError, authenticateApi, errorResponse, type ApiContext } from '@/server/api/http';
 import type { Scope } from '@/server/api/token';
-import { db } from '@/server/db';
-import { sources } from '@/server/db/schema';
 import { getItem, listItems } from '@/server/items/service';
-import { parseTags } from '@/lib/tags';
 import { logger } from '../logger';
 import { getSettings } from '@/server/settings/service';
 import { isSourceStale } from '@/server/sources/health';
 import { listSources } from '@/server/sources/service';
 import {
-  getSubscription,
   listSubscriptions,
-  removeSubscription,
-  upsertSubscription,
+  subscribeUserBySourceKey,
+  unsubscribeUserBySourceKey,
 } from '@/server/subscriptions/service';
 
 type ToolResult = { content: { type: 'text'; text: string }[]; isError?: boolean };
@@ -40,11 +35,6 @@ function requireScope(auth: ApiContext, scope: Scope): void {
   if (!auth.scopes.includes(scope)) {
     throw new ApiError(403, 'insufficient_scope', `Token lacks the ${scope} scope`);
   }
-}
-
-async function findSource(key: string) {
-  const [source] = await db.select().from(sources).where(eq(sources.key, key)).limit(1);
-  return source ?? null;
 }
 
 export async function handleMcpRequest(request: Request): Promise<Response> {
@@ -115,15 +105,16 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     async ({ sourceKey, displayMode, tags }) => {
       try {
         requireScope(auth, 'write:subscriptions');
-        const source = await findSource(sourceKey);
-        if (!source) return toolError('not_found: Source not found');
-        const normalized = tags ? parseTags(tags.join(',')) : undefined;
-        await upsertSubscription(auth.userId, source.id, displayMode, normalized);
-        const sub = await getSubscription(auth.userId, source.id);
+        const result = await subscribeUserBySourceKey(auth.userId, sourceKey, displayMode, tags);
+        if ('error' in result) {
+          return result.error === 'source_disabled'
+            ? toolError('source_disabled: Source is disabled')
+            : toolError('not_found: Source not found');
+        }
         return ok({
-          sourceKey: source.key,
-          displayMode: sub?.displayMode ?? displayMode ?? 'teaser',
-          tags: sub?.tags ?? [],
+          sourceKey: result.sourceKey,
+          displayMode: result.displayMode,
+          tags: result.tags,
         });
       } catch (error) {
         return failure(error);
@@ -140,9 +131,8 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     async ({ sourceKey }) => {
       try {
         requireScope(auth, 'write:subscriptions');
-        const source = await findSource(sourceKey);
-        const removed = source ? await removeSubscription(auth.userId, source.id) : false;
-        return ok({ removed });
+        const result = await unsubscribeUserBySourceKey(auth.userId, sourceKey);
+        return ok({ removed: 'error' in result ? false : result.removed });
       } catch (error) {
         return failure(error);
       }
