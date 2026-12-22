@@ -842,6 +842,14 @@
       "avatarRemoved": "Avatar removed.",
       "avatarError": "Could not save that image."
     },
+    "email": {
+      "title": "Email address",
+      "current": "Current email",
+      "new": "New email address",
+      "save": "Send confirmation link",
+      "sent": "Confirmation link sent. Check your inbox to complete the change.",
+      "error": "Could not start email change."
+    },
     "password": {
       "title": "Password",
       "current": "Current password",

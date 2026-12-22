@@ -842,6 +842,14 @@
       "avatarRemoved": "Profilbillede fjernet.",
       "avatarError": "Kunne ikke gemme billedet."
     },
+    "email": {
+      "title": "E-mailadresse",
+      "current": "Nuværende e-mail",
+      "new": "Ny e-mailadresse",
+      "save": "Send bekræftelseslink",
+      "sent": "Bekræftelseslink sendt. Tjek din indbakke for at gennemføre ændringen.",
+      "error": "Kunne ikke starte e-mailændring."
+    },
     "password": {
       "title": "Adgangskode",
       "current": "Nuværende adgangskode",

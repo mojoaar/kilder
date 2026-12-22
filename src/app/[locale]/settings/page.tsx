@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
 import { AppearanceForm } from '@/components/settings/appearance-form';
+import { ChangeEmailForm } from '@/components/settings/change-email-form';
 import { ApiTokens, type TokenRow } from '@/components/settings/api-tokens';
 import { FeedsSection } from '@/components/settings/feeds-section';
 import { MfaSection } from '@/components/settings/mfa-section';
@@ -53,6 +54,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       key: 'profile',
       title: t('profile.title'),
       body: <ProfileForm name={user.name} image={(user as { image?: string | null }).image ?? null} />,
+    },
+    {
+      key: 'email',
+      title: t('email.title'),
+      body: <ChangeEmailForm currentEmail={user.email} />,
     },
     { key: 'password', title: t('password.title'), body: <PasswordForm /> },
     {

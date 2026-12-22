@@ -3,7 +3,7 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { admin, twoFactor } from 'better-auth/plugins';
 import { nextCookies } from 'better-auth/next-js';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { db } from '../db';
 import * as authSchema from '../db/auth-schema';
 import { user as userTable } from '../db/auth-schema';
@@ -21,6 +21,7 @@ const AUTH_LIMITED_PATHS = new Set([
   '/send-verification-email',
   '/request-password-reset',
   '/reset-password',
+  '/change-email',
   '/two-factor/verify-totp',
   '/two-factor/verify-backup-code',
 ]);
@@ -60,6 +61,9 @@ function createAuth() {
       },
     },
     user: {
+      changeEmail: {
+        enabled: true,
+      },
       additionalFields: {
         locale: {
           type: 'string',
@@ -94,6 +98,21 @@ function createAuth() {
           const settings = await getSettings();
           if (!settings.registrationOpen) {
             throw new APIError('FORBIDDEN', { message: 'Registration is closed' });
+          }
+        }
+        if (ctx.path === '/change-email') {
+          const body = ctx.body as { newEmail?: unknown } | undefined;
+          if (typeof body?.newEmail === 'string') {
+            const normalized = body.newEmail.trim().toLowerCase();
+            const [existing] = await db
+              .select({ id: userTable.id })
+              .from(userTable)
+              .where(sql`lower(${userTable.email}) = ${normalized}`)
+              .limit(1);
+            if (existing) {
+              throw new APIError('UNPROCESSABLE_ENTITY', { message: 'Email address is already in use' });
+            }
+            return { context: { ...ctx, body: { ...(ctx.body as Record<string, unknown>), newEmail: normalized } } };
           }
         }
       }),
