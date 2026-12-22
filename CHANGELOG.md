@@ -12,20 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * redesign landing, add docs examples and syntax highlighting, update README ([58c2c78](https://github.com/mojoaar/kilder/commit/58c2c78f4466f18a73e6ce281422c3d026b6b5f9))
 
-## [Unreleased]
-
-### Added
-
-- Syntax-highlighted, copyable code blocks across the documentation; the REST API docs now include a quick start, parameter tables and request/response examples for every endpoint.
-- MCP client examples for OpenCode, Pi and Oh My Pi.
-- Redesigned public landing page that explains the product, features, agent support and self-hosting.
-- README screenshots (WebP) and a repeatable capture script.
-
-### Changed
-
-- Expanded the README with features, configuration, push notifications, worker setup and testing notes.
-- Refreshed in-app documentation and AGENTS.md for the 1.4 features (custom RSS sources, retention, push, search and source health).
-
 ## [1.4.3](https://github.com/mojoaar/kilder/compare/v1.4.2...v1.4.3) (2026-12-22)
 
 
