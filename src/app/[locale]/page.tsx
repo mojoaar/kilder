@@ -43,7 +43,13 @@ export default async function HomePage({
   const user = await getCurrentUser();
 
   if (!user) {
-    const t = await getTranslations('landing');
+    const [t, nav, settings] = await Promise.all([
+      getTranslations('landing'),
+      getTranslations('nav'),
+      getRequestSettings(),
+    ]);
+    const primaryHref = settings.registrationOpen ? '/signup' : '/login';
+    const primaryLabel = settings.registrationOpen ? t('hero.ctaSignup') : nav('signIn');
     const works = t.raw('works.items') as string[];
     const featureKeys = ['sources', 'health', 'search', 'feeds', 'api', 'push'] as const;
     const stepKeys = ['pick', 'scrape', 'read', 'notify'] as const;
@@ -67,8 +73,8 @@ export default async function HomePage({
                 ))}
               </div>
               <div className="flex flex-wrap gap-3 pt-1">
-                <Link href="/signup" className="k-btn px-4 py-2 text-sm">
-                  {t('hero.ctaSignup')}
+                <Link href={primaryHref} className="k-btn px-4 py-2 text-sm">
+                  {primaryLabel}
                 </Link>
                 <Link href="/docs" target="_blank" rel="noopener noreferrer" className="k-btn-ghost px-4 py-2 text-sm">
                   {t('hero.ctaDocs')}
@@ -196,8 +202,8 @@ export default async function HomePage({
             <h2 className="font-mono text-2xl font-bold sm:text-3xl">{t('final.title')}</h2>
             <p className="max-w-prose text-sm leading-relaxed text-muted">{t('final.lead')}</p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/signup" className="k-btn px-4 py-2 text-sm">
-                {t('hero.ctaSignup')}
+              <Link href={primaryHref} className="k-btn px-4 py-2 text-sm">
+                {primaryLabel}
               </Link>
               <Link href="/docs" target="_blank" rel="noopener noreferrer" className="k-btn-ghost px-4 py-2 text-sm">
                 {t('hero.ctaDocs')}
@@ -228,7 +234,7 @@ export default async function HomePage({
       ? 'asc'
       : rawSort === 'desc'
         ? 'desc'
-        : rawSort === 'relevance'
+        : rawSort === 'relevance' && q
           ? 'relevance'
           : q
             ? 'relevance'

@@ -38,7 +38,17 @@ type NavLabels = {
   signUp: string;
 };
 
-function NavLinks({ signedIn, isAdmin, labels }: { signedIn: boolean; isAdmin: boolean; labels: NavLabels }) {
+function NavLinks({
+  signedIn,
+  isAdmin,
+  registrationOpen,
+  labels,
+}: {
+  signedIn: boolean;
+  isAdmin: boolean;
+  registrationOpen: boolean;
+  labels: NavLabels;
+}) {
   const linkClass = 'rounded px-2 py-1 text-muted hover:text-text';
   return (
     <>
@@ -64,9 +74,11 @@ function NavLinks({ signedIn, isAdmin, labels }: { signedIn: boolean; isAdmin: b
           <Link href="/login" className={linkClass}>
             {labels.signIn}
           </Link>
-          <Link href="/signup" className="rounded px-2 py-1 text-accent hover:underline">
-            {labels.signUp}
-          </Link>
+          {registrationOpen ? (
+            <Link href="/signup" className="rounded px-2 py-1 text-accent hover:underline">
+              {labels.signUp}
+            </Link>
+          ) : null}
         </>
       )}
     </>
@@ -157,7 +169,7 @@ export default async function LocaleLayout({
                 {siteSlug(settings.siteName)}
               </Link>
               <nav className="ml-auto hidden items-center gap-1 text-sm md:flex" aria-label="Main">
-                <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} labels={labels} />
+                <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} registrationOpen={settings.registrationOpen} labels={labels} />
               </nav>
               <div className="ml-auto flex items-center gap-1 md:ml-0">
                 <LocaleSwitcher />
@@ -187,7 +199,7 @@ export default async function LocaleLayout({
                         <span className="truncate">{user.name}</span>
                       </Link>
                     ) : null}
-                    <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} labels={labels} />
+                    <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} registrationOpen={settings.registrationOpen} labels={labels} />
                     {user ? (
                       <>
                         <Link href="/settings" className="rounded px-2 py-1 text-sm text-muted hover:text-text">

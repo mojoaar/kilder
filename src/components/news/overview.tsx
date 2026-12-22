@@ -5,7 +5,7 @@ import type { SubscriptionHealth, SubscriptionView } from '@/server/subscription
 import { ItemCard } from './item-card';
 import { RefreshSourceButton } from './refresh-source-button';
 
-import type { ColumnCount } from '@/lib/layout';
+import { viewQuery, type ColumnCount } from '@/lib/layout';
 
 export type { ColumnCount } from '@/lib/layout';
 
@@ -39,24 +39,6 @@ function gridClass(cols: ColumnCount): string {
   return 'grid gap-3 md:grid-cols-2';
 }
 
-type ViewQuery = { source?: string; tag?: string; q?: string; sort?: 'asc' | 'relevance'; cols?: string };
-
-function viewQuery(
-  activeSource?: string,
-  sort: 'asc' | 'desc' | 'relevance' = 'desc',
-  cols: ColumnCount = 2,
-  tag?: string,
-  q?: string,
-): ViewQuery {
-  return {
-    ...(activeSource ? { source: activeSource } : {}),
-    ...(tag ? { tag } : {}),
-    ...(q ? { q } : {}),
-    ...(sort === 'asc' ? { sort: 'asc' as const } : sort === 'relevance' ? { sort: 'relevance' as const } : {}),
-    cols: String(cols),
-  };
-}
-
 export async function SortToggle({
   sort = 'desc',
   activeSource,
@@ -74,6 +56,14 @@ export async function SortToggle({
 
   return (
     <nav className="flex flex-wrap gap-2" aria-label={t('sortAria')}>
+      {q ? (
+        <Link
+          href={{ pathname: '/', query: viewQuery(activeSource, 'relevance', cols, tag, q) }}
+          className={chipClass(sort === 'relevance')}
+        >
+          {t('sortRelevance')}
+        </Link>
+      ) : null}
       <Link href={{ pathname: '/', query: viewQuery(activeSource, 'desc', cols, tag, q) }} className={chipClass(sort === 'desc')}>
         {t('sortNewest')}
       </Link>

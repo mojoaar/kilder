@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseColumns, parseWidth } from './layout';
+import { parseColumns, parseWidth, viewQuery } from './layout';
 
 describe('layout columns', () => {
   it('parses list, numeric strings and numbers', () => {
@@ -27,3 +27,33 @@ describe('parseWidth', () => {
     expect(parseWidth('nonsense', 'wide')).toBe('wide');
   });
 });
+
+describe('viewQuery', () => {
+  it('omits sort=desc when browsing without a search query', () => {
+    expect(viewQuery(undefined, 'desc', 2)).toEqual({ cols: '2' });
+    expect(viewQuery('dr', 'asc', 3, 'dk')).toEqual({
+      source: 'dr',
+      tag: 'dk',
+      sort: 'asc',
+      cols: '3',
+    });
+  });
+
+  it('preserves explicit sort=desc during search so Newest overrides default relevance', () => {
+    expect(viewQuery(undefined, 'desc', 2, undefined, 'climate')).toEqual({
+      q: 'climate',
+      sort: 'desc',
+      cols: '2',
+    });
+    expect(viewQuery(undefined, 'asc', 2, undefined, 'climate')).toEqual({
+      q: 'climate',
+      sort: 'asc',
+      cols: '2',
+    });
+    expect(viewQuery(undefined, 'relevance', 2, undefined, 'climate')).toEqual({
+      q: 'climate',
+      cols: '2',
+    });
+  });
+});
+

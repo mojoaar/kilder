@@ -155,8 +155,8 @@ export async function listItems(
   const baseConditions = [...conditions];
   const ascending = params.order === 'asc';
   const rankExpr = relevanceOrder
-    ? sql<number>`ts_rank_cd(${items.searchVector}, websearch_to_tsquery('simple', ${q!}))`
-    : sql<number>`0`;
+    ? sql<number>`ts_rank_cd(${items.searchVector}, websearch_to_tsquery('simple', ${q!}))::float8`
+    : sql<number>`0::float8`;
   const windowOrder = relevanceOrder
     ? sql`${rankExpr} desc, ${sortTime} desc, ${items.id} desc`
     : ascending
@@ -192,7 +192,7 @@ export async function listItems(
     if (relevanceOrder) {
       const cursor = decodeRelevanceCursor(params.cursor);
       outerConditions.push(
-        sql`(${ranked.rank}, ${ranked.sortTime}, ${ranked.id}) < (${cursor.rank}::real, ${cursor.sortTime.toISOString()}::timestamptz, ${cursor.id}::uuid)`,
+        sql`(${ranked.rank}, ${ranked.sortTime}, ${ranked.id}) < (${cursor.rank}::float8, ${cursor.sortTime.toISOString()}::timestamptz, ${cursor.id}::uuid)`,
       );
     } else {
       const cursor = decodeCursor(params.cursor);

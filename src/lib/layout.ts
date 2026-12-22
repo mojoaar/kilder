@@ -24,3 +24,31 @@ export function parseWidth(value: unknown, fallback: Width = 'narrow'): Width {
   if (value === 'medium' || value === 'wide') return value;
   return fallback;
 }
+
+export type SortOrder = 'asc' | 'desc' | 'relevance';
+
+export type ViewQuery = {
+  source?: string;
+  tag?: string;
+  q?: string;
+  sort?: SortOrder;
+  cols?: string;
+};
+
+export function viewQuery(
+  activeSource?: string,
+  sort: SortOrder = 'desc',
+  cols: ColumnCount = 2,
+  tag?: string,
+  q?: string,
+): ViewQuery {
+  const defaultSort: SortOrder = q ? 'relevance' : 'desc';
+  return {
+    ...(activeSource ? { source: activeSource } : {}),
+    ...(tag ? { tag } : {}),
+    ...(q ? { q } : {}),
+    ...(sort !== defaultSort ? { sort } : {}),
+    cols: String(cols),
+  };
+}
+

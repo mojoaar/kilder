@@ -254,6 +254,58 @@ describe('items service', () => {
     expect((await listItems({ userId: USER, tag: 'unknown' })).data).toEqual([]);
   });
 
+  it('paginates relevance search results across distinct and tied fractional ranks without skips or duplicates', async () => {
+    const [dr] = await db
+      .insert(sources)
+      .values({ key: 'dr', name: 'DR', url: 'https://dr.dk' })
+      .returning();
+    await upsertSubscription(USER, dr!.id);
+    await db.insert(items).values([
+      {
+        sourceId: dr!.id,
+        title: 'climate filler1 filler2 news',
+        url: 'https://dr.dk/tie-older',
+        canonicalUrl: 'https://dr.dk/tie-older',
+        firstSeenAt: new Date('2026-12-21T01:00:00Z'),
+      },
+      {
+        sourceId: dr!.id,
+        title: 'climate filler1 filler2 news',
+        url: 'https://dr.dk/tie-newer',
+        canonicalUrl: 'https://dr.dk/tie-newer',
+        firstSeenAt: new Date('2026-12-21T02:00:00Z'),
+      },
+      {
+        sourceId: dr!.id,
+        title: 'climate news climate news',
+        url: 'https://dr.dk/top',
+        canonicalUrl: 'https://dr.dk/top',
+        firstSeenAt: new Date('2026-12-21T00:30:00Z'),
+      },
+    ]);
+
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    for (let i = 0; i < 5; i++) {
+      const page = await listItems({
+        userId: USER,
+        q: 'climate news',
+        order: 'relevance',
+        limit: 1,
+        cursor,
+      });
+      seen.push(...page.data.map((row) => row.url));
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+
+    expect(seen).toEqual([
+      'https://dr.dk/top',
+      'https://dr.dk/tie-newer',
+      'https://dr.dk/tie-older',
+    ]);
+  });
+
   it('rejects an invalid cursor with ApiError 400', async () => {
     await setup();
     await expect(listItems({ userId: USER, cursor: 'garbage' })).rejects.toMatchObject({
