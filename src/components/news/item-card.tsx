@@ -3,23 +3,46 @@
 import { useState } from 'react';
 import { formatDateTime, toIsoDate } from '@/lib/datetime';
 import type { ItemView } from '@/server/items/service';
+import type { ColumnCount } from '@/lib/layout';
 import { HighlightedText } from './highlight';
 
 export function ItemCard({
   item,
   showTags = true,
   query,
+  cols = 1,
 }: {
   item: ItemView;
   showTags?: boolean;
   query?: string;
+  cols?: ColumnCount;
 }) {
   const when = new Date(item.publishedAt ?? item.firstSeenAt);
   const [broken, setBroken] = useState(false);
+  const grid = cols > 1;
 
   return (
-    <article className="k-card flex flex-col gap-3 sm:flex-row sm:gap-4">
-      {item.imageUrl && !broken ? (
+    <article className={grid ? 'k-card flex flex-col overflow-hidden p-0' : 'k-card flex flex-col gap-3 sm:flex-row sm:gap-4'}>
+      {grid ? (
+        item.imageUrl && !broken ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.imageUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setBroken(true)}
+            className="aspect-video w-full object-cover"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="flex aspect-video w-full items-center justify-center border-b border-border bg-surface-2 px-2 text-center font-mono text-[11px] leading-tight font-bold tracking-wide text-muted uppercase"
+          >
+            <span className="line-clamp-2">{item.sourceName}</span>
+          </div>
+        )
+      ) : item.imageUrl && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={item.imageUrl}
@@ -37,7 +60,7 @@ export function ItemCard({
           <span className="line-clamp-2">{item.sourceName}</span>
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col space-y-1">
+      <div className={grid ? 'flex min-w-0 flex-1 flex-col space-y-1 p-4' : 'flex min-w-0 flex-1 flex-col space-y-1'}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
           <span className="font-mono uppercase tracking-wide text-accent">{item.sourceName}</span>
           <span aria-hidden="true">·</span>

@@ -64,6 +64,7 @@ function createAuth() {
         theme: { type: 'string', required: false, defaultValue: 'fjord', input: true },
         themeMode: { type: 'string', required: false, defaultValue: 'system', input: true },
         columns: { type: 'string', required: false, defaultValue: '1', input: true },
+        width: { type: 'string', required: false, defaultValue: 'current', input: true },
       },
     },
     hooks: {

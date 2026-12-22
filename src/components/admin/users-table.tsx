@@ -73,13 +73,13 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
         <table className="min-w-full text-left text-sm">
           <thead className="font-mono text-xs uppercase text-muted">
             <tr>
-              <th className="py-2 pr-3">{t('name')}</th>
-              <th className="py-2 pr-3">{t('email')}</th>
-              <th className="py-2 pr-3">{t('role')}</th>
-              <th className="py-2 pr-3">{t('verified')}</th>
-              <th className="py-2 pr-3">{t('status')}</th>
-              <th className="py-2 pr-3">{t('mfa')}</th>
-              <th className="py-2">{t('actions')}</th>
+              <th className="py-2 pr-3 whitespace-nowrap">{t('name')}</th>
+              <th className="py-2 pr-3 whitespace-nowrap">{t('email')}</th>
+              <th className="py-2 pr-3 whitespace-nowrap">{t('role')}</th>
+              <th className="py-2 pr-3 whitespace-nowrap">{t('verified')}</th>
+              <th className="py-2 pr-3 whitespace-nowrap">{t('status')}</th>
+              <th className="py-2 pr-3 whitespace-nowrap">{t('mfa')}</th>
+              <th className="py-2 text-right whitespace-nowrap">{t('actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -133,8 +133,8 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                     {row.twoFactorEnabled ? t('yes') : t('no')}
                   </span>
                 </td>
-                <td className="py-2">
-                  <div className="flex flex-wrap gap-1.5">
+                <td className="py-2 text-right">
+                  <div className="flex flex-wrap justify-end gap-1.5">
                     <button
                       type="button"
                       className="k-btn-ghost px-2 py-1 text-xs"

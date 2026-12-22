@@ -19,5 +19,15 @@ export function canonicalizeUrl(raw: string): string {
   if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
     url.pathname = url.pathname.replace(/\/+$/, '');
   }
+  // Computerworld changes article slugs when headlines are corrected; the numeric article id is stable.
+  if (/(^|\.)computerworld\.dk$/.test(url.hostname)) {
+    const match = /^\/art\/(\d+)(?:\/|$)/.exec(url.pathname);
+    if (match) {
+      url.protocol = 'https:';
+      url.hostname = 'www.computerworld.dk';
+      url.pathname = `/art/${match[1]}`;
+      url.search = '';
+    }
+  }
   return url.toString();
 }

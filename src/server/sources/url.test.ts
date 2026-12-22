@@ -19,6 +19,15 @@ describe('canonicalizeUrl', () => {
     expect(canonicalizeUrl('https://example.com/')).toBe('https://example.com/');
   });
 
+  it('normalizes Computerworld article slugs to the stable article id', () => {
+    expect(
+      canonicalizeUrl('https://www.computerworld.dk/art/298264/oracle-typo-slug?utm_source=RSS'),
+    ).toBe('https://www.computerworld.dk/art/298264');
+    expect(canonicalizeUrl('http://computerworld.dk/art/298264/another-slug')).toBe(
+      'https://www.computerworld.dk/art/298264',
+    );
+  });
+
   it('throws on garbage', () => {
     expect(() => canonicalizeUrl('not a url')).toThrow();
   });

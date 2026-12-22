@@ -8,6 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { siteSlug } from '@/lib/site';
 import { APP_VERSION } from '@/lib/version';
+import { parseWidth } from '@/lib/layout';
 import { chooseInitialAppearance, THEME_COOKIE } from '@/lib/theme';
 import { env } from '@/server/env';
 import { ThemeScript } from '@/components/theme-script';
@@ -118,6 +119,7 @@ export default async function LocaleLayout({
     siteDefaultTheme: defaultTheme,
   });
   const initialMode = initial.mode === 'light' ? 'light' : 'dark';
+  const width = parseWidth((user as { width?: string | null } | null)?.width);
   const userImage = (user as { image?: string | null } | null)?.image ?? null;
   const labels: NavLabels = {
     sources: t('sources'),
@@ -133,6 +135,7 @@ export default async function LocaleLayout({
       lang={locale}
       data-k-theme={initial.theme}
       data-k-mode={initialMode}
+      data-k-width={width}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">

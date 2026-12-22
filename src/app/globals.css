@@ -204,6 +204,14 @@ body:has([data-columns="4"]) .k-shell {
   max-width: 96rem;
 }
 
+html[data-k-width='medium'] .k-shell {
+  max-width: 80rem;
+}
+
+html[data-k-width='wide'] .k-shell {
+  max-width: 96rem;
+}
+
 .k-card {
   background: var(--k-surface);
   border: 1px solid var(--k-border);
@@ -266,6 +274,8 @@ body:has([data-columns="4"]) .k-shell {
   background: transparent !important;
   font-size: inherit;
   line-height: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .k-code .shiki,
 .k-code .shiki span {

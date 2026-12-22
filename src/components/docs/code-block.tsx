@@ -21,11 +21,11 @@ export async function CodeBlock({
       </div>
       {html ? (
         <div
-          className="k-code overflow-x-auto p-3 font-mono text-xs leading-relaxed"
+          className="k-code p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
-        <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed">
+        <pre className="p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
           <code>{code}</code>
         </pre>
       )}

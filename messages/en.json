@@ -662,7 +662,7 @@
     },
     "users": {
       "title": "Users",
-      "lead": "Promote or demote users. The last admin cannot be demoted.",
+      "lead": "Manage users: change roles, verify emails, ban accounts, revoke sessions or delete accounts.",
       "name": "Name",
       "email": "Email",
       "role": "Role",
@@ -691,7 +691,8 @@
       "unban": "Unban",
       "revokeSessions": "Revoke sessions",
       "delete": "Delete",
-      "deleteConfirm": "Delete {email} and all their data? This cannot be undone."
+      "deleteConfirm": "Delete {email} and all their data? This cannot be undone.",
+      "actions": "Actions"
     },
     "settings": {
       "title": "Site settings",
@@ -873,7 +874,11 @@
       "layoutList": "List",
       "layout2": "2 columns",
       "layout3": "3 columns",
-      "layout4": "4 columns"
+      "layout4": "4 columns",
+      "width": "Content width",
+      "widthCurrent": "Current",
+      "widthMedium": "Medium",
+      "widthWide": "Wide"
     },
     "danger": {
       "title": "Danger zone",

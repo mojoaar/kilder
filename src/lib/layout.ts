@@ -13,3 +13,11 @@ export function parseColumns(value: unknown, fallback: ColumnCount = 2): ColumnC
   const numeric = typeof value === 'number' ? value : Number.NaN;
   return isColumnCount(numeric) ? numeric : fallback;
 }
+
+
+export type Width = 'current' | 'medium' | 'wide';
+
+/** Accepts a known width preference and falls back to current. */
+export function parseWidth(value: unknown): Width {
+  return value === 'medium' || value === 'wide' ? value : 'current';
+}

@@ -662,7 +662,7 @@
     },
     "users": {
       "title": "Brugere",
-      "lead": "Forfrem eller nedgradér brugere. Den sidste administrator kan ikke nedgraderes.",
+      "lead": "Administrer brugere: skift roller, bekræft e-mails, ban konti, tilbagekald sessioner eller slet konti.",
       "name": "Navn",
       "email": "E-mail",
       "role": "Rolle",
@@ -691,7 +691,8 @@
       "unban": "Fjern ban",
       "revokeSessions": "Tilbagekald sessioner",
       "delete": "Slet",
-      "deleteConfirm": "Slet {email} og alle deres data? Det kan ikke fortrydes."
+      "deleteConfirm": "Slet {email} og alle deres data? Det kan ikke fortrydes.",
+      "actions": "Handlinger"
     },
     "settings": {
       "title": "Indstillinger for siden",
@@ -873,7 +874,11 @@
       "layoutList": "Liste",
       "layout2": "2 kolonner",
       "layout3": "3 kolonner",
-      "layout4": "4 kolonner"
+      "layout4": "4 kolonner",
+      "width": "Indholdsbredde",
+      "widthCurrent": "Nuværende",
+      "widthMedium": "Mellem",
+      "widthWide": "Bred"
     },
     "danger": {
       "title": "Farezone",

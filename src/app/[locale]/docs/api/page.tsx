@@ -110,29 +110,27 @@ export default async function DocsApiPage({ params }: { params: Promise<{ locale
               </div>
               <p className="text-sm text-muted">{operation.summary}</p>
               {parameters.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full text-left text-xs">
-                    <thead className="font-mono text-muted uppercase">
-                      <tr>
-                        <th className="py-1 pr-3">{t('paramName')}</th>
-                        <th className="py-1 pr-3">{t('paramIn')}</th>
-                        <th className="py-1 pr-3">{t('paramType')}</th>
-                        <th className="py-1 pr-3">{t('paramRequired')}</th>
-                        <th className="py-1">{t('paramDescription')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {parameters.map((param) => (
-                        <tr key={`${param.in}-${param.name}`} className="border-t border-border align-top">
-                          <td className="py-1 pr-3 font-mono text-accent whitespace-nowrap">{param.name}</td>
-                          <td className="py-1 pr-3 font-mono">{param.in}</td>
-                          <td className="py-1 pr-3 font-mono">{param.schema?.type ?? 'string'}</td>
-                          <td className="py-1 pr-3 font-mono">{param.required ? t('yes') : t('no')}</td>
-                          <td className="py-1 text-muted">{param.description ?? param.schema?.description ?? ''}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="space-y-2">
+                  {parameters.map((param) => {
+                    const description = param.description ?? param.schema?.description ?? '';
+                    return (
+                      <div key={`${param.in}-${param.name}`} className="rounded border border-border px-2.5 py-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <code className="font-mono break-all text-accent">{param.name}</code>
+                          <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                            {param.in}
+                          </span>
+                          <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                            {param.schema?.type ?? 'string'}
+                          </span>
+                          <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                            {t('paramRequired')}: {param.required ? t('yes') : t('no')}
+                          </span>
+                        </div>
+                        {description ? <p className="mt-1 text-muted">{description}</p> : null}
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="text-xs text-muted">{t('noParams')}</p>

@@ -62,6 +62,41 @@ describe('items service', () => {
     expect(result.data.every((i) => i.displayMode === 'teaser')).toBe(true);
   });
 
+  it('dedupes the same canonical URL across subscribed sources before pagination', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    await db.insert(items).values([
+      {
+        sourceId: dr.id,
+        title: 'Shared story from DR',
+        url: 'https://shared.example/story',
+        canonicalUrl: 'https://shared.example/story',
+        firstSeenAt: new Date('2026-12-20T10:00:10Z'),
+      },
+      {
+        sourceId: tv2.id,
+        title: 'Shared story from TV2',
+        url: 'https://shared.example/story',
+        canonicalUrl: 'https://shared.example/story',
+        firstSeenAt: new Date('2026-12-20T10:00:09Z'),
+      },
+    ]);
+    const all = await listItems({ userId: USER, includeTotal: true, limit: 3 });
+    expect(all.data.map((i) => i.title)).toEqual([
+      'Shared story from DR',
+      'Danish climate news',
+      'Second DR story',
+    ]);
+    expect(all.total).toBe(6);
+    const page2 = await listItems({ userId: USER, includeTotal: true, limit: 3, cursor: all.nextCursor! });
+    expect(page2.data.map((i) => i.title)).not.toContain('Shared story from TV2');
+    expect([...all.data, ...page2.data]).toHaveLength(6);
+    const relevance = await listItems({ userId: USER, q: 'shared', order: 'relevance', includeTotal: true });
+    expect(relevance.data).toHaveLength(1);
+    expect(relevance.total).toBe(1);
+  });
+
   it('filters by source, q and since', async () => {
     const { dr, tv2 } = await setup();
     await upsertSubscription(USER, dr.id);

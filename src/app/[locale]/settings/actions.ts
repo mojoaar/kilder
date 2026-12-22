@@ -5,7 +5,7 @@ import { cookies, headers } from 'next/headers';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { isMode, isTheme, type Mode, type Theme } from '@/lib/theme';
-import { parseColumns } from '@/lib/layout';
+import { parseColumns, parseWidth, type Width } from '@/lib/layout';
 import { requireUser } from '@/server/auth/guard';
 import { createApiToken, revokeApiToken, SCOPES, type Scope } from '@/server/api/token';
 import { db } from '@/server/db';
@@ -86,12 +86,15 @@ export async function setAppearanceAction(formData: FormData): Promise<void> {
   if (!isTheme(theme) || !isMode(mode)) throw new Error('invalid_appearance');
   const rawColumns = formData.get('columns');
   const columns = rawColumns === null ? undefined : parseColumns(rawColumns, 2);
+  const rawWidth = formData.get('width');
+  const width = rawWidth === null ? undefined : parseWidth(rawWidth);
   await db
     .update(user)
     .set({
       theme: theme satisfies Theme,
       themeMode: mode satisfies Mode,
       ...(columns !== undefined ? { columns: String(columns) } : {}),
+      ...(width !== undefined ? { width: width satisfies Width } : {}),
     })
     .where(eq(user.id, current.id));
   revalidatePath('/[locale]', 'layout');

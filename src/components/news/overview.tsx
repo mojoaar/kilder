@@ -216,7 +216,7 @@ export async function Overview({
         <>
           <div className={gridClass(cols)} data-columns={cols} data-view={current.sort ?? 'desc'}>
             {items.map((item) => (
-              <ItemCard key={item.id} item={item} showTags={showTags} query={q} />
+              <ItemCard key={item.id} item={item} showTags={showTags} query={q} cols={cols} />
             ))}
           </div>
           {page > 1 || hasMore ? (

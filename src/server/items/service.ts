@@ -154,43 +154,89 @@ export async function listItems(
   if (relevanceOrder && !q) throw new ApiError(400, 'invalid_input', 'Relevance order requires q');
   const baseConditions = [...conditions];
   const ascending = params.order === 'asc';
-  const rankExpr = relevanceOrder ? sql<number>`ts_rank_cd(${items.searchVector}, websearch_to_tsquery('simple', ${q!}))` : null;
+  const rankExpr = relevanceOrder
+    ? sql<number>`ts_rank_cd(${items.searchVector}, websearch_to_tsquery('simple', ${q!}))`
+    : sql<number>`0`;
+  const windowOrder = relevanceOrder
+    ? sql`${rankExpr} desc, ${sortTime} desc, ${items.id} desc`
+    : ascending
+      ? sql`${sortTime} asc, ${items.id} asc`
+      : sql`${sortTime} desc, ${items.id} desc`;
+  const ranked = db
+    .select({
+      id: items.id,
+      sourceId: items.sourceId,
+      sourceKey: sources.key,
+      sourceName: sources.name,
+      title: items.title,
+      url: items.url,
+      section: items.section,
+      publishedAt: items.publishedAt,
+      teaser: items.teaser,
+      imageKey: items.imageKey,
+      firstSeenAt: items.firstSeenAt,
+      displayMode: subscriptions.displayMode,
+      tags: subscriptions.tags,
+      sortTime,
+      rank: sql<number>`${rankExpr}`.as('rank'),
+      rn: sql<number>`row_number() over (partition by ${items.canonicalUrl} order by ${windowOrder})`.as('rn'),
+    })
+    .from(items)
+    .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
+    .innerJoin(sources, eq(sources.id, items.sourceId))
+    .where(and(...baseConditions))
+    .as('ranked');
+
+  const outerConditions = [eq(ranked.rn, 1)];
   if (params.cursor !== undefined) {
     if (relevanceOrder) {
       const cursor = decodeRelevanceCursor(params.cursor);
-      conditions.push(
-        sql`(${rankExpr!}, ${sortTime}, ${items.id}) < (${cursor.rank}::real, ${cursor.sortTime.toISOString()}::timestamptz, ${cursor.id}::uuid)`,
+      outerConditions.push(
+        sql`(${ranked.rank}, ${ranked.sortTime}, ${ranked.id}) < (${cursor.rank}::real, ${cursor.sortTime.toISOString()}::timestamptz, ${cursor.id}::uuid)`,
       );
     } else {
       const cursor = decodeCursor(params.cursor);
       const cursorTime = sql`${cursor.firstSeenAt.toISOString()}::timestamptz`;
-      conditions.push(
+      outerConditions.push(
         ascending
           ? or(
-              gt(sortTime, cursorTime),
-              and(eq(sortTime, cursorTime), gt(items.id, cursor.id)),
+              gt(ranked.sortTime, cursorTime),
+              and(eq(ranked.sortTime, cursorTime), gt(ranked.id, cursor.id)),
             )!
           : or(
-              lt(sortTime, cursorTime),
-              and(eq(sortTime, cursorTime), lt(items.id, cursor.id)),
+              lt(ranked.sortTime, cursorTime),
+              and(eq(ranked.sortTime, cursorTime), lt(ranked.id, cursor.id)),
             )!,
       );
     }
   }
 
-  const selected = relevanceOrder ? { ...selection, rank: rankExpr! } : selection;
   const rows = await db
-    .select(selected)
-    .from(items)
-    .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
-    .innerJoin(sources, eq(sources.id, items.sourceId))
-    .where(and(...conditions))
+    .select({
+      id: ranked.id,
+      sourceId: ranked.sourceId,
+      sourceKey: ranked.sourceKey,
+      sourceName: ranked.sourceName,
+      title: ranked.title,
+      url: ranked.url,
+      section: ranked.section,
+      publishedAt: ranked.publishedAt,
+      teaser: ranked.teaser,
+      imageKey: ranked.imageKey,
+      firstSeenAt: ranked.firstSeenAt,
+      displayMode: ranked.displayMode,
+      tags: ranked.tags,
+      sortTime: ranked.sortTime,
+      rank: ranked.rank,
+    })
+    .from(ranked)
+    .where(and(...outerConditions))
     .orderBy(
       ...(relevanceOrder
-        ? [desc(rankExpr!), desc(sortTime), desc(items.id)]
+        ? [desc(ranked.rank), desc(ranked.sortTime), desc(ranked.id)]
         : ascending
-          ? [asc(sortTime), asc(items.id)]
-          : [desc(sortTime), desc(items.id)]),
+          ? [asc(ranked.sortTime), asc(ranked.id)]
+          : [desc(ranked.sortTime), desc(ranked.id)]),
     )
     .limit(limit + 1)
     .offset(params.cursor === undefined ? Math.max(0, params.offset ?? 0) : 0);
@@ -202,10 +248,8 @@ export async function listItems(
   if (params.includeTotal) {
     const [row] = await db
       .select({ value: count() })
-      .from(items)
-      .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
-      .innerJoin(sources, eq(sources.id, items.sourceId))
-      .where(and(...baseConditions));
+      .from(ranked)
+      .where(eq(ranked.rn, 1));
     total = Number(row?.value ?? 0);
   }
   const lastRank = last && 'rank' in last ? Number((last as { rank: number }).rank) : 0;

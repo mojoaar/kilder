@@ -5,14 +5,25 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { setAppearanceAction } from '@/app/[locale]/settings/actions';
 import { applyThemeChoice, isMode, isTheme, MODES, THEMES, type Mode, type Theme } from '@/lib/theme';
-import type { ColumnCount } from '@/lib/layout';
+import type { ColumnCount, Width } from '@/lib/layout';
 
-export function AppearanceForm({ theme, mode, columns }: { theme: Theme; mode: Mode; columns: ColumnCount }) {
+export function AppearanceForm({
+  theme,
+  mode,
+  columns,
+  width,
+}: {
+  theme: Theme;
+  mode: Mode;
+  columns: ColumnCount;
+  width: Width;
+}) {
   const t = useTranslations('settings.appearance');
   const router = useRouter();
   const [selectedTheme, setSelectedTheme] = useState<Theme>(theme);
   const [selectedMode, setSelectedMode] = useState<Mode>(mode);
   const [selectedColumns, setSelectedColumns] = useState<ColumnCount>(columns);
+  const [selectedWidth, setSelectedWidth] = useState<Width>(width);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -25,6 +36,7 @@ export function AppearanceForm({ theme, mode, columns }: { theme: Theme; mode: M
       formData.set('theme', selectedTheme);
       formData.set('mode', selectedMode);
       formData.set('columns', String(selectedColumns));
+      formData.set('width', selectedWidth);
       await setAppearanceAction(formData);
       applyThemeChoice({ theme: selectedTheme, mode: selectedMode });
       setSaved(true);
@@ -67,6 +79,21 @@ export function AppearanceForm({ theme, mode, columns }: { theme: Theme; mode: M
                 {t(`modes.${item}`)}
               </option>
             ))}
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('width')}</span>
+          <select
+            className="k-input mt-1 w-full"
+            value={selectedWidth}
+            onChange={(event) => {
+              const next = event.target.value;
+              if (next === 'current' || next === 'medium' || next === 'wide') setSelectedWidth(next);
+            }}
+          >
+            <option value="current">{t('widthCurrent')}</option>
+            <option value="medium">{t('widthMedium')}</option>
+            <option value="wide">{t('widthWide')}</option>
           </select>
         </label>
         <label className="block text-sm">

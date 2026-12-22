@@ -71,11 +71,13 @@ test('MFA: enable, sign in with backup code and TOTP, appearance persists', asyn
   const appearance = page.locator('#appearance');
   await appearance.getByLabel(en.settings.appearance.theme).selectOption('nordlys');
   await appearance.getByLabel(en.settings.appearance.mode).selectOption('light');
+  await appearance.getByLabel(en.settings.appearance.width).selectOption('wide');
   await appearance.getByRole('button', { name: en.settings.appearance.save }).click();
   await expect(appearance.getByText(en.settings.appearance.saved)).toBeVisible();
   await page.reload();
   await expect(page.locator('#appearance').getByLabel(en.settings.appearance.theme)).toHaveValue('nordlys');
   await expect(page.locator('#appearance').getByLabel(en.settings.appearance.mode)).toHaveValue('light');
+  await expect(page.locator('#appearance').getByLabel(en.settings.appearance.width)).toHaveValue('wide');
 
   // Sign in with a backup code.
   await signOut(page);
