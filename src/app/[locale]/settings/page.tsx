@@ -5,6 +5,7 @@ import { AppearanceForm } from '@/components/settings/appearance-form';
 import { ChangeEmailForm } from '@/components/settings/change-email-form';
 import { ApiTokens, type TokenRow } from '@/components/settings/api-tokens';
 import { FeedsSection } from '@/components/settings/feeds-section';
+import { OpmlPanel } from '@/components/settings/opml-panel';
 import { MfaSection } from '@/components/settings/mfa-section';
 import { PasswordForm } from '@/components/settings/password-form';
 import { ProfileForm } from '@/components/settings/profile-form';
@@ -69,6 +70,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
     },
     { key: 'tokens', title: t('tokens.title'), lead: t('tokens.lead'), body: <ApiTokens tokens={rows} /> },
     { key: 'feeds', title: t('feeds.title'), lead: t('feeds.lead'), body: <FeedsSection rss={urls.rss} atom={urls.atom} /> },
+    { key: 'opml', title: t('opml.title'), lead: t('opml.lead'), body: <OpmlPanel /> },
     {
       key: 'appearance',
       title: t('appearance.title'),

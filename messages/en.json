@@ -919,6 +919,20 @@
       "copy": "Copy",
       "copied": "Copied"
     },
+    "opml": {
+      "title": "OPML import and export",
+      "lead": "Export your subscriptions as an OPML 2.0 file or import an OPML file from another feed reader.",
+      "export": "Export OPML",
+      "importFile": "OPML file",
+      "suggestUnmatched": "Suggest unmatched feeds for admin review (up to 10)",
+      "importSubmit": "Import OPML",
+      "summary": "Matched {matchedCount} sources ({unmatchedCount} unmatched, {suggestedCount} suggested).",
+      "errors": {
+        "missing_file": "Select an OPML file to import.",
+        "too_large": "OPML file must be 512 KB or smaller.",
+        "empty": "No valid RSS/Atom outlines found in the OPML file."
+      }
+    },
     "appearance": {
       "title": "Appearance",
       "lead": "Choose a theme and light or dark mode.",

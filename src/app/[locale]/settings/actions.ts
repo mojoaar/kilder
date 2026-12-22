@@ -17,6 +17,7 @@ import { deleteUserData } from '@/server/auth/admin';
 import { savePushSubscription, removePushSubscription, validatePushEndpoint } from '@/server/push/subscriptions';
 import { pushConfigured, sendPushToUser } from '@/server/push/send';
 import { getSettings } from '@/server/settings/service';
+import { importOpmlForUser, MAX_OPML_BYTES } from '@/server/subscriptions/opml';
 
 const nameSchema = z.string().trim().min(1).max(60);
 
@@ -180,3 +181,28 @@ export async function sendTestPushAction(): Promise<{ ok: true; sent: number } |
   if (result.sent === 0 && result.removed === 0) return { error: 'no_subscription' };
   return { ok: true, sent: result.sent };
 }
+
+export async function importOpmlAction(
+  formData: FormData,
+): Promise<
+  | { ok: true; matchedCount: number; unmatchedCount: number; suggestedCount: number }
+  | { error: 'missing_file' | 'too_large' | 'empty' }
+> {
+  const current = await requireUser();
+  const file = formData.get('opml');
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: 'missing_file' };
+  }
+  if (file.size > MAX_OPML_BYTES) {
+    return { error: 'too_large' };
+  }
+  const xml = await file.text();
+  const suggestUnmatched = formData.get('suggestUnmatched') === 'true';
+  const result = await importOpmlForUser(current.id, xml, { suggestUnmatched });
+  if ('error' in result) return result;
+  revalidatePath('/[locale]/sources', 'page');
+  revalidatePath('/[locale]', 'page');
+  revalidatePath('/[locale]/settings', 'page');
+  return result;
+}
+

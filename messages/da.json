@@ -919,6 +919,20 @@
       "copy": "Kopiér",
       "copied": "Kopieret"
     },
+    "opml": {
+      "title": "OPML-import og -eksport",
+      "lead": "Eksportér dine abonnementer som en OPML 2.0-fil, eller importér en OPML-fil fra en anden feedlæser.",
+      "export": "Eksportér OPML",
+      "importFile": "OPML-fil",
+      "suggestUnmatched": "Foreslå ukendte feeds til admingodkendelse (op til 10)",
+      "importSubmit": "Importér OPML",
+      "summary": "Matchede {matchedCount} kilder ({unmatchedCount} uden match, {suggestedCount} foreslået).",
+      "errors": {
+        "missing_file": "Vælg en OPML-fil til import.",
+        "too_large": "OPML-filen må højst være 512 KB.",
+        "empty": "Ingen gyldige RSS-/Atom-punkter blev fundet i OPML-filen."
+      }
+    },
     "appearance": {
       "title": "Udseende",
       "lead": "Vælg et tema og lyst eller mørkt udseende.",
