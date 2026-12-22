@@ -24,7 +24,6 @@ export function DangerZone() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      <p className="max-w-prose text-sm text-muted">{t('lead')}</p>
       <div className="grid max-w-md gap-3">
         <label className="block text-sm">
           <span className="text-muted">{t('password')}</span>

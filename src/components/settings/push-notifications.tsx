@@ -89,7 +89,6 @@ export function PushNotifications({ publicKey }: { publicKey: string | null }) {
 
   return (
     <div className="space-y-3">
-      <p className="max-w-prose text-sm text-muted">{t('lead')}</p>
       {!publicKey ? (
         <p className="text-sm text-warning">{t('notConfigured')}</p>
       ) : !supported ? (
