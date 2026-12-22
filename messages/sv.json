@@ -1,0 +1,1026 @@
+{
+  "brand": {
+    "tagline": "En överblick över nyheterna du följer."
+  },
+  "nav": {
+    "overview": "Överblick",
+    "sources": "Källor",
+    "docs": "Dokumentation",
+    "settings": "Inställningar",
+    "admin": "Admin",
+    "signIn": "Logga in",
+    "signUp": "Skapa konto",
+    "signOut": "Logga ut",
+    "menu": "Meny",
+    "account": "Kontomeny"
+  },
+  "common": {
+    "loading": "Laddar…",
+    "version": "Version",
+    "language": "Språk",
+    "error": "Något gick fel. Försök igen."
+  },
+  "theme": {
+    "label": "Växla ljust eller mörkt läge",
+    "light": "Ljust",
+    "dark": "Mörkt",
+    "system": "System"
+  },
+  "home": {
+    "title": "Kilder",
+    "lead": "Skrapa en gång, läs överallt.",
+    "getStarted": "Kom igång"
+  },
+  "landing": {
+    "title": "Alla dina källor, en ren överblick.",
+    "lead": "Kilder skrapar nyhetssajterna du följer, håller en prydlig lista över det nya och serverar den till dig som webbapp, RSS- och Atom-flöden, REST-API och en MCP-server för dina egna verktyg.",
+    "hero": {
+      "eyebrow": "kilder",
+      "titleBefore": "Alla dina källor,",
+      "titleAccent": "en ren överblick.",
+      "lead": "Kilder bevakar utgivarna du följer, plockar fram artiklarna och ger dig en lugn plats att läsa dem - i webbläsaren, i din flödesläsare eller direkt från dina egna agenter.",
+      "selfHosted": "Självhostad",
+      "container": "En container",
+      "protocols": "RSS + API + MCP",
+      "push": "Push-notiser",
+      "ctaSignup": "Skapa konto",
+      "ctaDocs": "Läs dokumentationen"
+    },
+    "works": {
+      "title": "Fungerar med det du redan använder",
+      "items": [
+        "Webbapp",
+        "RSS",
+        "Atom",
+        "REST API",
+        "MCP",
+        "PWA",
+        "OpenCode",
+        "Claude Code",
+        "Pi",
+        "Oh My Pi",
+        "flödesläsare",
+        "curl"
+      ]
+    },
+    "stats": {
+      "sources": "inbyggda källor",
+      "ways": "sätt att läsa",
+      "container": "container + Postgres",
+      "languages": "språk"
+    },
+    "why": {
+      "eyebrow": "Varför namnet",
+      "title": "Kilder är danska för ”källor”.",
+      "body": "Du följer många utgivare, var och en med sin egen sajt, sitt flöde och sina vanor. Kilder samlar dem på ett ställe, behåller bara det nya och låter dig prenumerera på de källor du faktiskt bryr dig om - utan en algoritm som väljer åt dig."
+    },
+    "features": {
+      "title": "Allt du behöver för att följa nyheterna",
+      "lead": "Från skrapning till läsning och automatisering täcker Kilder hela kedjan.",
+      "sources": {
+        "title": "Inbyggda + egna källor",
+        "body": "Dussintals utgivaradaptrar plus egna RSS- eller Atom-flöden med liveförhandsvisning, källförslag från användare och lagring per källa."
+      },
+      "health": {
+        "title": "Skrapning som säger till när den går sönder",
+        "body": "Ingress och miniatyrer hämtas automatiskt, och inaktuella eller felande källor flaggas med snabbuppdatering innan de tyst blir tomma."
+      },
+      "search": {
+        "title": "Sökning, bokmärken och lässtatus",
+        "body": "Fulltextsökning med markerade träffar, relevanssortering, sparade bokmärken, läst/oläst-status samt valbar bredd och teman."
+      },
+      "feeds": {
+        "title": "Filtrerade flöden och OPML",
+        "body": "Personliga RSS- och Atom-flöden med ?tag-, ?source- och ?q-filter samt OPML 2.0-import och -export för valfri flödesläsare."
+      },
+      "api": {
+        "title": "REST-API och MCP-server",
+        "body": "Personliga tokens med behörigheter och hastighetsgränser driver ett dokumenterat JSON-API och en MCP-server för läsning, bokmärken och prenumerationer."
+      },
+      "push": {
+        "title": "Push-notiser och installerbar PWA",
+        "body": "Installera Kilder som PWA och få webbläsarnotiser med tyst-läge per källa och inställbara tysta timmar."
+      }
+    },
+    "how": {
+      "title": "Så fungerar det",
+      "lead": "Ställ in det en gång och läs var du vill.",
+      "pick": {
+        "title": "Välj källor",
+        "body": "Skapa ett konto, prenumerera på utgivare eller importera en OPML-fil och föreslå flöden som saknas."
+      },
+      "scrape": {
+        "title": "Skrapa och berika",
+        "body": "Kilder kontrollerar varje källa enligt schema, sparar nya artiklar och hämtar ingress och bilder från artikelsidorna."
+      },
+      "read": {
+        "title": "Läs överallt",
+        "body": "Håll koll på olästa artiklar, bokmärk favoriter eller läs via personliga flöden, REST-API:et eller din MCP-klient - samma artiklar överallt."
+      },
+      "notify": {
+        "title": "Få notiser",
+        "body": "Slå på push-notiser, tysta bråkiga källor och ställ in tysta timmar så att Kilder bara hör av sig när du vill."
+      }
+    },
+    "agent": {
+      "eyebrow": "För dina agenter",
+      "title": "Vad din agent ser",
+      "body": "Peka en MCP-klient mot /api/mcp med ett personligt token och låt den lista källor, söka bland artiklar och hantera prenumerationer. Varje anrop använder samma behörigheter och gränser som REST-API:et.",
+      "mcpDocs": "MCP-konfiguration",
+      "apiDocs": "REST-API-dokumentation"
+    },
+    "privacy": {
+      "eyebrow": "Din server, din data",
+      "title": "Självhostad, inte hyrd",
+      "body": "Kilder körs på din egen server bredvid en Postgres du redan kontrollerar. Det finns inget Kilder-konto, inget delat moln och ingen spårning.",
+      "points": [
+        "En container och en Postgres-databas - inga externa tjänster krävs",
+        "Hämtar bara de utgivare du väljer",
+        "Valfri Umami-analys kan peka på din egen instans",
+        "MIT-licensierad - forka den, ändra den, behåll den"
+      ]
+    },
+    "final": {
+      "title": "Läs dina nyheter på ditt sätt.",
+      "lead": "Starta din egen instans på en minut, eller skapa ett konto här och välj dina första källor.",
+      "selfHost": "Självhosta med två kommandon",
+      "github": "Stjärnmarkera Kilder på GitHub"
+    },
+    "demo": {
+      "searchPlaceholder": "Sök i dina artiklar…",
+      "search": "Sök",
+      "all": "Alla",
+      "new": "ny",
+      "items": {
+        "one": {
+          "source": "DR",
+          "time": "12 min",
+          "title": "Hamnplan godkänd efter lång debatt",
+          "teaser": "Kommunfullmäktige stödde den reviderade planen med knapp majoritet.",
+          "tag": "danmark"
+        },
+        "two": {
+          "source": "TV2",
+          "time": "48 min",
+          "title": "Ny tidtabell för tågen startar nästa månad",
+          "teaser": "Fler avgångar på huvudlinjerna och färre stopp på lokala sträckor.",
+          "tag": "nyheter"
+        },
+        "three": {
+          "source": "Reuters",
+          "time": "2 tim",
+          "title": "Museum öppnar arkivet för allmänheten",
+          "teaser": "Tusentals föremål och dokument går nu att söka online.",
+          "tag": "varlden"
+        },
+        "four": {
+          "source": "BBC",
+          "time": "3 tim",
+          "title": "Forskare kartlägger årets milda vinter",
+          "teaser": "Ett nytt dataset visar hur årstiden flyttade sig i regionen.",
+          "tag": "klimat"
+        }
+      }
+    }
+  },
+  "docs": {
+    "nav": {
+      "overview": "Överblick",
+      "api": "REST-API",
+      "mcp": "MCP",
+      "feeds": "Flöden",
+      "selfHosting": "Självhostning",
+      "adapters": "Källor"
+    },
+    "overview": {
+      "title": "Dokumentation",
+      "lead": "Allt du behöver för att köra, mata och bygga vidare på Kilder.",
+      "intro": "Kilder är en självhostad nyhetsaggregator. En skrapare samlar artiklar från många utgivare; varje användare prenumererar på de källor de vill följa och läser dem i webbappen, via personliga flöden, REST-API:et eller MCP.",
+      "sectionsTitle": "Så hänger delarna ihop",
+      "sections": {
+        "how": {
+          "title": "Så fungerar Kilder",
+          "body": "Kilder är en självhostad nyhetsaggregator: en skrapare hämtar artiklar från utgivarkällor enligt schema, sparar dem med ingresser och miniatyrer, och varje användare läser bara de källor de prenumererar på. Samma artiklar levereras via webböverblicken, personliga RSS/Atom-flöden, REST-API:et och MCP-servern. Engelska ligger på /, översatta gränssnitt på /da, /de, /es, /it, /fr, /sv och /no; API och flöden är språkneutrala."
+        },
+        "scraping": {
+          "title": "Källor, skrapning och berikning",
+          "body": "Varje källa är en adapter i src/server/sources/adapters. De flesta tolkar HTML-listor; offentliga RSS-flöden läses direkt; sajter som blockerar skrapare använder Bing News RSS med direkta utgivarlänkar. Schemaläggaren tickar var 60:e sekund och skrapar källor enligt inställt intervall (standard 10 minuter). Hämtningar är SSRF-skyddade (endast http/https, privata/loopback-IP:er blockerade, DNS låst, varje omdirigering kontrollerad), tidsbegränsade (10 s) och storleksbegränsade (2 MB). Administratörer kan även lägga till egna RSS/Atom-källor. Varje körning loggas i scrape_runs i 30 dagar. Berikning hämtar og:description/og:image och verklig publiceringstid, följer omdirigeringar för att slå samman dubbla slugs och skalar bilder till 640px WebP."
+        },
+        "data": {
+          "title": "Datamodell och lagring",
+          "body": "Postgres lagrar Better Auth-tabeller plus applikationstabeller: sources, items, subscriptions, user_item_states, source_suggestions, api_tokens, feed_tokens, settings, scrape_runs, rate_limits, push_subscriptions och resource_samples. Artiklar dedupliceras per källa på kanonisk URL efter rensning av spårningsparametrar. Varje källa behåller upp till retentionMaxItems (standard 50) inom retentionDays (standard 7), medan bokmärkta artiklar skyddas vid rensning."
+        },
+        "reading": {
+          "title": "Läsning, layouter och dataformat",
+          "body": "Överblicken visar artiklar från dina prenumerationer. Växla mellan Nyaste/Äldsta först, filtrera efter källa, taggar eller lässtatus (Alla, Olästa, Sparade) och välj Lista, 2, 3 eller 4 kolumner samt Smal, Medel eller Bred i Inställningar. Fulltextsökning stödjer relevanssortering och markerade träffar."
+        },
+        "security": {
+          "title": "Konton, roller och säkerhet",
+          "body": "Användare registrerar sig med e-post och lösenord och bekräftar adressen via länk. Valfri TOTP-MFA med reservkoder finns i Inställningar. Roller är user och admin; ADMIN_EMAIL befordrar det första matchande kontot. API-tokens använder prefixet kilder_pat_, sparas bara som SHA-256-hash, har scopes och hastighetsgränser (60/min). Flöden använder HMAC-signerade URL:er. Sparad Resend-nyckel krypteras i vila."
+        },
+        "admin": {
+          "title": "Admin och övervakning",
+          "body": "Admin visar statistik, container-/process-snapshot, appens diskutrymme, databasstorlekar, 24-timmarstrender, källhälsa och senaste körningar. Under /admin/users hanteras användare och under /admin/suggestions granskas användarförslag. /api/metrics exponerar Prometheus-mätvärden för administratörer eller bearer-token."
+        },
+        "config": {
+          "title": "Konfiguration",
+          "body": "Konfiguration sker via miljövariabler. Krävs: DATABASE_URL, BETTER_AUTH_SECRET (32+ tecken) och APP_URL. Vanliga valfria: APP_NAME, APP_PORT, POSTGRES_PASSWORD, DB_PORT, KILDER_VERSION, ADMIN_EMAIL, RESEND_API_KEY, EMAIL_FROM, EMAIL_TRANSPORT, MAIL_DIR, MEDIA_DIR, SCHEDULER_ENABLED, TZ, UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID, CORS_ORIGINS, METRICS_TOKEN, LOG_LEVEL samt VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/VAPID_SUBJECT."
+        },
+        "deploy": {
+          "title": "Driftsättning och uppdateringar",
+          "body": "Produktionsavbildningen är en fristående Next.js-server på Node 26 Alpine (icke-root uid 1001) på ghcr.io/mojoaar/kilder. Migreringar och källseedning körs automatiskt vid start. För produktion rekommenderas separat worker-container (node worker.mjs) med SCHEDULER_ENABLED=false på webbcontainern."
+        },
+        "dev": {
+          "title": "Utveckling, tester och releaser",
+          "body": "Kräver Node 26, Postgres 19 och npm. Kopiera .env.example till .env, kör docker compose up -d db, npm install och npm run dev. Skript: lint, typecheck, test, test:e2e, db:generate och db:migrate."
+        },
+        "troubleshooting": {
+          "title": "Felsökning",
+          "body": "Källa felar eller är gammal: öppna Admin, kontrollera Senaste fel och klicka Kör nu. Saknade bilder: vissa sidor blockerar hämtning; nästa körning försöker igen. Ingen e-post: med EMAIL_TRANSPORT=file läs senaste JSON-filen i MAIL_DIR."
+        }
+      },
+      "routes": {
+        "home": {
+          "route": "/ (och /da, /de, ...)",
+          "access": "Offentlig eller inloggad",
+          "purpose": "Startsida utloggad; din nyhetsöverblick inloggad."
+        },
+        "sources": {
+          "route": "/sources",
+          "access": "Inloggad",
+          "purpose": "Prenumerera på källor, välj kortstil och taggar, tysta push per källa och föreslå nya källor."
+        },
+        "settings": {
+          "route": "/settings",
+          "access": "Inloggad",
+          "purpose": "Profil, e-postbyte, lösenord, TOTP-MFA, API-tokens, RSS/Atom-URL:er, OPML-import/-export, push & tysta timmar, utseende och radering av konto."
+        },
+        "admin": {
+          "route": "/admin",
+          "access": "Admin",
+          "purpose": "Statistik, system-/DB-övervakning, källhälsa, egna RSS/Atom-källor, massåtgärder, användare/förslag och webbplatsinställningar."
+        },
+        "docs": {
+          "route": "/docs",
+          "access": "Offentlig",
+          "purpose": "Denna dokumentation inklusive API-, MCP-, flödes-, självhostnings- och adaptersidor."
+        },
+        "api": {
+          "route": "/api/v1/*",
+          "access": "Bearer-token",
+          "purpose": "Versionerat REST-API begränsat av token-scopes och prenumerationer; OpenAPI på /api/openapi.json."
+        },
+        "mcp": {
+          "route": "/api/mcp",
+          "access": "Bearer-token",
+          "purpose": "Tillståndslös MCP-server över Streamable HTTP med verktyg för källor, prenumerationer, artiklar och bokmärken."
+        },
+        "feeds": {
+          "route": "/feeds/[token]/rss.xml | atom.xml",
+          "access": "Hemlig URL",
+          "purpose": "Personliga RSS 2.0- och Atom 1.0-flöden med valfria ?tag-, ?source- och ?q-filter."
+        },
+        "media": {
+          "route": "/api/media/[key]",
+          "access": "Offentlig, ogissningsbar nyckel",
+          "purpose": "Oföränderligt cachade WebP-miniatyrer; saknade filer ger 404."
+        },
+        "health": {
+          "route": "/api/health",
+          "access": "Offentlig",
+          "purpose": "Hälsokontroll som returnerar status och version."
+        },
+        "users": {
+          "route": "/admin/users",
+          "access": "Admin",
+          "purpose": "Användarlista med skapande, rolländringar, manuell verifiering, avstängning, återkallning av sessioner och radering."
+        },
+        "metrics": {
+          "route": "/api/metrics",
+          "access": "Admin / Token",
+          "purpose": "Prometheus-mätvärden för användare, källor, artiklar, körningar, containerresurser och databas."
+        }
+      },
+      "tocTitle": "På den här sidan",
+      "routesTitle": "Rutter och gränssnitt",
+      "moreTitle": "Läs mer",
+      "openapiLink": "OpenAPI-specifikation (JSON)"
+    },
+    "api": {
+      "title": "REST-API",
+      "lead": "Ett JSON-API för dina prenumerationer och artiklar.",
+      "authTitle": "Autentisering",
+      "authBody": "Skapa ett personligt token under Inställningar → API-tokens. Skicka det som Bearer-token i Authorization-headern. Varje token har scopes som begränsar vad det får göra.",
+      "openapiTitle": "OpenAPI",
+      "openapiBody": "Hela den maskinläsbara beskrivningen finns som OpenAPI 3.1.",
+      "openapiLink": "Öppna /api/openapi.json",
+      "endpointsTitle": "Slutpunkter",
+      "scope": "Scope",
+      "params": "Query-parametrar",
+      "noParams": "Inga parametrar",
+      "errorsTitle": "Fel och gränser",
+      "errorsBody": "Fel använder formen { error: { code, message } }. Anrop begränsas till 60 per minut och token; svar innehåller rubrikerna X-RateLimit-Limit, X-RateLimit-Remaining och X-RateLimit-Reset.",
+      "curlTitle": "Exempel",
+      "authLabel": "Authorization-header",
+      "quickStartTitle": "Snabbstart",
+      "quickStartNote": "Alla exempel antar att $APP_URL pekar på din Kilder-instans och $KILDER_TOKEN är ett personligt token med nödvändiga scopes.",
+      "quickStart": {
+        "latest": "Senaste artiklar",
+        "filter": "Filtrera efter källa, tagg eller sökning",
+        "paginate": "Bläddra med markören",
+        "subscribe": "Prenumerera med kortstil och taggar",
+        "unsubscribe": "Avsluta prenumeration"
+      },
+      "requestLabel": "Begäran",
+      "responseLabel": "Svar",
+      "noBody": "204 No Content - inget svarstext.",
+      "paramName": "Namn",
+      "paramIn": "Plats",
+      "paramType": "Typ",
+      "paramRequired": "Krävs",
+      "paramDescription": "Beskrivning",
+      "yes": "ja",
+      "no": "nej",
+      "paginationTitle": "Sidindelning och sortering",
+      "paginationBody": "Använd limit (1–100) och skicka page.nextCursor som cursor för nästa sida; page.hasMore och page.total visar hur mycket som återstår. order=asc|desc sorterar efter publiceringstid, order=relevance rankar efter sökträff (kräver q).",
+      "errorLabel": "Felsvar",
+      "rateLimitLabel": "Svar vid hastighetsgräns"
+    },
+    "mcp": {
+      "title": "MCP-server",
+      "lead": "Anslut en MCP-klient till Kilder och låt den arbeta med dina nyheter.",
+      "authTitle": "Autentisering",
+      "authBody": "Använd samma personliga API-token som för REST-API:et. Servern körs tillståndslöst via Streamable HTTP på /api/mcp och kontrollerar scopes vid varje verktygsanrop.",
+      "configTitle": "Andra MCP-klienter",
+      "configNote": "Klienter som använder det vanliga mcpServers-formatet kan peka på samma slutpunkt och byta ut URL och token.",
+      "toolsTitle": "Verktyg",
+      "tools": {
+        "list_sources": "Lista alla källor med nyckel, namn och hälsa.",
+        "list_subscriptions": "Lista aktuell användares prenumerationer och kortstilar.",
+        "subscribe_source": "Prenumerera på en källa via nyckel, valfritt med rubrik- eller ingresskort.",
+        "unsubscribe_source": "Ta bort en prenumeration via källnyckel.",
+        "list_items": "Lista artiklar från prenumererade källor med valfria käll-, text-, datum-, bokmärkes- och markörfilter.",
+        "get_item": "Hämta en enskild artikel via id.",
+        "set_item_state": "Bokmärk en artikel eller markera den som läst/oläst."
+      },
+      "clientsTitle": "Klientexempel",
+      "clientsNote": "Kilder är en fjärransluten Streamable HTTP MCP-server. Använd ett personligt API-token med rätt scopes och lägg det i en miljövariabel där klienten stöder det.",
+      "openCodeTitle": "OpenCode",
+      "openCodeNote": "Lägg till detta i opencode.json (eller opencode.jsonc) i ditt projekt. I OpenCode V2 ligger servrar under mcp.servers; {env:NAME} läser token från miljön.",
+      "piTitle": "Pi",
+      "piNote": "Lägg till detta i ~/.pi/agent/mcp.json för alla projekt, eller i .pi/mcp.json i ett betrott projekt.",
+      "ompTitle": "Oh My Pi (omp)",
+      "ompNote": "Lägg till detta i ~/.omp/agent/mcp.json för alla projekt, eller i .omp/mcp.json i ett projekt. omp läser även en OpenCode-projektkonfiguration.",
+      "cliNote": "Eller lägg till från terminalen:"
+    },
+    "feeds": {
+      "title": "Flöden",
+      "lead": "Personliga RSS- och Atom-flöden för dina prenumererade källor.",
+      "urlsTitle": "Dina flödes-URL:er",
+      "urlsBody": "Varje konto har ett privat flödestoken. RSS- och Atom-adresserna visas under Inställningar → Flöden och läggs till som autodiscovery-länkar.",
+      "filtersTitle": "Filtrera flöden",
+      "filtersBody": "Lägg till ?tag=<tag>, ?source=<key> eller ?q=<query> (eller kombinera dem) för att skapa dedikerade ämnes-, utgivar- eller sökflöden med samma token.",
+      "privacyTitle": "Håll URL:en privat",
+      "privacyBody": "Alla som har flödes-URL:en kan läsa dina prenumerationer, så behandla den som ett lösenord.",
+      "regenerateTitle": "Skapa nya URL:er",
+      "regenerateBody": "Använd Skapa nya URL:er under Inställningar → Flöden för att göra gamla ogiltiga direkt. Flöden innehåller upp till inställt tak (standard 100) och svarar med 304 på If-None-Match."
+    },
+    "selfHosting": {
+      "title": "Självhostning",
+      "lead": "Kör Kilder med Docker Compose och en Postgres-databas.",
+      "composeTitle": "Snabbstart",
+      "composeNote": "Kopiera .env.example till .env, ange minst DATABASE_URL, BETTER_AUTH_SECRET och APP_URL och starta stacken.",
+      "envTitle": "Miljövariabler",
+      "env": {
+        "DATABASE_URL": "Postgres-anslutningssträng.",
+        "BETTER_AUTH_SECRET": "Hemlighet på minst 32 tecken för sessioner och flödestokens.",
+        "APP_URL": "Publik bas-URL för appen.",
+        "APP_NAME": "Valfritt visningsnamn.",
+        "ADMIN_EMAIL": "E-postadress som befordras till admin vid registrering.",
+        "RESEND_API_KEY": "Resend API-nyckel för verifierings- och återställningsmejl.",
+        "EMAIL_FROM": "Avsändaradress för e-post.",
+        "EMAIL_TRANSPORT": "resend eller file. Standard är resend när en nyckel är satt, annars file.",
+        "MAIL_DIR": "Katalog för filbaserad e-post i utveckling och test.",
+        "MEDIA_DIR": "Katalog för lagrade miniatyrer.",
+        "TZ": "Tidszon för servertider och tysta timmar (standard Europe/Copenhagen i Compose).",
+        "UMAMI_SCRIPT_URL": "Skript-URL för Umami-analys.",
+        "UMAMI_WEBSITE_ID": "Umami webbplats-id.",
+        "CORS_ORIGINS": "Kommaseparerade tillåtna browser-origins för REST-API och MCP.",
+        "METRICS_TOKEN": "Valfritt bearer-token (minst 16 tecken) för /api/metrics; admin-sessioner fungerar också.",
+        "LOG_LEVEL": "Valfri pino-loggnivå (standard info).",
+        "VAPID_PUBLIC_KEY": "Publik nyckel för Web Push.",
+        "VAPID_PRIVATE_KEY": "Privat nyckel för Web Push.",
+        "VAPID_SUBJECT": "Kontakt för Web Push (mailto: eller URL).",
+        "APP_PORT": "Värdport mappad till webbcontainern (standard 3000).",
+        "POSTGRES_PASSWORD": "Lösenord för den medföljande Postgres-tjänsten.",
+        "DB_PORT": "Loopback-port för Postgres på värden (standard 5433).",
+        "KILDER_VERSION": "Image-tagg för webb- och worker-tjänsterna (standard latest)."
+      },
+      "volumesTitle": "Volymer och data",
+      "volumesBody": "Postgres-volymen lagrar användare, källor, artiklar och körningar. Mediavolymen lagrar WebP-miniatyrer. Säkerhetskopiera båda. Migreringar körs automatiskt vid start.",
+      "upgradeTitle": "Uppgradera",
+      "upgradeBody": "Hämta den nya image-taggen, starta om stacken och behåll volymerna. Releaser följer semantisk versionshantering.",
+      "workerTitle": "Worker-container",
+      "workerBody": "I produktion kör Compose-filen en worker-tjänst (node worker.mjs) med SCHEDULER_ENABLED=false på webben. Kör endast en worker-instans och dela databas samt mediavolym."
+    },
+    "adapters": {
+      "title": "Källor",
+      "lead": "Utgivarna som Kilder har inbyggda adaptrar för.",
+      "name": "Källa",
+      "url": "URL",
+      "howTitle": "Så fungerar skrapningen",
+      "howBody": "Varje adapter hämtar en listsida eller ett flöde, tolkar den mot en medföljande HTML- eller XML-fixtur och validerar resultatet. En körning utan artiklar registreras som misslyckad."
+    },
+    "code": {
+      "copy": "Kopiera",
+      "copied": "Kopierad"
+    }
+  },
+  "footer": {
+    "note": "Kilder - dina källor, på ett ställe.",
+    "builtWith": "Byggd med ❤️ & 🤖 av"
+  },
+  "fields": {
+    "name": "Namn",
+    "email": "E-post",
+    "password": "Lösenord",
+    "newPassword": "Nytt lösenord",
+    "currentPassword": "Nuvarande lösenord",
+    "code": "Kod"
+  },
+  "auth": {
+    "login": {
+      "title": "Logga in",
+      "lead": "Logga in för att se din nyhetsöverblick.",
+      "submit": "Logga in",
+      "noAccount": "Inget konto än?",
+      "forgot": "Glömt lösenordet?",
+      "mfaTitle": "Tvåfaktorskod",
+      "mfaLead": "Ange koden från din autentiseringsapp.",
+      "verify": "Verifiera",
+      "backupLink": "Använd en reservkod i stället",
+      "backupTitle": "Reservkod",
+      "backupLead": "Ange en av dina återställningskoder.",
+      "backupSubmit": "Använd reservkod",
+      "error": "Fel e-post eller lösenord, eller så är kontot inte verifierat ännu.",
+      "mfaError": "Koden godkändes inte.",
+      "resendVerification": "Fick du inget mejl?",
+      "resendLead": "Begär en ny verifieringslänk för ett overifierat konto.",
+      "resendSubmit": "Skicka verifiering igen",
+      "resendSent": "Om adressen hör till ett overifierat konto är en ny länk på väg.",
+      "resendRateLimited": "För många försök. Försök igen senare."
+    },
+    "signup": {
+      "title": "Skapa konto",
+      "lead": "Välj dina källor och läs dem på ett ställe.",
+      "submit": "Skapa konto",
+      "haveAccount": "Har du redan ett konto?",
+      "closed": "Registreringen är för närvarande stängd.",
+      "successTitle": "Kolla din inkorg",
+      "successLead": "Vi har skickat en verifieringslänk till din e-post. Öppna den för att aktivera kontot.",
+      "backToLogin": "Tillbaka till inloggning"
+    },
+    "verify": {
+      "title": "E-postverifiering",
+      "verified": "Din e-post är verifierad",
+      "verifiedLead": "Ditt konto är redo.",
+      "failed": "Verifieringen misslyckades",
+      "failedLead": "Länken är ogiltig eller har gått ut. Logga in för att begära en ny.",
+      "goToLogin": "Gå till inloggning"
+    },
+    "forgot": {
+      "title": "Glömt lösenordet",
+      "lead": "Vi mejlar dig en länk för att välja ett nytt lösenord.",
+      "submit": "Skicka återställningslänk",
+      "sentTitle": "Kolla din inkorg",
+      "sentLead": "Om adressen hör till ett konto är en återställningslänk på väg.",
+      "backToLogin": "Tillbaka till inloggning"
+    },
+    "reset": {
+      "title": "Välj ett nytt lösenord",
+      "lead": "Ange ett nytt lösenord för ditt konto.",
+      "submit": "Spara lösenord",
+      "doneTitle": "Lösenord uppdaterat",
+      "doneLead": "Du kan nu logga in med ditt nya lösenord.",
+      "invalid": "Återställningslänken är ogiltig eller har gått ut.",
+      "goToLogin": "Gå till inloggning"
+    },
+    "logout": "Logga ut"
+  },
+  "validation": {
+    "required": "Detta fält är obligatoriskt.",
+    "email": "Ange en giltig e-postadress.",
+    "passwordMin": "Lösenordet måste vara minst 8 tecken långt.",
+    "mismatch": "Lösenorden stämmer inte överens."
+  },
+  "emails": {
+    "verify": {
+      "subject": "Verifiera ditt Kilder-konto",
+      "body": "Bekräfta din e-postadress för att aktivera ditt Kilder-konto.",
+      "action": "Verifiera e-post",
+      "ignore": "Om du inte skapade ett konto kan du ignorera det här mejlet."
+    },
+    "reset": {
+      "subject": "Återställ ditt Kilder-lösenord",
+      "body": "Vi fick en begäran om att återställa ditt Kilder-lösenord.",
+      "action": "Välj nytt lösenord",
+      "ignore": "Om du inte bad om detta kan du ignorera det här mejlet."
+    },
+    "test": {
+      "subject": "Testmejl från Kilder",
+      "body": "Detta är ett testmejl från Kilder. Om du kan läsa det fungerar dina e-postinställningar."
+    },
+    "failure": {
+      "subject": "Kilder: {sourceName} felar",
+      "body": "Källan {sourceName} började fela vid {when}: {error}",
+      "action": "Öppna adminpanelen",
+      "ignore": "Du kan stänga av dessa varningar i Admin-inställningarna."
+    }
+  },
+  "sources": {
+    "title": "Källor",
+    "lead": "Välj vilka nyhetskällor du vill ha i din överblick.",
+    "visit": "Öppna sajt",
+    "subscribe": "Prenumerera",
+    "unsubscribe": "Avsluta prenumeration",
+    "mode": "Kortstil",
+    "modeHeadline": "Rubrik",
+    "modeTeaser": "Rubrik + ingress",
+    "tags": "Taggar",
+    "tagsPlaceholder": "europa, sverige",
+    "saveTags": "Spara",
+    "stale": "Inga nya uppdateringar",
+    "disabled": "Inaktiverad",
+    "open": "Öppna",
+    "savingTags": "Sparar…",
+    "tagsSaved": "Sparad",
+    "tagsError": "Kunde inte spara taggar",
+    "failing": "Felar",
+    "filterPlaceholder": "Filtrera källor efter namn",
+    "subscribedOnly": "Endast prenumererade",
+    "filterSubmit": "Filtrera",
+    "suggestTitle": "Föreslå en källa",
+    "suggestLead": "Saknas en utgivare? Skicka den till administratörerna så kan de lägga till den som inbyggd eller RSS-källa.",
+    "suggestName": "Namn",
+    "suggestUrl": "Webbplats- eller flödes-URL",
+    "suggestNote": "Anteckning (valfri)",
+    "suggestSubmit": "Skicka förslag",
+    "suggestSubmitting": "Skickar...",
+    "suggestSuccess": "Förslag skickat.",
+    "suggestDuplicate": "Du har redan ett väntande förslag för denna URL.",
+    "suggestInvalid": "Ange ett namn och en giltig http(s)-URL.",
+    "suggestionsListTitle": "Dina förslag",
+    "suggestionStatus_pending": "Väntar",
+    "suggestionStatus_done": "Tillagd",
+    "suggestionStatus_denied": "Ej tillagd",
+    "pushOn": "Push på",
+    "pushMuted": "Push tystad"
+  },
+  "overview": {
+    "eyebrow": "Överblick",
+    "title": "Dina nyheter",
+    "all": "Alla källor",
+    "sortAria": "Sortera efter datum",
+    "sortNewest": "Nyaste först",
+    "sortOldest": "Äldsta först",
+    "tagsAria": "Filtrera efter tagg",
+    "allTags": "Alla taggar",
+    "columnsAria": "Kolumner i rutnät",
+    "columnsOption": "{count} kolumner",
+    "paginationAria": "Sidnavigering",
+    "previous": "Föregående",
+    "next": "Nästa",
+    "pageLabel": "Sida {page}",
+    "emptyTitle": "Inget här ännu",
+    "emptyNoSubs": "Du prenumererar inte på några källor ännu. Välj några för att fylla din överblick.",
+    "emptyNoItems": "Inga artiklar matchar ännu. Prova en annan källa eller kom tillbaka efter nästa skrapning.",
+    "pickSources": "Välj källor",
+    "staleNote": "Vissa källor har inte uppdaterats nyligen.",
+    "columnsList": "Lista",
+    "searchPlaceholder": "Sök i rubriker och beskrivningar",
+    "searchSubmit": "Sök",
+    "clearSearch": "Rensa sökning",
+    "pageOf": "Sida {page} av {pages}",
+    "sortRelevance": "Relevans",
+    "noSearchResults": "Inga artiklar matchar ”{q}”.",
+    "refresh": "Uppdatera nu",
+    "refreshing": "Uppdaterar...",
+    "refreshSoon": "Nyligen uppdaterad",
+    "refreshFailed": "Kunde inte uppdatera",
+    "stateAria": "Filtrera efter lässtatus",
+    "stateAll": "Alla",
+    "stateUnread": "Olästa",
+    "stateSaved": "Sparade",
+    "saveItem": "Spara",
+    "savedItem": "Sparad",
+    "markRead": "Markera som läst",
+    "markUnread": "Läst",
+    "markPageRead": "Markera synliga lästa"
+  },
+  "items": {
+    "published": "Publicerad",
+    "from": "Från"
+  },
+  "feeds": {
+    "description": "Senaste nyheterna från källorna du följer på {siteName}."
+  },
+  "admin": {
+    "eyebrow": "Admin",
+    "title": "Admin",
+    "lead": "Övervaka skrapare, hantera användare och justera webbplatsinställningar.",
+    "runError": "Körning misslyckades: {error}",
+    "stats": {
+      "users": "Användare",
+      "admins": "{count} administratörer",
+      "sources": "Källor",
+      "enabled": "{count} aktiverade",
+      "items": "Artiklar",
+      "items24h": "{count} senaste 24 timmarna",
+      "runs24h": "Körningar (24h)",
+      "runsBreakdown": "{ok} ok, {failed} misslyckade"
+    },
+    "health": {
+      "title": "Källhälsa",
+      "lead": "Varje aktiverad källa skrapas enligt konfigurerat intervall. En källa med fel eller utan nyare framgång flaggas.",
+      "status": "Status",
+      "source": "Källa",
+      "lastOk": "Senast lyckad",
+      "lastError": "Senaste fel",
+      "failures": "Fel",
+      "items": "Artiklar",
+      "tags": "Taggar",
+      "tagsPlaceholder": "europa, sverige",
+      "saveTags": "Spara",
+      "actions": "Åtgärder",
+      "statusOk": "OK",
+      "statusFailing": "Felar",
+      "statusStale": "Gammal",
+      "statusPending": "Väntar",
+      "runNow": "Kör nu",
+      "never": "Aldrig",
+      "enable": "Aktivera",
+      "disable": "Inaktivera",
+      "enabled": "Aktiverad",
+      "disabled": "Inaktiverad",
+      "queueAll": "Köa alla källor",
+      "enableAll": "Aktivera alla",
+      "disableAll": "Inaktivera alla",
+      "retention": "Lagring",
+      "retentionDays": "Dagar",
+      "retentionMaxItems": "Max artiklar",
+      "daysPlaceholder": "dagar",
+      "itemsPlaceholder": "max",
+      "saveRetention": "Spara",
+      "edit": "Redigera källa",
+      "name": "Namn",
+      "feedUrl": "Flödes-URL",
+      "homeUrl": "Webbplats-URL",
+      "save": "Spara",
+      "delete": "Ta bort"
+    },
+    "runs": {
+      "title": "Senaste körningar",
+      "lead": "De senaste skrapningarna över alla källor.",
+      "source": "Källa",
+      "status": "Status",
+      "started": "Startad",
+      "items": "Artiklar",
+      "new": "Nya",
+      "duration": "Tid",
+      "error": "Fel",
+      "empty": "Inga skrapningar ännu.",
+      "ok": "OK",
+      "failed": "Misslyckad",
+      "filterAria": "Filtrera körningar",
+      "filterAll": "Alla",
+      "filterOk": "Endast lyckade",
+      "filterFailed": "Endast misslyckade"
+    },
+    "users": {
+      "title": "Användare",
+      "lead": "Befordra eller degradera användare, verifiera e-post, stäng av konton, återkalla sessioner eller radera användare.",
+      "name": "Namn",
+      "email": "E-post",
+      "role": "Roll",
+      "mfa": "MFA",
+      "yes": "På",
+      "no": "Av",
+      "roleAdmin": "Admin",
+      "roleUser": "Användare",
+      "errors": {
+        "last_admin": "Den sista administratören kan inte degraderas.",
+        "not_found": "Användaren hittades inte.",
+        "forbidden": "Ej tillåtet.",
+        "self": "Du kan inte göra detta på ditt eget konto.",
+        "duplicate_email": "En användare med den e-postadressen finns redan.",
+        "invalid_input": "Ogiltig inmatning."
+      },
+      "verified": "E-post",
+      "verifiedYes": "Verifierad",
+      "verifiedPending": "Väntar",
+      "verify": "Verifiera",
+      "verifying": "Verifierar...",
+      "verifyError": "Kunde inte verifiera användaren.",
+      "status": "Status",
+      "active": "Aktiv",
+      "banned": "Avstängd",
+      "ban": "Stäng av",
+      "unban": "Häv avstängning",
+      "revokeSessions": "Återkalla sessioner",
+      "delete": "Ta bort",
+      "deleteConfirm": "Ta bort {email} och all data? Detta kan inte ångras.",
+      "actions": "Åtgärder",
+      "createTitle": "Skapa användare",
+      "createLead": "Skapa ett verifierat konto med ett initialt lösenord. Dela lösenordet direkt med användaren.",
+      "createPassword": "Initialt lösenord",
+      "createSubmit": "Skapa användare",
+      "creating": "Skapar...",
+      "created": "Användare skapad."
+    },
+    "settings": {
+      "title": "Webbplatsinställningar",
+      "lead": "Standardvärden för skrapning, lagring och utseende.",
+      "siteName": "Webbplatsnamn (sidhuvud och titel)",
+      "registrationOpen": "Registrering öppen",
+      "scrapeIntervalMinutes": "Skrapintervall (minuter)",
+      "retentionDays": "Lagring (dagar)",
+      "retentionMaxItems": "Max artiklar per källa",
+      "defaultTheme": "Standardtema",
+      "save": "Spara inställningar",
+      "saved": "Inställningar sparade.",
+      "error": "Kunde inte spara inställningarna. Kontrollera värdena.",
+      "showTags": "Visa taggar på artikelkort",
+      "pageSize": "Artiklar per sida (5-200)",
+      "siteDescription": "Webbplatsbeskrivning (SEO)",
+      "emailTransport": "E-posttransport",
+      "emailTransportAuto": "Auto (miljö / Resend-nyckel)",
+      "emailTransportResend": "Resend",
+      "emailTransportFile": "Fil (utveckling)",
+      "emailFrom": "Avsändaradress",
+      "resendApiKey": "Resend API-nyckel",
+      "resendApiKeySet": "En nyckel är konfigurerad - lämna tomt för att behålla den",
+      "clearResendApiKey": "Rensa sparad nyckel",
+      "resendApiKeyHint": "Används när transport är Resend. Lagras i inställningstabellen.",
+      "testEmailTitle": "Testmejl",
+      "testEmailTo": "Skicka test till",
+      "testEmailSend": "Skicka testmejl",
+      "testEmailSending": "Skickar...",
+      "testEmailSent": "Testmejl skickat. Kontrollera inkorgen.",
+      "testEmailError": "Testmejl misslyckades.",
+      "testEmailHint": "Spara inställningarna först så att testet använder senaste transport, avsändare och nyckel.",
+      "feedMaxItems": "Gräns för flödesartiklar (1-500)",
+      "failureAlerts": "Mejla administratörer när en källa börjar fela",
+      "defaultWidth": "Standardbredd för innehåll",
+      "defaultWidth_narrow": "Smal",
+      "defaultWidth_medium": "Medel",
+      "defaultWidth_wide": "Bred"
+    },
+    "system": {
+      "title": "System & resurstrender",
+      "lead": "Live container-/process-översikt, databasutrymme och 24-timmars resurshistorik (samplad varje minut, sparas i 7 dagar).",
+      "cpu": "Container-CPU",
+      "memory": "Container-minne",
+      "disk": "Disk (mediavolym)",
+      "heap": "Node-heap",
+      "rss": "Node-RSS",
+      "uptime": "Drifttid",
+      "node": "Körtid",
+      "load": "belastning",
+      "unavailable": "Otillgänglig",
+      "sampledAt": "Samplad",
+      "containerAvailable": "container cgroup-värden tillgängliga",
+      "containerUnavailable": "containervärden otillgängliga (använder processmätvärden)",
+      "trends": "Resurstrender",
+      "cpuTrend": "CPU %",
+      "memoryTrend": "Minne %",
+      "memoryTrendMb": "Använt minne",
+      "diskTrend": "Disk %",
+      "noSamples": "Samlar mätvärden - trender visas efter några minuter.",
+      "samples": "{count} mätvärden senaste 24h",
+      "dbTitle": "Databas",
+      "dbSize": "Databasstorlek",
+      "connections": "Anslutningar",
+      "table": "Tabell",
+      "rows": "Rader (ca)",
+      "size": "Storlek",
+      "cpuProcess": "Process-CPU",
+      "footprintTitle": "Appens utrymme",
+      "footprintTotal": "Totalt",
+      "footprintNote": "appfiler + media + mejl + databas; Docker-lager ingår inte",
+      "footprintApp": "Appfiler",
+      "footprintMedia": "Media",
+      "footprintMail": "Mejl",
+      "footprintDb": "Databas"
+    },
+    "navOverview": "Överblick",
+    "navUsers": "Användare",
+    "sources": {
+      "addTitle": "Lägg till RSS-källa",
+      "name": "Namn",
+      "feedUrl": "Flödes-URL",
+      "homeUrl": "Webbplats-URL (valfri)",
+      "retentionDays": "Lagringsdagar",
+      "retentionMaxItems": "Max artiklar",
+      "addSubmit": "Lägg till källa",
+      "added": "Källa tillagd.",
+      "addError": "Kunde inte lägga till källan. Kontrollera namn och URL:er.",
+      "testFeed": "Testa flöde",
+      "testingFeed": "Testar...",
+      "previewCount": "{count} artiklar tolkade - första exempel:",
+      "previewError": "Förhandsvisning misslyckades: {message}"
+    },
+    "navSuggestions": "Förslag",
+    "suggestions": {
+      "title": "Källförslag",
+      "lead": "Granska källor föreslagna av användare. Testa flödet, godkänn med ett klick eller lämna en anteckning.",
+      "empty": "Inga förslag ännu.",
+      "status": "Status",
+      "adminNote": "Anteckning till användare",
+      "save": "Spara",
+      "approveAdd": "Godkänn & lägg till",
+      "approving": "Lägger till...",
+      "approveError": "Kunde inte lägga till den flödes-URL:en. Kontrollera URL:en och testa den först.",
+      "status_pending": "Väntar",
+      "status_done": "Tillagd",
+      "status_denied": "Ej tillagd"
+    }
+  },
+  "settings": {
+    "eyebrow": "Inställningar",
+    "title": "Inställningar",
+    "lead": "Hantera profil, säkerhet, API-tokens, flöden och utseende.",
+    "profile": {
+      "title": "Profil",
+      "name": "Visningsnamn",
+      "save": "Spara profil",
+      "saved": "Profil sparad.",
+      "error": "Kunde inte spara profilen.",
+      "avatar": "Avatar",
+      "avatarHint": "PNG, JPG eller WebP upp till 5 MB. Beskärs kvadratiskt.",
+      "upload": "Ladda upp avatar",
+      "remove": "Ta bort avatar",
+      "avatarSaving": "Laddar upp…",
+      "avatarSaved": "Avatar uppdaterad.",
+      "avatarRemoved": "Avatar borttagen.",
+      "avatarError": "Kunde inte spara den bilden."
+    },
+    "email": {
+      "title": "E-postadress",
+      "current": "Nuvarande e-post",
+      "new": "Ny e-postadress",
+      "save": "Skicka bekräftelselänk",
+      "sent": "Bekräftelselänk skickad. Kontrollera inkorgen för att slutföra bytet.",
+      "error": "Kunde inte starta e-postbyte."
+    },
+    "password": {
+      "title": "Lösenord",
+      "current": "Nuvarande lösenord",
+      "new": "Nytt lösenord",
+      "save": "Byt lösenord",
+      "saved": "Lösenord ändrat.",
+      "error": "Kunde inte ändra lösenordet."
+    },
+    "mfa": {
+      "title": "Tvåfaktorsautentisering",
+      "lead": "Lägg till en autentiseringsapp som ett andra inloggningssteg.",
+      "statusOn": "Tvåfaktorsautentisering är på.",
+      "statusOff": "Tvåfaktorsautentisering är av.",
+      "enable": "Aktivera tvåfaktorsautentisering",
+      "disable": "Inaktivera tvåfaktorsautentisering",
+      "passwordPrompt": "Bekräfta ditt lösenord för att fortsätta.",
+      "scan": "Skanna denna QR-kod med din autentiseringsapp eller ange nyckeln manuellt.",
+      "secret": "Manuell nyckel",
+      "code": "Kod från din app",
+      "activate": "Aktivera",
+      "backupTitle": "Reservkoder",
+      "backupLead": "Förvara dessa säkert. Varje kod fungerar en gång.",
+      "regenerate": "Nya reservkoder",
+      "done": "Klar",
+      "error": "Kunde inte uppdatera tvåfaktorsautentisering."
+    },
+    "tokens": {
+      "title": "API-tokens",
+      "lead": "Använd tokens för REST-API och MCP. Behandla dem som lösenord.",
+      "name": "Token-namn",
+      "scopes": "Scopes",
+      "create": "Skapa token",
+      "created": "Kopiera ditt nya token nu. Det visas inte igen.",
+      "revoke": "Återkalla",
+      "revoked": "Återkallat",
+      "empty": "Inga API-tokens ännu.",
+      "lastUsed": "Senast använd",
+      "never": "Aldrig",
+      "createdAt": "Skapad",
+      "copy": "Kopiera",
+      "copied": "Kopierad",
+      "errors": {
+        "invalid_name": "Ange ett namn för tokenet.",
+        "invalid_scopes": "Välj minst ett scope."
+      },
+      "scopesLabels": {
+        "read:me": "Läs profil och prenumerationer",
+        "read:sources": "Läs källor",
+        "read:items": "Läs artiklar",
+        "write:subscriptions": "Hantera prenumerationer"
+      }
+    },
+    "feeds": {
+      "title": "RSS- och Atom-flöden",
+      "lead": "Prenumerera i din flödesläsare. Alla med dessa URL:er kan läsa ditt flöde.",
+      "rss": "RSS",
+      "atom": "Atom",
+      "regenerate": "Skapa nya URL:er",
+      "regenerateWarning": "Gamla flödes-URL:er slutar fungera direkt.",
+      "copy": "Kopiera",
+      "copied": "Kopierad"
+    },
+    "opml": {
+      "title": "OPML-import och -export",
+      "lead": "Exportera dina prenumerationer som en OPML 2.0-fil eller importera en OPML-fil från en annan läsare.",
+      "export": "Exportera OPML",
+      "importFile": "OPML-fil",
+      "suggestUnmatched": "Föreslå omatchade flöden för granskning (upp till 10)",
+      "importSubmit": "Importera OPML",
+      "summary": "Matchade {matchedCount} källor ({unmatchedCount} omatchade, {suggestedCount} föreslagna).",
+      "errors": {
+        "missing_file": "Välj en OPML-fil att importera.",
+        "too_large": "OPML-filen får vara högst 512 KB.",
+        "empty": "Inga giltiga RSS/Atom-poster hittades i OPML-filen."
+      }
+    },
+    "appearance": {
+      "title": "Utseende",
+      "lead": "Välj tema och ljust eller mörkt läge.",
+      "theme": "Tema",
+      "mode": "Läge",
+      "save": "Spara utseende",
+      "saved": "Utseende sparat.",
+      "modes": {
+        "light": "Ljust",
+        "dark": "Mörkt",
+        "system": "System"
+      },
+      "themes": {
+        "fjord": "Fjord",
+        "nordlys": "Nordlys",
+        "ravn": "Ravn",
+        "skumring": "Skumring"
+      },
+      "layout": "Standardlayout i överblicken",
+      "layoutList": "Lista",
+      "layout2": "2 kolumner",
+      "layout3": "3 kolumner",
+      "layout4": "4 kolumner",
+      "width": "Innehållsbredd",
+      "widthMedium": "Medel",
+      "widthWide": "Bred",
+      "widthNarrow": "Smal"
+    },
+    "danger": {
+      "title": "Farozon",
+      "lead": "Radera ditt konto och all dess data. Detta kan inte ångras.",
+      "password": "Nuvarande lösenord",
+      "confirm": "Skriv DELETE för att bekräfta",
+      "confirmHint": "Detta tar permanent bort dina prenumerationer, tokens, flödes-URL, avatar och konto.",
+      "submit": "Radera konto",
+      "deleting": "Raderar...",
+      "errorPassword": "Lösenordet godkändes inte.",
+      "errorConfirm": "Skriv exakt DELETE för att bekräfta."
+    },
+    "push": {
+      "title": "Push-notiser",
+      "lead": "Få en webbläsarnotis när dina prenumererade källor publicerar nya artiklar.",
+      "enable": "Aktivera notiser",
+      "disable": "Inaktivera",
+      "test": "Skicka test",
+      "enabled": "Notiser aktiverade på den här enheten.",
+      "disabled": "Notiser inaktiverade på den här enheten.",
+      "sent": "Testnotis skickad.",
+      "denied": "Behörighet nekades i webbläsaren.",
+      "unsupported": "Den här webbläsaren stöder inte push-notiser.",
+      "notConfigured": "Push-notiser är inte konfigurerade på servern (VAPID-nycklar saknas).",
+      "iosHint": "På iPhone/iPad lägger du först till Kilder på hemskärmen och aktiverar sedan notiser här.",
+      "error": "Kunde inte uppdatera notiser.",
+      "quietTitle": "Tysta timmar ({tz})",
+      "quietLead": "Undertryck schemalagda källnotiser under dessa timmar. Testnotiser skickas ändå.",
+      "quietStart": "Från",
+      "quietEnd": "Till",
+      "quietOff": "Av",
+      "quietSave": "Spara tysta timmar",
+      "quietSaved": "Tysta timmar uppdaterade.",
+      "errors": {
+        "push_not_configured": "Push är inte konfigurerat.",
+        "no_subscription": "Aktivera notiser på den här enheten först."
+      }
+    }
+  },
+  "pwa": {
+    "offlineEyebrow": "offline",
+    "offlineTitle": "Du är offline",
+    "offlineBody": "Kilder kunde inte nå nätverket. Kontrollera din anslutning och försök igen.",
+    "offlineHome": "Tillbaka till överblicken"
+  },
+  "seo": {
+    "description": "En överblick över nyheterna du följer. Kilder skrapar dina källor och serverar dem som webbapp, RSS- och Atom-flöden, REST-API och MCP."
+  }
+}

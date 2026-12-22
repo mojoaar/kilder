@@ -37,10 +37,6 @@ test('subscribe, card modes, filter, locale, theme and mobile menu', async ({ pa
   await expect(page.getByRole('heading', { name: 'TV2: First test headline' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'DR: First test headline' })).toHaveCount(0);
 
-  // Danish locale.
-  await page.goto('/da');
-  await expect(page.getByRole('heading', { name: da.overview.title })).toBeVisible();
-
   // Theme toggle persists across reload.
   await page.goto('/');
   const html = page.locator('html');
@@ -58,4 +54,14 @@ test('subscribe, card modes, filter, locale, theme and mobile menu', async ({ pa
   await expect(page.getByRole('link', { name: en.nav.sources, exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: en.nav.settings, exact: true })).toBeVisible();
   await signOut(page);
+
+  // Locale switcher cycles through supported languages (en -> da -> de).
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.getByRole('link', { name: en.common.language }).click();
+  await page.waitForURL(/\/da$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'da');
+  await page.getByRole('link', { name: da.common.language }).click();
+  await page.waitForURL(/\/de$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 });

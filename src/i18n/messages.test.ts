@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { LOCALES } from './routing';
 
 type Catalog = Record<string, unknown>;
 
@@ -19,14 +20,27 @@ function flatten(obj: Catalog, prefix = ''): Record<string, string> {
 const load = (locale: string): Catalog =>
   JSON.parse(readFileSync(new URL(`../../messages/${locale}.json`, import.meta.url), 'utf8'));
 
+function placeholders(raw: string): string[] {
+  return [...raw.matchAll(/(?<!\$)\{([a-zA-Z0-9_]+)\}/g)].map((m) => m[1]!).sort();
+}
+
 describe('message catalogs', () => {
-  it('en and da have identical keys with no empty strings', () => {
+  it('all locales have identical keys, non-empty strings, and matching placeholders', () => {
+    expect(LOCALES).toEqual(['en', 'da', 'de', 'es', 'it', 'fr', 'sv', 'no']);
     const en = flatten(load('en'));
-    const da = flatten(load('da'));
-    expect(Object.keys(en).sort()).toEqual(Object.keys(da).sort());
-    for (const [key, value] of [...Object.entries(en), ...Object.entries(da)]) {
-      expect(value, key).not.toBe('""');
-      expect(value.length, key).toBeGreaterThan(2);
+    const enKeys = Object.keys(en).sort();
+    for (const locale of LOCALES) {
+      const catalog = flatten(load(locale));
+      expect(Object.keys(catalog).sort(), `keys for ${locale}`).toEqual(enKeys);
+      for (const [key, value] of Object.entries(catalog)) {
+        expect(value, `${locale}.${key}`).not.toBe('""');
+        expect(value.length, `${locale}.${key}`).toBeGreaterThan(2);
+        if (locale !== 'en') {
+          expect(placeholders(value), `placeholders for ${locale}.${key}`).toEqual(
+            placeholders(en[key]!),
+          );
+        }
+      }
     }
   });
 

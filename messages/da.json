@@ -79,27 +79,27 @@
       "lead": "Fra skrabning til læsning og automatisering dækker Kilder hele løkken.",
       "sources": {
         "title": "Indbyggede + egne kilder",
-        "body": "Dusinvis af udgiveradaptere plus dine egne RSS- eller Atom-feeds, styret fra admin-panelet med opbevaring pr. kilde."
+        "body": "Dusinvis af udgiveradaptere plus egne RSS- eller Atom-feeds med live feed-forhåndsvisning, kildeforslag fra brugere og opbevaring pr. kilde."
       },
       "health": {
         "title": "Skrabning, der siger til, når den fejler",
-        "body": "Teasere og miniaturer beriges automatisk, og forældede eller fejlende kilder markeres, før de stille bliver tomme."
+        "body": "Teasere og miniaturer beriges automatisk, og forældede eller fejlende kilder markeres med hurtig opdatering, før de bliver tomme."
       },
       "search": {
-        "title": "Søgning, filtre og relevans",
-        "body": "Søg i titler, teasere og sektioner med markerede træf, filtre for kilde og tags samt relevanssortering."
+        "title": "Søgning, bogmærker og læsestatus",
+        "body": "Fuldtekstsøgning med markerede træf, relevanssortering, gemte bogmærker, læst/ulæst-markering samt valgfri bredde og temaer."
       },
       "feeds": {
-        "title": "Dine egne RSS- og Atom-feeds",
-        "body": "Hver konto får personlige feed-adresser, der spejler dine abonnementer og virker i enhver feedlæser."
+        "title": "Filtrerede feeds og OPML",
+        "body": "Personlige RSS- og Atom-feeds med ?tag-, ?source- og ?q-filtre samt OPML 2.0-import og -eksport til enhver feedlæser."
       },
       "api": {
         "title": "REST-API og MCP-server",
-        "body": "Personlige tokens med scopes og hastighedsgrænser driver et dokumenteret JSON-API og en MCP-server til agenter."
+        "body": "Personlige tokens med scopes og hastighedsgrænser driver et dokumenteret JSON-API og en MCP-server til læsning, bogmærker og abonnementer."
       },
       "push": {
         "title": "Push-notifikationer og installerbar PWA",
-        "body": "Installér Kilder på telefon eller computer, og få en notifikation i browseren, når en abonneret kilde udgiver noget nyt."
+        "body": "Installér Kilder som PWA og få browsernotifikationer med lydløs-knap pr. kilde og konfigurerbar stilleperiode."
       }
     },
     "how": {
@@ -107,7 +107,7 @@
       "lead": "Sæt det op én gang, og læs hvor du vil.",
       "pick": {
         "title": "Vælg kilder",
-        "body": "Opret en konto, bekræft din e-mail og abonnér på de udgivere, du går op i."
+        "body": "Opret en konto, abonnér på udgivere eller importér en OPML-fil, og foreslå manglende feeds."
       },
       "scrape": {
         "title": "Skrab og berig",
@@ -115,11 +115,11 @@
       },
       "read": {
         "title": "Læs overalt",
-        "body": "Brug overblikket, dine personlige feeds, REST-API’et eller din MCP-klient - samme artikler alle steder."
+        "body": "Hold styr på ulæste artikler, gem favoritter, eller læs via personlige feeds, REST-API’et eller din MCP-klient - samme artikler alle steder."
       },
       "notify": {
         "title": "Få besked",
-        "body": "Slå push-notifikationer til, og lad Kilder sige til, når der kommer noget nyt."
+        "body": "Slå push-notifikationer til, slå støjende kilder på lydløs, og sæt stilleperiode, så Kilder kun giver besked, når du vil."
       }
     },
     "agent": {
@@ -200,7 +200,7 @@
       "sections": {
         "how": {
           "title": "Sådan virker Kilder",
-          "body": "Kilder er en selvhostet nyhedsaggregator: én skraber henter artikler fra udgiverkilder efter en tidsplan, gemmer dem med resuméer og miniaturer, og hver bruger læser kun de kilder, de abonnerer på. De samme artikler leveres via weboverblikket, personlige RSS/Atom-feeds, REST-API'et og MCP-serveren. Engelsk ligger på /, dansk på /da; API og feeds er sprogneutrale."
+          "body": "Kilder er en selvhostet nyhedsaggregator: én skraber henter artikler fra udgiverkilder efter en tidsplan, gemmer dem med resuméer og miniaturer, og hver bruger læser kun de kilder, de abonnerer på. De samme artikler leveres via weboverblikket, personlige RSS/Atom-feeds, REST-API'et og MCP-serveren. Engelsk ligger på /, med oversatte brugerflader på /da, /de, /es, /it, /fr, /sv og /no; API og feeds er sprogneutrale."
         },
         "scraping": {
           "title": "Kilder, skrabning og berigelse",

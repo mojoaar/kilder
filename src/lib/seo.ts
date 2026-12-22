@@ -1,9 +1,20 @@
 import type { Metadata } from 'next';
 import { brand } from '@/config/brand';
-import { routing, toLocale } from '@/i18n/routing';
+import { type Locale, routing, toLocale } from '@/i18n/routing';
 import { env } from '@/server/env';
 
-/** Locale-prefixed path, matching next-intl's as-needed routing (en at root, da under /da). */
+const OG_LOCALES: Record<Locale, string> = {
+  en: 'en_US',
+  da: 'da_DK',
+  de: 'de_DE',
+  es: 'es_ES',
+  it: 'it_IT',
+  fr: 'fr_FR',
+  sv: 'sv_SE',
+  no: 'nb_NO',
+};
+
+/** Locale-prefixed path, matching next-intl's as-needed routing (en at root, others prefixed). */
 function localizedPath(locale: string, path: string): string {
   const suffix = path === '/' ? '' : path;
   const lang = toLocale(locale);
@@ -59,7 +70,7 @@ export function buildPageMetadata({
       url: canonical,
       siteName: brand.name,
       type: 'website',
-      locale: toLocale(locale) === 'da' ? 'da_DK' : 'en_US',
+      locale: OG_LOCALES[toLocale(locale)],
     },
     twitter: { card: 'summary_large_image', title, description },
     ...(isPrivate ? { robots: { index: false, follow: false } } : {}),

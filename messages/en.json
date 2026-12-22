@@ -79,27 +79,27 @@
       "lead": "From scraping to reading to automating, Kilder covers the whole loop.",
       "sources": {
         "title": "Built-in + custom sources",
-        "body": "Dozens of publisher adapters plus your own RSS or Atom feeds, managed from the admin panel with per-source retention."
+        "body": "Dozens of publisher adapters plus custom RSS or Atom feeds with live feed preview, user source suggestions, and per-source retention."
       },
       "health": {
         "title": "Scraping that tells you when it breaks",
-        "body": "Teasers and thumbnails are enriched automatically, and stale or failing sources are flagged before they quietly go empty."
+        "body": "Teasers and thumbnails are enriched automatically, and stale or failing sources are flagged with one-click refresh before they go empty."
       },
       "search": {
-        "title": "Search, filters and relevance",
-        "body": "Search across titles, teasers and sections with highlighted matches, source and tag filters, and relevance ordering."
+        "title": "Search, bookmarks and reading state",
+        "body": "Full-text search with highlighted matches, relevance sorting, saved bookmarks, read/unread tracking, and customizable layout widths and themes."
       },
       "feeds": {
-        "title": "Your own RSS and Atom feeds",
-        "body": "Every account gets personal feed URLs that mirror your subscriptions, ready for any feed reader."
+        "title": "Filtered feeds and OPML",
+        "body": "Personal RSS and Atom feeds with ?tag, ?source, and ?q filters, plus OPML 2.0 import and export for any feed reader."
       },
       "api": {
         "title": "REST API and MCP server",
-        "body": "Personal tokens with scopes and rate limits power a documented JSON API and an MCP server for agents."
+        "body": "Scoped personal tokens with rate limits power a documented JSON API and an MCP server for reading, filtering, bookmarks and subscriptions."
       },
       "push": {
         "title": "Push notifications and installable PWA",
-        "body": "Install Kilder on your phone or desktop and get a browser notification when a subscribed source publishes."
+        "body": "Install Kilder as a PWA and get browser notifications with per-source mute toggles and configurable quiet hours."
       }
     },
     "how": {
@@ -107,7 +107,7 @@
       "lead": "Set it up once, then read wherever you like.",
       "pick": {
         "title": "Pick sources",
-        "body": "Create an account, verify your email and subscribe to the publishers you care about."
+        "body": "Create an account, subscribe to publishers or import an OPML file, and suggest any missing feeds."
       },
       "scrape": {
         "title": "Scrape and enrich",
@@ -115,11 +115,11 @@
       },
       "read": {
         "title": "Read anywhere",
-        "body": "Use the overview, your personal feeds, the REST API or your MCP client - same items everywhere."
+        "body": "Track unread items, bookmark favorites, or read via personal feeds, the REST API or your MCP client - same items everywhere."
       },
       "notify": {
         "title": "Get notified",
-        "body": "Turn on push notifications and let Kilder tell you when something new arrives."
+        "body": "Turn on push notifications, mute noisy sources, and set quiet hours so Kilder only alerts you when you want."
       }
     },
     "agent": {
@@ -200,7 +200,7 @@
       "sections": {
         "how": {
           "title": "How Kilder works",
-          "body": "Kilder is a self-hosted news aggregator: one scraper fetches items from publisher sources on a schedule, stores them with teasers and thumbnails, and every user reads only the sources they subscribe to. The same items are served by the web overview, personal RSS/Atom feeds, the REST API and the MCP server. English lives at /, Danish at /da; API and feeds are locale-neutral."
+          "body": "Kilder is a self-hosted news aggregator: one scraper fetches items from publisher sources on a schedule, stores them with teasers and thumbnails, and every user reads only the sources they subscribe to. The same items are served by the web overview, personal RSS/Atom feeds, the REST API and the MCP server. English lives at /, with localized interfaces at /da, /de, /es, /it, /fr, /sv and /no; API and feeds are locale-neutral."
         },
         "scraping": {
           "title": "Sources, scraping and enrichment",

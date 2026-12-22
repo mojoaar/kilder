@@ -1,6 +1,6 @@
 import { defineRouting } from 'next-intl/routing';
 
-export const LOCALES = ['en', 'da'] as const;
+export const LOCALES = ['en', 'da', 'de', 'es', 'it', 'fr', 'sv', 'no'] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -9,6 +9,12 @@ export const DEFAULT_LOCALE: Locale = 'en';
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: 'English',
   da: 'Dansk',
+  de: 'Deutsch',
+  es: 'Español',
+  it: 'Italiano',
+  fr: 'Français',
+  sv: 'Svenska',
+  no: 'Norsk',
 };
 
 export const routing = defineRouting({

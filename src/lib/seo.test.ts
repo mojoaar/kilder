@@ -13,7 +13,16 @@ describe('buildPageMetadata', () => {
     });
 
     expect(meta.alternates?.canonical).toBe(`${BASE}/da/docs`);
-    expect(meta.alternates?.languages).toEqual({ en: '/docs', da: '/da/docs' });
+    expect(meta.alternates?.languages).toEqual({
+      en: '/docs',
+      da: '/da/docs',
+      de: '/de/docs',
+      es: '/es/docs',
+      it: '/it/docs',
+      fr: '/fr/docs',
+      sv: '/sv/docs',
+      no: '/no/docs',
+    });
     expect(meta.openGraph?.url).toBe(`${BASE}/da/docs`);
     expect(meta.title).toBe('Dokumentation');
   });
@@ -27,7 +36,31 @@ describe('buildPageMetadata', () => {
     });
 
     expect(meta.alternates?.canonical).toBe(`${BASE}/`);
-    expect(meta.alternates?.languages).toEqual({ en: '/', da: '/da' });
+    expect(meta.alternates?.languages).toEqual({
+      en: '/',
+      da: '/da',
+      de: '/de',
+      es: '/es',
+      it: '/it',
+      fr: '/fr',
+      sv: '/sv',
+      no: '/no',
+    });
+  });
+
+  it('maps Open Graph locales for all supported languages', () => {
+    expect(
+      buildPageMetadata({ locale: 'de', path: '/', title: 'Kilder', description: 'News' }).openGraph
+        ?.locale,
+    ).toBe('de_DE');
+    expect(
+      buildPageMetadata({ locale: 'no', path: '/', title: 'Kilder', description: 'News' }).openGraph
+        ?.locale,
+    ).toBe('nb_NO');
+    expect(
+      buildPageMetadata({ locale: 'sv', path: '/', title: 'Kilder', description: 'News' }).openGraph
+        ?.locale,
+    ).toBe('sv_SE');
   });
 
   it('marks private pages noindex', () => {

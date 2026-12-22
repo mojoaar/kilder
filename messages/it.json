@@ -1,0 +1,1026 @@
+{
+  "brand": {
+    "tagline": "Una panoramica unica delle notizie che segui."
+  },
+  "nav": {
+    "overview": "Panoramica",
+    "sources": "Fonti",
+    "docs": "Documentazione",
+    "settings": "Impostazioni",
+    "admin": "Admin",
+    "signIn": "Accedi",
+    "signUp": "Crea account",
+    "signOut": "Esci",
+    "menu": "Menu",
+    "account": "Menu account"
+  },
+  "common": {
+    "loading": "Caricamento…",
+    "version": "Versione",
+    "language": "Lingua",
+    "error": "Qualcosa è andato storto. Riprova."
+  },
+  "theme": {
+    "label": "Attiva o disattiva modalità chiara o scura",
+    "light": "Chiaro",
+    "dark": "Scuro",
+    "system": "Sistema"
+  },
+  "home": {
+    "title": "Kilder",
+    "lead": "Raccogli una volta, leggi ovunque.",
+    "getStarted": "Inizia"
+  },
+  "landing": {
+    "title": "Tutte le tue fonti, una panoramica pulita.",
+    "lead": "Kilder raccoglie i siti di notizie che segui, mantiene un elenco ordinato delle novità e te le serve come web app, feed RSS e Atom, API REST e server MCP per i tuoi strumenti.",
+    "hero": {
+      "eyebrow": "kilder",
+      "titleBefore": "Tutte le tue fonti,",
+      "titleAccent": "una panoramica pulita.",
+      "lead": "Kilder osserva gli editori che segui, estrae gli articoli e ti offre un posto calmo per leggerli - nel browser, nel lettore feed o direttamente dai tuoi agenti.",
+      "selfHosted": "Self-hosted",
+      "container": "Un container",
+      "protocols": "RSS + API + MCP",
+      "push": "Notifiche push",
+      "ctaSignup": "Crea account",
+      "ctaDocs": "Leggi la documentazione"
+    },
+    "works": {
+      "title": "Funziona con ciò che già usi",
+      "items": [
+        "Web app",
+        "RSS",
+        "Atom",
+        "REST API",
+        "MCP",
+        "PWA",
+        "OpenCode",
+        "Claude Code",
+        "Pi",
+        "Oh My Pi",
+        "lettore RSS",
+        "curl"
+      ]
+    },
+    "stats": {
+      "sources": "fonti integrate",
+      "ways": "modi per leggere",
+      "container": "container + Postgres",
+      "languages": "lingue"
+    },
+    "why": {
+      "eyebrow": "Perché questo nome",
+      "title": "Kilder significa «fonti» in danese.",
+      "body": "Segui molti editori, ciascuno con il proprio sito, feed e abitudini. Kilder li riunisce in un solo posto, conserva solo le novità e ti lascia abbonare alle fonti che ti interessano davvero - senza un algoritmo che scelga per te."
+    },
+    "features": {
+      "title": "Tutto ciò che serve per seguire le notizie",
+      "lead": "Dalla raccolta alla lettura fino all'automazione, Kilder copre l'intero ciclo.",
+      "sources": {
+        "title": "Fonti integrate + personalizzate",
+        "body": "Decine di adattatori più i tuoi feed RSS o Atom con anteprima live, suggerimenti dagli utenti e conservazione per fonte."
+      },
+      "health": {
+        "title": "Raccolta che ti avvisa se si rompe",
+        "body": "Estratti e miniature vengono arricchiti in automatico, e le fonti obsolete o in errore sono segnalate con aggiornamento in un clic."
+      },
+      "search": {
+        "title": "Ricerca, segnalibri e stato di lettura",
+        "body": "Ricerca full-text con corrispondenze evidenziate, ordinamento per rilevanza, segnalibri salvati, stato letto/non letto e larghezze e temi personalizzabili."
+      },
+      "feeds": {
+        "title": "Feed filtrati e OPML",
+        "body": "Feed personali RSS e Atom con filtri ?tag, ?source e ?q, più importazione ed esportazione OPML 2.0 per qualsiasi lettore."
+      },
+      "api": {
+        "title": "API REST e server MCP",
+        "body": "Token personali con permessi e limiti di frequenza alimentano un'API JSON documentata e un server MCP per leggere, salvare e gestire iscrizioni."
+      },
+      "push": {
+        "title": "Notifiche push e PWA installabile",
+        "body": "Installa Kilder come PWA e ricevi notifiche nel browser con silenziamento per fonte e ore silenziose configurabili."
+      }
+    },
+    "how": {
+      "title": "Come funziona",
+      "lead": "Configuralo una volta e leggi dove preferisci.",
+      "pick": {
+        "title": "Scegli le fonti",
+        "body": "Crea un account, iscriviti agli editori o importa un file OPML e suggerisci i feed mancanti."
+      },
+      "scrape": {
+        "title": "Raccogli e arricchisci",
+        "body": "Kilder controlla ogni fonte secondo programma, salva i nuovi articoli ed estrae estratti e immagini dalle pagine."
+      },
+      "read": {
+        "title": "Leggi ovunque",
+        "body": "Tieni traccia dei non letti, salva i preferiti o leggi tramite feed personali, API REST o client MCP - stessi articoli ovunque."
+      },
+      "notify": {
+        "title": "Ricevi avvisi",
+        "body": "Attiva le notifiche push, silenzia le fonti rumorose e imposta le ore silenziose così Kilder ti avvisa solo quando vuoi."
+      }
+    },
+    "agent": {
+      "eyebrow": "Per i tuoi agenti",
+      "title": "Cosa vede il tuo agente",
+      "body": "Punta un client MCP su /api/mcp con un token personale e lascia che elenchi fonti, cerchi articoli e gestisca le iscrizioni. Ogni chiamata usa gli stessi permessi e limiti dell'API REST.",
+      "mcpDocs": "Configurazione MCP",
+      "apiDocs": "Documentazione API REST"
+    },
+    "privacy": {
+      "eyebrow": "Il tuo server, i tuoi dati",
+      "title": "Self-hosted, non affittato",
+      "body": "Kilder gira sul tuo server accanto a un Postgres che già controlli. Nessun account Kilder, nessun cloud condiviso e nessun tracciamento.",
+      "points": [
+        "Un container e un database Postgres - nessun servizio esterno richiesto",
+        "Scarica solo gli editori che scegli tu",
+        "Analisi Umami opzionale verso la tua istanza",
+        "Licenza MIT - fai fork, modifica, tieni per te"
+      ]
+    },
+    "final": {
+      "title": "Leggi le notizie a modo tuo.",
+      "lead": "Avvia la tua istanza in un minuto, oppure crea un account qui e scegli le prime fonti.",
+      "selfHost": "Self-host in due comandi",
+      "github": "Metti una stella su GitHub"
+    },
+    "demo": {
+      "searchPlaceholder": "Cerca nei tuoi articoli…",
+      "search": "Cerca",
+      "all": "Tutte",
+      "new": "nuovo",
+      "items": {
+        "one": {
+          "source": "DR",
+          "time": "12 min",
+          "title": "Piano portuale approvato dopo un lungo dibattito",
+          "teaser": "Il consiglio ha approvato il piano rivisto con una stretta maggioranza.",
+          "tag": "danimarca"
+        },
+        "two": {
+          "source": "TV2",
+          "time": "48 min",
+          "title": "Il nuovo orario ferroviario parte il mese prossimo",
+          "teaser": "Più corse sulle linee principali e meno fermate sulle tratte locali.",
+          "tag": "notizie"
+        },
+        "three": {
+          "source": "Reuters",
+          "time": "2 h",
+          "title": "Il museo apre l'archivio al pubblico",
+          "teaser": "Migliaia di oggetti e documenti sono ora ricercabili online.",
+          "tag": "mondo"
+        },
+        "four": {
+          "source": "BBC",
+          "time": "3 h",
+          "title": "I ricercatori mappano l'inverno mite di quest'anno",
+          "teaser": "Un nuovo dataset mostra come la stagione si è spostata nella regione.",
+          "tag": "clima"
+        }
+      }
+    }
+  },
+  "docs": {
+    "nav": {
+      "overview": "Panoramica",
+      "api": "API REST",
+      "mcp": "MCP",
+      "feeds": "Feed",
+      "selfHosting": "Self-hosting",
+      "adapters": "Fonti"
+    },
+    "overview": {
+      "title": "Documentazione",
+      "lead": "Tutto quello che serve per eseguire, alimentare ed estendere Kilder.",
+      "intro": "Kilder è un aggregatore di notizie self-hosted. Uno scraper raccoglie articoli da molti editori; ogni utente si abbona alle fonti desiderate e li legge nella web app, tramite feed personali, API REST o MCP.",
+      "sectionsTitle": "Come si incastrano i pezzi",
+      "sections": {
+        "how": {
+          "title": "Come funziona Kilder",
+          "body": "Kilder è un aggregatore self-hosted: uno scraper scarica articoli dalle fonti a intervalli regolari, li salva con estratti e miniature, e ogni utente legge solo le fonti a cui è iscritto. Gli stessi articoli sono serviti via web, feed RSS/Atom personali, API REST e server MCP. L'inglese è su /, con interfacce localizzate su /da, /de, /es, /it, /fr, /sv e /no; API e feed sono indipendenti dalla lingua."
+        },
+        "scraping": {
+          "title": "Fonti, scraping e arricchimento",
+          "body": "Ogni fonte è un adattatore in src/server/sources/adapters. La maggior parte analizza HTML; i feed RSS pubblici sono letti direttamente; i siti che bloccano gli scraper usano Bing News RSS. Lo scheduler scatta ogni 60 secondi con intervallo predefinito di 10 minuti. Le richieste sono protette da SSRF, limitate a 10 s e 2 MB. Gli amministratori possono aggiungere fonti RSS/Atom personalizzate."
+        },
+        "data": {
+          "title": "Modello dati e conservazione",
+          "body": "Postgres memorizza le tabelle Better Auth e dell'applicazione: sources, items, subscriptions, user_item_states, source_suggestions, api_tokens, feed_tokens, settings, scrape_runs, rate_limits, push_subscriptions e resource_samples. Gli articoli vengono deduplicati per URL canonico e i preferiti salvati sono protetti durante la pulizia."
+        },
+        "reading": {
+          "title": "Lettura, layout e formati",
+          "body": "La panoramica mostra gli articoli delle tue iscrizioni. Alterna Più recenti/Più vecchi, filtra per fonte, tag o stato (Tutti, Non letti, Salvati) e scegli Lista, 2, 3 o 4 colonne insieme a larghezza Stretta, Media o Larga in Impostazioni."
+        },
+        "security": {
+          "title": "Account, ruoli e sicurezza",
+          "body": "Gli utenti si registrano con email e password e verificano l'indirizzo tramite link. TOTP MFA opzionale con codici di backup in Impostazioni. I token usano il prefisso kilder_pat_, sono salvati come hash SHA-256 e hanno limiti di 60/min."
+        },
+        "admin": {
+          "title": "Admin e monitoraggio",
+          "body": "Admin mostra statistiche, stato del container/processo, impronta dell'app, dimensioni del database, trend 24h, salute delle fonti ed esecuzioni recenti. Su /admin/users si gestiscono gli utenti e su /admin/suggestions si revisionano i suggerimenti. /api/metrics espone metriche Prometheus per admin o token."
+        },
+        "config": {
+          "title": "Configurazione",
+          "body": "La configurazione usa variabili d'ambiente. Obbligatorie: DATABASE_URL, BETTER_AUTH_SECRET (32+ caratteri) e APP_URL. Opzionali comuni: APP_NAME, ADMIN_EMAIL, RESEND_API_KEY, EMAIL_FROM, EMAIL_TRANSPORT, MAIL_DIR, MEDIA_DIR, SCHEDULER_ENABLED, TZ, UMAMI_*, CORS_ORIGINS, METRICS_TOKEN, LOG_LEVEL e chiavi VAPID_*."
+        },
+        "deploy": {
+          "title": "Deploy e aggiornamenti",
+          "body": "L'immagine di produzione è un server Next.js standalone su Node 26 Alpine (utente non root uid 1001) su ghcr.io/mojoaar/kilder. Migrazioni e seeding girano all'avvio. In produzione è consigliato il container worker (node worker.mjs) con SCHEDULER_ENABLED=false su web."
+        },
+        "dev": {
+          "title": "Sviluppo, test e rilasci",
+          "body": "Richiede Node 26, Postgres 19 e npm. Copia .env.example in .env, avvia docker compose up -d db, npm install e npm run dev. Script: lint, typecheck, test, test:e2e, db:generate e db:migrate."
+        },
+        "troubleshooting": {
+          "title": "Risoluzione problemi",
+          "body": "Fonte in errore o obsoleta: apri Admin, controlla Ultimo errore e clicca Esegui ora. Immagini mancanti: alcune pagine bloccano i download e vengono ritentate. Nessuna email: con EMAIL_TRANSPORT=file controlla il JSON più recente in MAIL_DIR."
+        }
+      },
+      "routes": {
+        "home": {
+          "route": "/ (e /da, /de, ...)",
+          "access": "Pubblico o autenticato",
+          "purpose": "Pagina iniziale da disconnesso; la tua panoramica notizie da autenticato."
+        },
+        "sources": {
+          "route": "/sources",
+          "access": "Autenticato",
+          "purpose": "Abbonati alle fonti, scegli stile e tag, silenzia push per fonte e suggerisci nuove fonti."
+        },
+        "settings": {
+          "route": "/settings",
+          "access": "Autenticato",
+          "purpose": "Profilo, cambio email, password, TOTP MFA, token API, URL RSS/Atom, import/export OPML, push e ore silenziose, aspetto ed eliminazione."
+        },
+        "admin": {
+          "route": "/admin",
+          "access": "Admin",
+          "purpose": "Statistiche, monitoraggio, salute fonti, fonti RSS/Atom personalizzate, azioni di massa, utenti/suggerimenti e impostazioni sito."
+        },
+        "docs": {
+          "route": "/docs",
+          "access": "Pubblico",
+          "purpose": "Questa documentazione incluse pagine API, MCP, feed, self-hosting e adattatori."
+        },
+        "api": {
+          "route": "/api/v1/*",
+          "access": "Bearer token",
+          "purpose": "API REST versionata per permessi e iscrizioni; OpenAPI su /api/openapi.json."
+        },
+        "mcp": {
+          "route": "/api/mcp",
+          "access": "Bearer token",
+          "purpose": "Server MCP stateless su Streamable HTTP con strumenti per fonti, iscrizioni, articoli e segnalibri."
+        },
+        "feeds": {
+          "route": "/feeds/[token]/rss.xml | atom.xml",
+          "access": "URL segreto",
+          "purpose": "Feed personali RSS 2.0 e Atom 1.0 con filtri opzionali ?tag, ?source e ?q."
+        },
+        "media": {
+          "route": "/api/media/[key]",
+          "access": "Pubblico, chiave imprevedibile",
+          "purpose": "Miniature WebP con cache immutabile; file mancanti restituiscono 404."
+        },
+        "health": {
+          "route": "/api/health",
+          "access": "Pubblico",
+          "purpose": "Healthcheck con stato e versione."
+        },
+        "users": {
+          "route": "/admin/users",
+          "access": "Admin",
+          "purpose": "Elenco utenti per creare, cambiare ruolo, verificare manualmente, bannare, revocare sessioni ed eliminare."
+        },
+        "metrics": {
+          "route": "/api/metrics",
+          "access": "Admin / Token",
+          "purpose": "Metriche Prometheus per utenti, fonti, articoli, esecuzioni, container e database."
+        }
+      },
+      "tocTitle": "In questa pagina",
+      "routesTitle": "Rotte e interfacce",
+      "moreTitle": "Approfondisci",
+      "openapiLink": "Specifica OpenAPI (JSON)"
+    },
+    "api": {
+      "title": "API REST",
+      "lead": "Un'API JSON per le tue iscrizioni e i tuoi articoli.",
+      "authTitle": "Autenticazione",
+      "authBody": "Crea un token personale in Impostazioni → Token API. Invialo come token Bearer nell'intestazione Authorization.",
+      "openapiTitle": "OpenAPI",
+      "openapiBody": "La descrizione completa leggibile dalle macchine è disponibile come OpenAPI 3.1.",
+      "openapiLink": "Apri /api/openapi.json",
+      "endpointsTitle": "Endpoint",
+      "scope": "Permesso",
+      "params": "Parametri query",
+      "noParams": "Nessun parametro",
+      "errorsTitle": "Errori e limiti",
+      "errorsBody": "Gli errori usano il formato { error: { code, message } }. Limite di 60 richieste al minuto per token con intestazioni X-RateLimit-*.",
+      "curlTitle": "Esempio",
+      "authLabel": "Intestazione Authorization",
+      "quickStartTitle": "Avvio rapido",
+      "quickStartNote": "Tutti gli esempi presuppongono che $APP_URL punti alla tua istanza e $KILDER_TOKEN sia un token personale con i permessi richiesti.",
+      "quickStart": {
+        "latest": "Ultimi articoli",
+        "filter": "Filtra per fonte, tag o ricerca",
+        "paginate": "Pagina con il cursore",
+        "subscribe": "Iscriviti con stile e tag",
+        "unsubscribe": "Annulla iscrizione"
+      },
+      "requestLabel": "Richiesta",
+      "responseLabel": "Risposta",
+      "noBody": "204 No Content - nessun corpo di risposta.",
+      "paramName": "Nome",
+      "paramIn": "Posizione",
+      "paramType": "Tipo",
+      "paramRequired": "Obbligatorio",
+      "paramDescription": "Descrizione",
+      "yes": "sì",
+      "no": "no",
+      "paginationTitle": "Paginazione e ordinamento",
+      "paginationBody": "Usa limit (1–100) e passa page.nextCursor come cursor per la pagina successiva. order=asc|desc ordina per data, mentre order=relevance ordina per pertinenza (richiede q).",
+      "errorLabel": "Corpo errore",
+      "rateLimitLabel": "Risposta limite frequenza"
+    },
+    "mcp": {
+      "title": "Server MCP",
+      "lead": "Collega un client MCP a Kilder e lavora con le tue notizie.",
+      "authTitle": "Autenticazione",
+      "authBody": "Usa lo stesso token API personale dell'API REST. Il server è stateless su Streamable HTTP a /api/mcp.",
+      "configTitle": "Altri client MCP",
+      "configNote": "I client che usano la struttura mcpServers possono puntare allo stesso endpoint sostituendo URL e token.",
+      "toolsTitle": "Strumenti",
+      "tools": {
+        "list_sources": "Elenca tutte le fonti con chiave, nome e stato.",
+        "list_subscriptions": "Elenca le iscrizioni e gli stili delle schede dell'utente.",
+        "subscribe_source": "Iscriviti a una fonte per chiave, scegliendo opzionalmente titolo o estratto.",
+        "unsubscribe_source": "Rimuovi un'iscrizione per chiave fonte.",
+        "list_items": "Elenca articoli dalle fonti iscritte con filtri opzionali di fonte, testo, data, salvati e cursore.",
+        "get_item": "Recupera un singolo articolo per id.",
+        "set_item_state": "Aggiungi ai segnalibri o segna come letto o non letto."
+      },
+      "clientsTitle": "Esempi di client",
+      "clientsNote": "Kilder è un server MCP remoto Streamable HTTP. Usa un token personale con i permessi necessari.",
+      "openCodeTitle": "OpenCode",
+      "openCodeNote": "Aggiungi questo a opencode.json (o opencode.jsonc) nel tuo progetto. In OpenCode V2 i server stanno sotto mcp.servers.",
+      "piTitle": "Pi",
+      "piNote": "Aggiungi questo a ~/.pi/agent/mcp.json per tutti i progetti o a .pi/mcp.json in un progetto fidato.",
+      "ompTitle": "Oh My Pi (omp)",
+      "ompNote": "Aggiungi questo a ~/.omp/agent/mcp.json per tutti i progetti o a .omp/mcp.json in un progetto.",
+      "cliNote": "Oppure aggiungilo dal terminale:"
+    },
+    "feeds": {
+      "title": "Feed",
+      "lead": "Feed personali RSS e Atom per le fonti a cui sei iscritto.",
+      "urlsTitle": "I tuoi URL feed",
+      "urlsBody": "Ogni account ha un token privato. Gli URL RSS e Atom sono in Impostazioni → Feed.",
+      "filtersTitle": "Filtrare i feed",
+      "filtersBody": "Aggiungi ?tag=<tag>, ?source=<key> o ?q=<query> (o combinali) per creare feed dedicati con lo stesso token.",
+      "privacyTitle": "Mantieni privato l'URL",
+      "privacyBody": "Chiunque abbia l'URL può leggere le tue iscrizioni; trattalo come una password.",
+      "regenerateTitle": "Rigenera",
+      "regenerateBody": "Usa Rigenera in Impostazioni → Feed per invalidare subito i vecchi URL. Risponde con 304 a If-None-Match."
+    },
+    "selfHosting": {
+      "title": "Self-hosting",
+      "lead": "Esegui Kilder con Docker Compose e un database Postgres.",
+      "composeTitle": "Avvio rapido",
+      "composeNote": "Copia .env.example in .env, imposta almeno DATABASE_URL, BETTER_AUTH_SECRET e APP_URL e avvia lo stack.",
+      "envTitle": "Variabili d'ambiente",
+      "env": {
+        "DATABASE_URL": "Stringa di connessione Postgres.",
+        "BETTER_AUTH_SECRET": "Segreto di almeno 32 caratteri per sessioni e token.",
+        "APP_URL": "URL base pubblico dell'app.",
+        "APP_NAME": "Nome visualizzato opzionale.",
+        "ADMIN_EMAIL": "Email promossa ad admin alla registrazione.",
+        "RESEND_API_KEY": "Chiave API Resend per le email.",
+        "EMAIL_FROM": "Indirizzo mittente delle email.",
+        "EMAIL_TRANSPORT": "resend o file.",
+        "MAIL_DIR": "Directory per email su file.",
+        "MEDIA_DIR": "Directory per miniature salvate.",
+        "TZ": "Fuso orario del server e ore silenziose (predefinito Europe/Copenhagen).",
+        "UMAMI_SCRIPT_URL": "URL script Umami.",
+        "UMAMI_WEBSITE_ID": "ID sito Umami.",
+        "CORS_ORIGINS": "Origini browser consentite separate da virgola.",
+        "METRICS_TOKEN": "Token Bearer opzionale (min 16 caratteri) per /api/metrics.",
+        "LOG_LEVEL": "Livello log pino opzionale (predefinito info).",
+        "VAPID_PUBLIC_KEY": "Chiave pubblica Web Push.",
+        "VAPID_PRIVATE_KEY": "Chiave privata Web Push.",
+        "VAPID_SUBJECT": "Contatto Web Push (mailto: o URL).",
+        "APP_PORT": "Porta host per il container web (predefinito 3000).",
+        "POSTGRES_PASSWORD": "Password per il servizio Postgres.",
+        "DB_PORT": "Porta loopback per Postgres sull'host (predefinito 5433).",
+        "KILDER_VERSION": "Tag immagine per web e worker (predefinito latest)."
+      },
+      "volumesTitle": "Volumi e dati",
+      "volumesBody": "Il volume Postgres salva utenti, fonti e articoli. Il volume media salva miniature WebP. Esegui il backup di entrambi.",
+      "upgradeTitle": "Aggiornamento",
+      "upgradeBody": "Scarica il nuovo tag immagine, riavvia lo stack e mantieni i volumi.",
+      "workerTitle": "Container worker",
+      "workerBody": "In produzione Compose avvia un servizio worker (node worker.mjs) con SCHEDULER_ENABLED=false su web."
+    },
+    "adapters": {
+      "title": "Fonti",
+      "lead": "Gli editori supportati nativamente da Kilder.",
+      "name": "Fonte",
+      "url": "URL",
+      "howTitle": "Come funziona la raccolta",
+      "howBody": "Ogni adattatore scarica una pagina o un feed, lo analizza con una fixture HTML o XML e valida il risultato."
+    },
+    "code": {
+      "copy": "Copia",
+      "copied": "Copiato"
+    }
+  },
+  "footer": {
+    "note": "Kilder - le tue fonti, in un solo posto.",
+    "builtWith": "Creato con ❤️ & 🤖 da"
+  },
+  "fields": {
+    "name": "Nome",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "Nuova password",
+    "currentPassword": "Password attuale",
+    "code": "Codice"
+  },
+  "auth": {
+    "login": {
+      "title": "Accedi",
+      "lead": "Accedi per vedere la tua panoramica notizie.",
+      "submit": "Accedi",
+      "noAccount": "Non hai ancora un account?",
+      "forgot": "Password dimenticata?",
+      "mfaTitle": "Codice a due fattori",
+      "mfaLead": "Inserisci il codice dalla tua app di autenticazione.",
+      "verify": "Verifica",
+      "backupLink": "Usa invece un codice di backup",
+      "backupTitle": "Codice di backup",
+      "backupLead": "Inserisci uno dei tuoi codici di recupero.",
+      "backupSubmit": "Usa codice di backup",
+      "error": "Email o password errate, oppure l'account non è ancora verificato.",
+      "mfaError": "Codice non accettato.",
+      "resendVerification": "Non hai ricevuto l'email?",
+      "resendLead": "Richiedi un nuovo link di verifica per un account non verificato.",
+      "resendSubmit": "Invia di nuovo verifica",
+      "resendSent": "Se l'indirizzo appartiene a un account non verificato, un nuovo link è in arrivo.",
+      "resendRateLimited": "Troppi tentativi. Riprova più tardi."
+    },
+    "signup": {
+      "title": "Crea account",
+      "lead": "Scegli le tue fonti e leggile in un solo posto.",
+      "submit": "Crea account",
+      "haveAccount": "Hai già un account?",
+      "closed": "La registrazione è attualmente chiusa.",
+      "successTitle": "Controlla la casella",
+      "successLead": "Abbiamo inviato un link di verifica alla tua email. Aprilo per attivare l'account.",
+      "backToLogin": "Torna all'accesso"
+    },
+    "verify": {
+      "title": "Verifica email",
+      "verified": "La tua email è verificata",
+      "verifiedLead": "Il tuo account è pronto.",
+      "failed": "Verifica fallita",
+      "failedLead": "Il link non è valido o è scaduto. Accedi per richiederne uno nuovo.",
+      "goToLogin": "Vai all'accesso"
+    },
+    "forgot": {
+      "title": "Password dimenticata",
+      "lead": "Ti invieremo un link per scegliere una nuova password.",
+      "submit": "Invia link di reset",
+      "sentTitle": "Controlla la casella",
+      "sentLead": "Se l'indirizzo appartiene a un account, un link è in arrivo.",
+      "backToLogin": "Torna all'accesso"
+    },
+    "reset": {
+      "title": "Scegli una nuova password",
+      "lead": "Inserisci una nuova password per il tuo account.",
+      "submit": "Salva password",
+      "doneTitle": "Password aggiornata",
+      "doneLead": "Ora puoi accedere con la tua nuova password.",
+      "invalid": "Il link non è valido o è scaduto.",
+      "goToLogin": "Vai all'accesso"
+    },
+    "logout": "Esci"
+  },
+  "validation": {
+    "required": "Questo campo è obbligatorio.",
+    "email": "Inserisci un indirizzo email valido.",
+    "passwordMin": "La password deve avere almeno 8 caratteri.",
+    "mismatch": "Le password non corrispondono."
+  },
+  "emails": {
+    "verify": {
+      "subject": "Verifica il tuo account Kilder",
+      "body": "Conferma il tuo indirizzo email per attivare il tuo account Kilder.",
+      "action": "Verifica email",
+      "ignore": "Se non hai creato un account, puoi ignorare questa email."
+    },
+    "reset": {
+      "subject": "Reimposta la tua password Kilder",
+      "body": "Abbiamo ricevuto una richiesta per reimpostare la tua password Kilder.",
+      "action": "Scegli nuova password",
+      "ignore": "Se non hai richiesto questo, puoi ignorare questa email."
+    },
+    "test": {
+      "subject": "Email di test Kilder",
+      "body": "Questa è un'email di test da Kilder. Se riesci a leggerla, le impostazioni funzionano."
+    },
+    "failure": {
+      "subject": "Kilder: {sourceName} sta fallendo",
+      "body": "La fonte {sourceName} ha iniziato a fallire alle {when}: {error}",
+      "action": "Apri pannello admin",
+      "ignore": "Puoi disattivare questi avvisi nelle impostazioni Admin."
+    }
+  },
+  "sources": {
+    "title": "Fonti",
+    "lead": "Scegli le fonti di notizie per la tua panoramica.",
+    "visit": "Apri sito",
+    "subscribe": "Iscriviti",
+    "unsubscribe": "Annulla iscrizione",
+    "mode": "Stile scheda",
+    "modeHeadline": "Titolo",
+    "modeTeaser": "Titolo + estratto",
+    "tags": "Tag",
+    "tagsPlaceholder": "europa, italia",
+    "saveTags": "Salva",
+    "stale": "Nessun aggiornamento recente",
+    "disabled": "Disabilitata",
+    "open": "Apri",
+    "savingTags": "Salvataggio…",
+    "tagsSaved": "Salvato",
+    "tagsError": "Impossibile salvare i tag",
+    "failing": "In errore",
+    "filterPlaceholder": "Filtra fonti per nome",
+    "subscribedOnly": "Solo iscritte",
+    "filterSubmit": "Filtra",
+    "suggestTitle": "Suggerisci una fonte",
+    "suggestLead": "Manca un editore? Invialo agli amministratori per aggiungerlo come fonte integrata o RSS.",
+    "suggestName": "Nome",
+    "suggestUrl": "URL del sito o feed",
+    "suggestNote": "Nota (opzionale)",
+    "suggestSubmit": "Invia suggerimento",
+    "suggestSubmitting": "Invio...",
+    "suggestSuccess": "Suggerimento inviato.",
+    "suggestDuplicate": "Hai già un suggerimento in attesa per questo URL.",
+    "suggestInvalid": "Inserisci un nome e un URL http(s) valido.",
+    "suggestionsListTitle": "I tuoi suggerimenti",
+    "suggestionStatus_pending": "In attesa",
+    "suggestionStatus_done": "Aggiunta",
+    "suggestionStatus_denied": "Non aggiunta",
+    "pushOn": "Push attivo",
+    "pushMuted": "Push silenziato"
+  },
+  "overview": {
+    "eyebrow": "Panoramica",
+    "title": "Le tue notizie",
+    "all": "Tutte le fonti",
+    "sortAria": "Ordina per data",
+    "sortNewest": "Più recenti",
+    "sortOldest": "Più vecchi",
+    "tagsAria": "Filtra per tag",
+    "allTags": "Tutti i tag",
+    "columnsAria": "Colonne griglia",
+    "columnsOption": "{count} colonne",
+    "paginationAria": "Paginazione",
+    "previous": "Precedente",
+    "next": "Successivo",
+    "pageLabel": "Pagina {page}",
+    "emptyTitle": "Ancora nulla qui",
+    "emptyNoSubs": "Non sei ancora iscritto ad alcuna fonte. Scegline qualcuna per riempire la panoramica.",
+    "emptyNoItems": "Nessun articolo corrisponde ancora. Prova un'altra fonte o torna dopo il prossimo aggiornamento.",
+    "pickSources": "Scegli fonti",
+    "staleNote": "Alcune fonti non si aggiornano di recente.",
+    "columnsList": "Lista",
+    "searchPlaceholder": "Cerca titoli e descrizioni",
+    "searchSubmit": "Cerca",
+    "clearSearch": "Cancella ricerca",
+    "pageOf": "Pagina {page} di {pages}",
+    "sortRelevance": "Pertinenza",
+    "noSearchResults": "Nessun articolo corrisponde a «{q}».",
+    "refresh": "Aggiorna ora",
+    "refreshing": "Aggiornamento...",
+    "refreshSoon": "Appena aggiornato",
+    "refreshFailed": "Impossibile aggiornare",
+    "stateAria": "Filtra per stato di lettura",
+    "stateAll": "Tutti",
+    "stateUnread": "Non letti",
+    "stateSaved": "Salvati",
+    "saveItem": "Salva",
+    "savedItem": "Salvato",
+    "markRead": "Segna letto",
+    "markUnread": "Letto",
+    "markPageRead": "Segna visibili letti"
+  },
+  "items": {
+    "published": "Pubblicato",
+    "from": "Da"
+  },
+  "feeds": {
+    "description": "Ultime notizie dalle fonti che segui su {siteName}."
+  },
+  "admin": {
+    "eyebrow": "Admin",
+    "title": "Admin",
+    "lead": "Monitora gli scraper, gestisci gli utenti e configura il sito.",
+    "runError": "Esecuzione fallita: {error}",
+    "stats": {
+      "users": "Utenti",
+      "admins": "{count} admin",
+      "sources": "Fonti",
+      "enabled": "{count} attive",
+      "items": "Articoli",
+      "items24h": "{count} nelle ultime 24 ore",
+      "runs24h": "Esecuzioni (24h)",
+      "runsBreakdown": "{ok} ok, {failed} fallite"
+    },
+    "health": {
+      "title": "Salute fonti",
+      "lead": "Ogni fonte attiva viene raccolta secondo l'intervallo impostato.",
+      "status": "Stato",
+      "source": "Fonte",
+      "lastOk": "Ultimo successo",
+      "lastError": "Ultimo errore",
+      "failures": "Errori",
+      "items": "Articoli",
+      "tags": "Tag",
+      "tagsPlaceholder": "europa, italia",
+      "saveTags": "Salva",
+      "actions": "Azioni",
+      "statusOk": "OK",
+      "statusFailing": "In errore",
+      "statusStale": "Obsoleta",
+      "statusPending": "In attesa",
+      "runNow": "Esegui ora",
+      "never": "Mai",
+      "enable": "Abilita",
+      "disable": "Disabilita",
+      "enabled": "Abilitata",
+      "disabled": "Disabilitata",
+      "queueAll": "Accoda tutte",
+      "enableAll": "Abilita tutte",
+      "disableAll": "Disabilita tutte",
+      "retention": "Conservazione",
+      "retentionDays": "Giorni",
+      "retentionMaxItems": "Max articoli",
+      "daysPlaceholder": "giorni",
+      "itemsPlaceholder": "max",
+      "saveRetention": "Salva",
+      "edit": "Modifica fonte",
+      "name": "Nome",
+      "feedUrl": "URL feed",
+      "homeUrl": "URL sito",
+      "save": "Salva",
+      "delete": "Elimina"
+    },
+    "runs": {
+      "title": "Esecuzioni recenti",
+      "lead": "Le ultime raccolte su tutte le fonti.",
+      "source": "Fonte",
+      "status": "Stato",
+      "started": "Avvio",
+      "items": "Articoli",
+      "new": "Nuovi",
+      "duration": "Durata",
+      "error": "Errore",
+      "empty": "Nessuna esecuzione ancora.",
+      "ok": "OK",
+      "failed": "Fallita",
+      "filterAria": "Filtra esecuzioni",
+      "filterAll": "Tutte",
+      "filterOk": "Solo riuscite",
+      "filterFailed": "Solo fallite"
+    },
+    "users": {
+      "title": "Utenti",
+      "lead": "Promuovi o degrada utenti, verifica email, banna account, revoca sessioni o elimina utenti.",
+      "name": "Nome",
+      "email": "Email",
+      "role": "Ruolo",
+      "mfa": "MFA",
+      "yes": "Sì",
+      "no": "No",
+      "roleAdmin": "Admin",
+      "roleUser": "Utente",
+      "errors": {
+        "last_admin": "L'ultimo admin non può essere degradato.",
+        "not_found": "Utente non trovato.",
+        "forbidden": "Non consentito.",
+        "self": "Non puoi farlo sul tuo account.",
+        "duplicate_email": "Esiste già un utente con questa email.",
+        "invalid_input": "Input non valido."
+      },
+      "verified": "Email",
+      "verifiedYes": "Verificata",
+      "verifiedPending": "In attesa",
+      "verify": "Verifica",
+      "verifying": "Verifica...",
+      "verifyError": "Impossibile verificare l'utente.",
+      "status": "Stato",
+      "active": "Attivo",
+      "banned": "Bannato",
+      "ban": "Banna",
+      "unban": "Sbanna",
+      "revokeSessions": "Revoca sessioni",
+      "delete": "Elimina",
+      "deleteConfirm": "Eliminare {email} e tutti i suoi dati? L'azione è irreversibile.",
+      "actions": "Azioni",
+      "createTitle": "Crea utente",
+      "createLead": "Crea un account verificato con una password iniziale. Condividila direttamente con l'utente.",
+      "createPassword": "Password iniziale",
+      "createSubmit": "Crea utente",
+      "creating": "Creazione...",
+      "created": "Utente creato."
+    },
+    "settings": {
+      "title": "Impostazioni sito",
+      "lead": "Valori predefiniti per raccolta, conservazione e aspetto.",
+      "siteName": "Nome sito (intestazione e titolo)",
+      "registrationOpen": "Registrazione aperta",
+      "scrapeIntervalMinutes": "Intervallo raccolta (minuti)",
+      "retentionDays": "Conservazione (giorni)",
+      "retentionMaxItems": "Max articoli per fonte",
+      "defaultTheme": "Tema predefinito",
+      "save": "Salva impostazioni",
+      "saved": "Impostazioni salvate.",
+      "error": "Impossibile salvare le impostazioni. Controlla i valori.",
+      "showTags": "Mostra tag sulle schede",
+      "pageSize": "Articoli per pagina (5-200)",
+      "siteDescription": "Descrizione sito (SEO)",
+      "emailTransport": "Trasporto email",
+      "emailTransportAuto": "Auto (ambiente / chiave Resend)",
+      "emailTransportResend": "Resend",
+      "emailTransportFile": "File (sviluppo)",
+      "emailFrom": "Indirizzo mittente",
+      "resendApiKey": "Chiave API Resend",
+      "resendApiKeySet": "Una chiave è configurata - lascia vuoto per mantenerla",
+      "clearResendApiKey": "Cancella chiave salvata",
+      "resendApiKeyHint": "Usata quando il trasporto è Resend.",
+      "testEmailTitle": "Email di test",
+      "testEmailTo": "Invia test a",
+      "testEmailSend": "Invia email di test",
+      "testEmailSending": "Invio...",
+      "testEmailSent": "Email di test inviata. Controlla la casella.",
+      "testEmailError": "Email di test fallita.",
+      "testEmailHint": "Salva prima le impostazioni per usare gli ultimi valori.",
+      "feedMaxItems": "Limite articoli nei feed (1-500)",
+      "failureAlerts": "Invia email agli admin quando una fonte fallisce",
+      "defaultWidth": "Larghezza contenuto predefinita",
+      "defaultWidth_narrow": "Stretta",
+      "defaultWidth_medium": "Media",
+      "defaultWidth_wide": "Larga"
+    },
+    "system": {
+      "title": "Sistema e trend risorse",
+      "lead": "Snapshot container/processo, dimensione database e storico 24 ore.",
+      "cpu": "CPU container",
+      "memory": "Memoria container",
+      "disk": "Disco (volume media)",
+      "heap": "Heap Node",
+      "rss": "RSS Node",
+      "uptime": "Uptime",
+      "node": "Runtime",
+      "load": "carico",
+      "unavailable": "Non disponibile",
+      "sampledAt": "Campionato",
+      "containerAvailable": "statistiche cgroup disponibili",
+      "containerUnavailable": "statistiche container non disponibili (metriche processo)",
+      "trends": "Trend risorse",
+      "cpuTrend": "CPU %",
+      "memoryTrend": "Memoria %",
+      "memoryTrendMb": "Memoria usata",
+      "diskTrend": "Disco %",
+      "noSamples": "Raccolta campioni - i trend appaiono tra pochi minuti.",
+      "samples": "{count} campioni nelle ultime 24h",
+      "dbTitle": "Database",
+      "dbSize": "Dimensione DB",
+      "connections": "Connessioni",
+      "table": "Tabella",
+      "rows": "Righe (stima)",
+      "size": "Dimensione",
+      "cpuProcess": "CPU processo",
+      "footprintTitle": "Impronta app",
+      "footprintTotal": "Totale",
+      "footprintNote": "file app + media + mail + DB; layer Docker esclusi",
+      "footprintApp": "File app",
+      "footprintMedia": "Media",
+      "footprintMail": "Mail",
+      "footprintDb": "Database"
+    },
+    "navOverview": "Panoramica",
+    "navUsers": "Utenti",
+    "sources": {
+      "addTitle": "Aggiungi fonte RSS",
+      "name": "Nome",
+      "feedUrl": "URL feed",
+      "homeUrl": "URL sito (opzionale)",
+      "retentionDays": "Giorni conservazione",
+      "retentionMaxItems": "Max articoli",
+      "addSubmit": "Aggiungi fonte",
+      "added": "Fonte aggiunta.",
+      "addError": "Impossibile aggiungere la fonte. Controlla nome e URL.",
+      "testFeed": "Testa feed",
+      "testingFeed": "Test...",
+      "previewCount": "{count} articoli analizzati - primi esempi:",
+      "previewError": "Anteprima fallita: {message}"
+    },
+    "navSuggestions": "Suggerimenti",
+    "suggestions": {
+      "title": "Suggerimenti fonti",
+      "lead": "Esamina le fonti suggerite dagli utenti. Testa il feed, approva in un clic o lascia una nota.",
+      "empty": "Nessun suggerimento ancora.",
+      "status": "Stato",
+      "adminNote": "Nota per l'utente",
+      "save": "Salva",
+      "approveAdd": "Approva e aggiungi",
+      "approving": "Aggiunta...",
+      "approveError": "Impossibile aggiungere quell'URL. Controllalo e testalo prima.",
+      "status_pending": "In attesa",
+      "status_done": "Aggiunta",
+      "status_denied": "Rifiutata"
+    }
+  },
+  "settings": {
+    "eyebrow": "Impostazioni",
+    "title": "Impostazioni",
+    "lead": "Gestisci profilo, sicurezza, token API, feed e aspetto.",
+    "profile": {
+      "title": "Profilo",
+      "name": "Nome visualizzato",
+      "save": "Salva profilo",
+      "saved": "Profilo salvato.",
+      "error": "Impossibile salvare il profilo.",
+      "avatar": "Avatar",
+      "avatarHint": "PNG, JPG o WebP fino a 5 MB. Ritaglio quadrato.",
+      "upload": "Carica avatar",
+      "remove": "Rimuovi avatar",
+      "avatarSaving": "Caricamento…",
+      "avatarSaved": "Avatar aggiornato.",
+      "avatarRemoved": "Avatar rimosso.",
+      "avatarError": "Impossibile salvare quell'immagine."
+    },
+    "email": {
+      "title": "Indirizzo email",
+      "current": "Email attuale",
+      "new": "Nuovo indirizzo email",
+      "save": "Invia link di conferma",
+      "sent": "Link inviato. Controlla la casella per completare il cambio.",
+      "error": "Impossibile avviare il cambio email."
+    },
+    "password": {
+      "title": "Password",
+      "current": "Password attuale",
+      "new": "Nuova password",
+      "save": "Cambia password",
+      "saved": "Password cambiata.",
+      "error": "Impossibile cambiare la password."
+    },
+    "mfa": {
+      "title": "Autenticazione a due fattori",
+      "lead": "Aggiungi un'app di autenticazione come secondo passaggio.",
+      "statusOn": "Autenticazione a due fattori attiva.",
+      "statusOff": "Autenticazione a due fattori disattiva.",
+      "enable": "Attiva due fattori",
+      "disable": "Disattiva due fattori",
+      "passwordPrompt": "Conferma la tua password per continuare.",
+      "scan": "Scansiona questo codice QR o inserisci manualmente la chiave.",
+      "secret": "Chiave manuale",
+      "code": "Codice dalla tua app",
+      "activate": "Attiva",
+      "backupTitle": "Codici di backup",
+      "backupLead": "Conservali al sicuro. Ogni codice funziona una volta.",
+      "regenerate": "Nuovi codici",
+      "done": "Fatto",
+      "error": "Impossibile aggiornare l'autenticazione a due fattori."
+    },
+    "tokens": {
+      "title": "Token API",
+      "lead": "Usa i token per API REST e MCP. Trattali come password.",
+      "name": "Nome token",
+      "scopes": "Permessi",
+      "create": "Crea token",
+      "created": "Copia il tuo nuovo token ora. Non verrà mostrato di nuovo.",
+      "revoke": "Revoca",
+      "revoked": "Revocato",
+      "empty": "Nessun token API ancora.",
+      "lastUsed": "Ultimo utilizzo",
+      "never": "Mai",
+      "createdAt": "Creato",
+      "copy": "Copia",
+      "copied": "Copiato",
+      "errors": {
+        "invalid_name": "Inserisci un nome per il token.",
+        "invalid_scopes": "Scegli almeno un permesso."
+      },
+      "scopesLabels": {
+        "read:me": "Leggi profilo e iscrizioni",
+        "read:sources": "Leggi fonti",
+        "read:items": "Leggi articoli",
+        "write:subscriptions": "Gestisci iscrizioni"
+      }
+    },
+    "feeds": {
+      "title": "Feed RSS e Atom",
+      "lead": "Iscriviti dal tuo lettore. Chiunque abbia questi URL può leggere il tuo feed.",
+      "rss": "RSS",
+      "atom": "Atom",
+      "regenerate": "Rigenera URL",
+      "regenerateWarning": "I vecchi URL smetteranno subito di funzionare.",
+      "copy": "Copia",
+      "copied": "Copiato"
+    },
+    "opml": {
+      "title": "Importa ed esporta OPML",
+      "lead": "Esporta le tue iscrizioni in un file OPML 2.0 o importa un file OPML da un altro lettore.",
+      "export": "Esporta OPML",
+      "importFile": "File OPML",
+      "suggestUnmatched": "Suggerisci feed non trovati agli admin (fino a 10)",
+      "importSubmit": "Importa OPML",
+      "summary": "Abbinate {matchedCount} fonti ({unmatchedCount} non trovate, {suggestedCount} suggerite).",
+      "errors": {
+        "missing_file": "Seleziona un file OPML da importare.",
+        "too_large": "Il file OPML deve essere al massimo 512 KB.",
+        "empty": "Nessuna voce RSS/Atom valida trovata nel file OPML."
+      }
+    },
+    "appearance": {
+      "title": "Aspetto",
+      "lead": "Scegli un tema e la modalità chiara o scura.",
+      "theme": "Tema",
+      "mode": "Modalità",
+      "save": "Salva aspetto",
+      "saved": "Aspetto salvato.",
+      "modes": {
+        "light": "Chiaro",
+        "dark": "Scuro",
+        "system": "Sistema"
+      },
+      "themes": {
+        "fjord": "Fjord",
+        "nordlys": "Nordlys",
+        "ravn": "Ravn",
+        "skumring": "Skumring"
+      },
+      "layout": "Layout predefinito",
+      "layoutList": "Lista",
+      "layout2": "2 colonne",
+      "layout3": "3 colonne",
+      "layout4": "4 colonne",
+      "width": "Larghezza contenuto",
+      "widthMedium": "Media",
+      "widthWide": "Larga",
+      "widthNarrow": "Stretta"
+    },
+    "danger": {
+      "title": "Zona pericolosa",
+      "lead": "Elimina il tuo account e tutti i suoi dati. L'azione è irreversibile.",
+      "password": "Password attuale",
+      "confirm": "Scrivi DELETE per confermare",
+      "confirmHint": "Rimuove definitivamente iscrizioni, token, URL feed, avatar e account.",
+      "submit": "Elimina account",
+      "deleting": "Eliminazione...",
+      "errorPassword": "Password non accettata.",
+      "errorConfirm": "Scrivi esattamente DELETE per confermare."
+    },
+    "push": {
+      "title": "Notifiche push",
+      "lead": "Ricevi una notifica nel browser quando le fonti iscritte pubblicano nuovi articoli.",
+      "enable": "Attiva notifiche",
+      "disable": "Disattiva",
+      "test": "Invia test",
+      "enabled": "Notifiche attivate su questo dispositivo.",
+      "disabled": "Notifiche disattivate su questo dispositivo.",
+      "sent": "Notifica di test inviata.",
+      "denied": "Permesso negato dal browser.",
+      "unsupported": "Questo browser non supporta le notifiche push.",
+      "notConfigured": "Le notifiche push non sono configurate sul server (chiavi VAPID mancanti).",
+      "iosHint": "Su iPhone/iPad aggiungi prima Kilder alla schermata Home, poi attiva le notifiche qui.",
+      "error": "Impossibile aggiornare le notifiche.",
+      "quietTitle": "Ore silenziose ({tz})",
+      "quietLead": "Silenzia le notifiche pianificate in queste ore. Quelle di test vengono comunque inviate.",
+      "quietStart": "Da",
+      "quietEnd": "A",
+      "quietOff": "Disattive",
+      "quietSave": "Salva ore silenziose",
+      "quietSaved": "Ore silenziose aggiornate.",
+      "errors": {
+        "push_not_configured": "Push non configurato.",
+        "no_subscription": "Attiva prima le notifiche su questo dispositivo."
+      }
+    }
+  },
+  "pwa": {
+    "offlineEyebrow": "offline",
+    "offlineTitle": "Sei offline",
+    "offlineBody": "Kilder non riesce a raggiungere la rete. Controlla la connessione e riprova.",
+    "offlineHome": "Torna alla panoramica"
+  },
+  "seo": {
+    "description": "Una panoramica unica delle notizie che segui. Kilder raccoglie le tue fonti e le serve come web app, feed RSS e Atom, API REST e MCP."
+  }
+}

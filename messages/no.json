@@ -1,0 +1,1026 @@
+{
+  "brand": {
+    "tagline": "Én oversikt over nyhetene du følger."
+  },
+  "nav": {
+    "overview": "Oversikt",
+    "sources": "Kilder",
+    "docs": "Dokumentasjon",
+    "settings": "Innstillinger",
+    "admin": "Admin",
+    "signIn": "Logg inn",
+    "signUp": "Opprett konto",
+    "signOut": "Logg ut",
+    "menu": "Meny",
+    "account": "Kontomeny"
+  },
+  "common": {
+    "loading": "Laster…",
+    "version": "Versjon",
+    "language": "Språk",
+    "error": "Noe gikk galt. Prøv igjen."
+  },
+  "theme": {
+    "label": "Bytt mellom lys og mørk modus",
+    "light": "Lys",
+    "dark": "Mørk",
+    "system": "System"
+  },
+  "home": {
+    "title": "Kilder",
+    "lead": "Skrap én gang, les overalt.",
+    "getStarted": "Kom i gang"
+  },
+  "landing": {
+    "title": "Alle kildene dine, én ryddig oversikt.",
+    "lead": "Kilder skraper nyhetssidene du følger, holder en ryddig liste over det som er nytt, og leverer det som nettapp, RSS- og Atom-feeder, REST-API og en MCP-server for dine egne verktøy.",
+    "hero": {
+      "eyebrow": "kilder",
+      "titleBefore": "Alle kildene dine,",
+      "titleAccent": "én ryddig oversikt.",
+      "lead": "Kilder følger utgiverne du er opptatt av, henter ut sakene og gir deg ett rolig sted å lese dem - i nettleseren, i feedleseren eller rett fra dine egne agenter.",
+      "selfHosted": "Selvhostet",
+      "container": "Én container",
+      "protocols": "RSS + API + MCP",
+      "push": "Push-varsler",
+      "ctaSignup": "Opprett konto",
+      "ctaDocs": "Les dokumentasjonen"
+    },
+    "works": {
+      "title": "Fungerer med det du allerede bruker",
+      "items": [
+        "Nettapp",
+        "RSS",
+        "Atom",
+        "REST API",
+        "MCP",
+        "PWA",
+        "OpenCode",
+        "Claude Code",
+        "Pi",
+        "Oh My Pi",
+        "feedleser",
+        "curl"
+      ]
+    },
+    "stats": {
+      "sources": "innebygde kilder",
+      "ways": "måter å lese på",
+      "container": "container + Postgres",
+      "languages": "språk"
+    },
+    "why": {
+      "eyebrow": "Hvorfor navnet",
+      "title": "Kilder er dansk og norsk for «sources».",
+      "body": "Du følger mange utgivere, hver med sitt nettsted, sin feed og sine vaner. Kilder samler dem på ett sted, beholder bare det nye og lar deg abonnere på kildene du faktisk bryr deg om - uten at en algoritme bestemmer for deg."
+    },
+    "features": {
+      "title": "Alt du trenger for å følge nyhetene",
+      "lead": "Fra skraping til lesing og automatisering dekker Kilder hele løypen.",
+      "sources": {
+        "title": "Innebygde + egne kilder",
+        "body": "Dusinvis av utgiveradaptere pluss egne RSS- eller Atom-feeder med live forhåndsvisning, kildeforslag fra brukere og lagring per kilde."
+      },
+      "health": {
+        "title": "Skraping som sier fra når noe svikter",
+        "body": "Ingresser og miniatyrbilder berikes automatisk, og utdaterte eller feilende kilder merkes med ett-klikks oppdatering før de stille blir tomme."
+      },
+      "search": {
+        "title": "Søk, bokmerker og lesestatus",
+        "body": "Fulltekstsøk med uthevede treff, relevanssortering, lagrede bokmerker, lest/ulest-status samt valgfri bredde og temaer."
+      },
+      "feeds": {
+        "title": "Filtrerte feeder og OPML",
+        "body": "Personlige RSS- og Atom-feeder med ?tag-, ?source- og ?q-filtre, pluss OPML 2.0-import og -eksport for enhver feedleser."
+      },
+      "api": {
+        "title": "REST-API og MCP-server",
+        "body": "Personlige tokens med scopes og hastighetsgrenser driver et dokumentert JSON-API og en MCP-server for lesing, bokmerker og abonnementer."
+      },
+      "push": {
+        "title": "Push-varsler og installerbar PWA",
+        "body": "Installer Kilder som PWA og få nettleservarsler med demping per kilde og konfigurerbar stilleperiode."
+      }
+    },
+    "how": {
+      "title": "Slik fungerer det",
+      "lead": "Sett det opp én gang, og les der det passer.",
+      "pick": {
+        "title": "Velg kilder",
+        "body": "Opprett en konto, abonner på utgivere eller importer en OPML-fil, og foreslå manglende feeder."
+      },
+      "scrape": {
+        "title": "Skrap og berik",
+        "body": "Kilder sjekker hver kilde etter en fast plan, lagrer nye artikler og henter ingresser og bilder fra artikkelsidene."
+      },
+      "read": {
+        "title": "Les overalt",
+        "body": "Hold oversikt over uleste artikler, bokmerk favoritter eller les via personlige feeder, REST-API-et eller MCP-klienten din - de samme artiklene overalt."
+      },
+      "notify": {
+        "title": "Få varsler",
+        "body": "Slå på push-varsler, demp støyende kilder og still inn stilleperiode så Kilder bare sier fra når du vil."
+      }
+    },
+    "agent": {
+      "eyebrow": "For agentene dine",
+      "title": "Det agenten din ser",
+      "body": "Pek en MCP-klient mot /api/mcp med et personlig token og la den liste kilder, søke i artiklene dine og styre abonnementer. Hvert kall bruker samme scopes og grenser som REST-API-et.",
+      "mcpDocs": "MCP-oppsett",
+      "apiDocs": "REST-API-dokumentasjon"
+    },
+    "privacy": {
+      "eyebrow": "Din boks, dine data",
+      "title": "Selvhostet, ikke leid",
+      "body": "Kilder kjører på din egen server ved siden av en Postgres du allerede kontrollerer. Det finnes ingen Kilder-konto, ingen delt sky og ingen sporing.",
+      "points": [
+        "Én container og en Postgres-database - ingen eksterne tjenester kreves",
+        "Henter bare utgiverne du velger",
+        "Valgfri Umami-analyse kan peke til din egen instans",
+        "MIT-lisensiert - fork den, endre den, behold den"
+      ]
+    },
+    "final": {
+      "title": "Les nyhetene på din måte.",
+      "lead": "Start din egen instans på et minutt, eller opprett en konto her og velg dine første kilder.",
+      "selfHost": "Selvhost med to kommandoer",
+      "github": "Gi Kilder en stjerne på GitHub"
+    },
+    "demo": {
+      "searchPlaceholder": "Søk i artiklene dine…",
+      "search": "Søk",
+      "all": "Alle",
+      "new": "ny",
+      "items": {
+        "one": {
+          "source": "DR",
+          "time": "12 min",
+          "title": "Havneplan godkjent etter lang debatt",
+          "teaser": "Bystyret støttet den reviderte planen med knapt flertall.",
+          "tag": "danmark"
+        },
+        "two": {
+          "source": "TV2",
+          "time": "48 min",
+          "title": "Ny ruteplan for toget starter neste måned",
+          "teaser": "Flere avganger på hovedlinjene og færre stopp på lokalrutene.",
+          "tag": "nyheter"
+        },
+        "three": {
+          "source": "Reuters",
+          "time": "2 t",
+          "title": "Museum åpner arkivet for publikum",
+          "teaser": "Tusenvis av gjenstander og dokumenter er nå søkbare på nett.",
+          "tag": "verden"
+        },
+        "four": {
+          "source": "BBC",
+          "time": "3 t",
+          "title": "Forskere kartlegger årets milde vinter",
+          "teaser": "Et nytt datasett viser hvordan årstiden flyttet seg i regionen.",
+          "tag": "klima"
+        }
+      }
+    }
+  },
+  "docs": {
+    "nav": {
+      "overview": "Oversikt",
+      "api": "REST-API",
+      "mcp": "MCP",
+      "feeds": "Feeder",
+      "selfHosting": "Selvhosting",
+      "adapters": "Kilder"
+    },
+    "overview": {
+      "title": "Dokumentasjon",
+      "lead": "Alt du trenger for å kjøre, mate og utvide Kilder.",
+      "intro": "Kilder er en selvhostet nyhetsaggregator. Én skraper samler inn artikler fra mange utgivere; hver bruker abonnerer på kildene de vil følge og leser dem i nettappen, via personlige feeder, REST-API-et eller MCP.",
+      "sectionsTitle": "Hvordan delene passer sammen",
+      "sections": {
+        "how": {
+          "title": "Slik fungerer Kilder",
+          "body": "Kilder er en selvhostet nyhetsaggregator: én skraper henter artikler fra utgiverkilder etter en tidsplan, lagrer dem med ingresser og miniatyrbilder, og hver bruker leser bare kildene de abonnerer på. De samme artiklene leveres via nettoversikten, personlige RSS/Atom-feeder, REST-API-et og MCP-serveren. Engelsk ligger på /, med oversatte grensesnitt på /da, /de, /es, /it, /fr, /sv og /no; API og feeder er språknøytrale."
+        },
+        "scraping": {
+          "title": "Kilder, skraping og berikelse",
+          "body": "Hver kilde er en adapter i src/server/sources/adapters. De fleste tolker HTML-lister; offentlige RSS-feeder leses direkte; nettsteder som blokkerer skrapere bruker Bing News RSS med direkte utgiverlenker. Planleggeren tikker hvert 60. sekund og skraper kilder etter innstilt intervall (standard 10 minutter). Hentinger er SSRF-beskyttet (kun http/https, private/loopback-IP-er blokkert, DNS låst, hver videresending kontrollert), tidsbegrenset (10 s) og størrelsesbegrenset (2 MB). Administratorer kan også legge til egne RSS/Atom-kilder. Hver kjøring logges i scrape_runs i 30 dager. Berikelse henter og:description/og:image og reell publiseringstid, følger omdirigeringer for å slå sammen dupliserte slugs og skalerer bilder til 640px WebP."
+        },
+        "data": {
+          "title": "Datamodell og lagring",
+          "body": "Postgres lagrer Better Auth-tabeller pluss applikasjonstabeller: sources, items, subscriptions, user_item_states, source_suggestions, api_tokens, feed_tokens, settings, scrape_runs, rate_limits, push_subscriptions og resource_samples. Artikler dedupliseres per kilde på kanonisk URL etter fjerning av sporingsparametere. Hver kilde beholder opptil retentionMaxItems (standard 50) innenfor retentionDays (standard 7), mens bokmerkede artikler beskyttes ved opprydding."
+        },
+        "reading": {
+          "title": "Lesing, oppsett og dataformater",
+          "body": "Oversikten viser artikler fra abonnementene dine. Bytt mellom Nyeste/Eldste først, filtrer etter kilde, tagger eller lesestatus (Alle, Uleste, Lagrede) og velg Liste, 2, 3 eller 4 kolonner samt Smal, Middels eller Bred i Innstillinger. Fulltekstsøk støtter relevanssortering og markerte treff."
+        },
+        "security": {
+          "title": "Kontoer, roller og sikkerhet",
+          "body": "Brukere registrerer seg med e-post og passord og bekrefter adressen via lenke. Valgfri TOTP-MFA med reservekoder finnes i Innstillinger. Roller er user og admin; ADMIN_EMAIL forfremmer den første matchende kontoen. API-tokens bruker prefikset kilder_pat_, lagres bare som SHA-256-hash, har scopes og hastighetsgrenser (60/min). Feeder bruker HMAC-signerte URL-er. Lagret Resend-nøkkel krypteres i hvile."
+        },
+        "admin": {
+          "title": "Admin og overvåking",
+          "body": "Admin viser statistikk, container-/prosess-snapshot, appens fotavtrykk, databasestørrelser, 24-timers trender, kildehelse og siste kjøringer. Under /admin/users håndteres brukere og under /admin/suggestions gjennomgås brukerforslag. /api/metrics eksponerer Prometheus-metrikker for administratorer eller bearer-token."
+        },
+        "config": {
+          "title": "Konfigurasjon",
+          "body": "Konfigurasjon skjer via miljøvariabler. Påkrevd: DATABASE_URL, BETTER_AUTH_SECRET (32+ tegn) og APP_URL. Vanlige valgfrie: APP_NAME, APP_PORT, POSTGRES_PASSWORD, DB_PORT, KILDER_VERSION, ADMIN_EMAIL, RESEND_API_KEY, EMAIL_FROM, EMAIL_TRANSPORT, MAIL_DIR, MEDIA_DIR, SCHEDULER_ENABLED, TZ, UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID, CORS_ORIGINS, METRICS_TOKEN, LOG_LEVEL samt VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/VAPID_SUBJECT."
+        },
+        "deploy": {
+          "title": "Utrulling og oppgraderinger",
+          "body": "Produksjonsimaget er en frittstående Next.js-server på Node 26 Alpine (ikke-root uid 1001) på ghcr.io/mojoaar/kilder. Migreringer og kildeseeding kjøres automatisk ved oppstart. For produksjon anbefales en separat worker-container (node worker.mjs) med SCHEDULER_ENABLED=false på nettcontaineren."
+        },
+        "dev": {
+          "title": "Utvikling, tester og utgivelser",
+          "body": "Krever Node 26, Postgres 19 og npm. Kopier .env.example til .env, kjør docker compose up -d db, npm install og npm run dev. Skript: lint, typecheck, test, test:e2e, db:generate og db:migrate."
+        },
+        "troubleshooting": {
+          "title": "Feilsøking",
+          "body": "Kilde feiler eller er utdatert: åpne Admin, sjekk Siste feil og klikk Kjør nå. Manglende bilder: noen sider blokkerer henting; neste kjøring prøver på nytt. Ingen e-post: med EMAIL_TRANSPORT=file les nyeste JSON-fil i MAIL_DIR."
+        }
+      },
+      "routes": {
+        "home": {
+          "route": "/ (og /da, /de, ...)",
+          "access": "Offentlig eller innlogget",
+          "purpose": "Startside når du er logget ut; nyhetsoversikten din når du er logget inn."
+        },
+        "sources": {
+          "route": "/sources",
+          "access": "Innlogget",
+          "purpose": "Abonner på kilder, velg kortstil og tagger, demp push per kilde og foreslå nye kilder."
+        },
+        "settings": {
+          "route": "/settings",
+          "access": "Innlogget",
+          "purpose": "Profil, e-postendring, passord, TOTP-MFA, API-tokens, RSS/Atom-URL-er, OPML-import/-eksport, push & stilleperiode, utseende og kontosletting."
+        },
+        "admin": {
+          "route": "/admin",
+          "access": "Admin",
+          "purpose": "Statistikk, system-/DB-overvåking, kildehelse, egne RSS/Atom-kilder, massehandlinger, brukere/forslag og nettstedsinnstillinger."
+        },
+        "docs": {
+          "route": "/docs",
+          "access": "Offentlig",
+          "purpose": "Denne dokumentasjonen inkludert API-, MCP-, feed-, selvhostings- og adaptersider."
+        },
+        "api": {
+          "route": "/api/v1/*",
+          "access": "Bearer-token",
+          "purpose": "Versjonert REST-API styrt av token-scopes og abonnementer; OpenAPI på /api/openapi.json."
+        },
+        "mcp": {
+          "route": "/api/mcp",
+          "access": "Bearer-token",
+          "purpose": "Tilstandsløs MCP-server over Streamable HTTP med verktøy for kilder, abonnementer, artikler og bokmerker."
+        },
+        "feeds": {
+          "route": "/feeds/[token]/rss.xml | atom.xml",
+          "access": "Hemmelig URL",
+          "purpose": "Personlige RSS 2.0- og Atom 1.0-feeder med valgfrie ?tag-, ?source- og ?q-filtre."
+        },
+        "media": {
+          "route": "/api/media/[key]",
+          "access": "Offentlig, ugjettelig nøkkel",
+          "purpose": "Uforanderlig bufrede WebP-miniatyrbilder; manglende filer returnerer 404."
+        },
+        "health": {
+          "route": "/api/health",
+          "access": "Offentlig",
+          "purpose": "Helsesjekk som returnerer status og versjon."
+        },
+        "users": {
+          "route": "/admin/users",
+          "access": "Admin",
+          "purpose": "Brukerliste med opprettelse, rolleendringer, manuell verifisering, utestenging, tilbakekalling av økter og sletting."
+        },
+        "metrics": {
+          "route": "/api/metrics",
+          "access": "Admin / Token",
+          "purpose": "Prometheus-metrikker for brukere, kilder, artikler, kjøringer, containerressurser og database."
+        }
+      },
+      "tocTitle": "På denne siden",
+      "routesTitle": "Ruter og grensesnitt",
+      "moreTitle": "Les mer",
+      "openapiLink": "OpenAPI-spesifikasjon (JSON)"
+    },
+    "api": {
+      "title": "REST-API",
+      "lead": "Et JSON-API for abonnementene og artiklene dine.",
+      "authTitle": "Autentisering",
+      "authBody": "Opprett et personlig token under Innstillinger → API-tokens. Send det som Bearer-token i Authorization-headeren. Hvert token har scopes som begrenser hva det kan gjøre.",
+      "openapiTitle": "OpenAPI",
+      "openapiBody": "Hele den maskinlesbare beskrivelsen er tilgjengelig som OpenAPI 3.1.",
+      "openapiLink": "Åpne /api/openapi.json",
+      "endpointsTitle": "Endepunkter",
+      "scope": "Scope",
+      "params": "Query-parametere",
+      "noParams": "Ingen parametere",
+      "errorsTitle": "Feil og grenser",
+      "errorsBody": "Feil bruker formatet { error: { code, message } }. Forespørsler er begrenset til 60 per minutt per token; svar inkluderer headerne X-RateLimit-Limit, X-RateLimit-Remaining og X-RateLimit-Reset.",
+      "curlTitle": "Eksempel",
+      "authLabel": "Authorization-header",
+      "quickStartTitle": "Hurtigstart",
+      "quickStartNote": "Alle eksempler antar at $APP_URL peker til din Kilder-instans og $KILDER_TOKEN er et personlig token med riktige scopes.",
+      "quickStart": {
+        "latest": "Siste artikler",
+        "filter": "Filtrer etter kilde, tagg eller søk",
+        "paginate": "Bla med markøren",
+        "subscribe": "Abonner med kortstil og tagger",
+        "unsubscribe": "Avslutt abonnement"
+      },
+      "requestLabel": "Forespørsel",
+      "responseLabel": "Svar",
+      "noBody": "204 No Content - ingen svartekst.",
+      "paramName": "Navn",
+      "paramIn": "Plassering",
+      "paramType": "Type",
+      "paramRequired": "Påkrevd",
+      "paramDescription": "Beskrivelse",
+      "yes": "ja",
+      "no": "nei",
+      "paginationTitle": "Sideinndeling og sortering",
+      "paginationBody": "Bruk limit (1–100) og send page.nextCursor som cursor for neste side; page.hasMore og page.total viser hvor mye som gjenstår. order=asc|desc sorterer etter publiseringstid, order=relevance rangerer etter søketreff (krever q).",
+      "errorLabel": "Feilsvar",
+      "rateLimitLabel": "Svar ved hastighetsgrense"
+    },
+    "mcp": {
+      "title": "MCP-server",
+      "lead": "Koble en MCP-klient til Kilder og la den jobbe med nyhetene dine.",
+      "authTitle": "Autentisering",
+      "authBody": "Bruk samme personlige API-token som for REST-API-et. Serveren kjører tilstandsløst over Streamable HTTP på /api/mcp og sjekker token-scopes ved hvert verktøykall.",
+      "configTitle": "Andre MCP-klienter",
+      "configNote": "Klienter som bruker det vanlige mcpServers-formatet kan peke til samme endepunkt og bytte ut URL og token.",
+      "toolsTitle": "Verktøy",
+      "tools": {
+        "list_sources": "List alle kilder med nøkkel, navn og helse.",
+        "list_subscriptions": "List gjeldende brukers abonnementer og kortstiler.",
+        "subscribe_source": "Abonner på en kilde via nøkkel, valgfritt med overskrift- eller ingresskort.",
+        "unsubscribe_source": "Fjern et abonnement via kildenøkkel.",
+        "list_items": "List artikler fra abonnerte kilder med valgfrie kilde-, tekst-, dato-, bokmerke- og markørfiltre.",
+        "get_item": "Hent én enkelt artikkel via id.",
+        "set_item_state": "Bokmerk en artikkel eller marker den som lest/ulest."
+      },
+      "clientsTitle": "Klienteksempler",
+      "clientsNote": "Kilder er en ekstern Streamable HTTP MCP-server. Bruk et personlig API-token med riktige scopes og lagre det i en miljøvariabel der klienten støtter det.",
+      "openCodeTitle": "OpenCode",
+      "openCodeNote": "Legg dette til i opencode.json (eller opencode.jsonc) i prosjektet ditt. I OpenCode V2 ligger servere under mcp.servers; {env:NAME} leser token fra miljøet.",
+      "piTitle": "Pi",
+      "piNote": "Legg dette til i ~/.pi/agent/mcp.json for alle prosjekter, eller i .pi/mcp.json i et klarert prosjekt.",
+      "ompTitle": "Oh My Pi (omp)",
+      "ompNote": "Legg dette til i ~/.omp/agent/mcp.json for alle prosjekter, eller i .omp/mcp.json i et prosjekt. omp oppdager også en OpenCode-prosjektkonfigurasjon.",
+      "cliNote": "Eller legg til fra terminalen:"
+    },
+    "feeds": {
+      "title": "Feeder",
+      "lead": "Personlige RSS- og Atom-feeder for kildene du abonnerer på.",
+      "urlsTitle": "Feed-URL-ene dine",
+      "urlsBody": "Hver konto har et privat feed-token. RSS- og Atom-URL-ene vises under Innstillinger → Feeder og legges inn som autodiscovery-lenker.",
+      "filtersTitle": "Filtrere feeder",
+      "filtersBody": "Legg til ?tag=<tag>, ?source=<key> eller ?q=<query> (eller kombiner dem) for å lage egne emne-, utgiver- eller søkefeeder med samme token.",
+      "privacyTitle": "Hold URL-en privat",
+      "privacyBody": "Alle med feed-URL-en kan lese abonnementene dine, så behandle den som et passord.",
+      "regenerateTitle": "Generer på nytt",
+      "regenerateBody": "Bruk Generer nye URL-er under Innstillinger → Feeder for å gjøre gamle ugyldige med en gang. Feeder inneholder opptil konfigurert grense (standard 100) og svarer med 304 på If-None-Match."
+    },
+    "selfHosting": {
+      "title": "Selvhosting",
+      "lead": "Kjør Kilder med Docker Compose og en Postgres-database.",
+      "composeTitle": "Hurtigstart",
+      "composeNote": "Kopier .env.example til .env, sett minst DATABASE_URL, BETTER_AUTH_SECRET og APP_URL, og start stacken.",
+      "envTitle": "Miljøvariabler",
+      "env": {
+        "DATABASE_URL": "Postgres-tilkoblingsstreng.",
+        "BETTER_AUTH_SECRET": "Hemmelighet på minst 32 tegn for økter og feed-tokens.",
+        "APP_URL": "Offentlig base-URL for appen.",
+        "APP_NAME": "Valgfritt visningsnavn.",
+        "ADMIN_EMAIL": "E-postadresse som forfremmes til admin ved registrering.",
+        "RESEND_API_KEY": "Resend API-nøkkel for bekreftelses- og tilbakestillings-e-poster.",
+        "EMAIL_FROM": "Avsenderadresse for e-post.",
+        "EMAIL_TRANSPORT": "resend eller file. Standard er resend når nøkkel er satt, ellers file.",
+        "MAIL_DIR": "Mappe for filbasert e-post i utvikling og test.",
+        "MEDIA_DIR": "Mappe for lagrede miniatyrbilder.",
+        "TZ": "Tidssone for servertider og stilleperiode (standard Europe/Copenhagen i Compose).",
+        "UMAMI_SCRIPT_URL": "Skript-URL for Umami-analyse.",
+        "UMAMI_WEBSITE_ID": "Umami nettsteds-id.",
+        "CORS_ORIGINS": "Kommaseparerte tillatte browser-origins for REST-API og MCP.",
+        "METRICS_TOKEN": "Valgfritt bearer-token (minst 16 tegn) for /api/metrics; admin-økter fungerer også.",
+        "LOG_LEVEL": "Valgfritt pino-loggnivå (standard info).",
+        "VAPID_PUBLIC_KEY": "Offentlig nøkkel for Web Push.",
+        "VAPID_PRIVATE_KEY": "Privat nøkkel for Web Push.",
+        "VAPID_SUBJECT": "Kontakt for Web Push (mailto: eller URL).",
+        "APP_PORT": "Vertsport koblet til nettcontaineren (standard 3000).",
+        "POSTGRES_PASSWORD": "Passord for den medfølgende Postgres-tjenesten.",
+        "DB_PORT": "Loopback-port for Postgres på verten (standard 5433).",
+        "KILDER_VERSION": "Image-tagg for nett- og worker-tjenestene (standard latest)."
+      },
+      "volumesTitle": "Volumer og data",
+      "volumesBody": "Postgres-volumet lagrer brukere, kilder, artikler og kjøringer. Mediavolumet lagrer WebP-miniatyrbilder. Ta sikkerhetskopi av begge. Migreringer kjøres automatisk ved oppstart.",
+      "upgradeTitle": "Oppgradering",
+      "upgradeBody": "Hent den nye image-taggen, start stacken på nytt og behold volumene. Utgivelser følger semantisk versjonering.",
+      "workerTitle": "Worker-container",
+      "workerBody": "I produksjon kjører Compose-filen en worker-tjeneste (node worker.mjs) med SCHEDULER_ENABLED=false på nettcontaineren. Kjør kun én worker-instans og del database samt mediavolum."
+    },
+    "adapters": {
+      "title": "Kilder",
+      "lead": "Utgiverne Kilder leveres med adaptere for.",
+      "name": "Kilde",
+      "url": "URL",
+      "howTitle": "Hvordan skrapingen fungerer",
+      "howBody": "Hver adapter laster ned en listeside eller en feed, tolker den mot en medfølgende HTML- eller XML-fikstur og validerer resultatet. En kjøring uten artikler registreres som feilet."
+    },
+    "code": {
+      "copy": "Kopier",
+      "copied": "Kopiert"
+    }
+  },
+  "footer": {
+    "note": "Kilder - kildene dine, på ett sted.",
+    "builtWith": "Bygget med ❤️ & 🤖 av"
+  },
+  "fields": {
+    "name": "Navn",
+    "email": "E-post",
+    "password": "Passord",
+    "newPassword": "Nytt passord",
+    "currentPassword": "Nåværende passord",
+    "code": "Kode"
+  },
+  "auth": {
+    "login": {
+      "title": "Logg inn",
+      "lead": "Logg inn for å se nyhetsoversikten din.",
+      "submit": "Logg inn",
+      "noAccount": "Ingen konto ennå?",
+      "forgot": "Glemt passordet?",
+      "mfaTitle": "Tofaktorkode",
+      "mfaLead": "Skriv inn koden fra autentiseringsappen din.",
+      "verify": "Bekreft",
+      "backupLink": "Bruk en reservekode i stedet",
+      "backupTitle": "Reservekode",
+      "backupLead": "Skriv inn en av gjenopprettingskodene dine.",
+      "backupSubmit": "Bruk reservekode",
+      "error": "Feil e-post eller passord, eller så er ikke kontoen bekreftet ennå.",
+      "mfaError": "Koden ble ikke godtatt.",
+      "resendVerification": "Fikk du ikke e-posten?",
+      "resendLead": "Be om en ny bekreftelseslenke for en ubekreftet konto.",
+      "resendSubmit": "Send bekreftelse på nytt",
+      "resendSent": "Hvis adressen tilhører en ubekreftet konto, er en ny lenke på vei.",
+      "resendRateLimited": "For mange forsøk. Prøv igjen senere."
+    },
+    "signup": {
+      "title": "Opprett konto",
+      "lead": "Velg kildene dine og les dem på ett sted.",
+      "submit": "Opprett konto",
+      "haveAccount": "Har du allerede en konto?",
+      "closed": "Registreringen er for tiden stengt.",
+      "successTitle": "Sjekk innboksen",
+      "successLead": "Vi har sendt en bekreftelseslenke til e-posten din. Åpne den for å aktivere kontoen.",
+      "backToLogin": "Tilbake til innlogging"
+    },
+    "verify": {
+      "title": "E-postbekreftelse",
+      "verified": "E-posten din er bekreftet",
+      "verifiedLead": "Kontoen din er klar.",
+      "failed": "Bekreftelse mislyktes",
+      "failedLead": "Lenken er ugyldig eller utløpt. Logg inn for å be om en ny.",
+      "goToLogin": "Gå til innlogging"
+    },
+    "forgot": {
+      "title": "Glemt passord",
+      "lead": "Vi sender deg en lenke på e-post for å velge nytt passord.",
+      "submit": "Send tilbakestillingslenke",
+      "sentTitle": "Sjekk innboksen",
+      "sentLead": "Hvis adressen tilhører en konto, er en tilbakestillingslenke på vei.",
+      "backToLogin": "Tilbake til innlogging"
+    },
+    "reset": {
+      "title": "Velg et nytt passord",
+      "lead": "Skriv inn et nytt passord for kontoen din.",
+      "submit": "Lagre passord",
+      "doneTitle": "Passord oppdatert",
+      "doneLead": "Du kan nå logge inn med det nye passordet ditt.",
+      "invalid": "Tilbakestillingslenken er ugyldig eller utløpt.",
+      "goToLogin": "Gå til innlogging"
+    },
+    "logout": "Logg ut"
+  },
+  "validation": {
+    "required": "Dette feltet er påkrevd.",
+    "email": "Skriv inn en gyldig e-postadresse.",
+    "passwordMin": "Passordet må være minst 8 tegn langt.",
+    "mismatch": "Passordene samsvarer ikke."
+  },
+  "emails": {
+    "verify": {
+      "subject": "Bekreft Kilder-kontoen din",
+      "body": "Bekreft e-postadressen din for å aktivere Kilder-kontoen.",
+      "action": "Bekreft e-post",
+      "ignore": "Hvis du ikke opprettet en konto, kan du ignorere denne e-posten."
+    },
+    "reset": {
+      "subject": "Tilbakestill Kilder-passordet ditt",
+      "body": "Vi mottok en forespørsel om å tilbakestille Kilder-passordet ditt.",
+      "action": "Velg nytt passord",
+      "ignore": "Hvis du ikke ba om dette, kan du ignorere denne e-posten."
+    },
+    "test": {
+      "subject": "Test-e-post fra Kilder",
+      "body": "Dette er en test-e-post fra Kilder. Hvis du kan lese den, fungerer e-postinnstillingene dine."
+    },
+    "failure": {
+      "subject": "Kilder: {sourceName} feiler",
+      "body": "Kilden {sourceName} begynte å feile {when}: {error}",
+      "action": "Åpne adminpanelet",
+      "ignore": "Du kan slå av disse varslene i Admin-innstillingene."
+    }
+  },
+  "sources": {
+    "title": "Kilder",
+    "lead": "Velg hvilke nyhetskilder du vil ha i oversikten din.",
+    "visit": "Åpne nettsted",
+    "subscribe": "Abonner",
+    "unsubscribe": "Avslutt abonnement",
+    "mode": "Kortstil",
+    "modeHeadline": "Overskrift",
+    "modeTeaser": "Overskrift + ingress",
+    "tags": "Tagger",
+    "tagsPlaceholder": "europa, norge",
+    "saveTags": "Lagre",
+    "stale": "Ingen nye oppdateringer",
+    "disabled": "Deaktivert",
+    "open": "Åpne",
+    "savingTags": "Lagrer…",
+    "tagsSaved": "Lagret",
+    "tagsError": "Kunne ikke lagre tagger",
+    "failing": "Feiler",
+    "filterPlaceholder": "Filtrer kilder etter navn",
+    "subscribedOnly": "Kun abonnerte",
+    "filterSubmit": "Filtrer",
+    "suggestTitle": "Foreslå en kilde",
+    "suggestLead": "Savner du en utgiver? Send den til administratorene så kan de legge den til som innebygd eller RSS-kilde.",
+    "suggestName": "Navn",
+    "suggestUrl": "Nettsted- eller feed-URL",
+    "suggestNote": "Notat (valgfritt)",
+    "suggestSubmit": "Send forslag",
+    "suggestSubmitting": "Sender...",
+    "suggestSuccess": "Forslag sendt.",
+    "suggestDuplicate": "Du har allerede et ventende forslag for denne URL-en.",
+    "suggestInvalid": "Skriv inn et navn og en gyldig http(s)-URL.",
+    "suggestionsListTitle": "Dine forslag",
+    "suggestionStatus_pending": "Venter",
+    "suggestionStatus_done": "Lagt til",
+    "suggestionStatus_denied": "Ikke lagt til",
+    "pushOn": "Push på",
+    "pushMuted": "Push dempet"
+  },
+  "overview": {
+    "eyebrow": "Oversikt",
+    "title": "Dine nyheter",
+    "all": "Alle kilder",
+    "sortAria": "Sorter etter dato",
+    "sortNewest": "Nyeste først",
+    "sortOldest": "Eldste først",
+    "tagsAria": "Filtrer etter tagg",
+    "allTags": "Alle tagger",
+    "columnsAria": "Kolonner i rutenett",
+    "columnsOption": "{count} kolonner",
+    "paginationAria": "Sidenavigasjon",
+    "previous": "Forrige",
+    "next": "Neste",
+    "pageLabel": "Side {page}",
+    "emptyTitle": "Ingenting her ennå",
+    "emptyNoSubs": "Du abonnerer ikke på noen kilder ennå. Velg noen for å fylle oversikten.",
+    "emptyNoItems": "Ingen artikler passer ennå. Prøv en annen kilde eller kom tilbake etter neste skraping.",
+    "pickSources": "Velg kilder",
+    "staleNote": "Noen kilder er ikke oppdatert nylig.",
+    "columnsList": "Liste",
+    "searchPlaceholder": "Søk i overskrifter og beskrivelser",
+    "searchSubmit": "Søk",
+    "clearSearch": "Tøm søk",
+    "pageOf": "Side {page} av {pages}",
+    "sortRelevance": "Relevans",
+    "noSearchResults": "Ingen artikler passer til «{q}».",
+    "refresh": "Oppdater nå",
+    "refreshing": "Oppdaterer...",
+    "refreshSoon": "Nettopp oppdatert",
+    "refreshFailed": "Kunne ikke oppdatere",
+    "stateAria": "Filtrer etter lesestatus",
+    "stateAll": "Alle",
+    "stateUnread": "Uleste",
+    "stateSaved": "Lagrede",
+    "saveItem": "Lagre",
+    "savedItem": "Lagret",
+    "markRead": "Marker som lest",
+    "markUnread": "Lest",
+    "markPageRead": "Marker synlige lest"
+  },
+  "items": {
+    "published": "Publisert",
+    "from": "Fra"
+  },
+  "feeds": {
+    "description": "Siste nyheter fra kildene du følger på {siteName}."
+  },
+  "admin": {
+    "eyebrow": "Admin",
+    "title": "Admin",
+    "lead": "Overvåk skrapere, administrer brukere og juster nettstedsinnstillinger.",
+    "runError": "Kjøring feilet: {error}",
+    "stats": {
+      "users": "Brukere",
+      "admins": "{count} administratorer",
+      "sources": "Kilder",
+      "enabled": "{count} aktivert",
+      "items": "Artikler",
+      "items24h": "{count} siste 24 timer",
+      "runs24h": "Kjøringer (24t)",
+      "runsBreakdown": "{ok} ok, {failed} feilet"
+    },
+    "health": {
+      "title": "Kildehelse",
+      "lead": "Hver aktivert kilde skrapes etter innstilt intervall. Kilder med feil eller uten nylig suksess blir merket.",
+      "status": "Status",
+      "source": "Kilde",
+      "lastOk": "Siste suksess",
+      "lastError": "Siste feil",
+      "failures": "Feil",
+      "items": "Artikler",
+      "tags": "Tagger",
+      "tagsPlaceholder": "europa, norge",
+      "saveTags": "Lagre",
+      "actions": "Handlinger",
+      "statusOk": "OK",
+      "statusFailing": "Feiler",
+      "statusStale": "Utdatert",
+      "statusPending": "Venter",
+      "runNow": "Kjør nå",
+      "never": "Aldri",
+      "enable": "Aktiver",
+      "disable": "Deaktiver",
+      "enabled": "Aktivert",
+      "disabled": "Deaktivert",
+      "queueAll": "Sett alle i kø",
+      "enableAll": "Aktiver alle",
+      "disableAll": "Deaktiver alle",
+      "retention": "Lagring",
+      "retentionDays": "Dager",
+      "retentionMaxItems": "Maks artikler",
+      "daysPlaceholder": "dager",
+      "itemsPlaceholder": "maks",
+      "saveRetention": "Lagre",
+      "edit": "Rediger kilde",
+      "name": "Navn",
+      "feedUrl": "Feed-URL",
+      "homeUrl": "Nettsted-URL",
+      "save": "Lagre",
+      "delete": "Slett"
+    },
+    "runs": {
+      "title": "Siste kjøringer",
+      "lead": "De nyeste skrapekjøringene på tvers av alle kilder.",
+      "source": "Kilde",
+      "status": "Status",
+      "started": "Startet",
+      "items": "Artikler",
+      "new": "Nye",
+      "duration": "Varighet",
+      "error": "Feil",
+      "empty": "Ingen skrapekjøringer ennå.",
+      "ok": "OK",
+      "failed": "Feilet",
+      "filterAria": "Filtrer kjøringer",
+      "filterAll": "Alle",
+      "filterOk": "Kun vellykkede",
+      "filterFailed": "Kun feilede"
+    },
+    "users": {
+      "title": "Brukere",
+      "lead": "Forfrem eller degrader brukere, bekreft e-post, utesteng kontoer, tilbakekall økter eller slett brukere.",
+      "name": "Navn",
+      "email": "E-post",
+      "role": "Rolle",
+      "mfa": "MFA",
+      "yes": "På",
+      "no": "Av",
+      "roleAdmin": "Admin",
+      "roleUser": "Bruker",
+      "errors": {
+        "last_admin": "Den siste administratoren kan ikke degraderes.",
+        "not_found": "Bruker ikke funnet.",
+        "forbidden": "Ikke tillatt.",
+        "self": "Du kan ikke gjøre dette på din egen konto.",
+        "duplicate_email": "En bruker med den e-postadressen finnes allerede.",
+        "invalid_input": "Ugyldig inndata."
+      },
+      "verified": "E-post",
+      "verifiedYes": "Bekreftet",
+      "verifiedPending": "Venter",
+      "verify": "Bekreft",
+      "verifying": "Bekrefter...",
+      "verifyError": "Kunne ikke bekrefte brukeren.",
+      "status": "Status",
+      "active": "Aktiv",
+      "banned": "Utestengt",
+      "ban": "Utesteng",
+      "unban": "Opphev utestengelse",
+      "revokeSessions": "Tilbakekall økter",
+      "delete": "Slett",
+      "deleteConfirm": "Slette {email} og alle data? Dette kan ikke angres.",
+      "actions": "Handlinger",
+      "createTitle": "Opprett bruker",
+      "createLead": "Opprett en bekreftet konto med et startpassord. Del passordet direkte med brukeren.",
+      "createPassword": "Startpassord",
+      "createSubmit": "Opprett bruker",
+      "creating": "Oppretter...",
+      "created": "Bruker opprettet."
+    },
+    "settings": {
+      "title": "Nettstedsinnstillinger",
+      "lead": "Standarder for skraping, lagring og utseende.",
+      "siteName": "Nettstedsnavn (topptekst og tittel)",
+      "registrationOpen": "Registrering åpen",
+      "scrapeIntervalMinutes": "Skrapeintervall (minutter)",
+      "retentionDays": "Lagring (dager)",
+      "retentionMaxItems": "Maks artikler per kilde",
+      "defaultTheme": "Standardtema",
+      "save": "Lagre innstillinger",
+      "saved": "Innstillinger lagret.",
+      "error": "Kunne ikke lagre innstillingene. Sjekk verdiene.",
+      "showTags": "Vis tagger på artikkelkort",
+      "pageSize": "Artikler per side (5-200)",
+      "siteDescription": "Nettstedsbeskrivelse (SEO)",
+      "emailTransport": "E-posttransport",
+      "emailTransportAuto": "Auto (miljø / Resend-nøkkel)",
+      "emailTransportResend": "Resend",
+      "emailTransportFile": "Fil (utvikling)",
+      "emailFrom": "Avsenderadresse",
+      "resendApiKey": "Resend API-nøkkel",
+      "resendApiKeySet": "En nøkkel er konfigurert - la feltet stå tomt for å beholde den",
+      "clearResendApiKey": "Tøm lagret nøkkel",
+      "resendApiKeyHint": "Brukes når transport er Resend. Lagres i innstillingstabellen.",
+      "testEmailTitle": "Test-e-post",
+      "testEmailTo": "Send test til",
+      "testEmailSend": "Send test-e-post",
+      "testEmailSending": "Sender...",
+      "testEmailSent": "Test-e-post sendt. Sjekk innboksen.",
+      "testEmailError": "Test-e-post feilet.",
+      "testEmailHint": "Lagre innstillingene først så testen bruker siste transport, avsender og nøkkel.",
+      "feedMaxItems": "Maks feed-artikler (1-500)",
+      "failureAlerts": "Send e-post til administratorer når en kilde feiler",
+      "defaultWidth": "Standard innholdsbredde",
+      "defaultWidth_narrow": "Smal",
+      "defaultWidth_medium": "Middels",
+      "defaultWidth_wide": "Bred"
+    },
+    "system": {
+      "title": "System & ressurstrender",
+      "lead": "Live container-/prosess-øyeblikksbilde, databasestørrelse og 24-timers historikk (målt hvert minutt, lagret i 7 dager).",
+      "cpu": "Container-CPU",
+      "memory": "Container-minne",
+      "disk": "Disk (mediavolum)",
+      "heap": "Node-heap",
+      "rss": "Node-RSS",
+      "uptime": "Oppetid",
+      "node": "Kjøretid",
+      "load": "last",
+      "unavailable": "Utilgjengelig",
+      "sampledAt": "Målt",
+      "containerAvailable": "container cgroup-data tilgjengelig",
+      "containerUnavailable": "containerdata utilgjengelig (bruker prosessmål)",
+      "trends": "Ressurstrender",
+      "cpuTrend": "CPU %",
+      "memoryTrend": "Minne %",
+      "memoryTrendMb": "Brukt minne",
+      "diskTrend": "Disk %",
+      "noSamples": "Samler målinger - trender vises etter et par minutter.",
+      "samples": "{count} målinger siste 24t",
+      "dbTitle": "Database",
+      "dbSize": "Databasestørrelse",
+      "connections": "Tilkoblinger",
+      "table": "Tabell",
+      "rows": "Rader (ca.)",
+      "size": "Størrelse",
+      "cpuProcess": "Prosess-CPU",
+      "footprintTitle": "Appens fotavtrykk",
+      "footprintTotal": "Totalt",
+      "footprintNote": "appfiler + media + e-post + database; Docker-lag er ikke inkludert",
+      "footprintApp": "Appfiler",
+      "footprintMedia": "Media",
+      "footprintMail": "E-post",
+      "footprintDb": "Database"
+    },
+    "navOverview": "Oversikt",
+    "navUsers": "Brukere",
+    "sources": {
+      "addTitle": "Legg til RSS-kilde",
+      "name": "Navn",
+      "feedUrl": "Feed-URL",
+      "homeUrl": "Nettsted-URL (valgfri)",
+      "retentionDays": "Lagringsdager",
+      "retentionMaxItems": "Maks artikler",
+      "addSubmit": "Legg til kilde",
+      "added": "Kilde lagt til.",
+      "addError": "Kunne ikke legge til kilden. Sjekk navn og URL-er.",
+      "testFeed": "Test feed",
+      "testingFeed": "Tester...",
+      "previewCount": "{count} artikler tolket - første eksempler:",
+      "previewError": "Forhåndsvisning feilet: {message}"
+    },
+    "navSuggestions": "Forslag",
+    "suggestions": {
+      "title": "Kildeforslag",
+      "lead": "Gjennomgå kilder foreslått av brukere. Test feeden, godkjenn med ett klikk eller legg igjen et notat.",
+      "empty": "Ingen forslag ennå.",
+      "status": "Status",
+      "adminNote": "Notat til bruker",
+      "save": "Lagre",
+      "approveAdd": "Godkjenn & legg til",
+      "approving": "Legger til...",
+      "approveError": "Kunne ikke legge til den feed-URL-en. Sjekk URL-en og test den først.",
+      "status_pending": "Venter",
+      "status_done": "Lagt til",
+      "status_denied": "Ikke lagt til"
+    }
+  },
+  "settings": {
+    "eyebrow": "Innstillinger",
+    "title": "Innstillinger",
+    "lead": "Administrer profil, sikkerhet, API-tokens, feeder og utseende.",
+    "profile": {
+      "title": "Profil",
+      "name": "Visningsnavn",
+      "save": "Lagre profil",
+      "saved": "Profil lagret.",
+      "error": "Kunne ikke lagre profilen.",
+      "avatar": "Avatar",
+      "avatarHint": "PNG, JPG eller WebP opptil 5 MB. Beskjæres kvadratisk.",
+      "upload": "Last opp avatar",
+      "remove": "Fjern avatar",
+      "avatarSaving": "Laster opp…",
+      "avatarSaved": "Avatar oppdatert.",
+      "avatarRemoved": "Avatar fjernet.",
+      "avatarError": "Kunne ikke lagre det bildet."
+    },
+    "email": {
+      "title": "E-postadresse",
+      "current": "Nåværende e-post",
+      "new": "Ny e-postadresse",
+      "save": "Send bekreftelseslenke",
+      "sent": "Bekreftelseslenke sendt. Sjekk innboksen for å fullføre endringen.",
+      "error": "Kunne ikke starte e-postendring."
+    },
+    "password": {
+      "title": "Passord",
+      "current": "Nåværende passord",
+      "new": "Nytt passord",
+      "save": "Bytt passord",
+      "saved": "Passord endret.",
+      "error": "Kunne ikke endre passordet."
+    },
+    "mfa": {
+      "title": "Tofaktorautentisering",
+      "lead": "Legg til en autentiseringsapp som et ekstra innloggingssteg.",
+      "statusOn": "Tofaktorautentisering er på.",
+      "statusOff": "Tofaktorautentisering er av.",
+      "enable": "Aktiver tofaktorautentisering",
+      "disable": "Deaktiver tofaktorautentisering",
+      "passwordPrompt": "Bekreft passordet ditt for å fortsette.",
+      "scan": "Skann denne QR-koden med autentiseringsappen din eller skriv inn nøkkelen manuelt.",
+      "secret": "Manuell nøkkel",
+      "code": "Kode fra appen din",
+      "activate": "Aktiver",
+      "backupTitle": "Reservekoder",
+      "backupLead": "Oppbevar disse trygt. Hver kode virker én gang.",
+      "regenerate": "Nye reservekoder",
+      "done": "Ferdig",
+      "error": "Kunne ikke oppdatere tofaktorautentisering."
+    },
+    "tokens": {
+      "title": "API-tokens",
+      "lead": "Bruk tokens til REST-API og MCP. Behandle dem som passord.",
+      "name": "Token-navn",
+      "scopes": "Scopes",
+      "create": "Opprett token",
+      "created": "Kopier det nye tokenet ditt nå. Det vises ikke igjen.",
+      "revoke": "Tilbakekall",
+      "revoked": "Tilbakekalt",
+      "empty": "Ingen API-tokens ennå.",
+      "lastUsed": "Sist brukt",
+      "never": "Aldri",
+      "createdAt": "Opprettet",
+      "copy": "Kopier",
+      "copied": "Kopiert",
+      "errors": {
+        "invalid_name": "Skriv inn et navn for tokenet.",
+        "invalid_scopes": "Velg minst ett scope."
+      },
+      "scopesLabels": {
+        "read:me": "Les profil og abonnementer",
+        "read:sources": "Les kilder",
+        "read:items": "Les artikler",
+        "write:subscriptions": "Administrer abonnementer"
+      }
+    },
+    "feeds": {
+      "title": "RSS- og Atom-feeder",
+      "lead": "Abonner i feedleseren din. Alle med disse URL-ene kan lese feeden din.",
+      "rss": "RSS",
+      "atom": "Atom",
+      "regenerate": "Generer nye URL-er",
+      "regenerateWarning": "Gamle feed-URL-er slutter å virke umiddelbart.",
+      "copy": "Kopier",
+      "copied": "Kopiert"
+    },
+    "opml": {
+      "title": "OPML-import og -eksport",
+      "lead": "Eksporter abonnementene dine som en OPML 2.0-fil eller importer en OPML-fil fra en annen feedleser.",
+      "export": "Eksporter OPML",
+      "importFile": "OPML-fil",
+      "suggestUnmatched": "Foreslå umatched feeder til admingjennomgang (opptil 10)",
+      "importSubmit": "Importer OPML",
+      "summary": "Matchet {matchedCount} kilder ({unmatchedCount} uten treff, {suggestedCount} foreslått).",
+      "errors": {
+        "missing_file": "Velg en OPML-fil som skal importeres.",
+        "too_large": "OPML-filen kan være maks 512 KB.",
+        "empty": "Ingen gyldige RSS/Atom-oppføringer funnet i OPML-filen."
+      }
+    },
+    "appearance": {
+      "title": "Utseende",
+      "lead": "Velg tema og lys eller mørk modus.",
+      "theme": "Tema",
+      "mode": "Modus",
+      "save": "Lagre utseende",
+      "saved": "Utseende lagret.",
+      "modes": {
+        "light": "Lys",
+        "dark": "Mørk",
+        "system": "System"
+      },
+      "themes": {
+        "fjord": "Fjord",
+        "nordlys": "Nordlys",
+        "ravn": "Ravn",
+        "skumring": "Skumring"
+      },
+      "layout": "Standardoppsett i oversikten",
+      "layoutList": "Liste",
+      "layout2": "2 kolonner",
+      "layout3": "3 kolonner",
+      "layout4": "4 kolonner",
+      "width": "Innholdsbredde",
+      "widthMedium": "Middels",
+      "widthWide": "Bred",
+      "widthNarrow": "Smal"
+    },
+    "danger": {
+      "title": "Faresone",
+      "lead": "Slett kontoen din og alle tilhørende data. Dette kan ikke angres.",
+      "password": "Nåværende passord",
+      "confirm": "Skriv DELETE for å bekrefte",
+      "confirmHint": "Dette fjerner abonnementer, tokens, feed-URL, avatar og konto permanent.",
+      "submit": "Slett konto",
+      "deleting": "Sletter...",
+      "errorPassword": "Passordet ble ikke godtatt.",
+      "errorConfirm": "Skriv nøyaktig DELETE for å bekrefte."
+    },
+    "push": {
+      "title": "Push-varsler",
+      "lead": "Få et nettleservarsel når kildene du abonnerer på publiserer nye artikler.",
+      "enable": "Aktiver varsler",
+      "disable": "Deaktiver",
+      "test": "Send test",
+      "enabled": "Varsler aktivert på denne enheten.",
+      "disabled": "Varsler deaktivert på denne enheten.",
+      "sent": "Testvarsel sendt.",
+      "denied": "Tillatelse ble avslått i nettleseren.",
+      "unsupported": "Denne nettleseren støtter ikke push-varsler.",
+      "notConfigured": "Push-varsler er ikke konfigurert på serveren (VAPID-nøkler mangler).",
+      "iosHint": "På iPhone/iPad legger du først Kilder til på hjemskjermen, og aktiverer deretter varsler her.",
+      "error": "Kunne ikke oppdatere varsler.",
+      "quietTitle": "Stilleperiode ({tz})",
+      "quietLead": "Undertrykk planlagte kildevarsler i disse timene. Testvarsler sendes fortsatt.",
+      "quietStart": "Fra",
+      "quietEnd": "Til",
+      "quietOff": "Av",
+      "quietSave": "Lagre stilleperiode",
+      "quietSaved": "Stilleperiode oppdatert.",
+      "errors": {
+        "push_not_configured": "Push er ikke konfigurert.",
+        "no_subscription": "Aktiver varsler på denne enheten først."
+      }
+    }
+  },
+  "pwa": {
+    "offlineEyebrow": "offline",
+    "offlineTitle": "Du er frakoblet",
+    "offlineBody": "Kilder nådde ikke nettverket. Sjekk tilkoblingen din og prøv igjen.",
+    "offlineHome": "Tilbake til oversikten"
+  },
+  "seo": {
+    "description": "Én oversikt over nyhetene du følger. Kilder skraper kildene dine og leverer dem som nettapp, RSS- og Atom-feeder, REST-API og MCP."
+  }
+}
