@@ -1,35 +1,33 @@
-import { desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, lt, notInArray, or } from 'drizzle-orm';
 import { db } from '../db';
 import { items } from '../db/schema';
 
-/** Deletes items past the age or count limit for a source; returns deleted image keys. */
+/** Deletes items past the age or count limit for a source in SQL; returns deleted image keys. */
 export async function pruneSource(
   sourceId: string,
   limits: { retentionDays: number; retentionMaxItems: number },
   now: Date = new Date(),
 ): Promise<{ deleted: number; imageKeys: string[] }> {
   const cutoff = new Date(now.getTime() - limits.retentionDays * 86_400_000);
-  const rows = await db
-    .select({ id: items.id, firstSeenAt: items.firstSeenAt, imageKey: items.imageKey })
+  const keepSubquery = db
+    .select({ id: items.id })
     .from(items)
     .where(eq(items.sourceId, sourceId))
-    .orderBy(desc(items.firstSeenAt), desc(items.id));
+    .orderBy(desc(items.firstSeenAt), desc(items.id))
+    .limit(Math.max(0, limits.retentionMaxItems));
 
-  const toDelete = rows.filter(
-    (row, index) => index >= limits.retentionMaxItems || row.firstSeenAt < cutoff,
-  );
-  if (toDelete.length === 0) return { deleted: 0, imageKeys: [] };
+  const deletedRows = await db
+    .delete(items)
+    .where(
+      and(
+        eq(items.sourceId, sourceId),
+        or(lt(items.firstSeenAt, cutoff), notInArray(items.id, keepSubquery)),
+      ),
+    )
+    .returning({ id: items.id, imageKey: items.imageKey });
 
-  await db.delete(items).where(
-    inArray(
-      items.id,
-      toDelete.map((row) => row.id),
-    ),
-  );
   return {
-    deleted: toDelete.length,
-    imageKeys: toDelete
-      .map((row) => row.imageKey)
-      .filter((key): key is string => Boolean(key)),
+    deleted: deletedRows.length,
+    imageKeys: deletedRows.map((row) => row.imageKey).filter((key): key is string => Boolean(key)),
   };
 }
