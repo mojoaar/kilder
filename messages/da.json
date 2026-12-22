@@ -360,7 +360,8 @@
         "subscribe_source": "Abonnér på en kilde via nøgle, eventuelt med kortstilen overskrift eller teaser.",
         "unsubscribe_source": "Fjern et abonnement via kildens nøgle.",
         "list_items": "List artikler fra abonnerede kilder med valgfrie filtre for kilde, tekst, dato og cursor.",
-        "get_item": "Hent en enkelt artikel via id."
+        "get_item": "Hent en enkelt artikel via id.",
+        "set_item_state": "Bogmærk eller markér en artikel som læst eller ulæst."
       },
       "clientsTitle": "Klienteksempler",
       "clientsNote": "Kilder er en remote Streamable HTTP MCP-server. Brug et personligt API-token med de nødvendige scopes, og gem det i en miljøvariabel, hvor klienten understøtter det. Erstat URL’en med din egen instans.",
@@ -603,7 +604,16 @@
     "refresh": "Opdatér nu",
     "refreshing": "Opdaterer...",
     "refreshSoon": "Lige opdateret",
-    "refreshFailed": "Kunne ikke opdatere"
+    "refreshFailed": "Kunne ikke opdatere",
+    "stateAria": "Filtrér efter læsestatus",
+    "stateAll": "Alle",
+    "stateUnread": "Ulæste",
+    "stateSaved": "Gemte",
+    "saveItem": "Gem",
+    "savedItem": "Gemt",
+    "markRead": "Markér læst",
+    "markUnread": "Læst",
+    "markPageRead": "Markér synlige læst"
   },
   "items": {
     "published": "Udgivet",

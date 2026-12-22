@@ -9,7 +9,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return buildPageMetadata({ locale, path: '/docs/mcp', title: t('title'), description: t('lead') });
 }
 
-const TOOLS = ['list_sources', 'list_subscriptions', 'subscribe_source', 'unsubscribe_source', 'list_items', 'get_item'] as const;
+const TOOLS = [
+  'list_sources',
+  'list_subscriptions',
+  'subscribe_source',
+  'unsubscribe_source',
+  'list_items',
+  'get_item',
+  'set_item_state',
+] as const;
 
 export default async function DocsMcpPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

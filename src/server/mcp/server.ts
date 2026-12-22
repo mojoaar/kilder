@@ -5,6 +5,7 @@ import { APP_VERSION } from '@/lib/version';
 import { ApiError, authenticateApi, errorResponse, type ApiContext } from '@/server/api/http';
 import type { Scope } from '@/server/api/token';
 import { getItem, listItems } from '@/server/items/service';
+import { setItemState } from '@/server/items/state';
 import { logger } from '../logger';
 import { getSettings } from '@/server/settings/service';
 import { isSourceStale } from '@/server/sources/health';
@@ -149,11 +150,13 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
         order: z.enum(['asc', 'desc', 'relevance']).optional(),
         since: z.iso.datetime().optional(),
         q: z.string().max(100).optional(),
+        saved: z.boolean().optional(),
+        unread: z.boolean().optional(),
         cursor: z.string().optional(),
         limit: z.number().int().min(1).max(100).optional(),
       },
     },
-    async ({ source, tag, order, since, q, cursor, limit }) => {
+    async ({ source, tag, order, since, q, saved, unread, cursor, limit }) => {
       try {
         requireScope(auth, 'read:items');
         const result = await listItems({
@@ -163,6 +166,8 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
           order,
           since: since ? new Date(since) : undefined,
           q,
+          savedOnly: saved,
+          unreadOnly: unread,
           cursor,
           limit,
         });
@@ -188,6 +193,28 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
         const item = await getItem(auth.userId, id);
         if (!item) return toolError('not_found: Item not found');
         return ok(item);
+      } catch (error) {
+        return failure(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'set_item_state',
+    {
+      description: 'Bookmark/unbookmark an item or mark it read/unread.',
+      inputSchema: {
+        id: z.string(),
+        saved: z.boolean().optional(),
+        read: z.boolean().optional(),
+      },
+    },
+    async ({ id, saved, read }) => {
+      try {
+        requireScope(auth, 'write:subscriptions');
+        const res = await setItemState(auth.userId, id, { saved, read });
+        if ('error' in res) return toolError('not_found: Item not found');
+        return ok({ itemId: id, saved: res.saved, read: res.read });
       } catch (error) {
         return failure(error);
       }

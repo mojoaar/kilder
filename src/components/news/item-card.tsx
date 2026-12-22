@@ -5,6 +5,7 @@ import { formatDateTime, toIsoDate } from '@/lib/datetime';
 import type { ItemView } from '@/server/items/service';
 import type { ColumnCount } from '@/lib/layout';
 import { HighlightedText } from './highlight';
+import { ItemStateButtons } from './item-state-buttons';
 
 export function ItemCard({
   item,
@@ -20,9 +21,16 @@ export function ItemCard({
   const when = new Date(item.publishedAt ?? item.firstSeenAt);
   const [broken, setBroken] = useState(false);
   const grid = cols > 1;
+  const mutedClass = item.read ? ' opacity-70' : '';
 
   return (
-    <article className={grid ? 'k-card flex flex-col overflow-hidden p-0' : 'k-card flex flex-col gap-3 sm:flex-row sm:gap-4'}>
+    <article
+      className={
+        grid
+          ? `k-card flex flex-col overflow-hidden p-0${mutedClass}`
+          : `k-card flex flex-col gap-3 sm:flex-row sm:gap-4${mutedClass}`
+      }
+    >
       {grid ? (
         item.imageUrl && !broken ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -67,6 +75,9 @@ export function ItemCard({
           <time dateTime={toIsoDate(when)} title={toIsoDate(when)} suppressHydrationWarning>
             {formatDateTime(when)}
           </time>
+          <span className="ml-auto">
+            <ItemStateButtons itemId={item.id} initialSaved={item.saved} initialRead={item.read} />
+          </span>
         </div>
         <h2 className="font-mono text-base leading-snug font-bold">
           <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">

@@ -100,7 +100,7 @@ describe('MCP server', () => {
     expect(res.status).toBe(401);
   });
 
-  it('initializes and lists the six tools', async () => {
+  it('initializes and lists the seven tools', async () => {
     const init = await mcpRequest(token, 'initialize', {
       protocolVersion: '2025-06-18',
       capabilities: {},
@@ -115,6 +115,7 @@ describe('MCP server', () => {
       'list_items',
       'list_sources',
       'list_subscriptions',
+      'set_item_state',
       'subscribe_source',
       'unsubscribe_source',
     ]);
@@ -164,5 +165,13 @@ describe('MCP server', () => {
 
     const visible = toolJson((await toolCall(token, 'get_item', { id: drItemId })).body) as { title: string };
     expect(visible.title).toBe('DR story');
+
+    const state = toolJson((await toolCall(token, 'set_item_state', { id: drItemId, saved: true, read: true })).body);
+    expect(state).toEqual({ itemId: drItemId, saved: true, read: true });
+
+    const savedOnly = toolJson((await toolCall(token, 'list_items', { saved: true })).body) as {
+      data: { id: string; saved: boolean; read: boolean }[];
+    };
+    expect(savedOnly.data).toEqual([expect.objectContaining({ id: drItemId, saved: true, read: true })]);
   });
 });

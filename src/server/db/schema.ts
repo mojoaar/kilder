@@ -208,3 +208,21 @@ export const sourceSuggestions = pgTable(
     index('source_suggestions_status_idx').on(t.status),
   ],
 );
+
+export const userItemStates = pgTable(
+  'user_item_states',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    itemId: uuid('item_id')
+      .notNull()
+      .references(() => items.id, { onDelete: 'cascade' }),
+    savedAt: ts('saved_at'),
+    readAt: ts('read_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.itemId] }),
+    index('user_item_states_user_saved_idx').on(t.userId, t.savedAt),
+  ],
+);

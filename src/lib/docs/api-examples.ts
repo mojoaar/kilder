@@ -19,6 +19,8 @@ const ITEM = {
   firstSeenAt: '2026-12-22T09:20:00.000Z',
   displayMode: 'teaser',
   tags: ['denmark', 'news'],
+  saved: false,
+  read: false,
 };
 
 /** Highlighted request/response examples keyed by "METHOD /openapi/path". */
@@ -99,6 +101,14 @@ export const API_EXAMPLES: Record<string, ApiExample> = {
   'GET /api/v1/items/{id}': {
     request: `curl ${AUTH} \\\n  "$APP_URL/api/v1/items/11111111-1111-1111-1111-111111111111"`,
     response: JSON.stringify(ITEM, null, 2),
+  },
+  'PUT /api/v1/items/{id}/state': {
+    request: `curl -X PUT ${AUTH} \\\n  -H "Content-Type: application/json" \\\n  -d '{"saved":true,"read":true}' \\\n  "$APP_URL/api/v1/items/11111111-1111-1111-1111-111111111111/state"`,
+    response: JSON.stringify(
+      { itemId: '11111111-1111-1111-1111-111111111111', saved: true, read: true },
+      null,
+      2,
+    ),
   },
 };
 

@@ -26,12 +26,14 @@ export function parseWidth(value: unknown, fallback: Width = 'narrow'): Width {
 }
 
 export type SortOrder = 'asc' | 'desc' | 'relevance';
+export type StateFilter = 'all' | 'unread' | 'saved';
 
 export type ViewQuery = {
   source?: string;
   tag?: string;
   q?: string;
   sort?: SortOrder;
+  state?: Exclude<StateFilter, 'all'>;
   cols?: string;
 };
 
@@ -41,6 +43,7 @@ export function viewQuery(
   cols: ColumnCount = 2,
   tag?: string,
   q?: string,
+  state: StateFilter = 'all',
 ): ViewQuery {
   const defaultSort: SortOrder = q ? 'relevance' : 'desc';
   return {
@@ -48,6 +51,7 @@ export function viewQuery(
     ...(tag ? { tag } : {}),
     ...(q ? { q } : {}),
     ...(sort !== defaultSort ? { sort } : {}),
+    ...(state !== 'all' ? { state } : {}),
     cols: String(cols),
   };
 }

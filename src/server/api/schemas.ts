@@ -16,6 +16,8 @@ export const itemSchema = z.object({
   firstSeenAt: z.string().describe('When Kilder first scraped the item (ISO 8601 UTC).'),
   displayMode: displayModeSchema.describe('Your card preference for this source (headline or teaser).'),
   tags: z.array(z.string()).describe('Tags you assigned to this source subscription.'),
+  saved: z.boolean().describe('Whether you bookmarked this item.'),
+  read: z.boolean().describe('Whether you marked this item as read.'),
 });
 
 export const sourceSchema = z.object({
@@ -50,6 +52,19 @@ export const itemsQuerySchema = z.object({
   tag: z.string().max(50).optional(),
   order: z.enum(['asc', 'desc', 'relevance']).optional(),
   q: z.string().max(100).optional(),
+  saved: z.enum(['true', 'false']).optional().describe('When true, return only bookmarked items.'),
+  unread: z.enum(['true', 'false']).optional().describe('When true, return only unread items.'),
+});
+
+export const putItemStateSchema = z.object({
+  saved: z.boolean().optional(),
+  read: z.boolean().optional(),
+});
+
+export const itemStateResponseSchema = z.object({
+  itemId: z.string(),
+  saved: z.boolean(),
+  read: z.boolean(),
 });
 
 export const itemsResponseSchema = z.object({

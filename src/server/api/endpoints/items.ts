@@ -1,7 +1,14 @@
 import { getItem, listItems } from '@/server/items/service';
+import { setItemState } from '@/server/items/state';
 import { defineRoute } from '../handler';
 import { ApiError } from '../http';
-import { itemSchema, itemsQuerySchema, itemsResponseSchema } from '../schemas';
+import {
+  itemSchema,
+  itemsQuerySchema,
+  itemsResponseSchema,
+  itemStateResponseSchema,
+  putItemStateSchema,
+} from '../schemas';
 
 export const getItems = defineRoute({
   method: 'GET',
@@ -21,6 +28,8 @@ export const getItems = defineRoute({
       order: input.order,
       since: input.since ? new Date(input.since) : undefined,
       q: input.q,
+      savedOnly: input.saved === 'true',
+      unreadOnly: input.unread === 'true',
       cursor: input.cursor,
       limit: input.limit,
       includeTotal: true,
@@ -42,5 +51,20 @@ export const getItemById = defineRoute({
     const item = await getItem(identity.userId, params.id!);
     if (!item) throw new ApiError(404, 'not_found', 'Item not found');
     return item;
+  },
+});
+
+export const putItemState = defineRoute({
+  method: 'PUT',
+  path: '/api/v1/items/[id]/state',
+  summary: 'Update saved bookmark or read state for an item',
+  scope: 'write:subscriptions',
+  input: putItemStateSchema,
+  output: itemStateResponseSchema,
+  handler: async ({ identity, params, input }) => {
+    const itemId = params.id!;
+    const res = await setItemState(identity.userId, itemId, input);
+    if ('error' in res) throw new ApiError(404, 'not_found', 'Item not found');
+    return { itemId, saved: res.saved, read: res.read };
   },
 });

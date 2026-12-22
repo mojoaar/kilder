@@ -360,7 +360,8 @@
         "subscribe_source": "Subscribe to a source by key, optionally choosing headline or teaser cards.",
         "unsubscribe_source": "Remove a subscription by source key.",
         "list_items": "List items from subscribed sources with optional source, text, date and cursor filters.",
-        "get_item": "Fetch a single item by id."
+        "get_item": "Fetch a single item by id.",
+        "set_item_state": "Bookmark or mark an item as read or unread."
       },
       "clientsTitle": "Client examples",
       "clientsNote": "Kilder is a remote Streamable HTTP MCP server. Use a personal API token with the scopes you need and keep it in an environment variable where the client supports it. Replace the URL with your own instance.",
@@ -603,7 +604,16 @@
     "refresh": "Refresh now",
     "refreshing": "Refreshing...",
     "refreshSoon": "Just refreshed",
-    "refreshFailed": "Could not refresh"
+    "refreshFailed": "Could not refresh",
+    "stateAria": "Filter by reading state",
+    "stateAll": "All",
+    "stateUnread": "Unread",
+    "stateSaved": "Saved",
+    "saveItem": "Save",
+    "savedItem": "Saved",
+    "markRead": "Mark read",
+    "markUnread": "Read",
+    "markPageRead": "Mark visible read"
   },
   "items": {
     "published": "Published",

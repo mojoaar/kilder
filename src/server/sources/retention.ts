@@ -1,8 +1,8 @@
-import { and, desc, eq, lt, notInArray, or } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, lt, notExists, notInArray, or } from 'drizzle-orm';
 import { db } from '../db';
-import { items } from '../db/schema';
+import { items, userItemStates } from '../db/schema';
 
-/** Deletes items past the age or count limit for a source in SQL; returns deleted image keys. */
+/** Deletes items past the age or count limit for a source in SQL (excluding saved items); returns deleted image keys. */
 export async function pruneSource(
   sourceId: string,
   limits: { retentionDays: number; retentionMaxItems: number },
@@ -16,12 +16,18 @@ export async function pruneSource(
     .orderBy(desc(items.firstSeenAt), desc(items.id))
     .limit(Math.max(0, limits.retentionMaxItems));
 
+  const savedByAnyone = db
+    .select({ itemId: userItemStates.itemId })
+    .from(userItemStates)
+    .where(and(eq(userItemStates.itemId, items.id), isNotNull(userItemStates.savedAt)));
+
   const deletedRows = await db
     .delete(items)
     .where(
       and(
         eq(items.sourceId, sourceId),
         or(lt(items.firstSeenAt, cutoff), notInArray(items.id, keepSubquery)),
+        notExists(savedByAnyone),
       ),
     )
     .returning({ id: items.id, imageKey: items.imageKey });

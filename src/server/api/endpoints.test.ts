@@ -8,7 +8,7 @@ import { createApiToken, type Scope } from './token';
 import { getMe } from './endpoints/me';
 import { getSources } from './endpoints/sources';
 import { deleteSubscription, getSubscriptions, putSubscription } from './endpoints/subscriptions';
-import { getItemById, getItems } from './endpoints/items';
+import { getItemById, getItems, putItemState } from './endpoints/items';
 import { GET as meRoute, OPTIONS as meOptions } from '@/app/api/v1/me/route';
 
 const BASE = 'http://localhost';
@@ -224,6 +224,32 @@ describe('REST API v1 endpoints', () => {
     const hidden = await getItemById.handler(req(`/api/v1/items/${tv2ItemId}`, raw), { params: Promise.resolve({ id: tv2ItemId }) });
     expect(hidden.status).toBe(404);
     expect(await hidden.json()).toMatchObject({ error: { code: 'not_found' } });
+  });
+
+  it('PUT /items/:id/state updates saved/read state and filters GET /items by ?saved and ?unread', async () => {
+    const raw = await token(['read:items', 'write:subscriptions']);
+    await put('/api/v1/subscriptions/dr', raw, JSON.stringify({}), 'dr');
+
+    const saveRes = await putItemState.handler(
+      req(`/api/v1/items/${drItemId}/state`, raw, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ saved: true, read: true }),
+      }),
+      { params: Promise.resolve({ id: drItemId }) },
+    );
+    expect(saveRes.status).toBe(200);
+    expect(await saveRes.json()).toEqual({ itemId: drItemId, saved: true, read: true });
+
+    const savedList = (await (await getItems.handler(req('/api/v1/items?saved=true', raw))).json()) as {
+      data: { id: string; saved: boolean; read: boolean }[];
+    };
+    expect(savedList.data).toEqual([expect.objectContaining({ id: drItemId, saved: true, read: true })]);
+
+    const unreadList = (await (await getItems.handler(req('/api/v1/items?unread=true', raw))).json()) as {
+      data: unknown[];
+    };
+    expect(unreadList.data).toEqual([]);
   });
 
   it('rate limits the 61st request with 429 and rate limit headers', async () => {

@@ -20,6 +20,8 @@ function makeItem(overrides: Partial<ItemView> = {}): ItemView {
     firstSeenAt: '2026-12-20T10:05:00.000Z',
     displayMode: 'headline',
     tags: [],
+    saved: false,
+    read: false,
     ...overrides,
   };
 }

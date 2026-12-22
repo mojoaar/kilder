@@ -36,7 +36,15 @@ export default async function HomePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ source?: string; tag?: string; q?: string; sort?: string; page?: string; cols?: string }>;
+  searchParams: Promise<{
+    source?: string;
+    tag?: string;
+    q?: string;
+    sort?: string;
+    page?: string;
+    cols?: string;
+    state?: string;
+  }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -227,7 +235,9 @@ export default async function HomePage({
     );
   }
 
-  const { source, tag: rawTag, q: rawQ, sort: rawSort, page: rawPage, cols: rawCols } = await searchParams;
+  const { source, tag: rawTag, q: rawQ, sort: rawSort, page: rawPage, cols: rawCols, state: rawState } =
+    await searchParams;
+  const state = rawState === 'unread' ? 'unread' : rawState === 'saved' ? 'saved' : 'all';
   const q = rawQ?.trim().slice(0, 100) || undefined;
   const sort =
     rawSort === 'asc'
@@ -251,12 +261,14 @@ export default async function HomePage({
   const activeTag = rawTag && availableTags.includes(rawTag) ? rawTag : undefined;
   const health = summarizeSubscriptionHealth(subscriptions, settings.scrapeIntervalMinutes);
   const result =
-    subscriptions.length > 0
+    subscriptions.length > 0 || state === 'saved'
       ? await listItems({
           userId: user.id,
           sourceKey: activeSource,
           tag: activeTag,
           q,
+          savedOnly: state === 'saved',
+          unreadOnly: state === 'unread',
           order: sort,
           limit: pageSize,
           offset: (page - 1) * pageSize,
@@ -273,16 +285,17 @@ export default async function HomePage({
       <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
-        {subscriptions.length > 0 ? (
+        {subscriptions.length > 0 || state === 'saved' ? (
           <div className="flex flex-wrap items-center gap-2">
-            <ColumnsToggle cols={cols} sort={sort} activeSource={activeSource} tag={activeTag} q={q} />
-            <SortToggle sort={sort} activeSource={activeSource} cols={cols} tag={activeTag} q={q} />
+            <ColumnsToggle cols={cols} sort={sort} activeSource={activeSource} tag={activeTag} q={q} state={state} />
+            <SortToggle sort={sort} activeSource={activeSource} cols={cols} tag={activeTag} q={q} state={state} />
           </div>
         ) : null}
       </div>
       <form method="get" action={locale === 'en' ? '/' : `/${locale}`} className="mt-4 flex flex-wrap items-center gap-2">
         {activeSource ? <input type="hidden" name="source" value={activeSource} /> : null}
         {activeTag ? <input type="hidden" name="tag" value={activeTag} /> : null}
+        {state !== 'all' ? <input type="hidden" name="state" value={state} /> : null}
         {sort === 'asc' ? <input type="hidden" name="sort" value="asc" /> : null}
         {sort === 'relevance' && q ? <input type="hidden" name="sort" value="relevance" /> : null}
         <input type="hidden" name="cols" value={String(cols)} />
@@ -298,7 +311,19 @@ export default async function HomePage({
           {t('searchSubmit')}
         </button>
         {q ? (
-          <Link href={{ pathname: '/', query: { ...(activeSource ? { source: activeSource } : {}), ...(activeTag ? { tag: activeTag } : {}), ...(sort === 'asc' ? { sort: 'asc' as const } : sort === 'relevance' ? { sort: 'relevance' as const } : {}), cols: String(cols) } }} className="text-xs text-muted hover:text-text">
+          <Link
+            href={{
+              pathname: '/',
+              query: {
+                ...(activeSource ? { source: activeSource } : {}),
+                ...(activeTag ? { tag: activeTag } : {}),
+                ...(state !== 'all' ? { state } : {}),
+                ...(sort === 'asc' ? { sort: 'asc' as const } : {}),
+                cols: String(cols),
+              },
+            }}
+            className="text-xs text-muted hover:text-text"
+          >
             {t('clearSearch')}
           </Link>
         ) : null}
@@ -310,6 +335,7 @@ export default async function HomePage({
           activeSource={activeSource}
           tag={activeTag}
           q={q}
+          state={state}
           tags={availableTags}
           health={health}
           showTags={settings.showTags}

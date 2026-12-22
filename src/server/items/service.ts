@@ -1,6 +1,6 @@
-import { and, asc, count, desc, eq, gt, gte, lt, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import { db } from '../db';
-import { items, sources, subscriptions, type DisplayMode } from '../db/schema';
+import { items, sources, subscriptions, userItemStates, type DisplayMode } from '../db/schema';
 import { getEnv } from '../env';
 import { ApiError } from '../api/http';
 
@@ -18,6 +18,8 @@ export type ItemView = {
   firstSeenAt: string;
   displayMode: DisplayMode;
   tags: string[];
+  saved: boolean;
+  read: boolean;
 };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -36,6 +38,8 @@ type ItemRow = {
   firstSeenAt: Date;
   displayMode: DisplayMode;
   tags: string[];
+  savedAt: Date | null;
+  readAt: Date | null;
   sortTime: Date;
 };
 
@@ -56,8 +60,10 @@ function toView(row: ItemRow): ItemView {
     teaser: row.teaser,
     imageUrl: row.imageKey ? `${baseUrl}/api/media/${row.imageKey}` : null,
     firstSeenAt: row.firstSeenAt.toISOString(),
-    displayMode: row.displayMode,
+    displayMode: row.displayMode ?? 'teaser',
     tags: row.tags ?? [],
+    saved: Boolean(row.savedAt),
+    read: Boolean(row.readAt),
   };
 }
 
@@ -127,6 +133,8 @@ export type ListItemsParams = {
   tag?: string;
   since?: Date;
   q?: string;
+  savedOnly?: boolean;
+  unreadOnly?: boolean;
   cursor?: string;
   limit?: number;
   offset?: number;
@@ -134,12 +142,15 @@ export type ListItemsParams = {
   includeTotal?: boolean;
 };
 
-/** Items from sources the user subscribes to, newest first, cursor-paginated. */
+/** Items from sources the user subscribes to (or saved items when savedOnly), newest first, cursor-paginated. */
 export async function listItems(
   params: ListItemsParams,
 ): Promise<{ data: ItemView[]; nextCursor: string | null; total: number | null }> {
   const limit = params.limit ?? 30;
-  const conditions = [eq(subscriptions.userId, params.userId)];
+  const conditions = params.savedOnly
+    ? [isNotNull(userItemStates.savedAt)]
+    : [eq(subscriptions.userId, params.userId)];
+  if (params.unreadOnly) conditions.push(isNull(userItemStates.readAt));
   if (params.sourceKey) conditions.push(eq(sources.key, params.sourceKey));
   if (params.tag) conditions.push(sql`${params.tag} = ANY(${subscriptions.tags})`);
   if (params.since) conditions.push(gte(items.firstSeenAt, params.since));
@@ -162,30 +173,52 @@ export async function listItems(
     : ascending
       ? sql`${sortTime} asc, ${items.id} asc`
       : sql`${sortTime} desc, ${items.id} desc`;
-  const ranked = db
-    .select({
-      id: items.id,
-      sourceId: items.sourceId,
-      sourceKey: sources.key,
-      sourceName: sources.name,
-      title: items.title,
-      url: items.url,
-      section: items.section,
-      publishedAt: items.publishedAt,
-      teaser: items.teaser,
-      imageKey: items.imageKey,
-      firstSeenAt: items.firstSeenAt,
-      displayMode: subscriptions.displayMode,
-      tags: subscriptions.tags,
-      sortTime,
-      rank: sql<number>`${rankExpr}`.as('rank'),
-      rn: sql<number>`row_number() over (partition by ${items.canonicalUrl} order by ${windowOrder})`.as('rn'),
-    })
-    .from(items)
-    .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
-    .innerJoin(sources, eq(sources.id, items.sourceId))
-    .where(and(...baseConditions))
-    .as('ranked');
+  const rankedFields = {
+    id: items.id,
+    sourceId: items.sourceId,
+    sourceKey: sources.key,
+    sourceName: sources.name,
+    title: items.title,
+    url: items.url,
+    section: items.section,
+    publishedAt: items.publishedAt,
+    teaser: items.teaser,
+    imageKey: items.imageKey,
+    firstSeenAt: items.firstSeenAt,
+    displayMode: sql<DisplayMode>`coalesce(${subscriptions.displayMode}, 'teaser')`.as('displayMode'),
+    tags: sql<string[]>`coalesce(${subscriptions.tags}, '{}'::text[])`.as('tags'),
+    savedAt: userItemStates.savedAt,
+    readAt: userItemStates.readAt,
+    sortTime,
+    rank: sql<number>`${rankExpr}`.as('rank'),
+    rn: sql<number>`row_number() over (partition by ${items.canonicalUrl} order by ${windowOrder})`.as('rn'),
+  };
+  const ranked = params.savedOnly
+    ? db
+        .select(rankedFields)
+        .from(items)
+        .innerJoin(sources, eq(sources.id, items.sourceId))
+        .innerJoin(
+          userItemStates,
+          and(eq(userItemStates.itemId, items.id), eq(userItemStates.userId, params.userId)),
+        )
+        .leftJoin(
+          subscriptions,
+          and(eq(subscriptions.sourceId, items.sourceId), eq(subscriptions.userId, params.userId)),
+        )
+        .where(and(...baseConditions))
+        .as('ranked')
+    : db
+        .select(rankedFields)
+        .from(items)
+        .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
+        .innerJoin(sources, eq(sources.id, items.sourceId))
+        .leftJoin(
+          userItemStates,
+          and(eq(userItemStates.itemId, items.id), eq(userItemStates.userId, params.userId)),
+        )
+        .where(and(...baseConditions))
+        .as('ranked');
 
   const outerConditions = [eq(ranked.rn, 1)];
   if (params.cursor !== undefined) {
@@ -226,6 +259,8 @@ export async function listItems(
       firstSeenAt: ranked.firstSeenAt,
       displayMode: ranked.displayMode,
       tags: ranked.tags,
+      savedAt: ranked.savedAt,
+      readAt: ranked.readAt,
       sortTime: ranked.sortTime,
       rank: ranked.rank,
     })
@@ -268,11 +303,24 @@ export async function listItems(
 export async function getItem(userId: string, id: string): Promise<ItemView | null> {
   if (!UUID_PATTERN.test(id)) return null;
   const [row] = await db
-    .select(selection)
+    .select({
+      ...selection,
+      displayMode: sql<DisplayMode>`coalesce(${subscriptions.displayMode}, 'teaser')`.as('displayMode'),
+      tags: sql<string[]>`coalesce(${subscriptions.tags}, '{}'::text[])`.as('tags'),
+      savedAt: userItemStates.savedAt,
+      readAt: userItemStates.readAt,
+    })
     .from(items)
-    .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
     .innerJoin(sources, eq(sources.id, items.sourceId))
-    .where(and(eq(items.id, id), eq(subscriptions.userId, userId)))
+    .leftJoin(
+      subscriptions,
+      and(eq(subscriptions.sourceId, items.sourceId), eq(subscriptions.userId, userId)),
+    )
+    .leftJoin(
+      userItemStates,
+      and(eq(userItemStates.itemId, items.id), eq(userItemStates.userId, userId)),
+    )
+    .where(and(eq(items.id, id), or(isNotNull(subscriptions.sourceId), isNotNull(userItemStates.savedAt))!))
     .limit(1);
   return row ? toView(row) : null;
 }

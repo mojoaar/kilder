@@ -38,7 +38,6 @@ export function OpmlPanel() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/api/opml" download="kilder-subscriptions.opml" className="k-btn-ghost px-3 py-1.5 text-xs">
           {t('export')}
         </a>
