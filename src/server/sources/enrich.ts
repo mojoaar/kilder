@@ -226,7 +226,7 @@ export async function enrichItems(items: EnrichableItem[], opts: EnrichOptions =
           if (other) {
             await db.delete(itemsTable).where(eq(itemsTable.id, item.id));
             if (item.imageKey) await deleteMedia(item.imageKey);
-            return;
+            continue;
           }
           updates.url = finalUrl;
           updates.canonicalUrl = nextCanonical;

@@ -316,6 +316,66 @@ describe('enrichItems', () => {
     expect(stored[0]!.publishedAt?.toISOString()).toBe('2026-12-22T04:20:17.657Z');
   });
 
+  it('continues enriching remaining items in the batch after deleting redirect duplicates', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'tv2-batch', name: 'TV2 Batch', url: 'https://nyheder.tv2.dk' })
+      .returning();
+    const [canonical] = await db
+      .insert(items)
+      .values({
+        sourceId: source!.id,
+        title: 'Canonical story',
+        url: 'https://nyheder.tv2.dk/samfund/2026-12-22-canonical',
+        canonicalUrl: 'https://nyheder.tv2.dk/samfund/2026-12-22-canonical',
+        teaser: 'Existing teaser',
+        imageKey: 'existing.webp',
+      })
+      .returning();
+    const pendingRows = await db
+      .insert(items)
+      .values(
+        Array.from({ length: 6 }, (_, idx) => ({
+          sourceId: source!.id,
+          title: `Story ${idx}`,
+          url: `https://nyheder.tv2.dk/samfund/2026-12-22-story-${idx}`,
+          canonicalUrl: `https://nyheder.tv2.dk/samfund/2026-12-22-story-${idx}`,
+        })),
+      )
+      .returning();
+
+    const articleHtml =
+      '<html><head><meta property="og:description" content="Enriched teaser"><meta property="og:image" content="https://nyheder.tv2.dk/img.jpg"></head></html>';
+
+    await enrichItems(
+      pendingRows.map((row) => ({
+        id: row.id,
+        sourceId: source!.id,
+        url: row.url,
+        canonicalUrl: row.canonicalUrl,
+        title: row.title,
+        teaser: null,
+        imageKey: null,
+      })),
+      {
+        concurrency: 2,
+        fetcher: async (url) => ({
+          text: articleHtml,
+          finalUrl:
+            url.endsWith('-0') || url.endsWith('-1')
+              ? canonical!.url
+              : url,
+        }),
+        save: async (id) => `${id}.webp`,
+      },
+    );
+
+    const remaining = await db.select().from(items).where(eq(items.sourceId, source!.id));
+    expect(remaining).toHaveLength(5);
+    const enrichedNormal = remaining.filter((row) => row.id !== canonical!.id && row.teaser === 'Enriched teaser');
+    expect(enrichedNormal).toHaveLength(4);
+  });
+
   it('skips items that already have data and survives a failing fetch', async () => {
     const rows = await seed(2);
     const calls: string[] = [];

@@ -2,81 +2,132 @@ import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
 import { cleanText } from '../validate';
 
-export interface RssAdapterOptions {
+export type RssFeedOptions = {
   key: string;
   name: string;
-  /** RSS/Atom feed URL that is scraped. */
+  /** Feed XML endpoint fetched on each scrape. */
   url: string;
-  /** Public page shown to users. */
+  /** Public site URL used for section inference and relative link resolution. */
   homeUrl: string;
+};
+
+function stripWww(hostname: string): string {
+  return hostname.toLowerCase().replace(/^www\./, '');
 }
 
-/** Generic RSS 2.0 feed adapter: direct links, descriptions, enclosure or media:content images. */
-export function rssFeedAdapter(options: RssAdapterOptions): SourceAdapter {
+type CheerioSelection = ReturnType<cheerio.CheerioAPI>;
+
+function extractEntryLink($: cheerio.CheerioAPI, $el: CheerioSelection): string {
+  const links = $el.find('link').toArray();
+  for (const link of links) {
+    const $link = $(link);
+    const rel = ($link.attr('rel') ?? '').trim().toLowerCase();
+    const href = ($link.attr('href') ?? '').trim();
+    if (href && (rel === '' || rel === 'alternate')) {
+      return href;
+    }
+  }
+  for (const link of links) {
+    const text = $(link).text().trim();
+    if (text) return text;
+  }
+  return '';
+}
+
+function extractEntryImage($: cheerio.CheerioAPI, $el: CheerioSelection, baseUrl: string): string | null {
+  const enclosureEl = $el.find('enclosure').first();
+  const enclosureType = enclosureEl.attr('type') ?? '';
+  let rawImage =
+    (!enclosureType || enclosureType.startsWith('image/') ? enclosureEl.attr('url') : undefined) ?? '';
+
+  if (!rawImage) {
+    $el.find('link[rel="enclosure"]').each((_, link) => {
+      if (rawImage) return false;
+      const $link = $(link);
+      const type = ($link.attr('type') ?? '').toLowerCase();
+      const href = ($link.attr('href') ?? '').trim();
+      if (href && (!type || type.startsWith('image/'))) {
+        rawImage = href;
+      }
+    });
+  }
+
+  if (!rawImage) {
+    rawImage =
+      $el.find('media\\:content').first().attr('url') ??
+      $el.find('media\\:thumbnail').first().attr('url') ??
+      '';
+  }
+
+  if (!rawImage) return null;
+  try {
+    const parsed = new URL(rawImage.trim(), baseUrl);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function rssFeedAdapter(options: RssFeedOptions): SourceAdapter {
+  let homeParsed: URL | null = null;
+  try {
+    homeParsed = new URL(options.homeUrl);
+  } catch {
+    homeParsed = null;
+  }
+
   return {
     key: options.key,
     name: options.name,
     url: options.url,
-    homeUrl: options.homeUrl,
-    parse(html: string): RawItem[] {
-      const $ = cheerio.load(html, { xmlMode: true });
+    parse(xml: string): RawItem[] {
+      const $ = cheerio.load(xml, { xmlMode: true });
       const items: RawItem[] = [];
-      $('item').each((_, el) => {
+      $('item, entry').each((_, el) => {
         if (items.length >= 30) return false;
-        const item = $(el);
-        const title = item.find('title').first().text().replace(/\s+/g, ' ').trim();
-        const link = item.find('link').first().text().trim();
-        if (!title || !link) return;
-        const description = cleanText(item.find('description').first().text(), 500);
-        const pub = item.find('pubDate').first().text().trim();
-        const parsed = pub ? new Date(pub) : null;
-        let imageUrl: string | undefined;
-        const enclosure = item.find('enclosure').first().attr('url');
-        if (enclosure && /\.(jpe?g|png|webp)(\?|$)|\/images\//i.test(enclosure)) {
-          imageUrl = enclosure;
-        }
-        if (!imageUrl) {
-          let bestWidth = 0;
-          item.find('media\\:content').each((__, media) => {
-            const url = $(media).attr('url');
-            const type = ($(media).attr('type') ?? $(media).attr('medium') ?? '').toLowerCase();
-            if (!url || (type && !type.includes('image'))) return;
-            const width = Number($(media).attr('width') ?? 0);
-            if (width >= bestWidth) {
-              bestWidth = width;
-              imageUrl = url;
-            }
-          });
-        }
-        if (!imageUrl) {
-          const thumb = item.find('media\\:thumbnail').first().attr('url');
-          if (thumb) imageUrl = thumb;
-        }
-        let itemUrl = link;
+        const $el = $(el);
+        const title = $el.find('title').first().text().replace(/\s+/g, ' ').trim();
+        const link = extractEntryLink($, $el);
+        if (!title || title.length < 6 || !link) return;
+
+        let parsedLink: URL;
         try {
-          const parsedLink = new URL(link);
-          if (parsedLink.protocol === 'http:') {
-            parsedLink.protocol = 'https:';
-            itemUrl = parsedLink.toString();
-          }
+          parsedLink = new URL(link, options.homeUrl);
         } catch {
-          itemUrl = link;
+          return;
         }
-        let section: string | null = null;
-        try {
-          const segments = new URL(itemUrl).pathname.split('/').filter(Boolean);
-          section = segments[0] && segments[0] !== 'a' && segments[0] !== 'artikkel' ? segments[0] : null;
-        } catch {
-          section = null;
+        if (parsedLink.protocol !== 'http:' && parsedLink.protocol !== 'https:') return;
+        if (
+          parsedLink.protocol === 'http:' &&
+          homeParsed?.protocol === 'https:' &&
+          stripWww(parsedLink.hostname) === stripWww(homeParsed.hostname)
+        ) {
+          parsedLink.protocol = 'https:';
         }
-        items.push({
-          title,
-          url: itemUrl,
-          section,
-          publishedAt: parsed && !Number.isNaN(parsed.getTime()) ? parsed : null,
-          teaser: description || undefined,
-          imageUrl,
-        });
+
+        const pubText = (
+          $el.find('pubDate').first().text() ||
+          $el.find('published').first().text() ||
+          $el.find('updated').first().text() ||
+          $el.find('dc\\:date').first().text() ||
+          $el.find('atom\\:updated').first().text()
+        ).trim();
+        const pub = pubText ? new Date(pubText) : null;
+        const publishedAt = pub && !Number.isNaN(pub.getTime()) ? pub : null;
+
+        const rawDesc =
+          $el.find('description').first().text() ||
+          $el.find('summary').first().text() ||
+          $el.find('atom\\:summary').first().text() ||
+          $el.find('content').first().text() ||
+          $el.find('content\\:encoded').first().text();
+        const teaser = rawDesc ? cleanText(rawDesc, 500) || null : null;
+
+        const imageUrl = extractEntryImage($, $el, options.homeUrl);
+
+        const seg = parsedLink.pathname.split('/').filter(Boolean)[0];
+        const section = seg && seg.length <= 24 && !/\d{3,}/.test(seg) ? seg : null;
+        items.push({ title, url: parsedLink.toString(), section, publishedAt, teaser, imageUrl });
       });
       return items;
     },
