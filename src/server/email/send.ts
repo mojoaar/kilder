@@ -1,9 +1,18 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { Resend } from 'resend';
 import { getEnv } from '../env';
 import { getSettings } from '../settings/service';
+
+const MAX_MAIL_FILES = 100;
+
+async function pruneMailDir(dir: string): Promise<void> {
+  const entries = (await readdir(dir)).filter((name) => name.endsWith('.json')).sort();
+  const excess = entries.length - MAX_MAIL_FILES;
+  if (excess <= 0) return;
+  await Promise.all(entries.slice(0, excess).map((name) => unlink(path.join(dir, name)).catch(() => undefined)));
+}
 
 export type EmailMessage = {
   to: string;
@@ -26,6 +35,7 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
     await mkdir(dir, { recursive: true });
     const file = `${Date.now()}-${randomBytes(4).toString('hex')}.json`;
     await writeFile(path.join(dir, file), JSON.stringify(message, null, 2), 'utf8');
+    await pruneMailDir(dir);
     return;
   }
   const apiKey = settings?.resendApiKey || env.RESEND_API_KEY;

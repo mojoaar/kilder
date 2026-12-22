@@ -742,6 +742,7 @@
       "emailFrom": "From address",
       "resendApiKey": "Resend API key",
       "resendApiKeySet": "A key is configured - leave blank to keep it",
+      "clearResendApiKey": "Clear saved key",
       "resendApiKeyHint": "Used when transport is Resend. Stored in the settings table.",
       "testEmailTitle": "Test email",
       "testEmailTo": "Send test to",

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -27,5 +27,14 @@ describe('sendEmail (file transport)', () => {
     expect(nested).toBeTruthy();
     await sendEmail({ to: 'b@example.test', subject: 'Nested', text: 'x', html: 'x' });
     expect(latestMail(dir).to).toBe('b@example.test');
+  });
+
+  it('prunes older mail files beyond 100 entries while keeping the newest', async () => {
+    for (let i = 0; i < 105; i++) {
+      await sendEmail({ to: `u${i}@example.test`, subject: `Msg ${i}`, text: 'x', html: 'x' });
+    }
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+    expect(files.length).toBeLessThanOrEqual(100);
+    expect(latestMail(dir).to).toBe('u104@example.test');
   });
 });

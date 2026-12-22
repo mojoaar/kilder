@@ -90,7 +90,7 @@ export async function reviewSuggestion(
   status: Extract<SourceSuggestionStatus, 'done' | 'denied'>,
   adminNote?: string | null,
 ): Promise<boolean> {
-  const note = adminNote?.trim() || null;
+  const note = adminNote?.trim().slice(0, 500) || null;
   const updated = await db
     .update(sourceSuggestions)
     .set({ status, adminNote: note, reviewedAt: new Date(), reviewedBy: adminId })

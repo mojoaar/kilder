@@ -8,8 +8,9 @@ import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 
 const requireAdmin = vi.fn();
+const revalidatePath = vi.fn();
 vi.mock('@/server/auth/guard', () => ({ requireAdmin: () => requireAdmin() }));
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('next/cache', () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
 vi.mock('@/server/logger', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 const runSource = vi.fn();
 const sendEmail = vi.fn();
@@ -142,6 +143,14 @@ describe('admin actions', () => {
     // An unchecked checkbox is not submitted at all.
     expect(await updateSettingsAction(form(base))).toEqual({ ok: true });
     expect((await getSettings()).showTags).toBe(false);
+
+    // Resend API key can be stored, preserved on blank submit, and cleared via clearResendApiKey.
+    expect(await updateSettingsAction(form({ ...base, resendApiKey: 're_secret_123' }))).toEqual({ ok: true });
+    expect((await getSettings()).resendApiKey).toBe('re_secret_123');
+    expect(await updateSettingsAction(form({ ...base, resendApiKey: '' }))).toEqual({ ok: true });
+    expect((await getSettings()).resendApiKey).toBe('re_secret_123');
+    expect(await updateSettingsAction(form({ ...base, resendApiKey: '', clearResendApiKey: 'true' }))).toEqual({ ok: true });
+    expect((await getSettings()).resendApiKey).toBe('');
   });
 
   it('runs a source on demand and reports the result', async () => {
@@ -247,10 +256,20 @@ describe('admin actions', () => {
     const [created] = await db.select().from(sources).where(eq(sources.key, 'my-feed'));
     expect(created).toMatchObject({ kind: 'rss', url: 'https://example.com/rss', retentionDays: 3, retentionMaxItems: 10 });
     expect(await createRssSourceAction(form({ name: 'Bad', url: 'ftp://example.com/rss' }))).toEqual({ error: 'invalid_input' });
+    expect(await createRssSourceAction(form({ name: 'Loopback', url: 'http://127.0.0.1:8080/rss' }))).toEqual({ error: 'invalid_input' });
+    expect(await createRssSourceAction(form({ name: 'Local', url: 'http://localhost/rss' }))).toEqual({ error: 'invalid_input' });
 
+    expect(await updateSourceAction(form({ sourceId: created!.id, url: 'https://' }))).toEqual({ error: 'invalid_input' });
+    expect(await updateSourceAction(form({ sourceId: created!.id, url: 'http://127.0.0.1/rss' }))).toEqual({ error: 'invalid_input' });
+    expect(await updateSourceAction(form({ sourceId: created!.id, homeUrl: 'http://localhost/' }))).toEqual({ error: 'invalid_input' });
+
+    revalidatePath.mockClear();
     expect(
       await updateSourceAction(form({ sourceId: created!.id, retentionDays: '5', retentionMaxItems: '20' })),
     ).toEqual({ ok: true });
+    expect(revalidatePath).toHaveBeenCalledWith('/[locale]/admin', 'page');
+    expect(revalidatePath).toHaveBeenCalledWith('/[locale]/admin/users', 'page');
+    expect(revalidatePath).toHaveBeenCalledWith('/[locale]/admin/suggestions', 'page');
     const [updated] = await db.select().from(sources).where(eq(sources.id, created!.id));
     expect(updated).toMatchObject({ retentionDays: 5, retentionMaxItems: 20 });
 

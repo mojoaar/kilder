@@ -742,6 +742,7 @@
       "emailFrom": "Afsenderadresse",
       "resendApiKey": "Resend API-nøgle",
       "resendApiKeySet": "Der er konfigureret en nøgle - lad feltet stå tomt for at beholde den",
+      "clearResendApiKey": "Ryd gemt nøgle",
       "resendApiKeyHint": "Bruges når transporten er Resend. Gemmes i settings-tabellen.",
       "testEmailTitle": "Testmail",
       "testEmailTo": "Send test til",

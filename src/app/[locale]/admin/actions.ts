@@ -19,6 +19,7 @@ import { siteSlug } from '@/lib/site';
 import { user as userTable } from '@/server/db/auth-schema';
 import { getSettings, settingsSchema, updateSettings } from '@/server/settings/service';
 import { runSource } from '@/server/sources/scrape';
+import { assertFetchableUrl } from '@/server/sources/fetch';
 import { sendEmail } from '@/server/email/send';
 import { translate } from '@/i18n/messages';
 import { toLocale } from '@/i18n/routing';
@@ -33,6 +34,25 @@ const roleSchema = z.enum(['admin', 'user']);
 
 function revalidateAdmin() {
   revalidatePath('/[locale]/admin', 'page');
+  revalidatePath('/[locale]/admin/users', 'page');
+  revalidatePath('/[locale]/admin/suggestions', 'page');
+}
+
+async function validatePublicHttpUrl(raw: string): Promise<string | null> {
+  const trimmed = raw.trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+  try {
+    await assertFetchableUrl(parsed);
+  } catch {
+    return null;
+  }
+  return trimmed;
 }
 
 export async function runSourceAction(formData: FormData): Promise<{ ok: boolean; error?: string }> {
@@ -124,6 +144,8 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const pageSizeRaw = formData.get('pageSize');
   const current = await getSettings();
   const rawKey = formData.get('resendApiKey');
+  const clearKey = formData.get('clearResendApiKey');
+  const shouldClearKey = clearKey === 'true' || clearKey === 'on' || clearKey === '1';
   const feedMaxItemsRaw = formData.get('feedMaxItems');
   const failureAlertsRaw = formData.get('failureAlerts');
   const parsed = settingsSchema.safeParse({
@@ -139,7 +161,11 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
     pageSize: pageSizeRaw === null ? 30 : Number(pageSizeRaw),
     emailTransport: formData.get('emailTransport') ?? current.emailTransport,
     emailFrom: formData.get('emailFrom') ?? current.emailFrom,
-    resendApiKey: typeof rawKey === 'string' && rawKey.trim() ? rawKey.trim() : current.resendApiKey,
+    resendApiKey: shouldClearKey
+      ? ''
+      : typeof rawKey === 'string' && rawKey.trim()
+        ? rawKey.trim()
+        : current.resendApiKey,
     feedMaxItems: feedMaxItemsRaw === null ? current.feedMaxItems : Number(feedMaxItemsRaw),
     failureAlerts: failureAlertsRaw === 'true' || failureAlertsRaw === 'on' || failureAlertsRaw === '1',
   });
@@ -178,6 +204,10 @@ export async function createRssSourceAction(formData: FormData): Promise<ActionR
     retentionMaxItems: optionalNumber(formData.get('retentionMaxItems')),
   });
   if (!parsed.success) return { error: 'invalid_input' };
+  const safeUrl = await validatePublicHttpUrl(parsed.data.url);
+  if (!safeUrl) return { error: 'invalid_input' };
+  const safeHomeUrl = parsed.data.homeUrl ? await validatePublicHttpUrl(parsed.data.homeUrl) : undefined;
+  if (parsed.data.homeUrl && !safeHomeUrl) return { error: 'invalid_input' };
   const base = siteSlug(parsed.data.name);
   let key = base;
   for (let i = 2; ; i++) {
@@ -188,8 +218,8 @@ export async function createRssSourceAction(formData: FormData): Promise<ActionR
   await db.insert(sources).values({
     key,
     name: parsed.data.name,
-    url: parsed.data.url,
-    homeUrl: parsed.data.homeUrl ?? parsed.data.url,
+    url: safeUrl,
+    homeUrl: safeHomeUrl ?? safeUrl,
     kind: 'rss',
     retentionDays: parsed.data.retentionDays,
     retentionMaxItems: parsed.data.retentionMaxItems,
@@ -227,12 +257,18 @@ export async function updateSourceAction(formData: FormData): Promise<ActionResu
       patch.name = name.trim();
     }
     if (typeof url === 'string' && url.trim()) {
-      if (!/^https?:\/\//.test(url.trim())) return { error: 'invalid_input' };
-      patch.url = url.trim();
+      const safeUrl = await validatePublicHttpUrl(url);
+      if (!safeUrl) return { error: 'invalid_input' };
+      patch.url = safeUrl;
     }
     if (typeof homeUrl === 'string') {
-      if (homeUrl.trim() && !/^https?:\/\//.test(homeUrl.trim())) return { error: 'invalid_input' };
-      patch.homeUrl = homeUrl.trim() || null;
+      if (homeUrl.trim()) {
+        const safeHome = await validatePublicHttpUrl(homeUrl);
+        if (!safeHome) return { error: 'invalid_input' };
+        patch.homeUrl = safeHome;
+      } else {
+        patch.homeUrl = null;
+      }
     }
   }
   patch.updatedAt = new Date();

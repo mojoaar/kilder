@@ -49,5 +49,9 @@ describe('source suggestions', () => {
     const [updated] = await listSuggestionsForAdmin();
     expect(updated).toMatchObject({ status: 'done', adminNote: 'Added as RSS source' });
     expect(updated?.reviewedAt).toBeTruthy();
+
+    await reviewSuggestion(created.id, adminId, 'denied', 'x'.repeat(650));
+    const [capped] = await listSuggestionsForAdmin();
+    expect(capped?.adminNote?.length).toBeLessThanOrEqual(500);
   });
 });

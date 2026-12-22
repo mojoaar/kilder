@@ -202,18 +202,26 @@ export function SiteSettingsForm({
             required
           />
         </label>
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-muted">{t('resendApiKey')}</span>
-          <input
-            name="resendApiKey"
-            type="password"
-            autoComplete="off"
-            placeholder={hasResendKey ? t('resendApiKeySet') : 're_...'}
-            className="k-input mt-1 w-full"
-            maxLength={200}
-          />
+        <div className="block text-sm sm:col-span-2">
+          <label className="block">
+            <span className="text-muted">{t('resendApiKey')}</span>
+            <input
+              name="resendApiKey"
+              type="password"
+              autoComplete="off"
+              placeholder={hasResendKey ? t('resendApiKeySet') : 're_...'}
+              className="k-input mt-1 w-full"
+              maxLength={200}
+            />
+          </label>
+          {hasResendKey ? (
+            <label className="mt-2 inline-flex items-center gap-2 text-xs text-muted">
+              <input name="clearResendApiKey" type="checkbox" value="true" className="h-3.5 w-3.5 accent-[var(--k-accent)]" />
+              <span>{t('clearResendApiKey')}</span>
+            </label>
+          ) : null}
           <span className="mt-1 block text-xs text-muted">{t('resendApiKeyHint')}</span>
-        </label>
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="k-btn px-3 py-1.5 text-sm" disabled={busy}>
