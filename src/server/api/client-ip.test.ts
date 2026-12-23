@@ -69,7 +69,66 @@ describe('parseTrustedProxies', () => {
   });
 });
 
+/**
+ * Mimics Next 16's `proxyNextRequest`: the get trap forwards to the target with
+ * the receiver set to the target (not the proxy), which is what breaks Undici's
+ * Request brand check on `new Request(proxy, …)`.
+ */
+function proxiedRequest(req: Request): Request {
+  return new Proxy(req, {
+    get(target, prop) {
+      return Reflect.get(target, prop, target);
+    },
+  }) as unknown as Request;
+}
+
 describe('withClientIp', () => {
+  it('reconstructs a proxied POST request, preserving method/url/headers/body and overwriting the IP', async () => {
+    const body = JSON.stringify({ email: 'a@b.c', password: 'x' });
+    const req = proxiedRequest(
+      new Request('http://localhost/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          cookie: 'kilder.session=abc',
+          'x-kilder-client-ip': 'spoofed',
+          'x-forwarded-for': '198.51.100.7, 10.0.0.1',
+        },
+        body,
+      }),
+    );
+    const wrapped = withClientIp(req, ['10.0.0.0/8']);
+    expect(wrapped.url).toBe('http://localhost/api/auth/sign-in/email');
+    expect(wrapped.method).toBe('POST');
+    expect(wrapped.headers.get('content-type')).toBe('application/json');
+    expect(wrapped.headers.get('cookie')).toBe('kilder.session=abc');
+    expect(wrapped.headers.get('x-kilder-client-ip')).toBe('198.51.100.7');
+    expect(await wrapped.text()).toBe(body);
+  });
+
+  it('sets direct in direct mode for a proxied POST request', async () => {
+    const body = JSON.stringify({ email: 'a@b.c', password: 'x' });
+    const req = proxiedRequest(
+      new Request('http://localhost/api/auth/sign-up/email', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-kilder-client-ip': 'spoofed' },
+        body,
+      }),
+    );
+    const wrapped = withClientIp(req);
+    expect(wrapped.headers.get('x-kilder-client-ip')).toBe('direct');
+    expect(await wrapped.text()).toBe(body);
+  });
+
+  it('handles a proxied GET request with an empty body without forcing duplex', () => {
+    const req = proxiedRequest(new Request('http://localhost/api/auth/session', { method: 'GET' }));
+    const wrapped = withClientIp(req, ['10.0.0.0/8']);
+    expect(wrapped.method).toBe('GET');
+    expect(wrapped.url).toBe('http://localhost/api/auth/session');
+    expect(wrapped.body).toBeNull();
+    expect(wrapped.headers.get('x-kilder-client-ip')).toBe('unknown');
+  });
+
   it('overwrites a caller-supplied x-kilder-client-ip with the resolver result', () => {
     const req = new Request('http://localhost/api/auth/sign-in/email', {
       method: 'POST',

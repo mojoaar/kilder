@@ -77,5 +77,17 @@ export function clientIp(headers: Headers | undefined, trustedProxies?: readonly
 export function withClientIp(request: Request, trustedProxies?: readonly string[]): Request {
   const headers = new Headers(request.headers);
   headers.set('x-kilder-client-ip', clientIp(request.headers, trustedProxies));
-  return new Request(request, { headers });
+  // Next 16 production app routes pass the handler a Proxy around the Request
+  // whose internal brand Undici's Request constructor does not recognize, so
+  // `new Request(request, …)` throws `ERR_INVALID_URL`. Reconstruct from
+  // explicit fields instead; `request.body`/`request.signal` read through the
+  // Proxy fine and keep the stream and cancellation intact.
+  // `duplex` is required by Undici for streaming bodies but is absent from the
+  // DOM `RequestInit` type, hence the cast.
+  const init: RequestInit & { duplex?: 'half' } = { method: request.method, headers, signal: request.signal };
+  if (request.body !== null) {
+    init.body = request.body;
+    init.duplex = 'half';
+  }
+  return new Request(request.url, init);
 }
