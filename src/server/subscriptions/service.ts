@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { parseTags } from '@/lib/tags';
 import { db } from '../db';
 import { sources, subscriptions, type DisplayMode } from '../db/schema';
@@ -72,6 +72,56 @@ export async function upsertSubscription(
     .insert(subscriptions)
     .values({ userId, sourceId, displayMode: displayMode ?? 'teaser', tags: tags ?? [] })
     .onConflictDoNothing();
+}
+
+export type SubscriptionUpsertEntry = {
+  sourceId: string;
+  tags?: string[];
+};
+
+/**
+ * Batch-inserts or updates a user's subscriptions in a constant number of SQL
+ * statements. Each entry may supply tags; omitting them preserves any existing
+ * subscription (mode/push/tags) or defaults a new one to empty tags. Duplicate
+ * source IDs keep the last supplied tags. Only ever touches the tags column of
+ * existing rows, so display mode and push are never reset on conflict.
+ */
+export async function upsertSubscriptions(
+  userId: string,
+  entries: SubscriptionUpsertEntry[],
+): Promise<void> {
+  const matchedIds = new Set<string>();
+  const explicitTags = new Map<string, string[]>();
+  for (const entry of entries) {
+    matchedIds.add(entry.sourceId);
+    if (entry.tags !== undefined) explicitTags.set(entry.sourceId, entry.tags);
+  }
+  if (matchedIds.size === 0) return;
+
+  await db.transaction(async (tx) => {
+    if (explicitTags.size > 0) {
+      const taggedRows: (typeof subscriptions.$inferInsert)[] = [...explicitTags].map(
+        ([sourceId, tags]) => ({ userId, sourceId, displayMode: 'teaser', tags }),
+      );
+      await tx
+        .insert(subscriptions)
+        .values(taggedRows)
+        .onConflictDoUpdate({
+          target: [subscriptions.userId, subscriptions.sourceId],
+          set: { tags: sql`excluded.tags` },
+        });
+    }
+    const untaggedNew = [...matchedIds].filter((id) => !explicitTags.has(id));
+    if (untaggedNew.length > 0) {
+      const untaggedRows: (typeof subscriptions.$inferInsert)[] = untaggedNew.map((sourceId) => ({
+        userId,
+        sourceId,
+        displayMode: 'teaser',
+        tags: [],
+      }));
+      await tx.insert(subscriptions).values(untaggedRows).onConflictDoNothing();
+    }
+  });
 }
 
 export async function setSubscriptionDisplayMode(

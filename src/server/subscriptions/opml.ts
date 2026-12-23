@@ -10,7 +10,7 @@ import { getAdapter } from '../sources/registry';
 import { canonicalizeUrl } from '../sources/url';
 import { assertSafeMarkup, MarkupTooComplexError } from '../sources/markup';
 import { createSuggestion } from '../suggestions/service';
-import { upsertSubscription } from './service';
+import { upsertSubscriptions } from './service';
 
 const RSS_ADAPTER_BY_KEY = new Map(RSS_SOURCE_ADAPTERS.map((a) => [a.key, a]));
 
@@ -243,6 +243,7 @@ export async function importOpmlForUser(
   let unmatchedCount = 0;
   let suggestedCount = 0;
   let suggestionAttempts = 0;
+  const matchedEntries: { sourceId: string; tags?: string[] }[] = [];
 
   for (const outline of outlines) {
     const cXml = safeCanonical(outline.xmlUrl);
@@ -253,12 +254,10 @@ export async function importOpmlForUser(
       (cXml ? byHome.get(cXml) : undefined);
 
     if (sourceId) {
-      await upsertSubscription(
-        userId,
+      matchedEntries.push({
         sourceId,
-        undefined,
-        outline.tags.length > 0 ? outline.tags : undefined,
-      );
+        tags: outline.tags.length > 0 ? outline.tags : undefined,
+      });
       matchedCount += 1;
     } else {
       unmatchedCount += 1;
@@ -272,6 +271,8 @@ export async function importOpmlForUser(
       }
     }
   }
+
+  await upsertSubscriptions(userId, matchedEntries);
 
   return { ok: true, matchedCount, unmatchedCount, suggestedCount };
 }
