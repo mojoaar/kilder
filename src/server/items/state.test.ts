@@ -334,4 +334,168 @@ describe('item saved and read state', () => {
       .where(stateWhere('u1', item.id));
     expect(rows).toHaveLength(0);
   });
+
+  it('marks read canonical across same-user-accessible duplicate stories without touching unrelated or other users', async () => {
+    await db.insert(user).values([
+      { id: 'u1', name: 'One', email: 'u1@example.com', emailVerified: true },
+      { id: 'u2', name: 'Two', email: 'u2@example.com', emailVerified: true },
+    ]);
+    const [dr, tv2, other] = await db
+      .insert(sources)
+      .values([
+        { key: 'canon-dr', name: 'DR', url: 'https://canon-dr.example/rss' },
+        { key: 'canon-tv2', name: 'TV2', url: 'https://canon-tv2.example/rss' },
+        { key: 'canon-other', name: 'Other', url: 'https://canon-other.example/rss' },
+      ])
+      .returning();
+    // u1 subscribes to dr + tv2; u2 subscribes to dr + tv2 as well (independent state).
+    await db.insert(subscriptions).values([
+      { userId: 'u1', sourceId: dr!.id, displayMode: 'teaser' },
+      { userId: 'u1', sourceId: tv2!.id, displayMode: 'teaser' },
+      { userId: 'u2', sourceId: dr!.id, displayMode: 'teaser' },
+      { userId: 'u2', sourceId: tv2!.id, displayMode: 'teaser' },
+    ]);
+    const canonical = 'https://canon.example/shared-story';
+    const base = new Date('2026-12-20T10:00:00Z').getTime();
+    // Distinct firstSeenAt keeps the DR row the deterministic ranking representative.
+    const [drItem] = await db
+      .insert(items)
+      .values({ sourceId: dr!.id, title: 'Shared DR', url: canonical, canonicalUrl: canonical, firstSeenAt: new Date(base + 2000) })
+      .returning();
+    const [tv2Item] = await db
+      .insert(items)
+      .values({ sourceId: tv2!.id, title: 'Shared TV2', url: canonical, canonicalUrl: canonical, firstSeenAt: new Date(base + 1000) })
+      .returning();
+    // Unrelated source, same canonical URL, not subscribed by u1 or u2.
+    const [otherItem] = await db
+      .insert(items)
+      .values({ sourceId: other!.id, title: 'Shared Other', url: canonical, canonicalUrl: canonical, firstSeenAt: new Date(base) })
+      .returning();
+
+    // Marking the visible representative read makes both authorized rows read.
+    expect(await setItemState('u1', drItem.id, { read: true })).toEqual({ ok: true, saved: false, read: true });
+    const u1States = await db
+      .select({ itemId: userItemStates.itemId, readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(eq(userItemStates.userId, 'u1'));
+    const readIds = u1States.filter((r) => r.readAt !== null).map((r) => r.itemId).sort();
+    expect(readIds).toEqual([drItem.id, tv2Item.id].sort());
+
+    // The unread-only listing no longer returns the duplicate story.
+    const unread = await listItems({ userId: 'u1', unreadOnly: true });
+    expect(unread.data.map((i) => i.title)).toEqual([]);
+
+    // Neither the unsubscribed sibling nor the second user's rows changed.
+    const otherState = await db
+      .select({ readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(stateWhere('u1', otherItem.id));
+    expect(otherState).toHaveLength(0);
+    const u2States = await db
+      .select({ readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(eq(userItemStates.userId, 'u2'));
+    expect(u2States).toHaveLength(0);
+
+    // Marking the sibling unread makes the whole group unread consistently.
+    expect(await setItemState('u1', tv2Item.id, { read: false })).toEqual({ ok: true, saved: false, read: false });
+    const afterUnread = await listItems({ userId: 'u1', unreadOnly: true });
+    expect(afterUnread.data.map((i) => i.title)).toEqual(['Shared DR']);
+    const u1UnreadRows = await db
+      .select({ readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(eq(userItemStates.userId, 'u1'));
+    expect(u1UnreadRows).toHaveLength(0); // no rows survive: both-null rows are cleaned up
+  });
+
+  it('keeps saved physical-item-specific and usable after unsubscribe within a canonical group', async () => {
+    await db.insert(user).values({ id: 'u1', name: 'One', email: 'u1@example.com', emailVerified: true });
+    const [dr, tv2] = await db
+      .insert(sources)
+      .values([
+        { key: 'saved-dr', name: 'DR', url: 'https://saved-dr.example/rss' },
+        { key: 'saved-tv2', name: 'TV2', url: 'https://saved-tv2.example/rss' },
+      ])
+      .returning();
+    await db.insert(subscriptions).values([
+      { userId: 'u1', sourceId: dr!.id, displayMode: 'teaser' },
+      { userId: 'u1', sourceId: tv2!.id, displayMode: 'teaser' },
+    ]);
+    const canonical = 'https://saved.example/story';
+    const inserted = await db
+      .insert(items)
+      .values([
+        { sourceId: dr!.id, title: 'Saved DR', url: canonical, canonicalUrl: canonical },
+        { sourceId: tv2!.id, title: 'Saved TV2', url: canonical, canonicalUrl: canonical },
+      ])
+      .returning();
+    const drItem = inserted[0]!;
+    const tv2Item = inserted[1]!;
+
+    // Saving only the DR representative must not mark the TV2 sibling saved.
+    expect(await setItemState('u1', drItem.id, { saved: true })).toEqual({ ok: true, saved: true, read: false });
+    const savedOnly = await listItems({ userId: 'u1', savedOnly: true });
+    expect(savedOnly.data.map((i) => i.title)).toEqual(['Saved DR']);
+    const tv2State = await db
+      .select({ savedAt: userItemStates.savedAt })
+      .from(userItemStates)
+      .where(stateWhere('u1', tv2Item.id));
+    expect(tv2State).toHaveLength(0);
+
+    // After unsubscribe, the saved item remains usable (read and unsave still work).
+    await db.delete(subscriptions);
+    expect(await setItemState('u1', drItem.id, { read: true })).toEqual({ ok: true, saved: true, read: true });
+    expect(await markItemsRead('u1', [drItem.id])).toBe(1);
+    expect(await setItemState('u1', drItem.id, { saved: false })).toEqual({ ok: true, saved: false, read: true });
+  });
+
+  it('markItemsRead caps at 200 distinct valid inputs and expands authorized canonical groups', async () => {
+    await db.insert(user).values({ id: 'u1', name: 'One', email: 'u1@example.com', emailVerified: true });
+    const [dr, other] = await db
+      .insert(sources)
+      .values([
+        { key: 'bulk-dr', name: 'DR', url: 'https://bulk-dr.example/rss' },
+        { key: 'bulk-other', name: 'Other', url: 'https://bulk-other.example/rss' },
+      ])
+      .returning();
+    await db.insert(subscriptions).values({ userId: 'u1', sourceId: dr!.id, displayMode: 'teaser' });
+    const subscribed = await db
+      .insert(items)
+      .values(
+        Array.from({ length: 210 }, (_, idx) => ({
+          sourceId: dr!.id,
+          title: `Sub ${idx}`,
+          url: `https://bulk.example/sub-${idx}`,
+          canonicalUrl: `https://bulk.example/sub-${idx}`,
+        })),
+      )
+      .returning({ id: items.id });
+    const [unauthorized] = await db
+      .insert(items)
+      .values({
+        sourceId: other!.id,
+        title: 'Unauthorized',
+        url: 'https://bulk.example/unauthorized',
+        canonicalUrl: 'https://bulk.example/unauthorized',
+      })
+      .returning();
+
+    const ids = subscribed.map((b) => b.id);
+    // 210 valid + repeated ids + invalid + unauthorized; only 200 distinct valid inputs are resolved.
+    const count = await markItemsRead('u1', [
+      ...ids,
+      ids[0]!,
+      ids[1]!,
+      'not-a-uuid',
+      unauthorized!.id,
+    ]);
+    expect(count).toBe(200);
+
+    const rows = await db
+      .select({ itemId: userItemStates.itemId })
+      .from(userItemStates)
+      .where(eq(userItemStates.userId, 'u1'));
+    expect(rows).toHaveLength(200);
+    expect(rows.map((r) => r.itemId)).not.toContain(unauthorized!.id);
+  });
 });

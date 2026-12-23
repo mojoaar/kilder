@@ -5,6 +5,7 @@ import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import { setSubscriptionTags, upsertSubscription } from '../subscriptions/service';
 import { ApiError } from '../api/http';
+import { setItemState } from './state';
 import { getItem, listFeedItems, listItems } from './service';
 
 const USER = 'user-1';
@@ -343,5 +344,52 @@ describe('items service', () => {
     await upsertSubscription(USER, tv2.id);
     const feed = await listFeedItems(USER);
     expect(feed.map((i) => i.title)).toEqual(['TV2 weather', 'TV2 sport']);
+  });
+
+  it('keeps read state canonical across duplicate stories through unread-only pagination', async () => {
+    const [dr, tv2] = await db
+      .insert(sources)
+      .values([
+        { key: 'canon-dr', name: 'DR', url: 'https://canon-dr.dk' },
+        { key: 'canon-tv2', name: 'TV2', url: 'https://canon-tv2.dk' },
+      ])
+      .returning();
+    await upsertSubscription(USER, dr!.id);
+    await upsertSubscription(USER, tv2!.id);
+
+    const base = new Date('2026-12-20T10:00:00Z').getTime();
+    await db.insert(items).values([
+      { sourceId: dr!.id, title: 'Regular A', url: 'https://x/ra', canonicalUrl: 'https://x/ra', firstSeenAt: new Date(base + 5000) },
+      { sourceId: dr!.id, title: 'Regular B', url: 'https://x/rb', canonicalUrl: 'https://x/rb', firstSeenAt: new Date(base + 4000) },
+      { sourceId: tv2!.id, title: 'Regular C', url: 'https://x/rc', canonicalUrl: 'https://x/rc', firstSeenAt: new Date(base + 3000) },
+    ]);
+    const shared = await db
+      .insert(items)
+      .values([
+        { sourceId: dr!.id, title: 'Shared DR', url: 'https://shared/story', canonicalUrl: 'https://shared/story', firstSeenAt: new Date(base + 2000) },
+        { sourceId: tv2!.id, title: 'Shared TV2', url: 'https://shared/story', canonicalUrl: 'https://shared/story', firstSeenAt: new Date(base + 1000) },
+      ])
+      .returning();
+
+    // Marking the representative read clears the canonical group; unread-only shows only the regulars.
+    await setItemState(USER, shared[0]!.id, { read: true });
+    const readPage = await listItems({ userId: USER, unreadOnly: true, includeTotal: true });
+    expect(readPage.total).toBe(3);
+    expect(readPage.data.map((i) => i.title)).toEqual(['Regular A', 'Regular B', 'Regular C']);
+
+    // Marking the sibling unread flips the group; the shared story appears exactly once across pages.
+    await setItemState(USER, shared[1]!.id, { read: false });
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    for (;;) {
+      const page = await listItems({ userId: USER, unreadOnly: true, limit: 2, cursor });
+      seen.push(...page.data.map((i) => i.title));
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    expect(seen).toHaveLength(4);
+    expect(new Set(seen).size).toBe(4);
+    expect(seen).toContain('Shared DR');
+    expect(seen).not.toContain('Shared TV2');
   });
 });
