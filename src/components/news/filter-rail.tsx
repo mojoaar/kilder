@@ -15,7 +15,7 @@ export function FilterRail({ toggleLabel, activeCount, clearHref, clearLabel, ch
   const [open, setOpen] = useState(false);
 
   return (
-    <aside className="space-y-3 lg:sticky lg:top-4">
+    <aside className="min-w-0 space-y-3 lg:sticky lg:top-4">
       <div className="flex items-center justify-between gap-2 lg:hidden">
         <button
           type="button"
@@ -36,7 +36,7 @@ export function FilterRail({ toggleLabel, activeCount, clearHref, clearLabel, ch
           </Link>
         ) : null}
       </div>
-      <div className={`${open ? 'block' : 'hidden'} k-card space-y-5 p-4 lg:block`}>
+      <div className={`${open ? 'block' : 'hidden'} k-card min-w-0 space-y-5 overflow-hidden p-4 lg:block`}>
         {children}
         {clearHref ? (
           <div className="hidden border-t border-border pt-3 lg:block">

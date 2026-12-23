@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ColumnsToggle, Overview, SortToggle } from '@/components/news/overview';
+import { MarkPageReadButton } from '@/components/news/mark-page-read-button';
 import { AgentDemo } from '@/components/landing/agent-demo';
 import { OverviewDemo } from '@/components/landing/overview-demo';
 import { CodeBlock } from '@/components/docs/code-block';
@@ -277,6 +278,7 @@ export default async function HomePage({
         })
       : { data: [], nextCursor: null, total: 0 };
   const items = result.data;
+  const unreadVisibleIds = items.filter((i) => !i.read).map((i) => i.id);
   const hasMore = result.nextCursor !== null;
   const t = await getTranslations('overview');
 
@@ -288,6 +290,7 @@ export default async function HomePage({
         <h1 className="font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
         {subscriptions.length > 0 || state === 'saved' ? (
           <div className="flex flex-wrap items-center gap-2">
+            <MarkPageReadButton itemIds={unreadVisibleIds} />
             <ColumnsToggle cols={cols} sort={sort} activeSource={activeSource} tag={activeTag} q={q} state={state} />
             <SortToggle sort={sort} activeSource={activeSource} cols={cols} tag={activeTag} q={q} state={state} />
           </div>

@@ -37,6 +37,19 @@ test('subscribe, card modes, filter, locale, theme and mobile menu', async ({ pa
   await expect(page.getByRole('heading', { name: 'TV2: First test headline' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'DR: First test headline' })).toHaveCount(0);
 
+  // German locale: left filter rail stays within its bounds and aligns with the first article.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/de');
+  const railCard = page.locator('aside > div').nth(1);
+  await expect(railCard).toBeVisible();
+  const railOverflow = await railCard.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(railOverflow).toBeLessThanOrEqual(1);
+  const asideBox = await page.locator('aside').boundingBox();
+  const articleBox = await page.locator('article').first().boundingBox();
+  expect(asideBox).not.toBeNull();
+  expect(articleBox).not.toBeNull();
+  expect(Math.abs(asideBox!.y - articleBox!.y)).toBeLessThanOrEqual(2);
+
   // Theme toggle persists across reload.
   await page.goto('/');
   const html = page.locator('html');

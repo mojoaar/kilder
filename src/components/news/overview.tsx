@@ -5,7 +5,6 @@ import type { ItemView } from '@/server/items/service';
 import type { SubscriptionHealth, SubscriptionView } from '@/server/subscriptions/service';
 import { FilterRail } from './filter-rail';
 import { ItemCard } from './item-card';
-import { MarkPageReadButton } from './mark-page-read-button';
 import { RefreshSourceButton } from './refresh-source-button';
 
 export type { ColumnCount, StateFilter } from '@/lib/layout';
@@ -156,7 +155,6 @@ export async function Overview({
 
   const current = viewQuery(activeSource, sort, cols, tag, q, state);
   const preserved = viewQuery(activeSource, sort, cols, tag, q, state);
-  const unreadVisibleIds = items.filter((i) => !i.read).map((i) => i.id);
   const activeCount =
     (activeSource ? 1 : 0) + (tag ? 1 : 0) + (q ? 1 : 0) + (state !== 'all' ? 1 : 0);
   const clearHref =
@@ -206,7 +204,7 @@ export async function Overview({
         </form>
 
         <nav
-          className="grid grid-cols-3 rounded border border-border bg-surface-2/40 p-0.5 font-mono text-xs"
+          className="flex flex-wrap gap-0.5 rounded border border-border bg-surface-2/40 p-0.5 font-mono text-xs"
           aria-label={t('stateAria')}
         >
           {(
@@ -221,8 +219,8 @@ export async function Overview({
               href={{ pathname: '/', query: viewQuery(activeSource, sort, cols, tag, q, opt.key) }}
               className={
                 state === opt.key
-                  ? 'rounded bg-accent/15 px-2 py-1 text-center font-medium text-accent'
-                  : 'rounded px-2 py-1 text-center text-muted hover:text-text'
+                  ? 'flex-1 whitespace-nowrap rounded bg-accent/15 px-2 py-1 text-center font-medium text-accent'
+                  : 'flex-1 whitespace-nowrap rounded px-2 py-1 text-center text-muted hover:text-text'
               }
             >
               {opt.label}
@@ -286,12 +284,6 @@ export async function Overview({
       </FilterRail>
 
       <div className="min-w-0 space-y-4">
-        {unreadVisibleIds.length > 0 ? (
-          <div className="flex items-center justify-end">
-            <MarkPageReadButton itemIds={unreadVisibleIds} />
-          </div>
-        ) : null}
-
         {health.stale.length > 0 || health.failing.length > 0 ? (
           <div className="rounded border border-warning px-3 py-2 text-xs text-warning" role="status">
             <span>{t('staleNote')}</span>
