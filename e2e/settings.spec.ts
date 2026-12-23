@@ -204,3 +204,33 @@ test('a one-field stored appearance object overrides only that field', async ({ 
     stop();
   });
 });
+
+test('push support hydrates without a mismatch in a supported browser', async ({ page }) => {
+  await createVerifiedUser(page, 'push-supported');
+  const stop = collectBrowserErrors(page);
+  await page.goto('/settings');
+
+  // After mounted capability detection, the controls become usable.
+  await expect(page.getByRole('button', { name: en.settings.push.enable })).toBeVisible();
+  await page.waitForTimeout(500);
+  stop();
+});
+
+test('an unsupported browser keeps push notifications disabled without hydration errors', async ({ page }) => {
+  // Remove the Web Push APIs before any page loads to simulate an unsupported browser.
+  await page.addInitScript(() => {
+    const w = window as unknown as { PushManager?: unknown; Notification?: unknown };
+    delete w.PushManager;
+    delete w.Notification;
+    const n = navigator as unknown as { serviceWorker?: unknown };
+    delete n.serviceWorker;
+  });
+  await createVerifiedUser(page, 'push-unsupported');
+  const stop = collectBrowserErrors(page);
+  await page.goto('/settings');
+
+  await expect(page.getByText(en.settings.push.unsupported)).toBeVisible();
+  await expect(page.getByRole('button', { name: en.settings.push.enable })).toHaveCount(0);
+  await page.waitForTimeout(500);
+  stop();
+});

@@ -16,6 +16,9 @@ const e2eEnv = {
   MEDIA_DIR: process.env.MEDIA_DIR ?? 'tmp/e2e-media',
   SCHEDULER_ENABLED: 'false',
   AUTH_RATE_LIMIT: 'false',
+  // Expose a VAPID public key so the settings push section renders its
+  // capability branches (instead of "not configured") in the browser tests.
+  VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY ?? 'BP-e2e-test-vapid-public-key',
 } as const;
 
 for (const [key, value] of Object.entries(e2eEnv)) {

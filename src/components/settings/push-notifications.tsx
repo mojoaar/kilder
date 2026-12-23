@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useSyncExternalStore, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   subscribePushAction,
@@ -20,6 +20,40 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
+// Push support starts unsupported (SSR-safe) and is detected once after mount,
+// so the first client snapshot matches the server and hydration stays clean.
+let pushSupportSnapshot = false;
+
+function getPushSupportServerSnapshot(): boolean {
+  return false;
+}
+
+function getPushSupportSnapshot(): boolean {
+  return pushSupportSnapshot;
+}
+
+function detectPushSupport(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return (
+      'serviceWorker' in navigator &&
+      'PushManager' in window &&
+      'Notification' in window
+    );
+  } catch {
+    return false;
+  }
+}
+
+function subscribePushSupport(callback: () => void): () => void {
+  const next = detectPushSupport();
+  if (next !== pushSupportSnapshot) {
+    pushSupportSnapshot = next;
+    callback();
+  }
+  return () => {};
+}
+
 export function PushNotifications({
   publicKey,
   quietStart = null,
@@ -38,11 +72,11 @@ export function PushNotifications({
   const [endValue, setEndValue] = useState<string>(quietEnd === null ? '' : String(quietEnd));
   const [busy, setBusy] = useState(false);
 
-  const supported =
-    typeof window !== 'undefined' &&
-    'serviceWorker' in navigator &&
-    'PushManager' in window &&
-    'Notification' in window;
+  const supported = useSyncExternalStore(
+    subscribePushSupport,
+    getPushSupportSnapshot,
+    getPushSupportServerSnapshot,
+  );
 
   async function enable() {
     if (!publicKey || !supported) return;
