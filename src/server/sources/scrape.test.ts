@@ -179,6 +179,138 @@ describe('scrape', () => {
     expect(stored.every((row) => row.imageKey !== null)).toBe(true);
   });
 
+  it('retries enclosure thumbnails for existing null-image items on a later scrape', async () => {
+    const id = await sourceId('apnews');
+    const apFixture = readFileSync(path.join(__dirname, '__fixtures__/ap.xml'), 'utf8');
+    const feed = async () => ({ text: apFixture, finalUrl: 'https://www.bing.com/news' });
+
+    // First scrape stores nothing: the thumbnail saver transiently fails.
+    const first = await runSource(id, {
+      fetcher: feed,
+      afterInsert: async () => {},
+      saveThumbnail: async () => null,
+    });
+    expect(first.status).toBe('ok');
+    expect(first.newCount).toBeGreaterThan(0);
+    let stored = await db.select().from(items).where(eq(items.sourceId, id));
+    expect(stored.every((row) => row.imageKey === null)).toBe(true);
+
+    // Second scrape offers the same feed with no new insert; it must backfill the null images.
+    const saved: string[] = [];
+    const second = await runSource(id, {
+      fetcher: feed,
+      afterInsert: async () => {},
+      saveThumbnail: async (itemId) => {
+        saved.push(itemId);
+        return `${itemId}.webp`;
+      },
+    });
+    expect(second.status).toBe('ok');
+    expect(second.newCount).toBe(0);
+    expect(saved).toHaveLength(first.newCount);
+    stored = await db.select().from(items).where(eq(items.sourceId, id));
+    expect(stored.every((row) => row.imageKey !== null)).toBe(true);
+  });
+
+  it('does not re-fetch or overwrite an existing thumbnail on a later scrape', async () => {
+    const id = await sourceId('apnews');
+    const apFixture = readFileSync(path.join(__dirname, '__fixtures__/ap.xml'), 'utf8');
+    const feed = async () => ({ text: apFixture, finalUrl: 'https://www.bing.com/news' });
+
+    const first = await runSource(id, {
+      fetcher: feed,
+      afterInsert: async () => {},
+      saveThumbnail: async (itemId) => `${itemId}.webp`,
+    });
+    expect(first.newCount).toBeGreaterThan(0);
+    const before = await db.select().from(items).where(eq(items.sourceId, id));
+
+    let calls = 0;
+    const third = await runSource(id, {
+      fetcher: feed,
+      afterInsert: async () => {},
+      saveThumbnail: async () => {
+        calls++;
+        return 'replaced.webp';
+      },
+    });
+    expect(third.newCount).toBe(0);
+    expect(calls).toBe(0);
+    const after = await db.select().from(items).where(eq(items.sourceId, id));
+    expect(after.map((row) => row.imageKey)).toEqual(before.map((row) => row.imageKey));
+  });
+
+  it('retries only same-source items whose offered canonical URL is still missing an image', async () => {
+    const id = await sourceId('apnews');
+    const other = await sourceId('dr');
+    const apFixture = readFileSync(path.join(__dirname, '__fixtures__/ap.xml'), 'utf8');
+    const feed = async () => ({ text: apFixture, finalUrl: 'https://www.bing.com/news' });
+
+    // First scrape leaves every image null (transient failure).
+    const first = await runSource(id, {
+      fetcher: feed,
+      afterInsert: async () => {},
+      saveThumbnail: async () => null,
+    });
+    const offeredCount = first.newCount;
+
+    // A same-source item whose canonical URL is not offered must never be touched.
+    await db.insert(items).values({
+      sourceId: id,
+      title: 'Unrelated same-source item',
+      url: 'https://apnews.com/article/unrelated',
+      canonicalUrl: 'https://apnews.com/article/unrelated',
+      imageKey: null,
+    });
+    // A different-source item mirroring an offered canonical URL must never be touched.
+    const [offered] = await db.select().from(items).where(eq(items.sourceId, id)).limit(1);
+    await db.insert(items).values({
+      sourceId: other,
+      title: 'Other source item',
+      url: 'https://apnews.com/article/other',
+      canonicalUrl: offered!.canonicalUrl,
+      imageKey: null,
+    });
+
+    const saved: string[] = [];
+    const res = await runSource(id, {
+      fetcher: feed,
+      afterInsert: async () => {},
+      saveThumbnail: async (itemId) => {
+        saved.push(itemId);
+        return `${itemId}.webp`;
+      },
+    });
+    expect(res.newCount).toBe(0);
+    expect(saved).toHaveLength(offeredCount);
+
+    const unrelated = await db.select().from(items).where(eq(items.canonicalUrl, 'https://apnews.com/article/unrelated'));
+    expect(unrelated[0]!.imageKey).toBeNull();
+
+    const otherSource = await db.select().from(items).where(eq(items.sourceId, other));
+    expect(otherSource[0]!.imageKey).toBeNull();
+  });
+
+  it('bounds concurrent thumbnail saves to at most four workers', async () => {
+    const id = await sourceId('apnews');
+    const apFixture = readFileSync(path.join(__dirname, '__fixtures__/ap.xml'), 'utf8');
+    let active = 0;
+    let maxActive = 0;
+    await runSource(id, {
+      fetcher: async () => ({ text: apFixture, finalUrl: 'https://www.bing.com/news' }),
+      afterInsert: async () => {},
+      saveThumbnail: async (itemId) => {
+        active += 1;
+        maxActive = Math.max(maxActive, active);
+        await new Promise((resolve) => setTimeout(resolve, 15));
+        active -= 1;
+        return `${itemId}.webp`;
+      },
+    });
+    expect(maxActive).toBeGreaterThan(0);
+    expect(maxActive).toBeLessThanOrEqual(4);
+  });
+
   it('refuses disabled and unknown sources without recording a run', async () => {
     const id = await sourceId('dr');
     await db.update(sources).set({ enabled: false }).where(eq(sources.id, id));

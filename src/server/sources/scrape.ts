@@ -1,4 +1,4 @@
-import { and, eq, lt, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { items, scrapeRuns, sources } from '../db/schema';
 import { getSettings } from '../settings/service';
@@ -181,12 +181,34 @@ async function runSourceOnce(sourceId: string, opts: RunOptions = {}): Promise<S
     const canonical = canonicalizeUrl(item.url);
     if (item.imageUrl && !imageByCanonical.has(canonical)) imageByCanonical.set(canonical, item.imageUrl);
   }
-  if (inserted.length > 0 && imageByCanonical.size > 0) {
+  if (imageByCanonical.size > 0) {
+    // Also retry existing same-source items that still lack an image (a transient save
+    // failure leaves image_key null for the next run); existing images are never overwritten.
+    const existing = await db
+      .select({
+        id: items.id,
+        sourceId: items.sourceId,
+        canonicalUrl: items.canonicalUrl,
+        title: items.title,
+        url: items.url,
+        teaser: items.teaser,
+        imageKey: items.imageKey,
+      })
+      .from(items)
+      .where(
+        and(
+          eq(items.sourceId, sourceId),
+          isNull(items.imageKey),
+          inArray(items.canonicalUrl, [...imageByCanonical.keys()]),
+        ),
+      );
+    const insertedIds = new Set(inserted.map((row) => row.id));
+    const candidates = inserted.concat(existing.filter((row) => !insertedIds.has(row.id)));
     const saver = opts.saveThumbnail ?? saveThumbnail;
     let nextThumb = 0;
     const thumbWorker = async () => {
-      while (nextThumb < inserted.length) {
-        const row = inserted[nextThumb++]!;
+      while (nextThumb < candidates.length) {
+        const row = candidates[nextThumb++]!;
         const imageUrl = imageByCanonical.get(row.canonicalUrl);
         if (!imageUrl) continue;
         const key = await saver(row.id, imageUrl);
@@ -195,7 +217,9 @@ async function runSourceOnce(sourceId: string, opts: RunOptions = {}): Promise<S
         row.imageKey = key;
       }
     };
-    await Promise.all(Array.from({ length: Math.min(THUMBNAIL_CONCURRENCY, inserted.length) }, () => thumbWorker()));
+    await Promise.all(
+      Array.from({ length: Math.min(THUMBNAIL_CONCURRENCY, candidates.length) }, () => thumbWorker()),
+    );
   }
 
   const finishedAt = finish();
