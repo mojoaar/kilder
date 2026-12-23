@@ -58,13 +58,18 @@ export async function GET(
   const storedLocale = rows[0]?.locale;
   const locale = storedLocale && isLocale(storedLocale) ? storedLocale : DEFAULT_LOCALE;
 
+  const now = items.reduce((latest, item) => {
+    const seenAt = new Date(item.firstSeenAt);
+    return seenAt > latest ? seenAt : latest;
+  }, new Date(0));
+
   const options = {
     token,
     siteUrl: getEnv().APP_URL,
     siteName: settings.siteName,
     locale,
     items,
-    now: new Date(),
+    now,
     maxItems: settings.feedMaxItems,
     queryString,
     filterLabel,
