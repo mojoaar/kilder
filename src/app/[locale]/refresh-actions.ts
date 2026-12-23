@@ -30,5 +30,7 @@ export async function refreshSourceAction(formData: FormData): Promise<{ ok: boo
   const result = await runSource(row.id);
   revalidatePath('/[locale]', 'page');
   revalidatePath('/[locale]/sources', 'page');
-  return result.status === 'ok' ? { ok: true } : { ok: false, error: 'failed' };
+  if (result.status === 'ok') return { ok: true };
+  if (result.status === 'skipped') return { ok: false, error: 'already_running' };
+  return { ok: false, error: 'failed' };
 }

@@ -75,6 +75,22 @@ describe('scheduler', () => {
     expect(results.every((r) => r.status === 'failed')).toBe(true);
   });
 
+  it('continues after skipped rows and preserves their status', async () => {
+    const a = await makeSource('a');
+    const b = await makeSource('b');
+    const results = await tick(now, {
+      intervalMinutes: 10,
+      runner: async (id) =>
+        id === a.id
+          ? { sourceId: id, status: 'skipped' as const, itemCount: 0, newCount: 0, error: 'already running' }
+          : { sourceId: id, status: 'ok' as const, itemCount: 1, newCount: 1, error: null },
+    });
+    expect(results).toHaveLength(2);
+    const byId = Object.fromEntries(results.map((r) => [r.sourceId, r]));
+    expect(byId[a.id]).toMatchObject({ status: 'skipped', error: 'already running', itemCount: 0 });
+    expect(byId[b.id]).toMatchObject({ status: 'ok' });
+  });
+
   it('runs up to 4 due sources concurrently instead of sequentially', async () => {
     for (let i = 0; i < 6; i++) await makeSource(`p-${i}`);
     let active = 0;

@@ -605,6 +605,7 @@
     "noSearchResults": "No articles match “{q}”.",
     "refresh": "Refresh now",
     "refreshing": "Refreshing...",
+    "refreshRunning": "Already refreshing",
     "refreshSoon": "Just refreshed",
     "refreshFailed": "Could not refresh",
     "stateAria": "Filter by reading state",

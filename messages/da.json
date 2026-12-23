@@ -605,6 +605,7 @@
     "noSearchResults": "Ingen artikler matcher “{q}”.",
     "refresh": "Opdatér nu",
     "refreshing": "Opdaterer...",
+    "refreshRunning": "Opdateres allerede",
     "refreshSoon": "Lige opdateret",
     "refreshFailed": "Kunne ikke opdatere",
     "stateAria": "Filtrér efter læsestatus",

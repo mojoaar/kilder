@@ -14,10 +14,11 @@ import { notifySourceFailure } from './alerts';
 import { sendPushToUsers } from '../push/send';
 import { subscriptions } from '../db/schema';
 import { getEnv } from '../env';
+import { withDbLock } from '../db/locks';
 
 export type ScrapeResult = {
   sourceId: string;
-  status: 'ok' | 'failed';
+  status: 'ok' | 'failed' | 'skipped';
   itemCount: number;
   newCount: number;
   error: string | null;
@@ -67,14 +68,17 @@ async function recordFailure(
   notify?: { sourceName: string; wasHealthy: boolean },
 ): Promise<ScrapeResult> {
   const message = error.slice(0, 500);
-  await db
+  // Guarded by lastRunAt so an older run's terminal failure never overwrites health owned
+  // by a newer run that has since stamped the source.
+  const updated = await db
     .update(sources)
     .set({
       lastError: message,
       consecutiveFailures: sql`${sources.consecutiveFailures} + 1`,
       updatedAt: finishedAt,
     })
-    .where(eq(sources.id, sourceId));
+    .where(and(eq(sources.id, sourceId), eq(sources.lastRunAt, startedAt)))
+    .returning({ id: sources.id });
   await db.insert(scrapeRuns).values({
     sourceId,
     startedAt,
@@ -83,7 +87,9 @@ async function recordFailure(
     error: message,
     durationMs: Math.max(0, finishedAt.getTime() - startedAt.getTime()),
   });
-  if (notify?.wasHealthy) {
+  // Only notify when this run still owns the source's health; a stale completion must not
+  // emit a false healthy-to-failing transition.
+  if (notify?.wasHealthy && updated.length > 0) {
     await notifySourceFailure(notify.sourceName, message, finishedAt).catch(() => undefined);
   }
   return { sourceId, status: 'failed', itemCount: 0, newCount: 0, error: message };
@@ -102,7 +108,21 @@ export function runSource(sourceId: string, opts: RunOptions = {}): Promise<Scra
   return run;
 }
 
+function skippedResult(sourceId: string): ScrapeResult {
+  return { sourceId, status: 'skipped', itemCount: 0, newCount: 0, error: 'already running' };
+}
+
 async function runSourceOnce(sourceId: string, opts: RunOptions = {}): Promise<ScrapeResult> {
+  // Cross-process ownership: another web/worker process may already be scraping this source.
+  // Fail fast (wait: false) and report a skipped run without touching the source.
+  const result = await withDbLock(`scrape:${sourceId}`, () => runSourceOwned(sourceId, opts), {
+    wait: false,
+  });
+  if (!result.acquired) return skippedResult(sourceId);
+  return result.value;
+}
+
+async function runSourceOwned(sourceId: string, opts: RunOptions = {}): Promise<ScrapeResult> {
   const clock = opts.clock ?? (() => new Date());
   const startedAt = opts.now ?? clock();
   const finish = () => (opts.clock ? opts.clock() : (opts.now ?? new Date()));
@@ -231,7 +251,7 @@ async function runSourceOnce(sourceId: string, opts: RunOptions = {}): Promise<S
       consecutiveFailures: 0,
       updatedAt: finishedAt,
     })
-    .where(eq(sources.id, sourceId));
+    .where(and(eq(sources.id, sourceId), eq(sources.lastRunAt, startedAt)));
   await db.insert(scrapeRuns).values({
     sourceId,
     startedAt,

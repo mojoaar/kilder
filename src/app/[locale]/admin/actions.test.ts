@@ -166,6 +166,26 @@ describe('admin actions', () => {
     expect(runSource).toHaveBeenCalledWith(source!.id);
   });
 
+  it('reports a skipped run as a nonfatal already-running result', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'dr', name: 'DR', url: 'https://dr.dk' })
+      .returning();
+    runSource.mockResolvedValue({
+      sourceId: source!.id,
+      status: 'skipped',
+      itemCount: 0,
+      newCount: 0,
+      error: 'already running',
+    });
+    expect(await runSourceAction(form({ sourceId: source!.id }))).toEqual({
+      ok: false,
+      error: 'already running',
+    });
+  });
+
   it('sends a test email and validates the recipient', async () => {
     const admin = await makeUser('admin');
     requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });

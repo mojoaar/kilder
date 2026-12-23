@@ -605,6 +605,7 @@
     "noSearchResults": "Keine Artikel passen zu „{q}“.",
     "refresh": "Jetzt aktualisieren",
     "refreshing": "Aktualisiere...",
+    "refreshRunning": "Wird bereits aktualisiert",
     "refreshSoon": "Gerade aktualisiert",
     "refreshFailed": "Aktualisierung fehlgeschlagen",
     "stateAria": "Nach Lesestatus filtern",

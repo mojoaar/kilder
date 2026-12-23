@@ -605,6 +605,7 @@
     "noSearchResults": "Inga artiklar matchar ”{q}”.",
     "refresh": "Uppdatera nu",
     "refreshing": "Uppdaterar...",
+    "refreshRunning": "Uppdateras redan",
     "refreshSoon": "Nyligen uppdaterad",
     "refreshFailed": "Kunde inte uppdatera",
     "stateAria": "Filtrera efter lässtatus",

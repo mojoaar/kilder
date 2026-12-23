@@ -1,14 +1,28 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
-import { items, scrapeRuns, sources } from '@/server/db/schema';
+import { items, scrapeRuns, sources, user } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import { updateSettings } from '@/server/settings/service';
+import { latestMail } from '@/test/mail';
 import { runSource, seedSources } from './scrape';
 import { listSources } from './service';
+
+// Independent probe connections (separate from the app pool) so a test can hold a source's
+// advisory lock on a different backend than the one `runSource` reserves.
+const probes: ReturnType<typeof postgres>[] = [];
+
+function probe(): ReturnType<typeof postgres> {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  probes.push(sql);
+  return sql;
+}
+
+const MAIL_DIR = path.resolve(process.env.MAIL_DIR ?? 'tmp/test-mail');
 
 const drFixture = readFileSync(path.join(__dirname, '__fixtures__/dr.html'), 'utf8');
 const emptyPage = '<html><body>nothing</body></html>';
@@ -28,6 +42,7 @@ describe('scrape', () => {
     await seedSources();
   });
   afterAll(async () => {
+    await Promise.allSettled(probes.map((p) => p.end({ timeout: 2 })));
     await closeDb();
   });
 
@@ -336,6 +351,128 @@ describe('scrape', () => {
     expect(fetches).toBe(1);
     expect(b).toEqual(a);
     expect(await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id))).toHaveLength(1);
+  });
+
+  it('skips a run held by another lock holder without touching the source', async () => {
+    const id = await sourceId('dr');
+    const sql = probe();
+    const [locked] = await sql.unsafe<{ ok: boolean }[]>(
+      `select pg_try_advisory_lock(hashtextextended($1, 0)) as ok`,
+      [`scrape:${id}`],
+    );
+    expect(locked!.ok).toBe(true);
+
+    let fetches = 0;
+    const result = await runSource(id, {
+      fetcher: async () => {
+        fetches++;
+        return { text: drFixture, finalUrl: 'https://www.dr.dk/nyheder' };
+      },
+    });
+
+    expect(result).toEqual({
+      sourceId: id,
+      status: 'skipped',
+      itemCount: 0,
+      newCount: 0,
+      error: 'already running',
+    });
+    expect(fetches).toBe(0);
+    expect(await db.select().from(items).where(eq(items.sourceId, id))).toHaveLength(0);
+    expect(await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id))).toHaveLength(0);
+    const [src] = await db.select().from(sources).where(eq(sources.id, id));
+    expect(src!.lastRunAt).toBeNull();
+    expect(src!.lastOkAt).toBeNull();
+    expect(src!.lastError).toBeNull();
+    expect(src!.consecutiveFailures).toBe(0);
+
+    // Releasing the lock frees the source for a genuine run.
+    await sql.unsafe(`select pg_advisory_unlock(hashtextextended($1, 0))`, [`scrape:${id}`]);
+    const retry = await runSource(id, { fetcher: okFetcher, afterInsert: async () => {} });
+    expect(retry.status).toBe('ok');
+    expect(retry.newCount).toBeGreaterThan(0);
+  });
+
+  it('a stale completion does not overwrite a newer lastRunAt/health or emit a false alert', async () => {
+    const id = await sourceId('dr');
+    await db.insert(user).values({
+      id: 'admin-stale',
+      name: 'Admin',
+      email: 'admin-stale@example.test',
+      role: 'admin',
+      emailVerified: true,
+    });
+    await updateSettings({ failureAlerts: true });
+    rmSync(MAIL_DIR, { recursive: true, force: true });
+
+    let entered!: () => void;
+    const enteredPromise = new Promise<void>((r) => (entered = r));
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const run = runSource(id, {
+      fetcher: async () => {
+        entered();
+        await gate;
+        return { text: emptyPage, finalUrl: 'https://www.dr.dk/nyheder' };
+      },
+    });
+    await enteredPromise;
+
+    // A newer owner stamps the source while this run is still in flight.
+    const newer = new Date(Date.now() + 60_000);
+    await db
+      .update(sources)
+      .set({ lastRunAt: newer, lastError: 'newer owner', consecutiveFailures: 7 })
+      .where(eq(sources.id, id));
+
+    release();
+    const result = await run;
+
+    expect(result.status).toBe('failed');
+    const [src] = await db.select().from(sources).where(eq(sources.id, id));
+    expect(src!.lastRunAt!.getTime()).toBe(newer.getTime());
+    expect(src!.lastError).toBe('newer owner');
+    expect(src!.consecutiveFailures).toBe(7);
+    expect(src!.lastOkAt).toBeNull();
+
+    // History stays honest, but no false healthy-to-failing transition email is sent.
+    const runs = await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id));
+    expect(runs).toHaveLength(1);
+    expect(runs[0]!.status).toBe('failed');
+    expect(() => latestMail(MAIL_DIR)).toThrow();
+  });
+
+  it('a stale success does not overwrite a newer run health', async () => {
+    const id = await sourceId('dr');
+    let entered!: () => void;
+    const enteredPromise = new Promise<void>((r) => (entered = r));
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const run = runSource(id, {
+      fetcher: async () => {
+        entered();
+        await gate;
+        return { text: drFixture, finalUrl: 'https://www.dr.dk/nyheder' };
+      },
+      afterInsert: async () => {},
+    });
+    await enteredPromise;
+
+    const newer = new Date(Date.now() + 60_000);
+    await db
+      .update(sources)
+      .set({ lastRunAt: newer, lastError: 'newer failure', consecutiveFailures: 3 })
+      .where(eq(sources.id, id));
+
+    release();
+    const result = await run;
+
+    expect(result.status).toBe('ok');
+    const [src] = await db.select().from(sources).where(eq(sources.id, id));
+    expect(src!.lastRunAt!.getTime()).toBe(newer.getTime());
+    expect(src!.lastError).toBe('newer failure');
+    expect(src!.consecutiveFailures).toBe(3);
+    expect(src!.lastOkAt).toBeNull();
   });
 });
 
