@@ -18,7 +18,7 @@ const OFFLINE_URLS = ['/offline', ...Object.values(OFFLINE_BY_LOCALE)];
 
 function offlineUrlFor(pathname) {
   const first = pathname.split('/')[1] ?? '';
-  return OFFLINE_BY_LOCALE[first] ?? '/offline';
+  return Object.prototype.hasOwnProperty.call(OFFLINE_BY_LOCALE, first) ? OFFLINE_BY_LOCALE[first] : '/offline';
 }
 
 self.addEventListener('install', (event) => {

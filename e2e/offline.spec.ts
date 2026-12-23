@@ -60,6 +60,12 @@ test('offline fallback is localized for every supported locale', async ({ page }
   await page.goto('/dashboard');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(offlineTitle('en'));
 
+  // Inherited Object property names as the first segment are not locale keys.
+  for (const pathname of ['/constructor', '/toString', '/hasOwnProperty', '/valueOf', '/__proto__']) {
+    await page.goto(pathname);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(offlineTitle('en'));
+  }
+
   // Allowlisted static assets are still served from cache while offline.
   if (staticAsset) {
     const ok = await page.evaluate((url) => fetch(url).then((r) => r.ok).catch(() => false), staticAsset);

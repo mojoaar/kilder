@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Route } from '@playwright/test';
 import sharp from 'sharp';
 import { createVerifiedUser, en } from './helpers';
 
@@ -58,8 +58,43 @@ test('rejects an oversized avatar above 6 MB and keeps serving', async ({ page }
   console.log('oversized upload HTTP status:', resp.status());
   expect(resp.status()).toBeGreaterThanOrEqual(400);
   await expect(section.getByText(en.settings.profile.avatarSaved)).toBeHidden();
+  await expect(section.getByText(en.settings.profile.avatarError)).toBeVisible();
+  await expect(section.getByRole('button', { name: en.settings.profile.upload })).toBeEnabled();
 
   // The server must still serve the next request.
   await page.goto('/settings');
   await expect(page.locator('#profile input[name="avatar"]')).toBeVisible();
+});
+
+test('rejects a failed avatar removal and keeps the current avatar', async ({ page }) => {
+  await createVerifiedUser(page, 'avatar-remove-fail');
+  await page.goto('/settings');
+  const section = page.locator('#profile');
+  const input = section.locator('input[name="avatar"]');
+
+  const png = await noisePng(32, 32);
+  await input.setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: png });
+  const uploadResponse = page.waitForResponse(
+    (r) => r.request().method() === 'POST' && !r.url().includes('/api/auth'),
+  );
+  await section.getByRole('button', { name: en.settings.profile.upload }).click();
+  expect((await uploadResponse).status()).toBe(200);
+  await expect(section.getByText(en.settings.profile.avatarSaved)).toBeVisible();
+  const avatar = section.locator('img[src^="/api/avatar/"]');
+  await expect(avatar).toBeVisible();
+
+  const routePattern = '**/settings';
+  const abortAction = (route: Route) =>
+    route.request().method() === 'POST' ? route.abort('failed') : route.continue();
+  await page.route(routePattern, abortAction);
+  try {
+    const removeButton = section.getByRole('button', { name: en.settings.profile.remove });
+    await removeButton.click();
+    await expect(section.getByText(en.settings.profile.avatarError)).toBeVisible();
+    await expect(avatar).toBeVisible();
+    await expect(section.getByRole('button', { name: en.settings.profile.upload })).toBeEnabled();
+    await expect(removeButton).toBeEnabled();
+  } finally {
+    await page.unroute(routePattern, abortAction);
+  }
 });
