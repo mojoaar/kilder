@@ -6,6 +6,7 @@ import { fetchBytes } from '../sources/fetch';
 
 export const MEDIA_KEY_PATTERN = /^[0-9a-f-]{36}\.webp$/;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_IMAGE_PIXELS = 25_000_000;
 
 function mediaDir(): string {
   return path.resolve(getEnv().MEDIA_DIR);
@@ -26,7 +27,7 @@ export async function saveThumbnail(
   try {
     const res = await (opts.fetch ?? fetchBytes)(imageUrl, { maxBytes: MAX_IMAGE_BYTES });
     if (!res.contentType.toLowerCase().startsWith('image/')) return null;
-    const webp = await sharp(res.bytes)
+    const webp = await sharp(res.bytes, { limitInputPixels: MAX_IMAGE_PIXELS })
       .rotate()
       .resize({ width: 640, withoutEnlargement: true })
       .webp({ quality: 80 })
