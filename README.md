@@ -14,7 +14,7 @@ to your own subscriptions.
 | **Sources** | **Settings** |
 | ![Sources page with subscriptions and health](docs/screenshots/sources.webp) | ![Settings with feeds, tokens and notifications](docs/screenshots/settings.webp) |
 | **Admin** | **Public landing page** |
-| ![Admin dashboard with stats and source health](docs/screenshots/admin.webp) | ![Public landing page](docs/screenshots/landing.webp) |
+| ![Admin dashboard with stats, footprint and settings](docs/screenshots/admin.webp) | ![Public landing page](docs/screenshots/landing.webp) |
 
 ## Features
 
