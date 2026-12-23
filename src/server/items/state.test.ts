@@ -1,12 +1,81 @@
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetDb } from '@/test/db';
-import { closeDb, db } from '../db';
+import { client, closeDb, db } from '../db';
 import { runMigrations } from '../db/migrate';
 import { user } from '../db/auth-schema';
-import { items, sources, subscriptions } from '../db/schema';
+import { items, sources, subscriptions, userItemStates } from '../db/schema';
 import { pruneSource } from '../sources/retention';
 import { getItem, listItems } from './service';
 import { markItemsRead, setItemState } from './state';
+
+/** Polls pg_stat_activity until `expected` writers are blocked on a user_item_states lock. */
+async function waitForBlockedWriters(expected: number, timeoutMs = 5000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const rows = (await client.unsafe(
+      `select count(*)::int as blocked
+         from pg_stat_activity
+        where state = 'active'
+          and wait_event_type = 'Lock'
+          and query ilike '%user_item_states%'`,
+    )) as { blocked: number }[];
+    if (Number(rows[0]?.blocked ?? 0) >= expected) return;
+    if (Date.now() >= deadline) {
+      throw new Error(`timed out waiting for ${expected} writers blocked on user_item_states`);
+    }
+    await new Promise((r) => setTimeout(r, 25));
+  }
+}
+
+/** Reserves a connection, opens a transaction, and holds the state row FOR UPDATE. */
+async function lockStateRow(userId: string, itemId: string) {
+  const reserved = await client.reserve();
+  await reserved.unsafe('begin');
+  await reserved.unsafe(
+    `select * from user_item_states where user_id = '${userId}' and item_id = '${itemId}' for update`,
+  );
+  let open = true;
+  return {
+    commit: async () => {
+      if (open) {
+        await reserved.unsafe('commit');
+        open = false;
+      }
+    },
+    release: async () => {
+      if (open) {
+        await reserved.unsafe('rollback').catch(() => {});
+        open = false;
+      }
+      reserved.release();
+    },
+  };
+}
+
+/** Seeds a user subscribed to a fresh source plus one item, returning the item. */
+async function seedItem(userId: string, sourceKey: string, title: string) {
+  await db.insert(user).values({ id: userId, name: 'N', email: `${userId}@test.example`, emailVerified: true });
+  const [src] = await db
+    .insert(sources)
+    .values({ key: sourceKey, name: 'S', url: `https://${sourceKey}.example/rss` })
+    .returning();
+  await db.insert(subscriptions).values({ userId, sourceId: src!.id, displayMode: 'teaser' });
+  const [item] = await db
+    .insert(items)
+    .values({
+      sourceId: src!.id,
+      title,
+      url: `https://${sourceKey}.example/${title}`,
+      canonicalUrl: `https://${sourceKey}.example/${title}`,
+    })
+    .returning();
+  return item!;
+}
+
+function stateWhere(userId: string, itemId: string) {
+  return and(eq(userItemStates.userId, userId), eq(userItemStates.itemId, itemId));
+}
 
 describe('item saved and read state', () => {
   beforeEach(async () => {
@@ -111,5 +180,158 @@ describe('item saved and read state', () => {
       )
       .returning({ id: items.id });
     expect(await markItemsRead('u1', bulk.map((b) => b.id))).toBe(150);
+  });
+
+  it('serializes concurrent saved and read patches so neither field is lost', async () => {
+    const item = await seedItem('u1', 'dr', 'Concurrent');
+    await db.insert(userItemStates).values({ userId: 'u1', itemId: item.id, savedAt: null, readAt: null });
+
+    const lock = await lockStateRow('u1', item.id);
+    let savedPromise: Promise<unknown> | undefined;
+    let readPromise: Promise<unknown> | undefined;
+    try {
+      savedPromise = setItemState('u1', item.id, { saved: true });
+      readPromise = setItemState('u1', item.id, { read: true });
+      await waitForBlockedWriters(2);
+
+      await lock.commit();
+
+      const [savedRes, readRes] = await Promise.all([savedPromise, readPromise]);
+      expect(savedRes).toMatchObject({ ok: true, saved: true });
+      expect(readRes).toMatchObject({ ok: true, read: true });
+
+      const [row] = await db
+        .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+        .from(userItemStates)
+        .where(stateWhere('u1', item.id));
+      expect(row!.savedAt).not.toBeNull();
+      expect(row!.readAt).not.toBeNull();
+    } finally {
+      await lock.release();
+      if (savedPromise) await savedPromise.catch(() => {});
+      if (readPromise) await readPromise.catch(() => {});
+    }
+  });
+
+  it('orders a concurrent clear and set so both effects survive', async () => {
+    const item = await seedItem('u1', 'dr', 'ClearSet');
+    await setItemState('u1', item.id, { saved: true });
+
+    const lock = await lockStateRow('u1', item.id);
+    let clearPromise: Promise<unknown> | undefined;
+    let readPromise: Promise<unknown> | undefined;
+    try {
+      clearPromise = setItemState('u1', item.id, { saved: false });
+      readPromise = setItemState('u1', item.id, { read: true });
+      await waitForBlockedWriters(2);
+
+      await lock.commit();
+
+      const [clearRes, readRes] = await Promise.all([clearPromise, readPromise]);
+      expect(clearRes).toMatchObject({ ok: true, saved: false });
+      expect(readRes).toMatchObject({ ok: true, read: true });
+
+      const [row] = await db
+        .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+        .from(userItemStates)
+        .where(stateWhere('u1', item.id));
+      expect(row!.savedAt).toBeNull();
+      expect(row!.readAt).not.toBeNull();
+    } finally {
+      await lock.release();
+      if (clearPromise) await clearPromise.catch(() => {});
+      if (readPromise) await readPromise.catch(() => {});
+    }
+  });
+
+  it('preserves the untouched field when patching only one field', async () => {
+    const item = await seedItem('u1', 'dr', 'OneField');
+    expect(await setItemState('u1', item.id, { saved: true })).toEqual({ ok: true, saved: true, read: false });
+    expect(await setItemState('u1', item.id, { read: true })).toEqual({ ok: true, saved: true, read: true });
+    expect(await setItemState('u1', item.id, { read: false })).toEqual({ ok: true, saved: true, read: false });
+
+    const [row] = await db
+      .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(stateWhere('u1', item.id));
+    expect(row!.savedAt).not.toBeNull();
+    expect(row!.readAt).toBeNull();
+  });
+
+  it('keeps the original timestamp when a field is set true again', async () => {
+    const item = await seedItem('u1', 'dr', 'Timestamp');
+    await setItemState('u1', item.id, { saved: true });
+    const [first] = await db
+      .select({ savedAt: userItemStates.savedAt })
+      .from(userItemStates)
+      .where(stateWhere('u1', item.id));
+
+    await new Promise((r) => setTimeout(r, 5));
+    await setItemState('u1', item.id, { saved: true });
+    const [second] = await db
+      .select({ savedAt: userItemStates.savedAt })
+      .from(userItemStates)
+      .where(stateWhere('u1', item.id));
+
+    expect(second!.savedAt!.getTime()).toBe(first!.savedAt!.getTime());
+  });
+
+  it('removes the row only when both fields end up clear', async () => {
+    const item = await seedItem('u1', 'dr', 'BothNull');
+    await setItemState('u1', item.id, { saved: true, read: true });
+    expect(await setItemState('u1', item.id, { saved: false, read: false })).toEqual({
+      ok: true,
+      saved: false,
+      read: false,
+    });
+    const rows = await db
+      .select({ itemId: userItemStates.itemId })
+      .from(userItemStates)
+      .where(stateWhere('u1', item.id));
+    expect(rows).toHaveLength(0);
+  });
+
+  it('treats an empty patch as an explicit read of current state', async () => {
+    const item = await seedItem('u1', 'dr', 'Empty');
+    expect(await setItemState('u1', item.id, {})).toEqual({ ok: true, saved: false, read: false });
+    const rows = await db
+      .select({ itemId: userItemStates.itemId })
+      .from(userItemStates)
+      .where(stateWhere('u1', item.id));
+    expect(rows).toHaveLength(0);
+
+    await setItemState('u1', item.id, { saved: true, read: true });
+    expect(await setItemState('u1', item.id, {})).toEqual({ ok: true, saved: true, read: true });
+  });
+
+  it('returns not_found for unsubscribed unsaved items and invalid ids', async () => {
+    await db.insert(user).values({ id: 'u1', name: 'N', email: 'u1@test.example', emailVerified: true });
+    const [src] = await db
+      .insert(sources)
+      .values({ key: 'dr', name: 'DR', url: 'https://dr.dk/rss' })
+      .returning();
+    const [item] = await db
+      .insert(items)
+      .values({ sourceId: src!.id, title: 'T', url: 'https://dr.dk/t', canonicalUrl: 'https://dr.dk/t' })
+      .returning();
+
+    // No subscription and no saved row: authorization is indistinguishable from a missing item.
+    expect(await setItemState('u1', item!.id, { saved: true })).toEqual({ error: 'not_found' });
+    expect(await setItemState('u1', 'not-a-uuid', { saved: true })).toEqual({ error: 'not_found' });
+    expect(await setItemState('u1', '00000000-0000-4000-8000-000000000000', { saved: true })).toEqual({
+      error: 'not_found',
+    });
+  });
+
+  it('lets a saved item be unsaved after unsubscribe', async () => {
+    const item = await seedItem('u1', 'dr', 'Saved');
+    await setItemState('u1', item.id, { saved: true });
+    await db.delete(subscriptions);
+    expect(await setItemState('u1', item.id, { saved: false })).toEqual({ ok: true, saved: false, read: false });
+    const rows = await db
+      .select({ itemId: userItemStates.itemId })
+      .from(userItemStates)
+      .where(stateWhere('u1', item.id));
+    expect(rows).toHaveLength(0);
   });
 });

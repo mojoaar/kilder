@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { db } from '../db';
 import { items, subscriptions, userItemStates } from '../db/schema';
 
@@ -6,65 +6,79 @@ export type ItemStateResult = { ok: true; saved: boolean; read: boolean } | { er
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+type StatePatch = { saved?: boolean; read?: boolean };
+
 export async function setItemState(
   userId: string,
   itemId: string,
-  patch: { saved?: boolean; read?: boolean },
+  patch: StatePatch,
 ): Promise<ItemStateResult> {
   if (!UUID_RE.test(itemId)) return { error: 'not_found' };
 
-  const [existingState] = await db
-    .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
-    .from(userItemStates)
-    .where(and(eq(userItemStates.userId, userId), eq(userItemStates.itemId, itemId)));
-
-  // Item must be accessible via a current subscription OR already saved by this user (e.g. unsaving after unsubscribe).
-  const [accessible] = await db
-    .select({ id: items.id })
-    .from(items)
-    .leftJoin(
-      subscriptions,
-      and(eq(subscriptions.sourceId, items.sourceId), eq(subscriptions.userId, userId)),
-    )
-    .where(eq(items.id, itemId))
-    .then((rows) => rows.filter((r) => Boolean(r.id) && Boolean(existingState?.savedAt || rows.length > 0)));
-
-  if (!accessible) return { error: 'not_found' };
-
-  if (!existingState?.savedAt) {
-    const [sub] = await db
-      .select({ sourceId: subscriptions.sourceId })
+  return db.transaction(async (tx) => {
+    // Authorize once: the item must be reachable via a current subscription OR an
+    // already-saved row (so a bookmark survives unsubscribe and can be unsaved).
+    const [authorized] = await tx
+      .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
       .from(items)
-      .innerJoin(
+      .leftJoin(
         subscriptions,
         and(eq(subscriptions.sourceId, items.sourceId), eq(subscriptions.userId, userId)),
       )
-      .where(eq(items.id, itemId));
-    if (!sub) return { error: 'not_found' };
-  }
+      .leftJoin(
+        userItemStates,
+        and(eq(userItemStates.itemId, items.id), eq(userItemStates.userId, userId)),
+      )
+      .where(
+        and(
+          eq(items.id, itemId),
+          sql`(${subscriptions.sourceId} is not null or ${userItemStates.savedAt} is not null)`,
+        ),
+      );
 
-  const now = new Date();
-  const nextSavedAt =
-    patch.saved === undefined ? (existingState?.savedAt ?? null) : patch.saved ? (existingState?.savedAt ?? now) : null;
-  const nextReadAt =
-    patch.read === undefined ? (existingState?.readAt ?? null) : patch.read ? (existingState?.readAt ?? now) : null;
+    if (!authorized) return { error: 'not_found' };
 
-  if (!nextSavedAt && !nextReadAt) {
-    await db
-      .delete(userItemStates)
-      .where(and(eq(userItemStates.userId, userId), eq(userItemStates.itemId, itemId)));
-    return { ok: true, saved: false, read: false };
-  }
+    // An empty patch reports current state without writing anything.
+    if (patch.saved === undefined && patch.read === undefined) {
+      return { ok: true, saved: Boolean(authorized.savedAt), read: Boolean(authorized.readAt) };
+    }
 
-  await db
-    .insert(userItemStates)
-    .values({ userId, itemId, savedAt: nextSavedAt, readAt: nextReadAt })
-    .onConflictDoUpdate({
-      target: [userItemStates.userId, userItemStates.itemId],
-      set: { savedAt: nextSavedAt, readAt: nextReadAt },
-    });
+    const now = new Date();
+    const values: typeof userItemStates.$inferInsert = { userId, itemId };
+    const set: { savedAt?: SQL | Date | null; readAt?: SQL | Date | null } = {};
 
-  return { ok: true, saved: Boolean(nextSavedAt), read: Boolean(nextReadAt) };
+    // Compute each supplied field from the database-conflicting row, so one patch
+    // never carries a stale value for the other field into a concurrent write.
+    if (patch.saved !== undefined) {
+      values.savedAt = patch.saved ? now : null;
+      set.savedAt = patch.saved
+        ? sql`coalesce(${userItemStates.savedAt}, excluded.saved_at)`
+        : null;
+    }
+    if (patch.read !== undefined) {
+      values.readAt = patch.read ? now : null;
+      set.readAt = patch.read
+        ? sql`coalesce(${userItemStates.readAt}, excluded.read_at)`
+        : null;
+    }
+
+    const [row] = await tx
+      .insert(userItemStates)
+      .values(values)
+      .onConflictDoUpdate({ target: [userItemStates.userId, userItemStates.itemId], set })
+      .returning({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt });
+
+    if (!row.savedAt && !row.readAt) {
+      // The upsert already holds this row's lock until commit, so deleting now
+      // cannot erase a later operation that is still waiting on it.
+      await tx
+        .delete(userItemStates)
+        .where(and(eq(userItemStates.userId, userId), eq(userItemStates.itemId, itemId)));
+      return { ok: true, saved: false, read: false };
+    }
+
+    return { ok: true, saved: Boolean(row.savedAt), read: Boolean(row.readAt) };
+  });
 }
 
 export async function markItemsRead(userId: string, itemIds: string[]): Promise<number> {
