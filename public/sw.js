@@ -1,5 +1,25 @@
-const CACHE = 'kilder-v2';
-const OFFLINE_URLS = ['/offline', '/da/offline'];
+const CACHE = 'kilder-v3';
+
+// Fixed allowlist of supported locales (kept in sync with src/i18n/routing.ts
+// LOCALES). English lives at the bare `/offline`; every other locale uses its
+// `/<locale>/offline` route. Only these exact precached paths are ever served,
+// so arbitrary input is never treated as a locale.
+const OFFLINE_BY_LOCALE = {
+  da: '/da/offline',
+  de: '/de/offline',
+  es: '/es/offline',
+  it: '/it/offline',
+  fr: '/fr/offline',
+  sv: '/sv/offline',
+  no: '/no/offline',
+};
+
+const OFFLINE_URLS = ['/offline', ...Object.values(OFFLINE_BY_LOCALE)];
+
+function offlineUrlFor(pathname) {
+  const first = pathname.split('/')[1] ?? '';
+  return OFFLINE_BY_LOCALE[first] ?? '/offline';
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -52,8 +72,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(async () => {
-        const offline = url.pathname.startsWith('/da') ? '/da/offline' : '/offline';
-        const cached = await caches.match(offline);
+        const cached = await caches.match(offlineUrlFor(url.pathname));
         return cached || Response.error();
       }),
     );
