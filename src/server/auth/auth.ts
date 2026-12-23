@@ -33,6 +33,13 @@ function createAuth() {
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.APP_URL],
     rateLimit: { enabled: env.NODE_ENV === 'production' && process.env.AUTH_RATE_LIMIT !== 'false' },
+    advanced: {
+      ipAddress: {
+        // Only the sanitized header set by withClientIp is trusted for IP
+        // tracking; forwarded headers remain spoofable to clients.
+        ipAddressHeaders: ['x-kilder-client-ip'],
+      },
+    },
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: {
@@ -87,7 +94,7 @@ function createAuth() {
           throw new APIError('FORBIDDEN', { message: 'Role changes go through the admin dashboard' });
         }
         if (process.env.AUTH_RATE_LIMIT !== 'false') {
-          const ip = clientIp(ctx.headers);
+          const ip = clientIp(ctx.headers, getEnv().TRUSTED_PROXY_IPS);
           if (ctx.path === '/sign-up/email') {
             const limit = await checkRateLimit(`auth:${ip}:signup`, LIMITS.signup);
             if (!limit.allowed) throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many attempts, try again later' });
