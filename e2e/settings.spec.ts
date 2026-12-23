@@ -1,6 +1,48 @@
-import { expect, test } from '@playwright/test';
-import { createVerifiedUser, signOut, en } from './helpers';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { createVerifiedUser, signIn, signOut, en } from './helpers';
 import { totp } from './totp';
+import { getSettings, updateSettings } from '@/server/settings/service';
+import { closeDb } from '@/server/db';
+import { THEME_STORAGE_KEY } from '@/lib/theme';
+
+const HYDRATION_ERROR = /hydrat|server-rendered html|server rendered html|minified react error/i;
+
+/** Attaches browser error collectors and returns a function that asserts none were seen. */
+function collectBrowserErrors(page: Page): () => void {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && HYDRATION_ERROR.test(msg.text())) {
+      problems.push(`console: ${msg.text()}`);
+    }
+  });
+  return () => expect(problems, 'no pageerror or hydration console errors').toEqual([]);
+}
+
+/** Runs a signed-out check against a non-default site theme, restoring the fixture afterwards. */
+async function withNonDefaultSiteTheme(
+  browser: Browser,
+  baseURL: string | undefined,
+  run: (page: Page) => Promise<void>,
+): Promise<void> {
+  const original = await getSettings();
+  try {
+    await updateSettings({ defaultTheme: 'ravn' });
+    const context = await browser.newContext({ baseURL });
+    const page = await context.newPage();
+    try {
+      await run(page);
+    } finally {
+      await context.close();
+    }
+  } finally {
+    try {
+      await updateSettings({ defaultTheme: original.defaultTheme });
+    } finally {
+      await closeDb();
+    }
+  }
+}
 
 test('API tokens: create, list and revoke', async ({ page }) => {
   await createVerifiedUser(page, 'settings-tokens');
@@ -100,4 +142,65 @@ test('MFA: enable, sign in with backup code and TOTP, appearance persists', asyn
   await page.getByRole('button', { name: en.auth.login.verify }).click();
   await page.waitForURL((url) => new URL(url).pathname === '/');
   await expect(page.getByRole('heading', { name: en.overview.title })).toBeVisible();
+});
+
+test('saved appearance survives bootstrap in a fresh context with no storage', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const { email, password } = await createVerifiedUser(page, 'theme-survive');
+  await page.goto('/settings');
+  const appearance = page.locator('#appearance');
+  await appearance.getByLabel(en.settings.appearance.theme).selectOption('ravn');
+  await appearance.getByLabel(en.settings.appearance.mode).selectOption('dark');
+  await appearance.getByRole('button', { name: en.settings.appearance.save }).click();
+  await expect(appearance.getByText(en.settings.appearance.saved)).toBeVisible();
+
+  // A fresh context keeps the signed-in profile preference but has no stored kilder_theme object.
+  const context = await browser.newContext({ baseURL });
+  const freshPage = await context.newPage();
+  const stop = collectBrowserErrors(freshPage);
+  try {
+    await signIn(freshPage, email, password);
+    const html = freshPage.locator('html');
+    await expect(html).toHaveAttribute('data-k-theme', 'ravn');
+    await expect(html).toHaveAttribute('data-k-mode', 'dark');
+    await freshPage.waitForTimeout(500); // let hydration commit before asserting no errors
+    stop();
+  } finally {
+    await context.close();
+  }
+});
+
+test('signed-out fresh context preserves a non-default site theme', async ({ browser, baseURL }) => {
+  await withNonDefaultSiteTheme(browser, baseURL, async (page) => {
+    const stop = collectBrowserErrors(page);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-k-theme', 'ravn');
+    await page.waitForTimeout(500);
+    stop();
+  });
+});
+
+test('a one-field stored appearance object overrides only that field', async ({ browser, baseURL }) => {
+  await withNonDefaultSiteTheme(browser, baseURL, async (page) => {
+    await page.addInitScript(
+      ({ key }) => {
+        try {
+          localStorage.setItem(key, '{"mode":"light"}');
+        } catch {
+          // storage can be unavailable on the initial about:blank document
+        }
+      },
+      { key: THEME_STORAGE_KEY },
+    );
+    const stop = collectBrowserErrors(page);
+    await page.goto('/');
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-k-theme', 'ravn');
+    await expect(html).toHaveAttribute('data-k-mode', 'light');
+    await page.waitForTimeout(500);
+    stop();
+  });
 });

@@ -11,6 +11,19 @@ export const DEFAULT_MODE: Mode = 'system';
 
 export type ThemeChoice = { theme: Theme; mode: Mode };
 
+/** Partial appearance override parsed from a stored browser object; only valid present fields survive. */
+export type BootstrapOverrides = { theme?: Theme; mode?: Mode };
+
+/** Parses a bootstrap input object into validated overrides; missing/invalid fields are omitted, never defaulted. */
+export function parseBootstrapInput(value: unknown): BootstrapOverrides {
+  if (!value || typeof value !== 'object') return {};
+  const record = value as Record<string, unknown>;
+  const overrides: BootstrapOverrides = {};
+  if (isTheme(record.theme)) overrides.theme = record.theme;
+  if (isMode(record.mode)) overrides.mode = record.mode;
+  return overrides;
+}
+
 export function isTheme(value: unknown): value is Theme {
   return typeof value === 'string' && (THEMES as readonly string[]).includes(value);
 }
