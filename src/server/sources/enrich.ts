@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { and, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { items as itemsTable, userItemStates } from '../db/schema';
 import { mediaExists, saveThumbnail } from '../media/store';
@@ -332,6 +332,14 @@ export async function enrichSourcePending(sourceId: string, opts: EnrichOptions 
   };
   // Date-only placeholder timestamps (exactly 12:00 UTC from slug parsers) are refreshed from the article page.
   const dateOnlyPlaceholder = sql`(date_part('hour', ${itemsTable.publishedAt} at time zone 'UTC') = 12 and date_part('minute', ${itemsTable.publishedAt} at time zone 'UTC') = 0 and date_part('second', ${itemsTable.publishedAt} at time zone 'UTC') = 0)`;
+  // Fair order: never-attempted items first (NULLS FIRST), then the oldest previous attempt,
+  // then newest-seen, then id — a newer permanently-failing item cannot starve older or
+  // never-attempted items.
+  const fairOrder = [
+    sql`${itemsTable.enrichmentAttemptedAt} asc nulls first`,
+    sql`${itemsTable.firstSeenAt} desc`,
+    sql`${itemsTable.id} asc`,
+  ];
   const incomplete = await db
     .select(columns)
     .from(itemsTable)
@@ -341,19 +349,44 @@ export async function enrichSourcePending(sourceId: string, opts: EnrichOptions 
         or(isNull(itemsTable.teaser), isNull(itemsTable.imageKey), dateOnlyPlaceholder),
       ),
     )
-    .orderBy(desc(itemsTable.firstSeenAt))
+    .orderBy(...fairOrder)
     .limit(limit);
   // Items referencing a thumbnail file that no longer exists are treated as missing the image.
   const withImage = await db
     .select(columns)
     .from(itemsTable)
     .where(and(eq(itemsTable.sourceId, sourceId), isNotNull(itemsTable.imageKey)))
-    .orderBy(desc(itemsTable.firstSeenAt))
+    .orderBy(...fairOrder)
     .limit(limit);
   const dangling: EnrichableItem[] = [];
-  for (const row of withImage) {
-    if (incomplete.length + dangling.length >= limit) break;
-    if (row.imageKey && !(await mediaExists(row.imageKey))) dangling.push({ ...row, imageKey: null });
+  if (incomplete.length < limit) {
+    for (const row of withImage) {
+      if (incomplete.length + dangling.length >= limit) break;
+      if (row.imageKey && !(await mediaExists(row.imageKey))) dangling.push({ ...row, imageKey: null });
+    }
   }
-  await enrichItems([...incomplete, ...dangling], { ...opts, limit });
+  // Deduplicate by id so an item missing both its teaser and its thumbnail file is queued once;
+  // the dangling (missing-file) form wins so that single pass backfills both the teaser and the image.
+  const danglingIds = new Set(dangling.map((row) => row.id));
+  const seen = new Set<string>();
+  const candidates: EnrichableItem[] = [];
+  for (const item of [...incomplete, ...dangling]) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    candidates.push(danglingIds.has(item.id) ? { ...item, imageKey: null } : item);
+    if (candidates.length >= limit) break;
+  }
+  // Record one attempt for every unique selected candidate up front, before any fetch or
+  // merge, so a later network/parse/save failure or a duplicate-merge skip still counts and
+  // never-attempted candidates (null attempted_at) sort ahead of retried ones next pass.
+  if (candidates.length > 0) {
+    await db
+      .update(itemsTable)
+      .set({
+        enrichmentAttemptedAt: sql`now()`,
+        enrichmentAttemptCount: sql`${itemsTable.enrichmentAttemptCount} + 1`,
+      })
+      .where(inArray(itemsTable.id, candidates.map((item) => item.id)));
+  }
+  await enrichItems(candidates, { ...opts, limit });
 }

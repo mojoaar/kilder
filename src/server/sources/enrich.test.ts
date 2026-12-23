@@ -481,6 +481,224 @@ describe('enrichItems', () => {
     expect(stored[0].teaser).toBeNull();
   });
 
+  it('counts a failed fetch as an attempt and never counts unselected items', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'acct', name: 'Acct', url: 'https://acct.example' })
+      .returning();
+    const mediaDir = path.resolve(process.env.MEDIA_DIR ?? 'tmp/test-media');
+    mkdirSync(mediaDir, { recursive: true });
+    const completeKey = '00000000-0000-0000-0000-0000000000cc.webp';
+    writeFileSync(path.join(mediaDir, completeKey), 'x');
+    try {
+      const rows = await db
+        .insert(items)
+        .values([
+          { sourceId: source!.id, title: 'Complete', url: 'https://acct.example/c', canonicalUrl: 'https://acct.example/c', teaser: 'done', imageKey: completeKey },
+          { sourceId: source!.id, title: 'Incomplete', url: 'https://acct.example/i', canonicalUrl: 'https://acct.example/i' },
+        ])
+        .returning();
+      await enrichSourcePending(source!.id, {
+        fetcher: async () => {
+          throw new Error('network down');
+        },
+        save: async () => 'never.webp',
+      });
+      const [complete] = await db.select().from(items).where(eq(items.id, rows[0]!.id));
+      const [incomplete] = await db.select().from(items).where(eq(items.id, rows[1]!.id));
+      expect(complete!.enrichmentAttemptCount).toBe(0);
+      expect(complete!.enrichmentAttemptedAt).toBeNull();
+      expect(incomplete!.enrichmentAttemptCount).toBe(1);
+      expect(incomplete!.enrichmentAttemptedAt).toBeInstanceOf(Date);
+    } finally {
+      rmSync(path.join(mediaDir, completeKey), { force: true });
+    }
+  });
+
+  it('schedules never-attempted items before retried failures and processes them eventually', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'fair', name: 'Fair', url: 'https://fair.example' })
+      .returning();
+    const base = Date.UTC(2026, 0, 1);
+    const at = (ms: number) => new Date(base + ms);
+    await db.insert(items).values([
+      { sourceId: source!.id, title: 'newest-1', url: 'https://fair.example/1', canonicalUrl: 'https://fair.example/1', firstSeenAt: at(4000) },
+      { sourceId: source!.id, title: 'newest-2', url: 'https://fair.example/2', canonicalUrl: 'https://fair.example/2', firstSeenAt: at(3000) },
+      { sourceId: source!.id, title: 'newest-3', url: 'https://fair.example/3', canonicalUrl: 'https://fair.example/3', firstSeenAt: at(2000) },
+      { sourceId: source!.id, title: 'sentinel', url: 'https://fair.example/sentinel', canonicalUrl: 'https://fair.example/sentinel', firstSeenAt: at(1000) },
+    ]);
+
+    const articleHtml = '<html><head><meta property="og:description" content="Enriched teaser"></head></html>';
+    const calls: string[] = [];
+    const opts = {
+      limit: 3,
+      concurrency: 1,
+      fetcher: async (url: string) => {
+        calls.push(url);
+        if (url.includes('/sentinel')) return { text: articleHtml, finalUrl: url };
+        throw new Error('permanent failure');
+      },
+      save: async (id: string) => `${id}.webp`,
+    };
+
+    await enrichSourcePending(source!.id, opts);
+
+    // First pass selects only the three newest (never-attempted) items, newest first.
+    expect(calls.splice(0)).toEqual([
+      'https://fair.example/1',
+      'https://fair.example/2',
+      'https://fair.example/3',
+    ]);
+    const afterFirst = await db.select().from(items).where(eq(items.sourceId, source!.id));
+    const sentinelFirst = afterFirst.find((r) => r.title === 'sentinel')!;
+    expect(sentinelFirst.enrichmentAttemptCount).toBe(0);
+    expect(sentinelFirst.enrichmentAttemptedAt).toBeNull();
+
+    await enrichSourcePending(source!.id, opts);
+
+    // The never-attempted sentinel jumps ahead of the already-failed (retried) items.
+    expect(calls.splice(0)).toEqual([
+      'https://fair.example/sentinel',
+      'https://fair.example/1',
+      'https://fair.example/2',
+    ]);
+    const afterSecond = await db.select().from(items).where(eq(items.sourceId, source!.id));
+    const sentinel = afterSecond.find((r) => r.title === 'sentinel')!;
+    expect(sentinel.enrichmentAttemptCount).toBe(1);
+    expect(sentinel.teaser).toBe('Enriched teaser');
+    expect(sentinel.enrichmentAttemptedAt).toBeInstanceOf(Date);
+    const retryCounts = afterSecond
+      .filter((r) => r.title.startsWith('newest-'))
+      .map((r) => r.enrichmentAttemptCount);
+    expect(retryCounts).toHaveLength(3);
+    expect(retryCounts.filter((c) => c === 2)).toHaveLength(2);
+    expect(retryCounts.filter((c) => c === 1)).toHaveLength(1);
+  });
+
+  it('records the attempt before fetch so a merged duplicate is counted and its survivor is not', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'merge-acct', name: 'MergeAcct', url: 'https://mergeacct.example' })
+      .returning();
+    const mediaDir = path.resolve(process.env.MEDIA_DIR ?? 'tmp/test-media');
+    mkdirSync(mediaDir, { recursive: true });
+    const survivorKey = '00000000-0000-0000-0000-0000000000ee.webp';
+    writeFileSync(path.join(mediaDir, survivorKey), 'x');
+    try {
+      const canonicalUrl = 'https://mergeacct.example/story/canonical';
+      const [survivor] = await db
+        .insert(items)
+        .values({ sourceId: source!.id, title: 'Canonical', url: canonicalUrl, canonicalUrl, teaser: 'Existing', imageKey: survivorKey })
+        .returning();
+      const [dup] = await db
+        .insert(items)
+        .values({ sourceId: source!.id, title: 'Old slug', url: 'https://mergeacct.example/story/old', canonicalUrl: 'https://mergeacct.example/story/old' })
+        .returning();
+      let observedCount: number | null = null;
+      await enrichSourcePending(source!.id, {
+        fetcher: async (url) => {
+          if (url === dup!.url) {
+            const [row] = await db.select().from(items).where(eq(items.id, dup!.id));
+            observedCount = row.enrichmentAttemptCount;
+          }
+          return { text: '<html></html>', finalUrl: canonicalUrl };
+        },
+        save: async () => null,
+      });
+      expect(observedCount).toBe(1);
+      const remaining = await db.select().from(items).where(eq(items.sourceId, source!.id));
+      expect(remaining).toHaveLength(1);
+      expect(remaining[0]!.id).toBe(survivor!.id);
+      expect(remaining[0]!.enrichmentAttemptCount).toBe(0);
+      expect(remaining[0]!.enrichmentAttemptedAt).toBeNull();
+    } finally {
+      rmSync(path.join(mediaDir, survivorKey), { force: true });
+    }
+  });
+
+  it('deduplicates an item that is missing both its teaser and its thumbnail file', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'dupimg', name: 'DupImg', url: 'https://dupimg.example' })
+      .returning();
+    const mediaDir = path.resolve(process.env.MEDIA_DIR ?? 'tmp/test-media');
+    mkdirSync(mediaDir, { recursive: true });
+    const missingKey = '00000000-0000-0000-0000-0000000000dd.webp';
+    const [row] = await db
+      .insert(items)
+      .values({
+        sourceId: source!.id,
+        title: 'Both missing',
+        url: 'https://dupimg.example/1',
+        canonicalUrl: 'https://dupimg.example/1',
+        imageKey: missingKey,
+      })
+      .returning();
+    const fetched: string[] = [];
+    try {
+      await enrichSourcePending(source!.id, {
+        fetcher: async (url) => {
+          fetched.push(url);
+          return { text: article, finalUrl: url };
+        },
+        save: async (id) => `${id}.webp`,
+      });
+    } finally {
+      rmSync(path.join(mediaDir, missingKey), { force: true });
+    }
+    expect(fetched).toEqual(['https://dupimg.example/1']);
+    const [after] = await db.select().from(items).where(eq(items.id, row!.id));
+    expect(after!.enrichmentAttemptCount).toBe(1);
+    expect(after!.teaser).toBe('A good teaser');
+    expect(after!.imageKey).toBe(`${row!.id}.webp`);
+  });
+
+  it('caps a pending batch at the default 60-item limit', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'cap', name: 'Cap', url: 'https://cap.example' })
+      .returning();
+    await db.insert(items).values(
+      Array.from({ length: 65 }, (_, i) => ({
+        sourceId: source!.id,
+        title: `Item ${i}`,
+        url: `https://cap.example/${i}`,
+        canonicalUrl: `https://cap.example/${i}`,
+      })),
+    );
+    const fetched: string[] = [];
+    await enrichSourcePending(source!.id, {
+      fetcher: async (url) => {
+        fetched.push(url);
+        return { text: article, finalUrl: url };
+      },
+      save: async (id) => `${id}.webp`,
+    });
+    expect(fetched).toHaveLength(60);
+    const stored = await db.select().from(items).where(eq(items.sourceId, source!.id));
+    expect(stored.filter((r) => r.enrichmentAttemptCount === 1)).toHaveLength(60);
+    expect(stored.filter((r) => r.enrichmentAttemptCount === 0)).toHaveLength(5);
+  });
+
+  it('bounds concurrent enrichment fetches to at most four workers', async () => {
+    const rows = await seed(8);
+    let active = 0;
+    let maxActive = 0;
+    await enrichItems(rows, {
+      fetcher: async (url) => {
+        active += 1;
+        maxActive = Math.max(maxActive, active);
+        await new Promise((r) => setTimeout(r, 10));
+        active -= 1;
+        return { text: article, finalUrl: url };
+      },
+      save: async (id) => `${id}.webp`,
+    });
+    expect(maxActive).toBeGreaterThan(0);
+    expect(maxActive).toBeLessThanOrEqual(4);
+  });
+
   const mergeBase = new Date('2026-12-20T10:00:00.000Z').getTime();
   const DAY = 86_400_000;
   const mergeOldImage = '00000000-0000-0000-0000-0000000000ab.webp';

@@ -54,6 +54,8 @@ export const items = pgTable(
     publishedAt: ts('published_at'),
     teaser: text('teaser'),
     imageKey: text('image_key'),
+    enrichmentAttemptedAt: ts('enrichment_attempted_at'),
+    enrichmentAttemptCount: integer('enrichment_attempt_count').notNull().default(0),
     firstSeenAt: ts('first_seen_at').notNull().defaultNow(),
     sortAt: ts('sort_at').generatedAlwaysAs(sql`coalesce(published_at, first_seen_at)`).notNull(),
     searchVector: tsvector('search_vector')

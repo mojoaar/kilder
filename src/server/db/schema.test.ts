@@ -11,7 +11,7 @@ import { resetDb } from '@/test/db';
 // Maintenance database disposable schemas are created from and dropped against. The
 // `postgres` database always exists and the kilder role is a superuser.
 const ADMIN_URL = 'postgres://kilder:kilder@127.0.0.1:5433/postgres';
-const MIGRATION_COUNT = 19;
+const MIGRATION_COUNT = 20;
 
 const CHILD_INDEXES = [
   { name: 'subscriptions_source_idx', column: 'source_id' },
@@ -63,6 +63,37 @@ describe('schema', () => {
 
     const [found] = await db.select().from(items).where(eq(items.sourceId, source.id));
     expect(found.title).toBe('Hello');
+  });
+
+  it('adds enrichment attempt columns (nullable timestamp, counted default zero)', async () => {
+    await runMigrations();
+    await resetDb();
+    const cols = (await client.unsafe(
+      `select column_name, is_nullable, data_type, column_default
+         from information_schema.columns
+        where table_schema = 'public' and table_name = 'items'
+          and column_name in ('enrichment_attempted_at', 'enrichment_attempt_count')
+        order by column_name`,
+    )) as { column_name: string; is_nullable: string; data_type: string; column_default: string | null }[];
+    expect(cols).toHaveLength(2);
+    const byName = Object.fromEntries(cols.map((c) => [c.column_name, c]));
+    expect(byName.enrichment_attempted_at).toMatchObject({
+      is_nullable: 'YES',
+      data_type: 'timestamp with time zone',
+    });
+    expect(byName.enrichment_attempt_count).toMatchObject({ is_nullable: 'NO', data_type: 'integer' });
+    expect(byName.enrichment_attempt_count.column_default).toMatch(/^0$/);
+
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'enr', name: 'Enr', url: 'https://enr.example' })
+      .returning();
+    const [row] = await db
+      .insert(items)
+      .values({ sourceId: source.id, title: 'T', url: 'https://enr.example/1', canonicalUrl: 'https://enr.example/1' })
+      .returning();
+    expect(row.enrichmentAttemptedAt).toBeNull();
+    expect(row.enrichmentAttemptCount).toBe(0);
   });
 
   it('creates the foreign-key child indexes on the existing schema', async () => {
