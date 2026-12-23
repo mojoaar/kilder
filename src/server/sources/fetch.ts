@@ -179,13 +179,19 @@ function toResponse(res: IncomingMessage): Response {
   return new Response(body, { status, headers });
 }
 
-function pinnedRequest(
+export function pinnedRequest(
   url: URL,
   addresses: string[],
   opts: { userAgent: string; accept: string; timeoutMs: number },
 ): Promise<Response> {
   const requestFn = url.protocol === 'https:' ? httpsRequest : httpRequest;
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const fail = (error: unknown) => {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    };
     const req = requestFn(
       url,
       {
@@ -194,9 +200,17 @@ function pinnedRequest(
         lookup: pinnedLookup(addresses) as unknown as LookupFunction,
         signal: AbortSignal.timeout(opts.timeoutMs),
       },
-      (res) => resolve(toResponse(res)),
+      (res) => {
+        try {
+          resolve(toResponse(res));
+        } catch (error) {
+          // `new Response` throws on an out-of-range status; stop the stream and reject instead of crashing.
+          res.destroy();
+          fail(error);
+        }
+      },
     );
-    req.on('error', reject);
+    req.on('error', fail);
     req.end();
   });
 }
