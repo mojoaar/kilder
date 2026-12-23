@@ -848,7 +848,12 @@
       "status_done": "Aggiunta",
       "status_denied": "Rifiutata"
     },
-    "navSources": "Fonti"
+    "navSources": "Fonti",
+    "autoRefresh": {
+      "on": "Aggiornamento auto: 15s",
+      "paused": "In pausa",
+      "refresh": "Aggiorna"
+    }
   },
   "settings": {
     "eyebrow": "Impostazioni",

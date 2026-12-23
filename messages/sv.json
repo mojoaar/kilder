@@ -848,7 +848,12 @@
       "status_done": "Tillagd",
       "status_denied": "Ej tillagd"
     },
-    "navSources": "Källor"
+    "navSources": "Källor",
+    "autoRefresh": {
+      "on": "Auto-uppdatera: 15s",
+      "paused": "Pausad",
+      "refresh": "Uppdatera"
+    }
   },
   "settings": {
     "eyebrow": "Inställningar",

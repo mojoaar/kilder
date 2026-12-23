@@ -848,7 +848,12 @@
       "status_done": "Added",
       "status_denied": "Not added"
     },
-    "navSources": "Sources"
+    "navSources": "Sources",
+    "autoRefresh": {
+      "on": "Auto-refresh: 15s",
+      "paused": "Paused",
+      "refresh": "Refresh"
+    }
   },
   "settings": {
     "eyebrow": "Settings",

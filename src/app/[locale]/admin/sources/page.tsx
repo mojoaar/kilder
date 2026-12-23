@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { AdminAutoRefresh } from '@/components/admin/admin-auto-refresh';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { RssSourceForm } from '@/components/admin/rss-source-form';
 import { SourceHealthTable } from '@/components/admin/source-health-table';
@@ -44,8 +45,9 @@ export default async function AdminSourcesPage({
         <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
         <h1 className="mt-2 font-mono text-2xl font-bold sm:text-3xl">{t('health.title')}</h1>
         <p className="mt-2 max-w-prose text-sm text-muted">{t('health.lead')}</p>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <AdminNav />
+          <AdminAutoRefresh />
         </div>
       </header>
 

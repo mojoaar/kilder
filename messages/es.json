@@ -848,7 +848,12 @@
       "status_done": "Añadida",
       "status_denied": "Rechazada"
     },
-    "navSources": "Fuentes"
+    "navSources": "Fuentes",
+    "autoRefresh": {
+      "on": "Auto-actualizar: 15s",
+      "paused": "En pausa",
+      "refresh": "Actualizar"
+    }
   },
   "settings": {
     "eyebrow": "Ajustes",

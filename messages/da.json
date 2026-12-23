@@ -848,7 +848,12 @@
       "status_done": "Tilføjet",
       "status_denied": "Ikke tilføjet"
     },
-    "navSources": "Kilder"
+    "navSources": "Kilder",
+    "autoRefresh": {
+      "on": "Auto-opdater: 15s",
+      "paused": "Sat på pause",
+      "refresh": "Opdater"
+    }
   },
   "settings": {
     "eyebrow": "Indstillinger",

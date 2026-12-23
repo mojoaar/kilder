@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { AdminAutoRefresh } from '@/components/admin/admin-auto-refresh';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { SiteSettingsForm } from '@/components/admin/site-settings-form';
 import { StatsCards } from '@/components/admin/stats-cards';
@@ -37,8 +38,9 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
         <p className="k-eyebrow">{"// "}{t('eyebrow')}</p>
         <h1 className="mt-2 font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
         <p className="mt-2 max-w-prose text-sm text-muted">{t('lead')}</p>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <AdminNav />
+          <AdminAutoRefresh />
         </div>
       </header>
 
