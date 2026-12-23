@@ -213,20 +213,44 @@ export async function listResourceSamples(hours = 24): Promise<ResourceSampleRow
     .limit(2000);
 }
 
-type SamplerState = { timer: NodeJS.Timeout | null };
+type SamplerState = { timer: NodeJS.Timeout | null; running: Promise<unknown> | null };
 const globalStore = globalThis as typeof globalThis & { __kilderSampler?: SamplerState };
 
-export function startResourceSampler(): void {
-  const state = (globalStore.__kilderSampler ??= { timer: null });
+export type SamplerOptions = { intervalMs?: number; sample?: () => Promise<unknown> };
+
+export function startResourceSampler(opts: SamplerOptions = {}): void {
+  const state = (globalStore.__kilderSampler ??= { timer: null, running: null });
   if (state.timer) return;
+  const intervalMs = opts.intervalMs ?? SAMPLE_INTERVAL_MS;
+  const sample = opts.sample ?? sampleResources;
   const run = () => {
-    void sampleResources().catch((error: unknown) => {
-      logger.error({ err: error }, 'resource sample failed');
-    });
+    if (state.running) return;
+    const current = sample()
+      .catch((error: unknown) => {
+        logger.error({ err: error }, 'resource sample failed');
+      })
+      .finally(() => {
+        if (state.running === current) state.running = null;
+      });
+    state.running = current;
   };
   run();
-  state.timer = setInterval(run, SAMPLE_INTERVAL_MS);
+  state.timer = setInterval(run, intervalMs);
   state.timer.unref();
+}
+
+export async function stopResourceSampler(): Promise<void> {
+  const state = globalStore.__kilderSampler;
+  if (!state) return;
+  if (state.timer) {
+    clearInterval(state.timer);
+    state.timer = null;
+  }
+  if (state.running) {
+    const running = state.running;
+    await running.catch(() => undefined);
+    if (state.running === running) state.running = null;
+  }
 }
 
 const FOOTPRINT_TTL_MS = 5 * 60_000;
