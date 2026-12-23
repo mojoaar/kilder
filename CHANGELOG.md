@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.1](https://github.com/mojoaar/kilder/compare/v1.10.0...v1.10.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **overview:** wrap filter rail state tabs and align rail with first article ([895e29b](https://github.com/mojoaar/kilder/commit/895e29bb9cb6407987484e6e77807ead77dfe819))
+
 ## [1.10.0](https://github.com/mojoaar/kilder/compare/v1.9.0...v1.10.0) (2026-12-22)
 
 
