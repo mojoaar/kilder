@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, countDistinct, desc, eq, gt, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { items, sources, subscriptions, userItemStates, type DisplayMode } from '../db/schema';
 import { getEnv } from '../env';
@@ -165,16 +165,13 @@ export async function listItems(
   if (relevanceOrder && !q) throw new ApiError(400, 'invalid_input', 'Relevance order requires q');
   const baseConditions = [...conditions];
   const ascending = params.order === 'asc';
-  const rankExpr = relevanceOrder
-    ? sql<number>`ts_rank_cd(${items.searchVector}, websearch_to_tsquery('simple', ${q!}))::float8`
-    : sql<number>`0::float8`;
-  const windowOrder = relevanceOrder
-    ? sql`${rankExpr} desc, ${sortTime} desc, ${items.id} desc`
-    : ascending
-      ? sql`${sortTime} asc, ${items.id} asc`
-      : sql`${sortTime} desc, ${items.id} desc`;
-  const rankedFields = {
+
+  // Shared base: the user's authorized rows after every filter, one row per physical item
+  // (and its user state). The page ranking and the canonical total both read from this
+  // subquery, so their joins/filters cannot drift.
+  const baseFields = {
     id: items.id,
+    canonicalUrl: items.canonicalUrl,
     sourceId: items.sourceId,
     sourceKey: sources.key,
     sourceName: sources.name,
@@ -184,18 +181,17 @@ export async function listItems(
     publishedAt: items.publishedAt,
     teaser: items.teaser,
     imageKey: items.imageKey,
+    searchVector: items.searchVector,
     firstSeenAt: items.firstSeenAt,
     displayMode: sql<DisplayMode>`coalesce(${subscriptions.displayMode}, 'teaser')`.as('displayMode'),
     tags: sql<string[]>`coalesce(${subscriptions.tags}, '{}'::text[])`.as('tags'),
     savedAt: userItemStates.savedAt,
     readAt: userItemStates.readAt,
     sortTime,
-    rank: sql<number>`${rankExpr}`.as('rank'),
-    rn: sql<number>`row_number() over (partition by ${items.canonicalUrl} order by ${windowOrder})`.as('rn'),
   };
-  const ranked = params.savedOnly
+  const base = (params.savedOnly
     ? db
-        .select(rankedFields)
+        .select(baseFields)
         .from(items)
         .innerJoin(sources, eq(sources.id, items.sourceId))
         .innerJoin(
@@ -207,9 +203,8 @@ export async function listItems(
           and(eq(subscriptions.sourceId, items.sourceId), eq(subscriptions.userId, params.userId)),
         )
         .where(and(...baseConditions))
-        .as('ranked')
     : db
-        .select(rankedFields)
+        .select(baseFields)
         .from(items)
         .innerJoin(subscriptions, eq(subscriptions.sourceId, items.sourceId))
         .innerJoin(sources, eq(sources.id, items.sourceId))
@@ -218,7 +213,39 @@ export async function listItems(
           and(eq(userItemStates.itemId, items.id), eq(userItemStates.userId, params.userId)),
         )
         .where(and(...baseConditions))
-        .as('ranked');
+  ).as('base');
+
+  const rankExpr = relevanceOrder
+    ? sql<number>`ts_rank_cd(${base.searchVector}, websearch_to_tsquery('simple', ${q!}))::float8`
+    : sql<number>`0::float8`;
+  const windowOrder = relevanceOrder
+    ? sql`${rankExpr} desc, ${base.sortTime} desc, ${base.id} desc`
+    : ascending
+      ? sql`${base.sortTime} asc, ${base.id} asc`
+      : sql`${base.sortTime} desc, ${base.id} desc`;
+  const ranked = db
+    .select({
+      id: base.id,
+      sourceId: base.sourceId,
+      sourceKey: base.sourceKey,
+      sourceName: base.sourceName,
+      title: base.title,
+      url: base.url,
+      section: base.section,
+      publishedAt: base.publishedAt,
+      teaser: base.teaser,
+      imageKey: base.imageKey,
+      firstSeenAt: base.firstSeenAt,
+      displayMode: base.displayMode,
+      tags: base.tags,
+      savedAt: base.savedAt,
+      readAt: base.readAt,
+      sortTime: base.sortTime,
+      rank: sql<number>`${rankExpr}`.as('rank'),
+      rn: sql<number>`row_number() over (partition by ${base.canonicalUrl} order by ${windowOrder})`.as('rn'),
+    })
+    .from(base)
+    .as('ranked');
 
   const outerConditions = [eq(ranked.rn, 1)];
   if (params.cursor !== undefined) {
@@ -281,10 +308,11 @@ export async function listItems(
   const last = page[page.length - 1];
   let total: number | null = null;
   if (params.includeTotal) {
+    // Count distinct canonical URLs over the same authorized/filtered base, without the
+    // window ranking, cursor, limit or offset the page needs.
     const [row] = await db
-      .select({ value: count() })
-      .from(ranked)
-      .where(eq(ranked.rn, 1));
+      .select({ value: countDistinct(base.canonicalUrl) })
+      .from(base);
     total = Number(row?.value ?? 0);
   }
   const lastRank = last && 'rank' in last ? Number((last as { rank: number }).rank) : 0;

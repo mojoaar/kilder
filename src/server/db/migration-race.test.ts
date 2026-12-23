@@ -7,7 +7,7 @@ import postgres from 'postgres';
 // `postgres` database always exists (built-in) and the kilder role is a superuser.
 const ADMIN_URL = 'postgres://kilder:kilder@127.0.0.1:5433/postgres';
 const repoRoot = path.resolve(import.meta.dirname, '../../..');
-const MIGRATION_COUNT = 18;
+const MIGRATION_COUNT = 19;
 
 type ChildResult = { code: number | null; stdout: string; stderr: string };
 

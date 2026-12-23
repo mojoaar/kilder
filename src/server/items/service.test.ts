@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import dc from 'node:diagnostics_channel';
 import { closeDb, db } from '@/server/db';
 import { items, sources, user } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
@@ -9,6 +10,23 @@ import { setItemState } from './state';
 import { getItem, listFeedItems, listItems } from './service';
 
 const USER = 'user-1';
+
+/** Captures the SQL text of every statement the postgres driver runs during `fn`. */
+async function captureQueries(fn: () => Promise<unknown>): Promise<string[]> {
+  const channel = dc.tracingChannel('postgres:query');
+  const queries: string[] = [];
+  const onStart = (msg: unknown) => {
+    const q = (msg as { query?: unknown } | null)?.query;
+    if (typeof q === 'string') queries.push(q);
+  };
+  channel.start.subscribe(onStart);
+  try {
+    await fn();
+  } finally {
+    channel.start.unsubscribe(onStart);
+  }
+  return queries;
+}
 
 describe('items service', () => {
   beforeEach(async () => {
@@ -391,5 +409,86 @@ describe('items service', () => {
     expect(new Set(seen).size).toBe(4);
     expect(seen).toContain('Shared DR');
     expect(seen).not.toContain('Shared TV2');
+  });
+
+  it('includeTotal counts one canonical per duplicate group, matching deduped rows', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    await db.insert(items).values([
+      { sourceId: dr.id, title: 'Shared DR', url: 'https://dr.dk/shared', canonicalUrl: 'https://shared/story', firstSeenAt: new Date('2026-12-20T10:00:10Z') },
+      { sourceId: tv2.id, title: 'Shared TV2', url: 'https://tv2.dk/shared', canonicalUrl: 'https://shared/story', firstSeenAt: new Date('2026-12-20T10:00:09Z') },
+    ]);
+    const { data, total } = await listItems({ userId: USER, includeTotal: true });
+    expect(total).toBe(6); // 5 unique setup items + 1 shared canonical group
+    expect(data).toHaveLength(6);
+    expect(data.map((i) => i.title)).not.toContain('Shared TV2');
+  });
+
+  it('includeTotal is scoped to the requesting user', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await db.insert(user).values({ id: 'user-2', name: 'U2', email: 'u2@example.test', emailVerified: true });
+    await upsertSubscription('user-2', tv2.id);
+    const mine = await listItems({ userId: USER, includeTotal: true });
+    const other = await listItems({ userId: 'user-2', includeTotal: true });
+    expect(mine.total).toBe(3);
+    expect(other.total).toBe(2);
+  });
+
+  it('savedOnly + includeTotal counts distinct saved canonical rows', async () => {
+    const { dr, tv2, rows } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    await setItemState(USER, rows[0]!.id, { saved: true });
+    await setItemState(USER, rows[3]!.id, { saved: true });
+    const result = await listItems({ userId: USER, savedOnly: true, includeTotal: true });
+    expect(result.total).toBe(2);
+    expect(result.data).toHaveLength(2);
+  });
+
+  it('unreadOnly + includeTotal counts distinct unread canonical rows', async () => {
+    const { dr, rows } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await setItemState(USER, rows[0]!.id, { read: true });
+    const result = await listItems({ userId: USER, unreadOnly: true, includeTotal: true });
+    expect(result.total).toBe(2);
+    expect(result.data).toHaveLength(2);
+  });
+
+  it('includeTotal honors source, tag, q and since filters', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    await setSubscriptionTags(USER, dr.id, ['denmark']);
+    expect((await listItems({ userId: USER, sourceKey: 'tv2', includeTotal: true })).total).toBe(2);
+    expect((await listItems({ userId: USER, tag: 'denmark', includeTotal: true })).total).toBe(3);
+    expect((await listItems({ userId: USER, q: 'climate', includeTotal: true })).total).toBe(1);
+    expect(
+      (await listItems({ userId: USER, since: new Date('2026-12-20T10:00:01.500Z'), includeTotal: true })).total,
+    ).toBe(3);
+  });
+
+  it('runs one ranking query plus one count-distinct total without re-ranking', async () => {
+    const { dr, tv2 } = await setup();
+    await upsertSubscription(USER, dr.id);
+    await upsertSubscription(USER, tv2.id);
+    const queries = await captureQueries(() => listItems({ userId: USER, includeTotal: true }));
+    expect(queries.filter((q) => q.includes('row_number()'))).toHaveLength(1);
+    const counts = queries.filter((q) => /count\s*\(\s*distinct/i.test(q));
+    expect(counts).toHaveLength(1);
+    expect(counts[0]).not.toContain('row_number()');
+  });
+
+  it('omits the count query (and total) when includeTotal is false', async () => {
+    const { dr } = await setup();
+    await upsertSubscription(USER, dr.id);
+    const queries = await captureQueries(async () => {
+      const result = await listItems({ userId: USER });
+      expect(result.total).toBeNull();
+      return result;
+    });
+    expect(queries.some((q) => /count\s*\(\s*distinct/i.test(q))).toBe(false);
+    expect(queries.filter((q) => q.includes('row_number()'))).toHaveLength(1);
   });
 });
