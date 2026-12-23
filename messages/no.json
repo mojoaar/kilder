@@ -717,7 +717,8 @@
         "forbidden": "Ikke tillatt.",
         "self": "Du kan ikke gjøre dette på din egen konto.",
         "duplicate_email": "En bruker med den e-postadressen finnes allerede.",
-        "invalid_input": "Ugyldig inndata."
+        "invalid_input": "Ugyldig inndata.",
+        "invalid_file": "Last opp et gyldig bilde på opptil 5 MB."
       },
       "verified": "E-post",
       "verifiedYes": "Bekreftet",
@@ -739,7 +740,13 @@
       "createPassword": "Startpassord",
       "createSubmit": "Opprett bruker",
       "creating": "Oppretter...",
-      "created": "Bruker opprettet."
+      "created": "Bruker opprettet.",
+      "edit": "Rediger",
+      "avatarLabel": "Avatar",
+      "removeAvatar": "Fjern avatar",
+      "saveUser": "Lagre",
+      "savingUser": "Lagrer…",
+      "cancelEdit": "Avbryt"
     },
     "settings": {
       "title": "Nettstedsinnstillinger",

@@ -7,7 +7,14 @@ import { apiTokens, feedTokens, pushSubscriptions, sourceSuggestions, sources, s
 import { verifyPassword } from 'better-auth/crypto';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
-import { countAdmins, createUserByAdmin, deleteUserByAdmin, setUserBannedByAdmin, setUserRoleByAdmin } from './admin';
+import {
+  countAdmins,
+  createUserByAdmin,
+  deleteUserByAdmin,
+  setUserBannedByAdmin,
+  setUserRoleByAdmin,
+  updateUserProfileByAdmin,
+} from './admin';
 
 async function makeUser(role: 'user' | 'admin') {
   const id = randomUUID();
@@ -186,5 +193,23 @@ describe('admin user creation', () => {
       .from(sourceSuggestions)
       .where(eq(sourceSuggestions.id, reviewed!.id));
     expect(afterReviewerDelete?.reviewedBy).toBeNull();
+  });
+
+  it('updates a user display name and image when called by an active admin', async () => {
+    const admin = await makeUser('admin');
+    const member = await makeUser('user');
+
+    const ok = await updateUserProfileByAdmin(admin, member, {
+      name: '  Updated Name  ',
+      image: '/api/avatar/member?v=1',
+    });
+    expect(ok).toEqual({ ok: true });
+    const [row] = await db.select().from(user).where(eq(user.id, member));
+    expect(row?.name).toBe('Updated Name');
+    expect(row?.image).toBe('/api/avatar/member?v=1');
+
+    expect(await updateUserProfileByAdmin(admin, member, { name: '   ' })).toEqual({ error: 'invalid_input' });
+    expect(await updateUserProfileByAdmin(member, admin, { name: 'Nope' })).toEqual({ error: 'forbidden' });
+    expect(await updateUserProfileByAdmin(admin, 'missing-id', { name: 'Ghost' })).toEqual({ error: 'not_found' });
   });
 });

@@ -161,3 +161,30 @@ export async function createUserByAdmin(
     throw error;
   }
 }
+
+export async function updateUserProfileByAdmin(
+  actorUserId: string,
+  targetUserId: string,
+  patch: { name: string; image?: string | null },
+): Promise<{ ok: true } | { error: 'invalid_input' | 'forbidden' | 'not_found' }> {
+  const name = patch.name.trim();
+  if (!name || name.length > 80) return { error: 'invalid_input' };
+  try {
+    return await withAdminLock(async (tx) => {
+      await requireAdminActor(tx, actorUserId);
+      await requireTarget(tx, targetUserId);
+      const updates: { name: string; image?: string | null; updatedAt: Date } = {
+        name,
+        updatedAt: new Date(),
+      };
+      if (patch.image !== undefined) updates.image = patch.image;
+      await tx.update(user).set(updates).where(eq(user.id, targetUserId));
+      return { ok: true as const };
+    });
+  } catch (error) {
+    if (error instanceof Error && (error.message === 'forbidden' || error.message === 'not_found')) {
+      return { error: error.message };
+    }
+    throw error;
+  }
+}

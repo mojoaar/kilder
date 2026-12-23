@@ -717,7 +717,8 @@
         "forbidden": "Ikke tilladt.",
         "self": "Du kan ikke gøre dette mod din egen konto.",
         "duplicate_email": "Der findes allerede en bruger med den e-mail.",
-        "invalid_input": "Ugyldigt input."
+        "invalid_input": "Ugyldigt input.",
+        "invalid_file": "Upload venligst et gyldigt billede på op til 5 MB."
       },
       "verified": "E-mail",
       "verifiedYes": "Bekræftet",
@@ -739,7 +740,13 @@
       "createPassword": "Startadgangskode",
       "createSubmit": "Opret bruger",
       "creating": "Opretter...",
-      "created": "Bruger oprettet."
+      "created": "Bruger oprettet.",
+      "edit": "Rediger",
+      "avatarLabel": "Avatar",
+      "removeAvatar": "Fjern avatar",
+      "saveUser": "Gem",
+      "savingUser": "Gemmer…",
+      "cancelEdit": "Annuller"
     },
     "settings": {
       "title": "Indstillinger for siden",

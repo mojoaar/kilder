@@ -717,7 +717,8 @@
         "forbidden": "Ej tillåtet.",
         "self": "Du kan inte göra detta på ditt eget konto.",
         "duplicate_email": "En användare med den e-postadressen finns redan.",
-        "invalid_input": "Ogiltig inmatning."
+        "invalid_input": "Ogiltig inmatning.",
+        "invalid_file": "Ladda upp en giltig bild på högst 5 MB."
       },
       "verified": "E-post",
       "verifiedYes": "Verifierad",
@@ -739,7 +740,13 @@
       "createPassword": "Initialt lösenord",
       "createSubmit": "Skapa användare",
       "creating": "Skapar...",
-      "created": "Användare skapad."
+      "created": "Användare skapad.",
+      "edit": "Redigera",
+      "avatarLabel": "Avatar",
+      "removeAvatar": "Ta bort avatar",
+      "saveUser": "Spara",
+      "savingUser": "Sparar…",
+      "cancelEdit": "Avbryt"
     },
     "settings": {
       "title": "Webbplatsinställningar",

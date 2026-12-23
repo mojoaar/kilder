@@ -33,6 +33,7 @@ const {
   updateSourceAction,
   deleteSourceAction,
   setAllSourcesEnabledAction,
+  updateUserAction,
 } = await import('./actions');
 
 function form(values: Record<string, string>) {
@@ -303,5 +304,20 @@ describe('admin actions', () => {
     expect(await setSourceEnabledAction(form({ sourceId: source!.id, enabled: 'false' }))).toEqual({ ok: true });
     const [row] = await db.select().from(sources).where(eq(sources.id, source!.id));
     expect(row!.enabled).toBe(false);
+  });
+
+  it('updates a user display name and clears an existing avatar', async () => {
+    const admin = await makeUser('admin');
+    const target = await makeUser('user');
+    await db.update(user).set({ image: `/api/avatar/${target}?v=1` }).where(eq(user.id, target));
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+
+    expect(await updateUserAction(form({ targetUserId: target, name: '' }))).toEqual({ error: 'invalid_input' });
+    expect(
+      await updateUserAction(form({ targetUserId: target, name: 'Renamed User', removeAvatar: 'true' })),
+    ).toEqual({ ok: true });
+    const [updated] = await db.select().from(user).where(eq(user.id, target));
+    expect(updated!.name).toBe('Renamed User');
+    expect(updated!.image).toBeNull();
   });
 });

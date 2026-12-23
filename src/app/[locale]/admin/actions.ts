@@ -10,8 +10,9 @@ import {
   revokeUserSessions,
   setUserBannedByAdmin,
   setUserRoleByAdmin,
+  updateUserProfileByAdmin,
 } from '@/server/auth/admin';
-import { deleteAvatar } from '@/server/media/avatar';
+import { deleteAvatar, MAX_AVATAR_BYTES, saveAvatar } from '@/server/media/avatar';
 import { db } from '@/server/db';
 import { items, sources } from '@/server/db/schema';
 import { deleteMedia } from '@/server/media/store';
@@ -407,6 +408,38 @@ export async function createUserAction(formData: FormData): Promise<ActionResult
   if (!parsed.success) return { error: 'invalid_input' };
   const result = await createUserByAdmin(admin.id, parsed.data);
   if ('error' in result) return { error: result.error };
+  revalidateAdmin();
+  return { ok: true };
+}
+
+export async function updateUserAction(formData: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const target = userIdSchema.safeParse(formData.get('targetUserId'));
+  const name = String(formData.get('name') ?? '').trim();
+  if (!target.success || !name || name.length > 80) return { error: 'invalid_input' };
+
+  const removeAvatar = formData.get('removeAvatar') === 'true';
+  const file = formData.get('avatar');
+  let image: string | null | undefined;
+
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_AVATAR_BYTES || !file.type.toLowerCase().startsWith('image/')) {
+      return { error: 'invalid_file' };
+    }
+    const saved = await saveAvatar(target.data, Buffer.from(await file.arrayBuffer()));
+    if (!saved) return { error: 'invalid_file' };
+    image = `/api/avatar/${target.data}?v=${Date.now()}`;
+  } else if (removeAvatar) {
+    await deleteAvatar(target.data);
+    image = null;
+  }
+
+  const result = await updateUserProfileByAdmin(admin.id, target.data, {
+    name,
+    ...(image !== undefined ? { image } : {}),
+  });
+  if ('error' in result) return { error: result.error };
+  revalidatePath('/[locale]', 'layout');
   revalidateAdmin();
   return { ok: true };
 }

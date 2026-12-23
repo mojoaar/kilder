@@ -717,7 +717,8 @@
         "forbidden": "Nicht erlaubt.",
         "self": "Du kannst dies nicht auf dein eigenes Konto anwenden.",
         "duplicate_email": "Ein Nutzer mit dieser E-Mail existiert bereits.",
-        "invalid_input": "Ungültige Eingabe."
+        "invalid_input": "Ungültige Eingabe.",
+        "invalid_file": "Bitte laden Sie ein gültiges Bild bis zu 5 MB hoch."
       },
       "verified": "E-Mail",
       "verifiedYes": "Bestätigt",
@@ -739,7 +740,13 @@
       "createPassword": "Startpasswort",
       "createSubmit": "Nutzer erstellen",
       "creating": "Wird erstellt...",
-      "created": "Nutzer erstellt."
+      "created": "Nutzer erstellt.",
+      "edit": "Bearbeiten",
+      "avatarLabel": "Avatar",
+      "removeAvatar": "Avatar entfernen",
+      "saveUser": "Speichern",
+      "savingUser": "Speichert…",
+      "cancelEdit": "Abbrechen"
     },
     "settings": {
       "title": "Website-Einstellungen",

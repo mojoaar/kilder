@@ -717,7 +717,8 @@
         "forbidden": "Non consentito.",
         "self": "Non puoi farlo sul tuo account.",
         "duplicate_email": "Esiste già un utente con questa email.",
-        "invalid_input": "Input non valido."
+        "invalid_input": "Input non valido.",
+        "invalid_file": "Carica un'immagine valida fino a 5 MB."
       },
       "verified": "Email",
       "verifiedYes": "Verificata",
@@ -739,7 +740,13 @@
       "createPassword": "Password iniziale",
       "createSubmit": "Crea utente",
       "creating": "Creazione...",
-      "created": "Utente creato."
+      "created": "Utente creato.",
+      "edit": "Modifica",
+      "avatarLabel": "Avatar",
+      "removeAvatar": "Rimuovi avatar",
+      "saveUser": "Salva",
+      "savingUser": "Salvataggio…",
+      "cancelEdit": "Annulla"
     },
     "settings": {
       "title": "Impostazioni sito",

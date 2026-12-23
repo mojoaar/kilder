@@ -717,7 +717,8 @@
         "forbidden": "No permitido.",
         "self": "No puedes hacer esto en tu propia cuenta.",
         "duplicate_email": "Ya existe un usuario con ese correo.",
-        "invalid_input": "Entrada no válida."
+        "invalid_input": "Entrada no válida.",
+        "invalid_file": "Sube una imagen válida de hasta 5 MB."
       },
       "verified": "Correo",
       "verifiedYes": "Verificado",
@@ -739,7 +740,13 @@
       "createPassword": "Contraseña inicial",
       "createSubmit": "Crear usuario",
       "creating": "Creando...",
-      "created": "Usuario creado."
+      "created": "Usuario creado.",
+      "edit": "Editar",
+      "avatarLabel": "Avatar",
+      "removeAvatar": "Eliminar avatar",
+      "saveUser": "Guardar",
+      "savingUser": "Guardando…",
+      "cancelEdit": "Cancelar"
     },
     "settings": {
       "title": "Ajustes del sitio",
