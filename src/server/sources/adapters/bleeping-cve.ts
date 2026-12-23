@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 
 const BASE = 'https://www.bleepingcomputer.com';
 
@@ -11,6 +12,7 @@ export const bleepingcve: SourceAdapter = {
   homeUrl: `${BASE}/tag/cve/`,
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html);
+    assertSafeMarkup($._root);
     const items: RawItem[] = [];
     const seen = new Set<string>();
     $('a.nmic[href]').each((_, el) => {

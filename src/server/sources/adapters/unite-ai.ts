@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 
 const BASE = 'https://www.unite.ai';
 
@@ -11,6 +12,7 @@ export const uniteai = {
   homeUrl: `${BASE}/series/cybersecurity/`,
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html);
+    assertSafeMarkup($._root);
     const items: RawItem[] = [];
     const seen = new Set<string>();
     $('li.mvp-blog-story-wrap').each((_, el) => {

@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 
 const BASE = 'https://www.tv2ostjylland.dk';
 const ARTICLE_PATH = /^\/([a-zæøå-]+)\/[a-zæøå0-9-]{10,}\/?$/i;
@@ -11,6 +12,7 @@ export const tv2ostjylland: SourceAdapter = {
   url: `${BASE}/`,
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html);
+    assertSafeMarkup($._root);
     const items: RawItem[] = [];
     const seen = new Set<string>();
     $('a[href]').each((_, el) => {

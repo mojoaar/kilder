@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 
 const BASE = 'https://nyheder.tv2.dk';
 const ARTICLE_PATH = /^\/(?!live\/)[^/]+\/\d{4}-\d{2}-\d{2}-/;
@@ -11,6 +12,7 @@ export const tv2: SourceAdapter = {
   url: `${BASE}/nyheder`,
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html);
+    assertSafeMarkup($._root);
     const items: RawItem[] = [];
     $('a[href]').each((_, el) => {
       if (items.length >= 30) return false;

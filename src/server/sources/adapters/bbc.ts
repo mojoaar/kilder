@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 
 /** Listing markup checked live 2026-12-20; fixture saved from the same response. */
 export const bbc: SourceAdapter = {
@@ -8,6 +9,7 @@ export const bbc: SourceAdapter = {
   url: 'https://www.bbc.com/news',
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html);
+    assertSafeMarkup($._root);
     const items: RawItem[] = [];
     $('a[href^="/news/articles/"]').each((_, el) => {
       if (items.length >= 30) return false;

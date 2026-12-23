@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 
 const BASE = 'https://videnskab.dk';
 
@@ -11,6 +12,7 @@ export const videnskab: SourceAdapter = {
   homeUrl: `${BASE}/tema/kunstig-intelligens/`,
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html);
+    assertSafeMarkup($._root);
     const items: RawItem[] = [];
     const seen = new Set<string>();
     $('h3.card__title a[href]').each((_, el) => {
