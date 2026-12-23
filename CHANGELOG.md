@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0](https://github.com/mojoaar/kilder/compare/v1.10.1...v1.11.0) (2026-12-23)
+
+
+### Features
+
+* **admin:** add auto-refresh toggle to admin and source health pages ([1180a7a](https://github.com/mojoaar/kilder/commit/1180a7a33db798817d6ebf252f8c91d05f78606b))
+* **admin:** allow editing user display name and avatar ([f8564dd](https://github.com/mojoaar/kilder/commit/f8564dd307046212a7a817e97ae1ff17375d5555))
+* **overview:** mark articles read when opening external links ([e77201b](https://github.com/mojoaar/kilder/commit/e77201bb44cae3f70e3ec3cfd104dab1cf9a78d7))
+* **seasonal:** add December snow and NYE fireworks effects ([e7a4bf6](https://github.com/mojoaar/kilder/commit/e7a4bf624beefe8f2233e7650c95e1fed0cc417b))
+* **settings:** default site content width to wide ([d77e22f](https://github.com/mojoaar/kilder/commit/d77e22f9848b43ed92ff2d5a329f159b8806cb1e))
+
 ## [1.10.1](https://github.com/mojoaar/kilder/compare/v1.10.0...v1.10.1) (2026-12-23)
 
 
