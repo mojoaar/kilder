@@ -16,7 +16,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file=.env --import tsx src/server/db/migrate-cli.ts",
     "test:e2e": "playwright test",
-    "build:worker": "esbuild src/worker.ts --bundle --platform=node --format=esm --target=node26 --packages=external --outfile=worker.mjs",
+    "build:worker": "esbuild src/worker.ts --bundle --platform=node --format=esm --target=node26 --external:sharp --banner:js=\"import{createRequire as r}from'node:module';const require=r(import.meta.url)\" --outfile=worker.mjs",
     "worker": "node --env-file=.env --import tsx src/worker.ts"
   },
   "dependencies": {
