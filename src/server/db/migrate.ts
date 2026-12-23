@@ -9,7 +9,11 @@ import { withDbLock } from './locks';
  * instances or a concurrent `db:migrate` CLI serialize instead of racing DDL.
  */
 export async function runMigrations(): Promise<void> {
-  await withDbLock('database:migrate', async () => {
+  const result = await withDbLock('database:migrate', async () => {
     await migrate(db, { migrationsFolder: 'db/migrations' });
   });
+  if (!result.acquired) {
+    // A silent no-op here would let boot/seed proceed against an un-migrated schema.
+    throw new Error('migration lock not acquired within timeout; aborting migration');
+  }
 }

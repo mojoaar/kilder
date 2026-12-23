@@ -22,6 +22,37 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   ]);
 }
 
+/** Terminates the backend holding the advisory lock for `name`, then waits for it to go. */
+async function terminateAdvisoryHolder(
+  sql: ReturnType<typeof postgres>,
+  name: string,
+): Promise<void> {
+  const [row] = await sql.unsafe<{ pid: number }[]>(
+    `select l.pid
+     from pg_locks l
+     where l.locktype = 'advisory'
+       and l.classid::bigint = ((hashtextextended($1, 0) >> 32) & 4294967295)
+       and l.objid::bigint = (hashtextextended($1, 0) & 4294967295)
+       and l.pid <> pg_backend_pid()`,
+    [name],
+  );
+  if (!row) throw new Error(`no backend holds advisory lock ${name}`);
+  await sql.unsafe('select pg_terminate_backend($1)', [row.pid]);
+
+  // Wait until the backend is actually gone so the reserved connection's socket is closed
+  // before the callback returns and unlock runs pg_advisory_unlock against it.
+  const deadline = Date.now() + 5000;
+  for (;;) {
+    const [count] = await sql.unsafe<{ n: number }[]>(
+      'select count(*)::int as n from pg_stat_activity where pid = $1',
+      [row.pid],
+    );
+    if (count.n === 0) return;
+    if (Date.now() > deadline) throw new Error(`backend ${row.pid} did not terminate in time`);
+    await new Promise((r) => setTimeout(r, 20));
+  }
+}
+
 afterAll(async () => {
   await Promise.allSettled(probes.map((p) => p.end({ timeout: 2 })));
   await closeDb();
@@ -155,5 +186,31 @@ describe('withDbLock', () => {
     );
     expect(row.ok).toBe(true);
     await sql.unsafe(`select pg_advisory_unlock(hashtextextended($1, 0))`, ['lock:cleanup']);
+  });
+
+  it('discards a broken connection when unlock fails and keeps the pool usable', async () => {
+    const sql = probe();
+
+    // The callback kills the reserved connection's backend, so the pg_advisory_unlock in
+    // the unlock path runs against a dead connection and fails.
+    const result = await withDbLock('lock:unlockfail', async () => {
+      await terminateAdvisoryHolder(sql, 'lock:unlockfail');
+      return 'ok';
+    });
+
+    // Callback result survives the unlock failure (unlock is logged, not rethrown).
+    expect(result).toEqual({ acquired: true, value: 'ok' });
+
+    // The advisory lock died with its backend; the same key is immediately reacquirable.
+    const reacquired = await withDbLock('lock:unlockfail', async () => 'again', { wait: false });
+    expect(reacquired).toEqual({ acquired: true, value: 'again' });
+
+    // No surviving backend still holds the key: a fresh session acquires it freely.
+    const [row] = await sql.unsafe<{ ok: boolean }[]>(
+      `select pg_try_advisory_lock(hashtextextended($1, 0)) as ok`,
+      ['lock:unlockfail'],
+    );
+    expect(row.ok).toBe(true);
+    await sql.unsafe(`select pg_advisory_unlock(hashtextextended($1, 0))`, ['lock:unlockfail']);
   });
 });
