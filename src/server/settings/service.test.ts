@@ -14,7 +14,9 @@ describe('settings service', () => {
   });
 
   it('returns defaults on an empty table', async () => {
-    expect(await getSettings()).toEqual(DEFAULT_SETTINGS);
+    const current = await getSettings();
+    expect(current).toEqual(DEFAULT_SETTINGS);
+    expect(current.defaultWidth).toBe('wide');
   });
 
   it('persists only the patched keys and returns merged settings', async () => {

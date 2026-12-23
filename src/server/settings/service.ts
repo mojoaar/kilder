@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   retentionDays: 7,
   retentionMaxItems: 50,
   defaultTheme: 'fjord',
-  defaultWidth: 'medium',
+  defaultWidth: 'wide',
   showTags: true,
   pageSize: 30,
   emailTransport: 'auto',
