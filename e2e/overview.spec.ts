@@ -31,6 +31,22 @@ test('subscribe, card modes, filter, locale, theme and mobile menu', async ({ pa
   await expect(page.getByRole('heading', { name: 'TV2: First test headline' })).toBeVisible();
   await expect(page.getByText('TV2 teaser one')).toHaveCount(0);
 
+  // Opening an article link marks it read automatically.
+  const tv2Card = page.locator('article', { has: page.getByRole('heading', { name: 'TV2: First test headline' }) });
+  await expect(tv2Card.getByRole('button', { name: en.overview.markRead })).toBeVisible();
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup'),
+    tv2Card.getByRole('link', { name: 'TV2: First test headline' }).click(),
+  ]);
+  await popup.close();
+  await expect(tv2Card.getByRole('button', { name: en.overview.markUnread })).toBeVisible();
+  await page.reload();
+  await expect(
+    page
+      .locator('article', { has: page.getByRole('heading', { name: 'TV2: First test headline' }) })
+      .getByRole('button', { name: en.overview.markUnread }),
+  ).toBeVisible();
+
   // Source filter chip.
   await page.getByRole('link', { name: 'TV2', exact: true }).click();
   await page.waitForURL(/source=tv2/);

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { toggleItemStateAction } from '@/app/[locale]/item-actions';
 import { formatDateTime, toIsoDate } from '@/lib/datetime';
 import type { ItemView } from '@/server/items/service';
 import type { ColumnCount } from '@/lib/layout';
@@ -20,8 +21,35 @@ export function ItemCard({
 }) {
   const when = new Date(item.publishedAt ?? item.firstSeenAt);
   const [broken, setBroken] = useState(false);
+  const [saved, setSaved] = useState(item.saved);
+  const [read, setRead] = useState(item.read);
+  const [synced, setSynced] = useState({ saved: item.saved, read: item.read });
+  if (synced.saved !== item.saved || synced.read !== item.read) {
+    setSynced({ saved: item.saved, read: item.read });
+    setSaved(item.saved);
+    setRead(item.read);
+  }
+  const [pending, startTransition] = useTransition();
+
+  function handleStateChange(patch: { saved?: boolean; read?: boolean }) {
+    const prevSaved = saved;
+    const prevRead = read;
+    setSaved(patch.saved ?? prevSaved);
+    setRead(patch.read ?? prevRead);
+    startTransition(async () => {
+      const res = await toggleItemStateAction({ itemId: item.id, ...patch });
+      if ('error' in res) {
+        setSaved(prevSaved);
+        setRead(prevRead);
+      } else {
+        setSaved(res.saved);
+        setRead(res.read);
+      }
+    });
+  }
+
   const grid = cols > 1;
-  const mutedClass = item.read ? ' opacity-70' : '';
+  const mutedClass = read ? ' opacity-70' : '';
 
   return (
     <article
@@ -77,15 +105,26 @@ export function ItemCard({
           </time>
           <span className="ml-auto">
             <ItemStateButtons
-              key={`${item.id}:${item.saved}:${item.read}`}
-              itemId={item.id}
-              initialSaved={item.saved}
-              initialRead={item.read}
+              saved={saved}
+              read={read}
+              pending={pending}
+              onToggle={handleStateChange}
             />
           </span>
         </div>
         <h2 className="font-mono text-base leading-snug font-bold">
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              if (!read) handleStateChange({ read: true });
+            }}
+            onAuxClick={(e) => {
+              if (e.button === 1 && !read) handleStateChange({ read: true });
+            }}
+            className="hover:text-accent"
+          >
             <HighlightedText text={item.title} query={query} />
           </a>
         </h2>
