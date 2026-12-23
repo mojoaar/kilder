@@ -5,6 +5,53 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.1](https://github.com/mojoaar/kilder/compare/v1.11.0...v1.11.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **admin:** preserve seasonal setting checkbox ([e1db177](https://github.com/mojoaar/kilder/commit/e1db177ecacdf4ba179a1c2cbb21cf56493e8541))
+* **auth:** reconstruct proxied requests for client IP wrapper ([620b90e](https://github.com/mojoaar/kilder/commit/620b90e16909886a1fd0fb2947e6dfa500af40de))
+* **auth:** revoke reset sessions and protect final admin deletion ([1e40199](https://github.com/mojoaar/kilder/commit/1e401999fc6fd2dd33570ac3474d1f6f63606790))
+* **browser:** preserve locale filters and hydration ([84beb96](https://github.com/mojoaar/kilder/commit/84beb968e59635972941c0cec5b88813ef981dd4))
+* **browser:** recover avatar errors and harden offline fallback ([b86e45c](https://github.com/mojoaar/kilder/commit/b86e45cde985a597b1d2f11f0665bf4762d0bcc6))
+* **db:** fail startup when migration lock is unavailable ([4b51cf2](https://github.com/mojoaar/kilder/commit/4b51cf229153a35cb621dd83841a79cf3eaf7c69))
+* **db:** serialize migrations across processes ([745c929](https://github.com/mojoaar/kilder/commit/745c9291dfc29efadb57f11a0a43541e5a458a55))
+* **email:** preserve file mail ordering within a millisecond ([df39bac](https://github.com/mojoaar/kilder/commit/df39bac5f94843ff068a672fe828e48a91b94fce))
+* **enrichment:** preserve user state when merging duplicate items ([8c13e4d](https://github.com/mojoaar/kilder/commit/8c13e4da0c69f77173dc93ac99c259a446d3aed3))
+* **enrichment:** schedule pending items by oldest attempt ([78040fa](https://github.com/mojoaar/kilder/commit/78040fac471731ead703512f2af188541acf2e10))
+* **enrichment:** serialize overlapping redirect merge chains ([f0cfc7d](https://github.com/mojoaar/kilder/commit/f0cfc7dd55967f3711ab6ce3b42c0e8c3aeac00a))
+* **feeds:** keep ETags stable for unchanged items ([76f0f0f](https://github.com/mojoaar/kilder/commit/76f0f0f0ad162c8fad1f0a9e4ad04235d7cf3ff5))
+* **items:** apply saved and read patches atomically ([ff019c3](https://github.com/mojoaar/kilder/commit/ff019c3dbe2ec446a497047ad19ece10c4024ef6))
+* **items:** make read state canonical across duplicate stories ([d0cceb9](https://github.com/mojoaar/kilder/commit/d0cceb947c4cc7754746bc40b9d2b851f6f1ad9c))
+* **media:** cap thumbnail decoded pixel count ([5c4074f](https://github.com/mojoaar/kilder/commit/5c4074fbb025832e80c4b9635743d731c43d03c4))
+* **news:** ignore stale server props after optimistic updates ([394191e](https://github.com/mojoaar/kilder/commit/394191ef70125c04b67a4abe6869bf0ffd815607))
+* **news:** prevent stale optimistic item-state updates ([eb4ee55](https://github.com/mojoaar/kilder/commit/eb4ee55fba5f75727e54699bb48e681efa44cdca))
+* **push:** bound and revalidate subscription delivery ([fd2ea6e](https://github.com/mojoaar/kilder/commit/fd2ea6ec17672b39bc218fa0fbc870dba3503fe8))
+* **push:** reject oversized responses deterministically ([20ef48c](https://github.com/mojoaar/kilder/commit/20ef48c3c68ffde6a919f6f7f36dcbb68c01cb81))
+* **pwa:** localize offline fallback for all locales ([d07bbf4](https://github.com/mojoaar/kilder/commit/d07bbf49bca9f3fde98ebb6211fe1bc382e9e5aa))
+* remediate audit findings across security, state, operations and browser ([144b7f5](https://github.com/mojoaar/kilder/commit/144b7f553e3c7c87a4b36e619b15c9cca733825c))
+* **scraping:** coordinate runs across web and worker processes ([9cb812f](https://github.com/mojoaar/kilder/commit/9cb812f7a74fc839952f6b939edde36040d23ded))
+* **scraping:** record source failures once across the full pipeline ([3f7f527](https://github.com/mojoaar/kilder/commit/3f7f52784624023febf8eb201de54f907bea79bd))
+* **scraping:** retry missing enclosure thumbnails on existing items ([9be07fb](https://github.com/mojoaar/kilder/commit/9be07fb5879b9bda680a2a2c07c3a6a21f489781))
+* **scraping:** synchronize redirect merges with item state writes ([3d952d4](https://github.com/mojoaar/kilder/commit/3d952d4c28f1cb196deb4c7e9416d8a95c9af22e))
+* **seasonal:** preserve preferences and time-based motion ([6944772](https://github.com/mojoaar/kilder/commit/6944772cd965a9a84f66f48b84d381d87f92d162))
+* **security:** bound hostile feed and article DOM complexity ([71aab7b](https://github.com/mojoaar/kilder/commit/71aab7bf23376ec1546f8d72f58e226958b663b5))
+* **security:** derive rate-limit identity from trusted proxies ([88702c7](https://github.com/mojoaar/kilder/commit/88702c745f426a58bebb45d9db5bad3633421c91))
+* **security:** guard all remaining source adapters against hostile DOM complexity ([b312c4e](https://github.com/mojoaar/kilder/commit/b312c4eca07dbaca17d3b6f7da7789af53bcbbeb))
+* **sources:** handle invalid upstream HTTP statuses safely ([9125c9d](https://github.com/mojoaar/kilder/commit/9125c9df91f9159d0cce3665387e80383132ac85))
+* **theme:** preserve server appearance without browser override ([f2b0b49](https://github.com/mojoaar/kilder/commit/f2b0b492281745247d3ce894c6dead4a55d184fc))
+* **uploads:** align server action and avatar limits ([0401d79](https://github.com/mojoaar/kilder/commit/0401d7988a38844b38b707858464bba400fc482a))
+* **worker:** bundle runtime dependencies for container startup ([572d7a5](https://github.com/mojoaar/kilder/commit/572d7a527398d40474c975c4454a3555e2867962))
+* **worker:** drain sampling and pruning before closing the database ([0a84214](https://github.com/mojoaar/kilder/commit/0a84214db2d7708291ec780e49204853ac7d8615))
+
+
+### Performance Improvements
+
+* **items:** remove duplicate ranking and add child indexes ([f6d92c4](https://github.com/mojoaar/kilder/commit/f6d92c430b70f980b8037ef123bb7e5ab11899a6))
+* **opml:** batch matching subscription imports ([6d7c48d](https://github.com/mojoaar/kilder/commit/6d7c48d3a8f5c83629eb904c27ae8d9fb8ae83cd))
+* **sources:** bound media cleanup during source deletion ([913f43e](https://github.com/mojoaar/kilder/commit/913f43ecff313c7387f8477baf32e856e74cba5d))
+
 ## [1.11.0](https://github.com/mojoaar/kilder/compare/v1.10.1...v1.11.0) (2026-12-23)
 
 
