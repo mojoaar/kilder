@@ -178,6 +178,30 @@ describe('deliverPush', () => {
     await closed;
   });
 
+  it('rejects an oversized response even when the server ends cleanly', async () => {
+    let markClosed!: () => void;
+    const closed = new Promise<void>((resolve) => {
+      markClosed = resolve;
+    });
+    const server = createServer({ key: TEST_KEY, cert: TEST_CERT }, (req, res) => {
+      res.writeHead(200);
+      // Oversized body followed immediately by a clean FIN: the overflow chunk and
+      // `end` arrive close together, so a destroy-only rejection could resolve success.
+      res.end(Buffer.alloc(128 * 1024, 'a'));
+      req.socket.on('close', markClosed);
+    });
+    servers.push(server);
+    const port = await listen(server);
+    await expect(
+      deliverPush(
+        { endpoint: `https://localhost:${port}/push`, keys: makeKeys() },
+        JSON.stringify({ title: 'Hi', body: 'Body', url: '/' }),
+        { resolve: async () => ['127.0.0.1'], agent: trustAgent(), timeoutMs: 2000 },
+      ),
+    ).rejects.toMatchObject({ name: 'PushResponseTooLarge' });
+    await closed;
+  });
+
   it('blocks delivery when the endpoint re-resolves to a private address', async () => {
     const requestSpy = vi.fn();
     await expect(

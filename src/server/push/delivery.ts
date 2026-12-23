@@ -72,8 +72,10 @@ export function defaultPushTransport(input: PushTransportInput): Promise<SendRes
         res.on('data', (chunk: Buffer) => {
           received += chunk.length;
           if (received > MAX_PUSH_RESPONSE_BYTES) {
-            // Destroying the request closes the socket (and thus the response).
-            req.destroy(Object.assign(new Error('Push response too large'), { name: 'PushResponseTooLarge' }));
+            // Reject synchronously so a clean `end` that races the destroy can never
+            // resolve a truncated success, then tear down the socket.
+            fail(Object.assign(new Error('Push response too large'), { name: 'PushResponseTooLarge' }));
+            req.destroy();
             return;
           }
           chunks.push(chunk);
