@@ -1,11 +1,12 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
-import { items, sources } from '@/server/db/schema';
+import { items, sources, user, userItemStates } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
+import { mediaExists } from '../media/store';
 import { enrichItems, enrichSourcePending, extractMetadata } from './enrich';
 import { MarkupTooComplexError } from './markup';
 
@@ -436,4 +437,117 @@ describe('enrichItems', () => {
     const stored = await db.select().from(items).where(eq(items.id, rows[1]!.id));
     expect(stored[0].teaser).toBeNull();
   });
+
+  const mergeBase = new Date('2026-12-20T10:00:00.000Z').getTime();
+  const DAY = 86_400_000;
+  const mergeOldImage = '00000000-0000-0000-0000-0000000000ab.webp';
+
+  type MergeField = { savedAt: number; readAt: number };
+  const mergeScenarios: {
+    name: string;
+    old: MergeField | null;
+    next: MergeField | null;
+    expected: MergeField | null;
+  }[] = [
+    { name: 'neither', old: null, next: null, expected: null },
+    { name: 'old only', old: { savedAt: 1000, readAt: 4000 }, next: null, expected: { savedAt: 1000, readAt: 4000 } },
+    { name: 'new only', old: null, next: { savedAt: 2000, readAt: 3000 }, expected: { savedAt: 2000, readAt: 3000 } },
+    {
+      name: 'both',
+      old: { savedAt: 1000, readAt: 4000 },
+      next: { savedAt: 2000, readAt: 3000 },
+      expected: { savedAt: 1000, readAt: 3000 },
+    },
+  ];
+
+  it.each(mergeScenarios)(
+    'preserves the earliest per-user state when a redirect merges a "$name" item into its canonical',
+    async (scenario) => {
+      const [source] = await db
+        .insert(sources)
+        .values({ key: 'merge', name: 'Merge', url: 'https://merge.example/rss' })
+        .returning();
+      const canonicalUrl = 'https://merge.example/story/canonical';
+      const [survivor] = await db
+        .insert(items)
+        .values({ sourceId: source!.id, title: 'Canonical story', url: canonicalUrl, canonicalUrl })
+        .returning();
+      const oldUrl = 'https://merge.example/story/old-slug';
+      const [oldItem] = await db
+        .insert(items)
+        .values({ sourceId: source!.id, title: 'Old slug', url: oldUrl, canonicalUrl: oldUrl, imageKey: mergeOldImage })
+        .returning();
+
+      const mediaDir = path.resolve(process.env.MEDIA_DIR ?? 'tmp/test-media');
+      mkdirSync(mediaDir, { recursive: true });
+      writeFileSync(path.join(mediaDir, mergeOldImage), 'x');
+
+      const users = [
+        { id: 'merge-u1', offset: 0 },
+        { id: 'merge-u2', offset: DAY },
+      ];
+      for (const u of users) {
+        await db
+          .insert(user)
+          .values({ id: u.id, name: u.id, email: `${u.id}@example.com`, emailVerified: true });
+        const at = (ms: number) => new Date(mergeBase + u.offset + ms);
+        if (scenario.old) {
+          await db
+            .insert(userItemStates)
+            .values({ userId: u.id, itemId: oldItem!.id, savedAt: at(scenario.old.savedAt), readAt: at(scenario.old.readAt) });
+        }
+        if (scenario.next) {
+          await db
+            .insert(userItemStates)
+            .values({ userId: u.id, itemId: survivor!.id, savedAt: at(scenario.next.savedAt), readAt: at(scenario.next.readAt) });
+        }
+      }
+
+      try {
+        await enrichItems(
+          [
+            {
+              id: oldItem!.id,
+              sourceId: source!.id,
+              url: oldItem!.url,
+              canonicalUrl: oldItem!.canonicalUrl,
+              title: oldItem!.title,
+              teaser: null,
+              imageKey: mergeOldImage,
+            },
+          ],
+          {
+            fetcher: async () => ({ text: article, finalUrl: canonicalUrl }),
+            save: async () => 'never.webp',
+          },
+        );
+
+        const remaining = await db.select().from(items).where(eq(items.sourceId, source!.id));
+        expect(remaining).toHaveLength(1);
+        expect(remaining[0]!.id).toBe(survivor!.id);
+
+        const oldState = await db.select().from(userItemStates).where(eq(userItemStates.itemId, oldItem!.id));
+        expect(oldState).toHaveLength(0);
+
+        for (const u of users) {
+          const at = (ms: number) => mergeBase + u.offset + ms;
+          const rows = await db
+            .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+            .from(userItemStates)
+            .where(and(eq(userItemStates.userId, u.id), eq(userItemStates.itemId, survivor!.id)));
+          if (!scenario.expected) {
+            expect(rows).toHaveLength(0);
+          } else {
+            expect(rows).toHaveLength(1);
+            expect(rows[0]!.savedAt!.getTime()).toBe(at(scenario.expected.savedAt));
+            expect(rows[0]!.readAt!.getTime()).toBe(at(scenario.expected.readAt));
+          }
+        }
+
+        expect(await mediaExists(mergeOldImage)).toBe(false);
+      } finally {
+        rmSync(path.join(mediaDir, mergeOldImage), { force: true });
+      }
+    },
+  );
 });

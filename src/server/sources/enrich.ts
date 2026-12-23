@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 import { and, desc, eq, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { db } from '../db';
-import { items as itemsTable } from '../db/schema';
+import { items as itemsTable, userItemStates } from '../db/schema';
 import { mediaExists, saveThumbnail } from '../media/store';
 import { fetchText } from './fetch';
 import { cleanText } from './validate';
@@ -169,6 +169,44 @@ export type EnrichOptions = {
 export const ENRICH_LIMIT = 60;
 export const ENRICH_CONCURRENCY = 4;
 
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * Moves per-user saved/read state from a duplicate item onto the surviving canonical
+ * item it redirects to, before the duplicate is deleted. Each field keeps its earliest
+ * non-null timestamp: `least` is monotonic and order-independent, so merging several
+ * duplicates in any order cannot lose a timestamp that arrived earlier.
+ */
+async function mergeItemState(tx: Tx, fromItemId: string, toItemId: string): Promise<void> {
+  const states = await tx
+    .select({ userId: userItemStates.userId, savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+    .from(userItemStates)
+    .where(
+      and(
+        eq(userItemStates.itemId, fromItemId),
+        or(isNotNull(userItemStates.savedAt), isNotNull(userItemStates.readAt)),
+      ),
+    );
+  if (states.length === 0) return;
+  await tx
+    .insert(userItemStates)
+    .values(
+      states.map((s) => ({
+        userId: s.userId,
+        itemId: toItemId,
+        savedAt: s.savedAt,
+        readAt: s.readAt,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: [userItemStates.userId, userItemStates.itemId],
+      set: {
+        savedAt: sql`least(coalesce(${userItemStates.savedAt}, excluded.saved_at), coalesce(excluded.saved_at, ${userItemStates.savedAt}))`,
+        readAt: sql`least(coalesce(${userItemStates.readAt}, excluded.read_at), coalesce(excluded.read_at, ${userItemStates.readAt}))`,
+      },
+    });
+}
+
 export async function enrichItems(items: EnrichableItem[], opts: EnrichOptions = {}): Promise<void> {
   const limit = opts.limit ?? ENRICH_LIMIT;
   const concurrency = Math.max(1, opts.concurrency ?? ENRICH_CONCURRENCY);
@@ -221,13 +259,26 @@ export async function enrichItems(items: EnrichableItem[], opts: EnrichOptions =
         // A redirect can reveal the canonical article (publisher updated the slug); merge duplicates.
         if (item.sourceId && finalUrl && canonicalizeUrl(finalUrl) !== (item.canonicalUrl ?? canonicalizeUrl(item.url))) {
           const nextCanonical = canonicalizeUrl(finalUrl);
-          const [other] = await db
-            .select({ id: itemsTable.id })
-            .from(itemsTable)
-            .where(and(eq(itemsTable.sourceId, item.sourceId), eq(itemsTable.canonicalUrl, nextCanonical), ne(itemsTable.id, item.id)))
-            .limit(1);
-          if (other) {
-            await db.delete(itemsTable).where(eq(itemsTable.id, item.id));
+          const sourceId = item.sourceId;
+          const merged = await db.transaction(async (tx) => {
+            const [other] = await tx
+              .select({ id: itemsTable.id })
+              .from(itemsTable)
+              .where(
+                and(
+                  eq(itemsTable.sourceId, sourceId),
+                  eq(itemsTable.canonicalUrl, nextCanonical),
+                  ne(itemsTable.id, item.id),
+                ),
+              )
+              .limit(1);
+            if (!other) return false;
+            await mergeItemState(tx, item.id, other.id);
+            await tx.delete(itemsTable).where(eq(itemsTable.id, item.id));
+            return true;
+          });
+          if (merged) {
+            // Clean the duplicate's media only after the DB outcome is committed; deleteMedia is best-effort.
             if (item.imageKey) await deleteMedia(item.imageKey);
             continue;
           }
