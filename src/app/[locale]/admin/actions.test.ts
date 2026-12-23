@@ -516,4 +516,17 @@ describe('admin actions', () => {
     expect(updated!.name).toBe('Renamed User');
     expect(updated!.image).toBeNull();
   });
+
+  it('rejects an avatar over the 5 MiB cap without saving it', async () => {
+    const admin = await makeUser('admin');
+    const target = await makeUser('user');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+
+    const data = form({ targetUserId: target, name: 'With Oversized Avatar' });
+    data.set('avatar', new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'over.png', { type: 'image/png' }));
+
+    expect(await updateUserAction(data)).toEqual({ error: 'invalid_file' });
+    const [row] = await db.select().from(user).where(eq(user.id, target));
+    expect(row!.image).toBeNull();
+  });
 });
