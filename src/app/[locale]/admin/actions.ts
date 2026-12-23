@@ -155,7 +155,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const shouldClearKey = clearKey === 'true' || clearKey === 'on' || clearKey === '1';
   const feedMaxItemsRaw = formData.get('feedMaxItems');
   const failureAlertsRaw = formData.get('failureAlerts');
-  const seasonalEffectsRaw = formData.get('seasonalEffects');
+  const seasonalEffectsRaw = formData.getAll('seasonalEffects').at(-1) ?? null;
   const parsed = settingsSchema.safeParse({
     siteName: formData.get('siteName'),
     siteDescription: formData.get('siteDescription') || 'News from the sources you follow, in one place.',

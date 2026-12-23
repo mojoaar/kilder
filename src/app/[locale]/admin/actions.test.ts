@@ -192,6 +192,42 @@ describe('admin actions', () => {
     expect((await getSettings()).resendApiKey).toBe('');
   });
 
+  it('preserves the seasonal effects checkbox across checked, unchecked, and unrelated saves', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    const base = {
+      siteName: 'Nyheder',
+      registrationOpen: 'true',
+      scrapeIntervalMinutes: '15',
+      retentionDays: '14',
+      retentionMaxItems: '80',
+      defaultTheme: 'ravn',
+    };
+    const withSeasonal = (...values: string[]) => {
+      const data = form(base);
+      for (const value of values) data.append('seasonalEffects', value);
+      return data;
+    };
+
+    // Hidden false alone disables.
+    expect(await updateSettingsAction(withSeasonal('false'))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(false);
+
+    // Hidden false followed by checked true: the last supplied value wins.
+    expect(await updateSettingsAction(withSeasonal('false', 'true'))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(true);
+
+    // Saving an unrelated setting without the field keeps it enabled.
+    expect(await updateSettingsAction(form({ ...base, siteName: 'Unrelated' }))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(true);
+
+    // Hidden false alone disables again; an absent field keeps it disabled.
+    expect(await updateSettingsAction(withSeasonal('false'))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(false);
+    expect(await updateSettingsAction(form({ ...base, siteName: 'Still off' }))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(false);
+  });
+
   it('runs a source on demand and reports the result', async () => {
     const admin = await makeUser('admin');
     requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });

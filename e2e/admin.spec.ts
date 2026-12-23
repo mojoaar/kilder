@@ -66,7 +66,29 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
   await expect(page.locator('input[name="siteName"]')).toHaveValue('Kilder E2E');
   await expect(page.locator('input[name="registrationOpen"]')).not.toBeChecked();
 
+  const seasonalCheckbox = page.locator('input[name="seasonalEffects"][type="checkbox"]');
+  const originalSeasonal = await seasonalCheckbox.isChecked();
+
   try {
+    // Seasonal effects: hidden false + checked true must save enabled, unrelated saves keep it, unchecking disables it.
+    await seasonalCheckbox.check();
+    await settingsForm.getByRole('button', { name: en.admin.settings.save }).click();
+    await expect(settingsForm.getByText(en.admin.settings.saved)).toBeVisible();
+    await page.reload();
+    await expect(seasonalCheckbox).toBeChecked();
+
+    await settingsForm.locator('input[name="siteName"]').fill('Kilder E2E Seasonal');
+    await settingsForm.getByRole('button', { name: en.admin.settings.save }).click();
+    await expect(settingsForm.getByText(en.admin.settings.saved)).toBeVisible();
+    await page.reload();
+    await expect(seasonalCheckbox).toBeChecked();
+
+    await seasonalCheckbox.uncheck();
+    await settingsForm.getByRole('button', { name: en.admin.settings.save }).click();
+    await expect(settingsForm.getByText(en.admin.settings.saved)).toBeVisible();
+    await page.reload();
+    await expect(seasonalCheckbox).not.toBeChecked();
+
     // Run now button is present for each source on /admin/sources (the scrape itself is covered by unit tests).
     await page.goto('/admin/sources');
     const healthArticle = page.locator('article', { has: page.getByRole('heading', { name: en.admin.health.title }) });
@@ -94,6 +116,8 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
     await page.goto('/admin');
     await page.locator('input[name="siteName"]').fill('Kilder');
     await page.locator('input[name="registrationOpen"]').check();
+    if (originalSeasonal) await seasonalCheckbox.check();
+    else await seasonalCheckbox.uncheck();
     await page.getByRole('button', { name: en.admin.settings.save }).click();
     await expect(page.getByText(en.admin.settings.saved)).toBeVisible();
   }
