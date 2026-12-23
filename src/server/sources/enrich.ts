@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { and, desc, eq, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { items as itemsTable, userItemStates } from '../db/schema';
 import { mediaExists, saveThumbnail } from '../media/store';
@@ -273,16 +273,19 @@ export async function enrichItems(items: EnrichableItem[], opts: EnrichOptions =
               )
               .limit(1);
             if (!other) return false;
-            // Lock the duplicate item row FOR UPDATE before reading its state, so a
-            // concurrent state write cannot commit a new state row into this SELECT→DELETE
-            // window and have it cascade-deleted without ever being merged. If the row is
-            // already gone (a concurrent merge removed it), skip without resurrecting it.
-            const [duplicate] = await tx
+            // Lock BOTH the duplicate and its survivor FOR UPDATE in ascending id order
+            // before reading state. A two-hop chain (A→B, B→C) must serialize on B: the
+            // A→B merge holds B while upserting A's state into it, and the B→C merge waits
+            // on B, then re-reads B including A's merged state. Ascending order matches
+            // setItemState/markItemsRead's canonical-group locks, so this cannot deadlock.
+            // If either row is already gone, skip without resurrecting anything.
+            const locked = await tx
               .select({ id: itemsTable.id })
               .from(itemsTable)
-              .where(eq(itemsTable.id, item.id))
+              .where(inArray(itemsTable.id, [item.id, other.id]))
+              .orderBy(itemsTable.id)
               .for('update');
-            if (!duplicate) return false;
+            if (locked.length !== 2) return false;
             await mergeItemState(tx, item.id, other.id);
             await tx.delete(itemsTable).where(eq(itemsTable.id, item.id));
             return true;

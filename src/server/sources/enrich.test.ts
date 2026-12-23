@@ -2,13 +2,56 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { and, eq } from 'drizzle-orm';
-import { closeDb, db } from '@/server/db';
-import { items, sources, user, userItemStates } from '@/server/db/schema';
+import { client, closeDb, db } from '@/server/db';
+import { items, sources, subscriptions, user, userItemStates } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import { mediaExists } from '../media/store';
 import { enrichItems, enrichSourcePending, extractMetadata } from './enrich';
 import { MarkupTooComplexError } from './markup';
+
+/** A manually-resolved promise used to gate a fetcher until a test step is ready. */
+function gate() {
+  let open!: () => void;
+  const promise = new Promise<void>((resolve) => (open = resolve));
+  return { promise, open };
+}
+
+/** Reserves a connection, opens a transaction, and holds the item row FOR UPDATE. */
+async function holdItemLock(itemId: string) {
+  const reserved = await client.reserve();
+  await reserved.unsafe('begin');
+  await reserved.unsafe(`select * from items where id = '${itemId}' for update`);
+  let open = true;
+  return {
+    release: async () => {
+      if (open) {
+        await reserved.unsafe('rollback').catch(() => {});
+        open = false;
+        reserved.release();
+      }
+    },
+  };
+}
+
+/** Polls pg_stat_activity until `expected` writers are blocked on a query matching `pattern`. */
+async function waitForBlockedOn(pattern: string, expected = 1, timeoutMs = 5000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const rows = (await client.unsafe(
+      `select count(*)::int as blocked
+         from pg_stat_activity
+        where state = 'active'
+          and wait_event_type = 'Lock'
+          and query ilike '${pattern}'`,
+    )) as { blocked: number }[];
+    if (Number(rows[0]?.blocked ?? 0) >= expected) return;
+    if (Date.now() >= deadline) {
+      throw new Error(`timed out waiting for ${expected} writers blocked on ${pattern}`);
+    }
+    await new Promise((r) => setTimeout(r, 25));
+  }
+}
 
 describe('extractMetadata', () => {
   it('prefers og:description and falls back to meta description', () => {
@@ -550,4 +593,105 @@ describe('enrichItems', () => {
       }
     },
   );
+
+  it('locks the survivor row before merging state so two-hop chains serialize', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'hop', name: 'Hop', url: 'https://hop.example/rss' })
+      .returning();
+    const canonA = 'https://hop.example/story/a';
+    const canonB = 'https://hop.example/story/b';
+    const canonC = 'https://hop.example/story/c';
+    const [a] = await db.insert(items).values({ sourceId: source!.id, title: 'A', url: canonA, canonicalUrl: canonA }).returning();
+    const [b] = await db.insert(items).values({ sourceId: source!.id, title: 'B', url: canonB, canonicalUrl: canonB }).returning();
+    await db.insert(items).values({ sourceId: source!.id, title: 'C', url: canonC, canonicalUrl: canonC });
+    await db.insert(user).values({ id: 'hop-u1', name: 'One', email: 'hop-u1@example.com', emailVerified: true });
+    await db.insert(subscriptions).values({ userId: 'hop-u1', sourceId: source!.id, displayMode: 'teaser' });
+    await db
+      .insert(userItemStates)
+      .values({ userId: 'hop-u1', itemId: a!.id, savedAt: new Date('2026-12-20T10:00:00Z'), readAt: new Date('2026-12-20T11:00:00Z') });
+
+    const lock = await holdItemLock(b!.id);
+    const merge = enrichItems(
+      [{ id: a!.id, sourceId: source!.id, url: a!.url, canonicalUrl: a!.canonicalUrl, title: a!.title, teaser: null, imageKey: null }],
+      { fetcher: async () => ({ text: '<html></html>', finalUrl: canonB }), save: async () => null },
+    );
+    try {
+      // The A→B merge must block on B's ITEM row lock (not merely the FK on the state insert).
+      await waitForBlockedOn('%items%for update%');
+    } finally {
+      await lock.release();
+    }
+    await merge;
+
+    const remaining = await db.select().from(items).where(eq(items.sourceId, source!.id));
+    expect(remaining.map((r) => r.title).sort()).toEqual(['B', 'C']);
+    const [bState] = await db
+      .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'hop-u1'), eq(userItemStates.itemId, b!.id)));
+    expect(bState!.savedAt!.getTime()).toBe(new Date('2026-12-20T10:00:00Z').getTime());
+    expect(bState!.readAt!.getTime()).toBe(new Date('2026-12-20T11:00:00Z').getTime());
+  });
+
+  it('retains the earliest user state across concurrent two-hop merges A→B and B→C', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'hop2', name: 'Hop2', url: 'https://hop2.example/rss' })
+      .returning();
+    const canonA = 'https://hop2.example/story/a';
+    const canonB = 'https://hop2.example/story/b';
+    const canonC = 'https://hop2.example/story/c';
+    const [a] = await db.insert(items).values({ sourceId: source!.id, title: 'A', url: canonA, canonicalUrl: canonA }).returning();
+    const [b] = await db.insert(items).values({ sourceId: source!.id, title: 'B', url: canonB, canonicalUrl: canonB }).returning();
+    await db.insert(items).values({ sourceId: source!.id, title: 'C', url: canonC, canonicalUrl: canonC });
+    await db.insert(user).values({ id: 'hop2-u1', name: 'One', email: 'hop2-u1@example.com', emailVerified: true });
+    await db.insert(subscriptions).values({ userId: 'hop2-u1', sourceId: source!.id, displayMode: 'teaser' });
+
+    const t1 = new Date('2026-12-20T10:00:00Z');
+    const t2 = new Date('2026-12-20T11:00:00Z');
+    const t3 = new Date('2026-12-20T12:00:00Z'); // B's later saved must not beat A's earlier
+    await db.insert(userItemStates).values({ userId: 'hop2-u1', itemId: a!.id, savedAt: t1, readAt: t2 });
+    await db.insert(userItemStates).values({ userId: 'hop2-u1', itemId: b!.id, savedAt: t3, readAt: null });
+
+    const lock = await holdItemLock(b!.id);
+    const gateA = gate();
+    const gateB = gate();
+    const merge = enrichItems(
+      [
+        { id: a!.id, sourceId: source!.id, url: a!.url, canonicalUrl: a!.canonicalUrl, title: a!.title, teaser: null, imageKey: null },
+        { id: b!.id, sourceId: source!.id, url: b!.url, canonicalUrl: b!.canonicalUrl, title: b!.title, teaser: null, imageKey: null },
+      ],
+      {
+        concurrency: 2,
+        fetcher: async (url) => {
+          if (url === canonA) await gateA.promise;
+          else await gateB.promise;
+          return { text: '<html></html>', finalUrl: url === canonA ? canonB : canonC };
+        },
+        save: async () => null,
+      },
+    );
+    try {
+      gateA.open();
+      await waitForBlockedOn('%items%for update%', 1);
+      gateB.open();
+      await waitForBlockedOn('%items%for update%', 2);
+    } finally {
+      await lock.release();
+    }
+    await merge;
+
+    const remaining = await db.select().from(items).where(eq(items.sourceId, source!.id));
+    expect(remaining.map((r) => r.title)).toEqual(['C']);
+    const [cState] = await db
+      .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'hop2-u1'), eq(userItemStates.itemId, remaining[0]!.id)));
+    expect(cState!.savedAt!.getTime()).toBe(t1.getTime());
+    expect(cState!.readAt!.getTime()).toBe(t2.getTime());
+    const orphans = await db.select().from(userItemStates).where(eq(userItemStates.userId, 'hop2-u1'));
+    expect(orphans).toHaveLength(1);
+    expect(orphans[0]!.itemId).toBe(remaining[0]!.id);
+  });
 });
