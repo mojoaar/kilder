@@ -3,7 +3,7 @@ import path from 'node:path';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { closeDb, db } from '@/server/db';
+import { client, closeDb, db } from '@/server/db';
 import { items, scrapeRuns, sources, user } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
@@ -594,6 +594,57 @@ describe('scrape', () => {
     expect(runs).toHaveLength(1);
     expect(runs[0]!.status).toBe('ok');
     expect(runs[0]!.startedAt.getTime()).toBeGreaterThan(old.getTime());
+  });
+
+  it('rolls back success health when the success-run insert fails (no double record)', async () => {
+    const id = await sourceId('dr');
+    const fn = 'c3_fail_success_insert';
+    const trig = 'c3_fail_success_insert_trg';
+    try {
+      // Fault injection scoped to this source's success insert only: a BEFORE INSERT trigger
+      // raises after the source UPDATE has run inside recordSuccess's transaction.
+      await client.unsafe(`DROP TRIGGER IF EXISTS ${trig} ON scrape_runs`);
+      await client.unsafe(`DROP FUNCTION IF EXISTS ${fn}()`);
+      await client.unsafe(
+        `CREATE FUNCTION ${fn}() RETURNS trigger AS $$
+         BEGIN
+           IF NEW.source_id = '${id}'::uuid AND NEW.status = 'ok' THEN
+             RAISE EXCEPTION 'forced success-outcome persistence failure';
+           END IF;
+           RETURN NEW;
+         END;
+         $$ LANGUAGE plpgsql`,
+      );
+      await client.unsafe(
+        `CREATE TRIGGER ${trig} BEFORE INSERT ON scrape_runs FOR EACH ROW EXECUTE FUNCTION ${fn}()`,
+      );
+
+      // The terminal write fails and propagates once (never swallowed nor converted into a
+      // failed outcome); withDbLock still releases the advisory lock.
+      await expect(
+        runSource(id, { fetcher: okFetcher, afterInsert: async () => {} }),
+      ).rejects.toThrow(/scrape_runs/);
+
+      // The source UPDATE rolled back with the transaction: no success health, no failure
+      // health, and no scrape_runs row at all (a success history row can never be followed
+      // by a separate failed row).
+      const [src] = await db.select().from(sources).where(eq(sources.id, id));
+      expect(src!.lastOkAt).toBeNull();
+      expect(src!.lastError).toBeNull();
+      expect(src!.consecutiveFailures).toBe(0);
+      expect(src!.lastRunAt).toBeInstanceOf(Date); // ownership stamp persists separately
+      expect(await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id))).toHaveLength(0);
+    } finally {
+      await client.unsafe(`DROP TRIGGER IF EXISTS ${trig} ON scrape_runs`);
+      await client.unsafe(`DROP FUNCTION IF EXISTS ${fn}()`);
+    }
+
+    // With the fault removed, a normal run succeeds and records exactly one success row.
+    const ok = await runSource(id, { fetcher: okFetcher, afterInsert: async () => {} });
+    expect(ok.status).toBe('ok');
+    const runs = await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id));
+    expect(runs).toHaveLength(1);
+    expect(runs[0]!.status).toBe('ok');
   });
 });
 
