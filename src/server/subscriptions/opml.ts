@@ -8,6 +8,7 @@ import { sources, subscriptions } from '../db/schema';
 import { RSS_SOURCE_ADAPTERS } from '../sources/adapters/rss-sources';
 import { getAdapter } from '../sources/registry';
 import { canonicalizeUrl } from '../sources/url';
+import { assertSafeMarkup, MarkupTooComplexError } from '../sources/markup';
 import { createSuggestion } from '../suggestions/service';
 import { upsertSubscription } from './service';
 
@@ -104,6 +105,7 @@ export function renderOpml(entries: OpmlRenderEntry[]): string {
 
 export function parseOpml(xml: string): OpmlParsedOutline[] {
   const $ = cheerio.load(xml, { xmlMode: true });
+  assertSafeMarkup($._root);
   const results: OpmlParsedOutline[] = [];
 
   $('outline').each((_, node) => {
@@ -200,7 +202,15 @@ export async function importOpmlForUser(
   if (Buffer.byteLength(xml, 'utf8') > MAX_OPML_BYTES) {
     return { error: 'too_large' };
   }
-  const outlines = parseOpml(xml);
+  let outlines: OpmlParsedOutline[];
+  try {
+    outlines = parseOpml(xml);
+  } catch (error) {
+    // A hostile document that exceeds DOM complexity bounds is reported as an
+    // ordinary import rejection, not a process-level failure.
+    if (error instanceof MarkupTooComplexError) return { error: 'too_large' };
+    throw error;
+  }
   if (outlines.length === 0) {
     return { error: 'empty' };
   }

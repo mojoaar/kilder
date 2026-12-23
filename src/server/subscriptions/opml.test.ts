@@ -7,6 +7,7 @@ import { resetDb } from '../../test/db';
 import { listUserSuggestions } from '../suggestions/service';
 import { listSubscriptions } from './service';
 import { exportOpmlForUser, importOpmlForUser, parseOpml, renderOpml } from './opml';
+import { MarkupTooComplexError } from '../sources/markup';
 
 beforeAll(async () => {
   await runMigrations();
@@ -177,5 +178,34 @@ describe('OPML 2.0 export & import', () => {
         xmlUrl: 'https://arstechnica.com/ai/feed/',
       }),
     ]);
+  });
+
+  it('parses deeply nested outline folders within the explicit bounds', () => {
+    const depth = 100;
+    const nested =
+      '<opml version="2.0"><body>' +
+      Array.from({ length: depth }, (_, i) => `<outline text="Folder ${i}">`).join('') +
+      `<outline type="rss" text="Leaf" xmlUrl="https://example.com/leaf.xml" />` +
+      '</outline>'.repeat(depth) +
+      '</body></opml>';
+
+    const parsed = parseOpml(nested);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]!.title).toBe('Leaf');
+    expect(parsed[0]!.xmlUrl).toBe('https://example.com/leaf.xml');
+    expect(parsed[0]!.tags).toContain('folder-0');
+    expect(parsed[0]!.tags).toContain('folder-7');
+    expect(parsed[0]!.tags).toHaveLength(8);
+  });
+
+  it('rejects deeply nested outline markup with a bounded error', () => {
+    const deep = '<opml version="2.0"><body>' + '<outline text="a">'.repeat(4800) + '</outline>'.repeat(4800) + '</body></opml>';
+    expect(() => parseOpml(deep)).toThrowError(MarkupTooComplexError);
+  });
+
+  it('maps a complexity error to the ordinary import error category', async () => {
+    const deep = '<opml version="2.0"><body>' + '<outline text="a">'.repeat(4800) + '</outline>'.repeat(4800) + '</body></opml>';
+    const result = await importOpmlForUser('hostile-user', deep);
+    expect(result).toEqual({ error: 'too_large' });
   });
 });

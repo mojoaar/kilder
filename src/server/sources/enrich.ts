@@ -6,6 +6,7 @@ import { mediaExists, saveThumbnail } from '../media/store';
 import { fetchText } from './fetch';
 import { cleanText } from './validate';
 import { canonicalizeUrl } from './url';
+import { assertSafeMarkup } from './markup';
 import { deleteMedia } from '../media/store';
 
 /** Pulls teaser and thumbnail candidates from an article page's meta tags. */
@@ -14,6 +15,7 @@ export function extractMetadata(
   baseUrl: string,
 ): { teaser: string | null; imageUrl: string | null; publishedAt: Date | null } {
   const $ = cheerio.load(html);
+  assertSafeMarkup($._root);
   const publishedRaw =
     $('meta[property="article:published_time"]').attr('content') ??
     $('meta[name="article:published_time"]').attr('content') ??
@@ -122,6 +124,7 @@ async function findBingImage(
       `https://www.bing.com/news/search?q=${query}&format=RSS&mkt=en-US&setlang=en-US&cc=US`,
     );
     const $ = cheerio.load(text, { xmlMode: true });
+    assertSafeMarkup($._root);
     let found: string | null = null;
     $('item').each((_, el) => {
       if (found) return false;

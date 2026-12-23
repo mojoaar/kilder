@@ -7,6 +7,7 @@ import { items, sources } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import { enrichItems, enrichSourcePending, extractMetadata } from './enrich';
+import { MarkupTooComplexError } from './markup';
 
 describe('extractMetadata', () => {
   it('prefers og:description and falls back to meta description', () => {
@@ -60,6 +61,12 @@ describe('extractMetadata', () => {
   it('ignores unsafe image urls and returns nulls when nothing is present', () => {
     const html = `<html><head><meta property="og:image" content="javascript:alert(1)"></head></html>`;
     expect(extractMetadata(html, 'https://news.example/')).toEqual({ teaser: null, imageUrl: null, publishedAt: null });
+  });
+
+  it('rejects deeply nested article markup with a bounded error instead of a stack overflow', () => {
+    const depth = 4800;
+    const deep = '<html><body>' + '<div>'.repeat(depth) + '</div>'.repeat(depth) + '</body></html>';
+    expect(() => extractMetadata(deep, 'https://news.example/deep')).toThrowError(MarkupTooComplexError);
   });
 });
 
@@ -236,6 +243,42 @@ describe('enrichItems', () => {
     expect(savedImages).toEqual(['https://www.bing.com/th?id=abc&pid=News']);
     const [stored] = await db.select().from(items).where(eq(items.id, row!.id));
     expect(stored!.imageKey).toBe('thumb.webp');
+  });
+
+  it('contains deeply nested Bing News markup as a best-effort no-op instead of crashing', async () => {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'apnews-hostile', name: 'AP News', url: 'https://www.apnews.com' })
+      .returning();
+    const [row] = await db
+      .insert(items)
+      .values({
+        sourceId: source!.id,
+        title: 'Hostile syndicated story',
+        url: 'https://www.apnews.com/article/hostile',
+        canonicalUrl: 'https://www.apnews.com/article/hostile',
+      })
+      .returning();
+    const deepBing =
+      '<rss><channel><item>' +
+      `<title>Hostile syndicated story</title>` +
+      `<link>https://www.apnews.com/article/hostile</link>` +
+      '<a>'.repeat(4800) +
+      '</a>'.repeat(4800) +
+      '</item></channel></rss>';
+    await enrichItems(
+      [{ id: row!.id, url: row!.url, title: row!.title, teaser: null, imageKey: null }],
+      {
+        fetcher: async (url) => {
+          if (url.startsWith('https://www.bing.com/')) return { text: deepBing, finalUrl: url };
+          throw new Error('403 blocked');
+        },
+        save: async () => 'never.webp',
+      },
+    );
+    const [stored] = await db.select().from(items).where(eq(items.id, row!.id));
+    expect(stored!.teaser).toBeNull();
+    expect(stored!.imageKey).toBeNull();
   });
 
   it('extracts article:published_time and datePublished', () => {
