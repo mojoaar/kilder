@@ -10,6 +10,7 @@ import { latestMail, mailUrl } from '@/test/mail';
 import { updateSettings } from '@/server/settings/service';
 import { getAuth } from './auth';
 import { getSessionForHeaders } from './session';
+import { resetEnv } from '@/server/env';
 
 const APP = 'http://localhost:3000';
 const MAIL_DIR = path.resolve(process.env.MAIL_DIR ?? 'tmp/test-mail');
@@ -119,29 +120,108 @@ describe('auth', () => {
     expect(after).toBeNull();
   });
 
-  it('rate limits repeated failed sign-in attempts per IP', async () => {
+  it('rate limits repeated failed sign-in attempts against the shared direct bucket', async () => {
     const previous = process.env.AUTH_RATE_LIMIT;
     process.env.AUTH_RATE_LIMIT = 'true';
-    const attempt = () =>
-      getAuth().handler(
-        new Request(new URL('/api/auth/sign-in/email', APP), {
-          method: 'POST',
-          headers: {
-            origin: APP,
-            'content-type': 'application/json',
-            'x-forwarded-for': '198.51.100.7',
-          },
-          body: JSON.stringify({ email: 'nobody@example.test', password: 'wrongpassword' }),
-        }),
-      );
-    for (let i = 0; i < 20; i++) {
-      const res = await attempt();
-      expect(res.status).toBe(401);
+    try {
+      const attempt = (n: number) =>
+        getAuth().handler(
+          new Request(new URL('/api/auth/sign-in/email', APP), {
+            method: 'POST',
+            headers: {
+              origin: APP,
+              'content-type': 'application/json',
+              // A spoofing attacker rotates both the forwarded header and the
+              // private header; with no trusted proxies both collapse to "direct".
+              'x-forwarded-for': `198.51.100.${(n % 5) + 1}`,
+              'x-kilder-client-ip': `203.0.113.${(n % 5) + 1}`,
+            },
+            body: JSON.stringify({ email: 'nobody@example.test', password: 'wrongpassword' }),
+          }),
+        );
+      for (let n = 0; n < 20; n++) {
+        const res = await attempt(n);
+        expect(res.status).toBe(401);
+      }
+      const limited = await attempt(99);
+      expect(limited.status).toBe(429);
+    } finally {
+      if (previous === undefined) delete process.env.AUTH_RATE_LIMIT;
+      else process.env.AUTH_RATE_LIMIT = previous;
     }
-    const limited = await attempt();
-    expect(limited.status).toBe(429);
-    if (previous === undefined) delete process.env.AUTH_RATE_LIMIT;
-    else process.env.AUTH_RATE_LIMIT = previous;
+  });
+
+  it('distinguishes clients behind a configured trusted proxy', async () => {
+    const previous = process.env.AUTH_RATE_LIMIT;
+    const previousProxies = process.env.TRUSTED_PROXY_IPS;
+    process.env.AUTH_RATE_LIMIT = 'true';
+    process.env.TRUSTED_PROXY_IPS = '10.0.0.0/8';
+    resetEnv();
+    try {
+      const attempt = (ip: string) =>
+        getAuth().handler(
+          new Request(new URL('/api/auth/sign-in/email', APP), {
+            method: 'POST',
+            headers: {
+              origin: APP,
+              'content-type': 'application/json',
+              'x-forwarded-for': `${ip}, 10.0.0.1`,
+            },
+            body: JSON.stringify({ email: 'nobody@example.test', password: 'wrongpassword' }),
+          }),
+        );
+      for (let n = 0; n < 20; n++) {
+        expect((await attempt('198.51.100.7')).status).toBe(401);
+      }
+      expect((await attempt('198.51.100.7')).status).toBe(429);
+      // A different client behind the same proxy has its own bucket.
+      expect((await attempt('198.51.100.8')).status).toBe(401);
+    } finally {
+      if (previous === undefined) delete process.env.AUTH_RATE_LIMIT;
+      else process.env.AUTH_RATE_LIMIT = previous;
+      if (previousProxies === undefined) delete process.env.TRUSTED_PROXY_IPS;
+      else process.env.TRUSTED_PROXY_IPS = previousProxies;
+      resetEnv();
+    }
+  });
+
+  it('rate limits every protected auth path', async () => {
+    const previous = process.env.AUTH_RATE_LIMIT;
+    process.env.AUTH_RATE_LIMIT = 'true';
+    // The paths guarded by the custom before-hook limiter, each with a fresh
+    // spoofed IP so every path starts from its own empty bucket.
+    const paths = [
+      '/api/auth/sign-up/email',
+      '/api/auth/sign-in/email',
+      '/api/auth/send-verification-email',
+      '/api/auth/request-password-reset',
+      '/api/auth/reset-password',
+      '/api/auth/change-email',
+      '/api/auth/two-factor/verify-totp',
+      '/api/auth/two-factor/verify-backup-code',
+    ];
+    try {
+      for (const [i, path] of paths.entries()) {
+        const ip = `203.0.113.${i + 10}`;
+        const hit = () =>
+          getAuth().handler(
+            new Request(new URL(path, APP), {
+              method: 'POST',
+              headers: { origin: APP, 'content-type': 'application/json', 'x-forwarded-for': ip },
+              body: JSON.stringify({ email: 'nobody@example.test', password: 'wrongpassword' }),
+            }),
+          );
+        let limited = false;
+        for (let n = 0; n < 25 && !limited; n++) {
+          const res = await hit();
+          if (res.status === 429) limited = true;
+        }
+        expect(limited, `${path} should be rate limited`).toBe(true);
+      }
+    } finally {
+      if (previous === undefined) delete process.env.AUTH_RATE_LIMIT;
+      else process.env.AUTH_RATE_LIMIT = previous;
+    }
   });
 
   it('rejects signup when registration is closed', async () => {
@@ -193,6 +273,44 @@ describe('auth', () => {
     expect(reset.status).toBe(200);
     expect((await signIn('reset@example.test', 'password123')).status).toBe(401);
     expect((await signIn('reset@example.test', 'newpassword123')).status).toBe(200);
+  });
+
+  it('revokes every existing session when the password is reset', async () => {
+    await signUp('reset-sessions@example.test');
+    await verifyLatest();
+
+    const first = await signIn('reset-sessions@example.test');
+    const second = await signIn('reset-sessions@example.test');
+    const cookie1 = cookieFrom(first);
+    const cookie2 = cookieFrom(second);
+
+    expect((await getSessionForHeaders(new Headers({ cookie: cookie1 })))?.user.email).toBe(
+      'reset-sessions@example.test',
+    );
+    expect((await getSessionForHeaders(new Headers({ cookie: cookie2 })))?.user.email).toBe(
+      'reset-sessions@example.test',
+    );
+
+    const req = await call('/api/auth/request-password-reset', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'reset-sessions@example.test', redirectTo: `${APP}/reset-password` }),
+    });
+    expect(req.status).toBe(200);
+    const mail = latestMail(MAIL_DIR);
+    const resetUrl = new URL(mailUrl(mail, '/api/auth/reset-password'));
+    const token = resetUrl.pathname.split('/').pop();
+    expect(token).toBeTruthy();
+
+    const reset = await call('/api/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ newPassword: 'newpassword123', token }),
+    });
+    expect(reset.status).toBe(200);
+
+    expect(await getSessionForHeaders(new Headers({ cookie: cookie1 }))).toBeNull();
+    expect(await getSessionForHeaders(new Headers({ cookie: cookie2 }))).toBeNull();
+    expect((await signIn('reset-sessions@example.test', 'password123')).status).toBe(401);
+    expect((await signIn('reset-sessions@example.test', 'newpassword123')).status).toBe(200);
   });
 
   it('rejects theme/width/columns and invalid locale on /api/auth/update-user while allowing name and valid locale', async () => {

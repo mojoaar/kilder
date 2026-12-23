@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
-import { deleteAvatar, readAvatar, saveAvatar } from './avatar';
+import { deleteAvatar, MAX_AVATAR_BYTES, readAvatar, saveAvatar } from './avatar';
 
 describe('avatars', () => {
   afterAll(async () => {
@@ -27,5 +27,11 @@ describe('avatars', () => {
   it('rejects empty and non-image input', async () => {
     expect(await saveAvatar('avatar-bad', Buffer.alloc(0))).toBe(false);
     expect(await saveAvatar('avatar-bad', Buffer.from('not an image'))).toBe(false);
+  });
+
+  it('rejects a buffer over the 5 MiB cap without decoding it', async () => {
+    const over = Buffer.alloc(MAX_AVATAR_BYTES + 1);
+    expect(await saveAvatar('avatar-over', over)).toBe(false);
+    expect(await readAvatar('avatar-over')).toBeNull();
   });
 });

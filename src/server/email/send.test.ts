@@ -1,9 +1,21 @@
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendEmail } from './send';
 import { latestMail } from '@/test/mail';
+
+vi.mock('node:crypto', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:crypto')>();
+  let call = 0;
+  return {
+    ...actual,
+    randomBytes: (size: number) => {
+      call += 1;
+      return Buffer.from((0xffffffff - call).toString(16).padStart(size * 2, '0'), 'hex');
+    },
+  };
+});
 
 describe('sendEmail (file transport)', () => {
   const dir = path.resolve(process.env.MAIL_DIR ?? 'tmp/test-mail');
@@ -30,8 +42,13 @@ describe('sendEmail (file transport)', () => {
   });
 
   it('prunes older mail files beyond 100 entries while keeping the newest', async () => {
-    for (let i = 0; i < 105; i++) {
-      await sendEmail({ to: `u${i}@example.test`, subject: `Msg ${i}`, text: 'x', html: 'x' });
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
+    try {
+      for (let i = 0; i < 105; i++) {
+        await sendEmail({ to: `u${i}@example.test`, subject: `Msg ${i}`, text: 'x', html: 'x' });
+      }
+    } finally {
+      nowSpy.mockRestore();
     }
     const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
     expect(files.length).toBeLessThanOrEqual(100);

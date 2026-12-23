@@ -1,12 +1,15 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toggleItemStateAction } from '@/app/[locale]/item-actions';
 import { formatDateTime, toIsoDate } from '@/lib/datetime';
 import type { ItemView } from '@/server/items/service';
 import type { ColumnCount } from '@/lib/layout';
 import { HighlightedText } from './highlight';
 import { ItemStateButtons } from './item-state-buttons';
+
+type StatePatch = { saved?: boolean; read?: boolean };
+type AckState = { saved: boolean; read: boolean };
 
 export function ItemCard({
   item,
@@ -23,27 +26,76 @@ export function ItemCard({
   const [broken, setBroken] = useState(false);
   const [saved, setSaved] = useState(item.saved);
   const [read, setRead] = useState(item.read);
-  const [synced, setSynced] = useState({ saved: item.saved, read: item.read });
-  if (synced.saved !== item.saved || synced.read !== item.read) {
-    setSynced({ saved: item.saved, read: item.read });
+  const [pending, setPending] = useState(false);
+
+  // Last server-acknowledged {saved,read}, advanced only by action results (and by a
+  // genuinely-new server prop snapshot accepted below). Rollback restores this.
+  const acknowledgedRef = useRef<AckState>({ saved: item.saved, read: item.read });
+  // Last raw server prop snapshot handled. This is a watermark for detecting a genuinely
+  // new prop snapshot — it must NOT advance on action success, or a late stale RSC
+  // payload would compare as "new" and clobber acknowledged/displayed state.
+  const lastPropRef = useRef<AckState>({ saved: item.saved, read: item.read });
+  // Serial per-card operation chain: each op runs only after the previous settles,
+  // even when the previous one rejects.
+  const queueRef = useRef<Promise<void>>(Promise.resolve());
+  // Monotonic operation id: only the newest op may write client state on completion.
+  const opIdRef = useRef(0);
+  const pendingCountRef = useRef(0);
+
+  // Rebase displayed state onto server props only when no operation is queued, so a
+  // stale RSC prop arrival cannot overwrite optimistic state. A prop snapshot is applied
+  // only when it differs from the last handled snapshot; once idle, a genuinely newer
+  // server result still synchronizes normally and becomes the acknowledged baseline.
+  useEffect(() => {
+    if (pendingCountRef.current !== 0) return;
+    if (lastPropRef.current.saved === item.saved && lastPropRef.current.read === item.read) return;
+    lastPropRef.current = { saved: item.saved, read: item.read };
+    acknowledgedRef.current = { saved: item.saved, read: item.read };
     setSaved(item.saved);
     setRead(item.read);
-  }
-  const [pending, startTransition] = useTransition();
+  }, [item]);
 
-  function handleStateChange(patch: { saved?: boolean; read?: boolean }) {
-    const prevSaved = saved;
-    const prevRead = read;
-    setSaved(patch.saved ?? prevSaved);
-    setRead(patch.read ?? prevRead);
-    startTransition(async () => {
-      const res = await toggleItemStateAction({ itemId: item.id, ...patch });
+  function handleStateChange(patch: StatePatch) {
+    // Optimistic update from the current render's displayed state.
+    setSaved(patch.saved ?? saved);
+    setRead(patch.read ?? read);
+
+    const opId = ++opIdRef.current;
+    pendingCountRef.current += 1;
+    setPending(true);
+
+    const run = async () => {
+      let res: Awaited<ReturnType<typeof toggleItemStateAction>>;
+      try {
+        res = await toggleItemStateAction({ itemId: item.id, ...patch });
+      } catch {
+        // Thrown/rejected action: roll back to the last acknowledged state, but only
+        // if this is still the newest op so a later optimistic op is never clobbered.
+        if (opId === opIdRef.current) {
+          setSaved(acknowledgedRef.current.saved);
+          setRead(acknowledgedRef.current.read);
+        }
+        return;
+      }
       if ('error' in res) {
-        setSaved(prevSaved);
-        setRead(prevRead);
-      } else {
+        if (opId === opIdRef.current) {
+          setSaved(acknowledgedRef.current.saved);
+          setRead(acknowledgedRef.current.read);
+        }
+        return;
+      }
+      acknowledgedRef.current = { saved: res.saved, read: res.read };
+      if (opId === opIdRef.current) {
         setSaved(res.saved);
         setRead(res.read);
+      }
+    };
+
+    queueRef.current = queueRef.current.then(run, run).finally(() => {
+      pendingCountRef.current -= 1;
+      if (pendingCountRef.current <= 0) {
+        pendingCountRef.current = 0;
+        setPending(false);
       }
     });
   }

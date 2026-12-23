@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 
 const ARTICLE_PATH = /^\/20\d{2}\/\d{2}\/\d{2}\//;
 
@@ -18,6 +19,7 @@ export const cnn: SourceAdapter = {
   url: 'https://lite.cnn.com/',
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html);
+    assertSafeMarkup($._root);
     const items: RawItem[] = [];
     $('a[href]').each((_, el) => {
       if (items.length >= 30) return false;

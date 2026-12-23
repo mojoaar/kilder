@@ -1,8 +1,10 @@
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import dc from 'node:diagnostics_channel';
 import { randomUUID } from 'node:crypto';
+import postgres from 'postgres';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
-import { apiTokens, feedTokens, session, sources, subscriptions, user } from '@/server/db/schema';
+import { apiTokens, feedTokens, items, session, sources, subscriptions, user, userItemStates } from '@/server/db/schema';
 import { getSettings } from '@/server/settings/service';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
@@ -18,6 +20,12 @@ vi.mock('@/server/email/send', () => ({ sendEmail: (...args: unknown[]) => sendE
 vi.mock('@/server/sources/scrape', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/server/sources/scrape')>()),
   runSource: (...args: unknown[]) => runSource(...args),
+}));
+
+const deleteMedia = vi.fn();
+vi.mock('@/server/media/store', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/server/media/store')>()),
+  deleteMedia: (...args: unknown[]) => deleteMedia(...args),
 }));
 
 const {
@@ -42,6 +50,34 @@ function form(values: Record<string, string>) {
   return data;
 }
 
+// Independent probe connections (separate pool) so a test can hold a source's advisory lock on
+// a different backend than the one the app pool reserves for `withDbLock`.
+const probes: ReturnType<typeof postgres>[] = [];
+function probe(): ReturnType<typeof postgres> {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  probes.push(sql);
+  return sql;
+}
+
+/** Captures row counts returned by each `delete ... returning "image_key"` statement in `fn`. */
+async function observeDeleteBatchSizes(fn: () => Promise<unknown>): Promise<number[]> {
+  const channel = dc.tracingChannel('postgres:query');
+  const sizes: number[] = [];
+  const onEnd = (msg: unknown) => {
+    const m = msg as { query?: unknown; result?: unknown } | null;
+    if (typeof m?.query === 'string' && m.query.includes('image_key') && m.query.startsWith('delete')) {
+      if (Array.isArray(m.result)) sizes.push(m.result.length);
+    }
+  };
+  channel.asyncEnd.subscribe(onEnd);
+  try {
+    await fn();
+  } finally {
+    channel.asyncEnd.unsubscribe(onEnd);
+  }
+  return sizes;
+}
+
 async function makeUser(role: 'user' | 'admin') {
   const id = randomUUID();
   await db.insert(user).values({
@@ -60,8 +96,10 @@ describe('admin actions', () => {
     await resetDb();
     requireAdmin.mockReset();
     runSource.mockReset();
+    deleteMedia.mockReset();
   });
   afterAll(async () => {
+    await Promise.allSettled(probes.map((p) => p.end({ timeout: 2 })));
     await closeDb();
   });
 
@@ -154,6 +192,42 @@ describe('admin actions', () => {
     expect((await getSettings()).resendApiKey).toBe('');
   });
 
+  it('preserves the seasonal effects checkbox across checked, unchecked, and unrelated saves', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    const base = {
+      siteName: 'Nyheder',
+      registrationOpen: 'true',
+      scrapeIntervalMinutes: '15',
+      retentionDays: '14',
+      retentionMaxItems: '80',
+      defaultTheme: 'ravn',
+    };
+    const withSeasonal = (...values: string[]) => {
+      const data = form(base);
+      for (const value of values) data.append('seasonalEffects', value);
+      return data;
+    };
+
+    // Hidden false alone disables.
+    expect(await updateSettingsAction(withSeasonal('false'))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(false);
+
+    // Hidden false followed by checked true: the last supplied value wins.
+    expect(await updateSettingsAction(withSeasonal('false', 'true'))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(true);
+
+    // Saving an unrelated setting without the field keeps it enabled.
+    expect(await updateSettingsAction(form({ ...base, siteName: 'Unrelated' }))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(true);
+
+    // Hidden false alone disables again; an absent field keeps it disabled.
+    expect(await updateSettingsAction(withSeasonal('false'))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(false);
+    expect(await updateSettingsAction(form({ ...base, siteName: 'Still off' }))).toEqual({ ok: true });
+    expect((await getSettings()).seasonalEffects).toBe(false);
+  });
+
   it('runs a source on demand and reports the result', async () => {
     const admin = await makeUser('admin');
     requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
@@ -164,6 +238,26 @@ describe('admin actions', () => {
     runSource.mockResolvedValue({ sourceId: source!.id, status: 'ok', itemCount: 5, newCount: 2, error: null });
     expect(await runSourceAction(form({ sourceId: source!.id }))).toEqual({ ok: true });
     expect(runSource).toHaveBeenCalledWith(source!.id);
+  });
+
+  it('reports a skipped run as a nonfatal already-running result', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'dr', name: 'DR', url: 'https://dr.dk' })
+      .returning();
+    runSource.mockResolvedValue({
+      sourceId: source!.id,
+      status: 'skipped',
+      itemCount: 0,
+      newCount: 0,
+      error: 'already running',
+    });
+    expect(await runSourceAction(form({ sourceId: source!.id }))).toEqual({
+      ok: false,
+      error: 'already running',
+    });
   });
 
   it('sends a test email and validates the recipient', async () => {
@@ -276,9 +370,111 @@ describe('admin actions', () => {
     expect(updated).toMatchObject({ retentionDays: 5, retentionMaxItems: 20 });
 
     const [builtin] = await db.insert(sources).values({ key: 'dr', name: 'DR', url: 'https://dr.dk' }).returning();
+    expect(await deleteSourceAction(form({ sourceId: randomUUID() }))).toEqual({ error: 'not_found' });
     expect(await deleteSourceAction(form({ sourceId: builtin!.id }))).toEqual({ error: 'builtin_source' });
     expect(await deleteSourceAction(form({ sourceId: created!.id }))).toEqual({ ok: true });
     expect(await db.select().from(sources).where(eq(sources.id, created!.id))).toHaveLength(0);
+  });
+
+  it('deletes a large source in bounded batches and cleans media per committed batch', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'big-feed', name: 'Big Feed', url: 'https://big.example/rss', kind: 'rss' })
+      .returning();
+    const subscriber = await makeUser('user');
+    await db.insert(subscriptions).values({ userId: subscriber, sourceId: source!.id });
+
+    const total = 1201;
+    const rows = Array.from({ length: total }, (_, i) => ({
+      sourceId: source!.id,
+      title: `Item ${i}`,
+      url: `https://big.example/${i}`,
+      canonicalUrl: `https://big.example/${i}`,
+      imageKey: i % 2 === 0 ? `${randomUUID()}.webp` : null,
+    }));
+    await db.insert(items).values(rows);
+    const validKeys = rows.filter((r) => r.imageKey).map((r) => r.imageKey as string);
+    // A saved item state must cascade with its item across the batched deletes.
+    const [first] = await db.select({ id: items.id }).from(items).where(eq(items.sourceId, source!.id)).limit(1);
+    await db.insert(userItemStates).values({ userId: subscriber, itemId: first!.id, savedAt: new Date() });
+
+    let result: unknown;
+    const sizes = await observeDeleteBatchSizes(async () => {
+      result = await deleteSourceAction(form({ sourceId: source!.id }));
+    });
+
+    expect(result).toEqual({ ok: true });
+    // >2 batches (1201 / 500) all stay within the bound and never select all keys at once.
+    expect(sizes.length).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(500);
+    expect(sizes.reduce((a, b) => a + b, 0)).toBe(total);
+    expect(await db.select().from(items).where(eq(items.sourceId, source!.id))).toHaveLength(0);
+    expect(await db.select().from(sources).where(eq(sources.id, source!.id))).toHaveLength(0);
+    expect(await db.select().from(subscriptions).where(eq(subscriptions.sourceId, source!.id))).toHaveLength(0);
+    expect(await db.select().from(userItemStates)).toHaveLength(0);
+    expect(deleteMedia.mock.calls.map((c) => c[0] as string).sort()).toEqual([...validKeys].sort());
+  });
+
+  it('skips null image keys and survives a media cleanup failure', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'mixed', name: 'Mixed', url: 'https://mixed.example/rss', kind: 'rss' })
+      .returning();
+
+    const [a, , c] = await db
+      .insert(items)
+      .values([
+        { sourceId: source!.id, title: 'A', url: 'https://mixed.example/a', canonicalUrl: 'https://mixed.example/a', imageKey: `${randomUUID()}.webp` },
+        { sourceId: source!.id, title: 'B', url: 'https://mixed.example/b', canonicalUrl: 'https://mixed.example/b', imageKey: null },
+        { sourceId: source!.id, title: 'C', url: 'https://mixed.example/c', canonicalUrl: 'https://mixed.example/c', imageKey: `${randomUUID()}.webp` },
+      ])
+      .returning({ imageKey: items.imageKey });
+
+    // The first unlink throws; the remaining key must still be cleaned and the source deleted.
+    deleteMedia.mockRejectedValueOnce(new Error('unlink boom'));
+
+    expect(await deleteSourceAction(form({ sourceId: source!.id }))).toEqual({ ok: true });
+
+    expect(await db.select().from(items).where(eq(items.sourceId, source!.id))).toHaveLength(0);
+    expect(await db.select().from(sources).where(eq(sources.id, source!.id))).toHaveLength(0);
+    // Only non-null keys reach deleteMedia; the null key is skipped by the action.
+    expect(deleteMedia.mock.calls.map((c) => c[0] as string).sort()).toEqual([a!.imageKey, c!.imageKey].sort());
+  });
+
+  it('refuses to delete beneath a held scrape lock, then deletes once it is released', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'locked', name: 'Locked', url: 'https://locked.example/rss', kind: 'rss' })
+      .returning();
+    await db.insert(items).values({
+      sourceId: source!.id,
+      title: 'X',
+      url: 'https://locked.example/1',
+      canonicalUrl: 'https://locked.example/1',
+    });
+
+    const sql = probe();
+    const [locked] = await sql.unsafe<{ ok: boolean }[]>(
+      `select pg_try_advisory_lock(hashtextextended($1, 0)) as ok`,
+      [`scrape:${source!.id}`],
+    );
+    expect(locked!.ok).toBe(true);
+
+    expect(await deleteSourceAction(form({ sourceId: source!.id }))).toEqual({ error: 'source_busy' });
+    // Nothing was deleted beneath the live holder.
+    expect(await db.select().from(items).where(eq(items.sourceId, source!.id))).toHaveLength(1);
+    expect(await db.select().from(sources).where(eq(sources.id, source!.id))).toHaveLength(1);
+    expect(deleteMedia).not.toHaveBeenCalled();
+
+    await sql.unsafe(`select pg_advisory_unlock(hashtextextended($1, 0))`, [`scrape:${source!.id}`]);
+    expect(await deleteSourceAction(form({ sourceId: source!.id }))).toEqual({ ok: true });
+    expect(await db.select().from(sources).where(eq(sources.id, source!.id))).toHaveLength(0);
   });
 
   it('toggles all sources and a single source', async () => {
@@ -319,5 +515,18 @@ describe('admin actions', () => {
     const [updated] = await db.select().from(user).where(eq(user.id, target));
     expect(updated!.name).toBe('Renamed User');
     expect(updated!.image).toBeNull();
+  });
+
+  it('rejects an avatar over the 5 MiB cap without saving it', async () => {
+    const admin = await makeUser('admin');
+    const target = await makeUser('user');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+
+    const data = form({ targetUserId: target, name: 'With Oversized Avatar' });
+    data.set('avatar', new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'over.png', { type: 'image/png' }));
+
+    expect(await updateUserAction(data)).toEqual({ error: 'invalid_file' });
+    const [row] = await db.select().from(user).where(eq(user.id, target));
+    expect(row!.image).toBeNull();
   });
 });

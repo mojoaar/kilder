@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, db } from '@/server/db';
-import { sources, user } from '@/server/db/schema';
+import { sources, subscriptions, user } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import {
@@ -14,6 +14,7 @@ import {
   setSubscriptionDisplayMode,
   unsubscribeUserBySourceKey,
   upsertSubscription,
+  upsertSubscriptions,
 } from './service';
 
 describe('subscriptions service', () => {
@@ -65,6 +66,55 @@ describe('subscriptions service', () => {
   it('ignores unknown sources instead of failing on the foreign key', async () => {
     await upsertSubscription('user-1', '00000000-0000-0000-0000-000000000000');
     expect(await getSubscribedSourceIds('user-1')).toEqual([]);
+  });
+
+  it('batch upserts: dedupes by source, last tags win, preserves mode/push when tags omitted', async () => {
+    const a = await makeSource('a', 'A');
+    const b = await makeSource('b', 'B');
+    const c = await makeSource('c', 'C');
+    await upsertSubscription('user-1', a.id, 'headline', ['keep']);
+    await db
+      .update(subscriptions)
+      .set({ pushEnabled: false })
+      .where(and(eq(subscriptions.userId, 'user-1'), eq(subscriptions.sourceId, a.id)));
+
+    await upsertSubscriptions('user-1', [
+      { sourceId: a.id }, // existing, no tags -> preserve mode/push/tags
+      { sourceId: b.id, tags: ['first'] }, // new with tags
+      { sourceId: b.id, tags: ['second'] }, // duplicate -> last tags win
+      { sourceId: c.id }, // new without tags -> empty tags
+    ]);
+
+    const rows = await db
+      .select({
+        sourceId: subscriptions.sourceId,
+        displayMode: subscriptions.displayMode,
+        tags: subscriptions.tags,
+        pushEnabled: subscriptions.pushEnabled,
+      })
+      .from(subscriptions)
+      .where(eq(subscriptions.userId, 'user-1'))
+      .orderBy(asc(subscriptions.sourceId));
+
+    const bySource = new Map(rows.map((r) => [r.sourceId, r]));
+    expect(bySource.get(a.id)).toEqual({
+      sourceId: a.id,
+      displayMode: 'headline',
+      tags: ['keep'],
+      pushEnabled: false,
+    });
+    expect(bySource.get(b.id)).toEqual({
+      sourceId: b.id,
+      displayMode: 'teaser',
+      tags: ['second'],
+      pushEnabled: true,
+    });
+    expect(bySource.get(c.id)).toEqual({
+      sourceId: c.id,
+      displayMode: 'teaser',
+      tags: [],
+      pushEnabled: true,
+    });
   });
 
   it('removes subscriptions and lists subscribed source ids', async () => {

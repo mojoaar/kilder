@@ -94,3 +94,31 @@ test('subscribe, card modes, filter, locale, theme and mobile menu', async ({ pa
   await page.waitForURL(/\/de$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 });
+
+test('locale switch preserves every overview query parameter', async ({ page }) => {
+  await createVerifiedUser(page, 'locale-preserve');
+
+  // Subscribe so the filter rail and search are present.
+  await page.goto('/sources');
+  const drRow = page.locator('li', { has: page.getByRole('heading', { name: 'DR', exact: true }) });
+  await drRow.getByRole('button', { name: en.sources.subscribe }).click();
+  await expect(drRow.getByRole('button', { name: en.sources.unsubscribe })).toBeVisible();
+
+  // Apply a search, a source filter, a sort and a deterministic page parameter.
+  const query = 'source=dr&q=test&sort=asc&page=2&cols=3';
+  await page.goto(`/?${query}`);
+  await expect(page.getByRole('link', { name: 'DR', exact: true })).toBeVisible();
+
+  const original = new URLSearchParams(new URL(page.url()).search);
+  expect(original.get('source')).toBe('dr');
+
+  await page.getByRole('link', { name: en.common.language }).click();
+  await page.waitForURL((url) => new URL(url).pathname === '/da');
+
+  const next = new URL(page.url());
+  expect(next.pathname).toBe('/da');
+  const nextParams = next.searchParams;
+  for (const [key, value] of original) {
+    expect(nextParams.get(key), key).toBe(value);
+  }
+});

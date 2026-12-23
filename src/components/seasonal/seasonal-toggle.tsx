@@ -1,23 +1,16 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { Snowflake } from 'lucide-react';
-import { seasonalEffectFor } from '@/lib/seasonal';
 import { useSeasonalEffects } from './use-seasonal-effects';
-
-const subscribe = () => () => {};
+import { useSeasonalEffect } from './seasonal-store';
 
 export function SeasonalToggle({ siteEnabled }: { siteEnabled: boolean }) {
   const t = useTranslations('seasonal');
   const [userEnabled, setUserEnabled] = useSeasonalEffects();
-  const mounted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const effect = useSeasonalEffect();
 
-  if (!mounted || !siteEnabled || seasonalEffectFor() === null) return null;
+  if (!siteEnabled || effect === null) return null;
 
   const label = userEnabled ? t('turnOff') : t('turnOn');
 

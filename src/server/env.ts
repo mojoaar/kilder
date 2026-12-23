@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseTrustedProxies } from './api/client-ip';
 
 const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
 const emptyToUndefined = <T extends z.ZodTypeAny>(inner: T) =>
@@ -20,6 +21,9 @@ const schema = z
     UMAMI_SCRIPT_URL: emptyToUndefined(z.url().optional()),
     UMAMI_WEBSITE_ID: emptyToUndefined(z.string().optional()),
     CORS_ORIGINS: emptyToUndefined(z.string().optional()),
+    TRUSTED_PROXY_IPS: emptyToUndefined(z.string().optional()).transform((v) =>
+      v ? parseTrustedProxies(v) : ([] as readonly string[]),
+    ),
     METRICS_TOKEN: emptyToUndefined(z.string().min(16).optional()),
     VAPID_PUBLIC_KEY: emptyToUndefined(z.string().optional()),
     VAPID_PRIVATE_KEY: emptyToUndefined(z.string().optional()),
@@ -45,6 +49,11 @@ let cached: Env | null = null;
 export function getEnv(): Env {
   cached ??= parseEnv(process.env);
   return cached;
+}
+
+/** Clears the cached env so tests can re-parse a changed process.env. */
+export function resetEnv(): void {
+  cached = null;
 }
 
 export const env: Env = new Proxy({} as Env, {

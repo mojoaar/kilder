@@ -30,23 +30,31 @@ export function ProfileForm({ name, image: initialImage }: { name: string; image
     const file = formData.get('avatar');
     if (!(file instanceof File) || file.size === 0) return;
     setAvatarStatus('saving');
-    const result = await uploadAvatarAction(formData);
-    if ('ok' in result) {
-      setImage(result.image);
-      setAvatarStatus('saved');
-      form.reset();
-      router.refresh();
-    } else {
+    try {
+      const result = await uploadAvatarAction(formData);
+      if ('ok' in result) {
+        setImage(result.image);
+        setAvatarStatus('saved');
+        form.reset();
+        router.refresh();
+      } else {
+        setAvatarStatus('error');
+      }
+    } catch {
       setAvatarStatus('error');
     }
   }
 
   async function onRemoveAvatar() {
     setAvatarStatus('saving');
-    await removeAvatarAction();
-    setImage(null);
-    setAvatarStatus('removed');
-    router.refresh();
+    try {
+      await removeAvatarAction();
+      setImage(null);
+      setAvatarStatus('removed');
+      router.refresh();
+    } catch {
+      setAvatarStatus('error');
+    }
   }
 
   return (
@@ -70,7 +78,12 @@ export function ProfileForm({ name, image: initialImage }: { name: string; image
               {avatarStatus === 'saving' ? t('avatarSaving') : t('upload')}
             </button>
             {image ? (
-              <button type="button" className="k-btn-ghost px-3 py-1.5 text-xs" onClick={onRemoveAvatar}>
+              <button
+                type="button"
+                className="k-btn-ghost px-3 py-1.5 text-xs"
+                onClick={onRemoveAvatar}
+                disabled={avatarStatus === 'saving'}
+              >
                 {t('remove')}
               </button>
             ) : null}

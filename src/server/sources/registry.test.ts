@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ADAPTERS, getAdapter } from './registry';
 import { RSS_SOURCE_ADAPTERS } from './adapters/rss-sources';
 import { NEWS_SEARCH_ADAPTERS } from './adapters/news-search-sources';
+import { MarkupTooComplexError } from './markup';
 
 const fixture = (name: string) =>
   readFileSync(path.join(__dirname, '__fixtures__', name), 'utf8');
@@ -115,6 +116,14 @@ describe('source adapters', () => {
   it('returns an empty list for a page without articles', () => {
     for (const adapter of ADAPTERS) {
       expect(adapter.parse('<html><body>no articles here</body></html>')).toEqual([]);
+    }
+  });
+
+  it('rejects hostile deeply-nested markup across every adapter before any selector runs', () => {
+    // `<div>` nests in both XML and HTML parse modes; `<a>` would be auto-closed by the HTML5 tree builder.
+    const deep = '<div>'.repeat(300) + '</div>'.repeat(300);
+    for (const adapter of ADAPTERS) {
+      expect(() => adapter.parse(deep)).toThrowError(MarkupTooComplexError);
     }
   });
 

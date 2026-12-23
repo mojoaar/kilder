@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 
 export interface GoogleNewsOptions {
   key: string;
@@ -24,6 +25,7 @@ export function googleNewsScraper(options: GoogleNewsOptions): SourceAdapter {
     url,
     parse(html: string): RawItem[] {
       const $ = cheerio.load(html, { xmlMode: true });
+      assertSafeMarkup($._root);
       const items: RawItem[] = [];
       $('item').each((_, el) => {
         if (items.length >= 30) return false;

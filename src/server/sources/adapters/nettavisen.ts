@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 
 const BASE = 'https://www.nettavisen.no';
 
@@ -11,6 +12,7 @@ export const nettavisen: SourceAdapter = {
   homeUrl: `${BASE}/nyheter/`,
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html);
+    assertSafeMarkup($._root);
     const items: RawItem[] = [];
     const seen = new Set<string>();
     $('[itemtype="http://schema.org/NewsArticle"]').each((_, el) => {

@@ -6,6 +6,7 @@ import { runMigrations } from '@/server/db/migrate';
 import { createApiToken } from './token';
 import { resetRateLimits } from './rate-limit';
 import { ApiError, authenticateApi, errorResponse, jsonResponse } from './http';
+import { resetEnv } from '@/server/env';
 
 function authed(raw: string) {
   return new Request('http://localhost/api/v1/me', { headers: { Authorization: `Bearer ${raw}` } });
@@ -47,16 +48,53 @@ describe('http helpers', () => {
     await expect(authenticateApi(authed('kilder_pat_bad'))).rejects.toMatchObject({ status: 401, code: 'unauthorized' });
   });
 
-  it('rate limits repeated invalid token attempts per IP', async () => {
-    const bad = (ip: string) =>
+  it('rate limits repeated invalid token attempts against the shared direct bucket', async () => {
+    const bad = (n: number) =>
       new Request('http://localhost/api/v1/me', {
-        headers: { Authorization: 'Bearer kilder_pat_bad', 'x-forwarded-for': ip },
+        headers: {
+          Authorization: 'Bearer kilder_pat_bad',
+          'x-forwarded-for': `203.0.113.${(n % 5) + 1}`,
+          'x-kilder-client-ip': `198.51.100.${(n % 5) + 1}`,
+        },
       });
-    for (let i = 0; i < 30; i++) {
-      await expect(authenticateApi(bad('203.0.113.9'))).rejects.toMatchObject({ status: 401 });
+    for (let n = 0; n < 30; n++) {
+      await expect(authenticateApi(bad(n))).rejects.toMatchObject({ status: 401 });
     }
-    await expect(authenticateApi(bad('203.0.113.9'))).rejects.toMatchObject({ status: 429, code: 'rate_limited' });
-    await expect(authenticateApi(bad('203.0.113.10'))).rejects.toMatchObject({ status: 401 });
+    await expect(authenticateApi(bad(99))).rejects.toMatchObject({ status: 429, code: 'rate_limited' });
+  });
+
+  it('distinguishes invalid-token clients behind a configured trusted proxy', async () => {
+    const previous = process.env.TRUSTED_PROXY_IPS;
+    process.env.TRUSTED_PROXY_IPS = '10.0.0.0/8';
+    resetEnv();
+    try {
+      const bad = (ip: string) =>
+        new Request('http://localhost/api/v1/me', {
+          headers: { Authorization: 'Bearer kilder_pat_bad', 'x-forwarded-for': `${ip}, 10.0.0.1` },
+        });
+      for (let n = 0; n < 30; n++) {
+        await expect(authenticateApi(bad('203.0.113.9'))).rejects.toMatchObject({ status: 401 });
+      }
+      await expect(authenticateApi(bad('203.0.113.9'))).rejects.toMatchObject({ status: 429, code: 'rate_limited' });
+      await expect(authenticateApi(bad('203.0.113.10'))).rejects.toMatchObject({ status: 401 });
+    } finally {
+      if (previous === undefined) delete process.env.TRUSTED_PROXY_IPS;
+      else process.env.TRUSTED_PROXY_IPS = previous;
+      resetEnv();
+    }
+  });
+
+  it('keeps valid token rate limits keyed by token, not IP', async () => {
+    const first = await createApiToken('user-1', 'First', ['read:me']);
+    const second = await createApiToken('user-1', 'Second', ['read:me']);
+    for (let n = 0; n < 60; n++) {
+      await authenticateApi(authed(first.raw), 'read:me');
+    }
+    // First token is exhausted...
+    await expect(authenticateApi(authed(first.raw), 'read:me')).rejects.toMatchObject({ status: 429 });
+    // ...but a different token from the same client IP is untouched.
+    const ok = await authenticateApi(authed(second.raw), 'read:me');
+    expect(ok.rateLimit.allowed).toBe(true);
   });
 
   it('authenticateApi enforces scopes with 403', async () => {

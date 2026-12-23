@@ -82,6 +82,32 @@ Optional settings include `CORS_ORIGINS` (browser access to the API/MCP),
 analytics via `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID`. See
 [`.env.example`](.env.example) for the full list.
 
+### Trusted proxies and rate-limit identity
+
+Kilder derives rate-limit identity (auth attempts, sign-ups and invalid API
+tokens) from the client IP. Forwarded headers (`x-forwarded-for`,
+`x-real-ip`) are trivially spoofable, so Kilder never trusts them by default:
+with no `TRUSTED_PROXY_IPS` configured, every request collapses to a single
+shared rate-limit bucket (`direct`). That is intentional — it means a shared
+bucket that an attacker cannot evade by rotating headers, at the cost of one
+global limit for all users.
+
+If Kilder sits behind a reverse proxy you control, set `TRUSTED_PROXY_IPS` to
+that proxy's exact IP(s) or CIDR range(s) and Kilder will resolve the client
+from the rightmost untrusted hop of `x-forwarded-for`:
+
+```env
+TRUSTED_PROXY_IPS=10.0.0.0/8,172.16.0.0/12
+```
+
+When trust is enabled, Kilder sanitizes the client-supplied
+`x-kilder-client-ip` header on every auth request and only trusts the
+forwarded chain up to the configured proxies. Enable it only when the origin
+is firewalled so that only the trusted proxy can reach it (direct connections
+must be rejected). Forwarded headers alone can never prove who the direct
+sender is — trust comes from the network/firewall, not the headers.
+
+
 ## Local development
 
 Requires Node 26 and a Postgres 19 database.

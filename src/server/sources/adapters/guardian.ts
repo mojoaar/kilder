@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 import { cleanText } from '../validate';
 
 const BASE = 'https://www.theguardian.com';
@@ -12,6 +13,7 @@ export const guardian: SourceAdapter = {
   homeUrl: `${BASE}/world/europe-news`,
   parse(html: string): RawItem[] {
     const $ = cheerio.load(html, { xmlMode: true });
+    assertSafeMarkup($._root);
     const items: RawItem[] = [];
     $('item').each((_, el) => {
       if (items.length >= 30) return false;

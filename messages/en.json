@@ -605,6 +605,7 @@
     "noSearchResults": "No articles match “{q}”.",
     "refresh": "Refresh now",
     "refreshing": "Refreshing...",
+    "refreshRunning": "Already refreshing",
     "refreshSoon": "Just refreshed",
     "refreshFailed": "Could not refresh",
     "stateAria": "Filter by reading state",
@@ -1003,7 +1004,8 @@
       "submit": "Delete account",
       "deleting": "Deleting...",
       "errorPassword": "Password was not accepted.",
-      "errorConfirm": "Type DELETE exactly to confirm."
+      "errorConfirm": "Type DELETE exactly to confirm.",
+      "errorLastAdmin": "The last admin cannot delete their account."
     },
     "push": {
       "title": "Push notifications",

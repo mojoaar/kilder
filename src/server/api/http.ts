@@ -1,6 +1,7 @@
 import { ZodError } from 'zod';
 import { checkRateLimit, LIMITS, rateLimitHeaders, type RateLimitResult } from './rate-limit';
 import { clientIp } from './client-ip';
+import { getEnv } from '../env';
 import { logger } from '../logger';
 import { resolveApiToken, type Scope } from './token';
 
@@ -66,7 +67,7 @@ export async function authenticateApi(request: Request, scope?: Scope): Promise<
   if (!match) throw new ApiError(401, 'unauthorized', 'Missing bearer token');
   const token = await resolveApiToken(match[1]!.trim());
   if (!token) {
-    const failed = await checkRateLimit(`apifail:${clientIp(request.headers)}`, LIMITS.invalidToken);
+    const failed = await checkRateLimit(`apifail:${clientIp(request.headers, getEnv().TRUSTED_PROXY_IPS)}`, LIMITS.invalidToken);
     if (!failed.allowed) {
       throw new ApiError(429, 'rate_limited', 'Too many invalid token attempts', {
         ...rateLimitHeaders(failed),

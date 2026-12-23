@@ -8,8 +8,9 @@ import { sources, subscriptions } from '../db/schema';
 import { RSS_SOURCE_ADAPTERS } from '../sources/adapters/rss-sources';
 import { getAdapter } from '../sources/registry';
 import { canonicalizeUrl } from '../sources/url';
+import { assertSafeMarkup, MarkupTooComplexError } from '../sources/markup';
 import { createSuggestion } from '../suggestions/service';
-import { upsertSubscription } from './service';
+import { upsertSubscriptions } from './service';
 
 const RSS_ADAPTER_BY_KEY = new Map(RSS_SOURCE_ADAPTERS.map((a) => [a.key, a]));
 
@@ -104,6 +105,7 @@ export function renderOpml(entries: OpmlRenderEntry[]): string {
 
 export function parseOpml(xml: string): OpmlParsedOutline[] {
   const $ = cheerio.load(xml, { xmlMode: true });
+  assertSafeMarkup($._root);
   const results: OpmlParsedOutline[] = [];
 
   $('outline').each((_, node) => {
@@ -200,7 +202,15 @@ export async function importOpmlForUser(
   if (Buffer.byteLength(xml, 'utf8') > MAX_OPML_BYTES) {
     return { error: 'too_large' };
   }
-  const outlines = parseOpml(xml);
+  let outlines: OpmlParsedOutline[];
+  try {
+    outlines = parseOpml(xml);
+  } catch (error) {
+    // A hostile document that exceeds DOM complexity bounds is reported as an
+    // ordinary import rejection, not a process-level failure.
+    if (error instanceof MarkupTooComplexError) return { error: 'too_large' };
+    throw error;
+  }
   if (outlines.length === 0) {
     return { error: 'empty' };
   }
@@ -233,6 +243,7 @@ export async function importOpmlForUser(
   let unmatchedCount = 0;
   let suggestedCount = 0;
   let suggestionAttempts = 0;
+  const matchedEntries: { sourceId: string; tags?: string[] }[] = [];
 
   for (const outline of outlines) {
     const cXml = safeCanonical(outline.xmlUrl);
@@ -243,12 +254,10 @@ export async function importOpmlForUser(
       (cXml ? byHome.get(cXml) : undefined);
 
     if (sourceId) {
-      await upsertSubscription(
-        userId,
+      matchedEntries.push({
         sourceId,
-        undefined,
-        outline.tags.length > 0 ? outline.tags : undefined,
-      );
+        tags: outline.tags.length > 0 ? outline.tags : undefined,
+      });
       matchedCount += 1;
     } else {
       unmatchedCount += 1;
@@ -262,6 +271,8 @@ export async function importOpmlForUser(
       }
     }
   }
+
+  await upsertSubscriptions(userId, matchedEntries);
 
   return { ok: true, matchedCount, unmatchedCount, suggestedCount };
 }

@@ -605,6 +605,7 @@
     "noSearchResults": "Aucun article ne correspond à « {q} ».",
     "refresh": "Actualiser",
     "refreshing": "Actualisation...",
+    "refreshRunning": "Déjà en cours d'actualisation",
     "refreshSoon": "Tout juste actualisé",
     "refreshFailed": "Échec de l'actualisation",
     "stateAria": "Filtrer par état de lecture",
@@ -1003,7 +1004,8 @@
       "submit": "Supprimer le compte",
       "deleting": "Suppression...",
       "errorPassword": "Mot de passe refusé.",
-      "errorConfirm": "Tapez exactement DELETE pour confirmer."
+      "errorConfirm": "Tapez exactement DELETE pour confirmer.",
+      "errorLastAdmin": "Le dernier admin ne peut pas supprimer son compte."
     },
     "push": {
       "title": "Notifications push",

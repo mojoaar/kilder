@@ -54,6 +54,8 @@ export const items = pgTable(
     publishedAt: ts('published_at'),
     teaser: text('teaser'),
     imageKey: text('image_key'),
+    enrichmentAttemptedAt: ts('enrichment_attempted_at'),
+    enrichmentAttemptCount: integer('enrichment_attempt_count').notNull().default(0),
     firstSeenAt: ts('first_seen_at').notNull().defaultNow(),
     sortAt: ts('sort_at').generatedAlwaysAs(sql`coalesce(published_at, first_seen_at)`).notNull(),
     searchVector: tsvector('search_vector')
@@ -83,7 +85,10 @@ export const subscriptions = pgTable(
     pushEnabled: boolean('push_enabled').notNull().default(true),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.sourceId] })],
+  (t) => [
+    primaryKey({ columns: [t.userId, t.sourceId] }),
+    index('subscriptions_source_idx').on(t.sourceId),
+  ],
 );
 
 export const apiTokens = pgTable(
@@ -133,7 +138,10 @@ export const scrapeRuns = pgTable(
     error: text('error'),
     durationMs: integer('duration_ms'),
   },
-  (t) => [index('scrape_runs_source_started_idx').on(t.sourceId, t.startedAt)],
+  (t) => [
+    index('scrape_runs_source_started_idx').on(t.sourceId, t.startedAt),
+    index('scrape_runs_started_at_idx').on(t.startedAt),
+  ],
 );
 
 export type Source = typeof sources.$inferSelect;
@@ -225,5 +233,6 @@ export const userItemStates = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.itemId] }),
     index('user_item_states_user_saved_idx').on(t.userId, t.savedAt),
+    index('user_item_states_item_idx').on(t.itemId),
   ],
 );

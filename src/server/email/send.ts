@@ -6,6 +6,17 @@ import { getEnv } from '../env';
 import { getSettings } from '../settings/service';
 
 const MAX_MAIL_FILES = 100;
+let lastMailTimestamp = -1;
+let mailSequence = 0;
+
+function nextMailFile(timestamp: number): string {
+  if (timestamp === lastMailTimestamp) mailSequence += 1;
+  else {
+    lastMailTimestamp = timestamp;
+    mailSequence = 0;
+  }
+  return `${timestamp}-${String(mailSequence).padStart(4, '0')}-${randomBytes(4).toString('hex')}.json`;
+}
 
 async function pruneMailDir(dir: string): Promise<void> {
   const entries = (await readdir(dir)).filter((name) => name.endsWith('.json')).sort();
@@ -33,7 +44,7 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
   if (transport === 'file') {
     const dir = path.resolve(env.MAIL_DIR);
     await mkdir(dir, { recursive: true });
-    const file = `${Date.now()}-${randomBytes(4).toString('hex')}.json`;
+    const file = nextMailFile(Date.now());
     await writeFile(path.join(dir, file), JSON.stringify(message, null, 2), 'utf8');
     await pruneMailDir(dir);
     return;

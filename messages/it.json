@@ -605,6 +605,7 @@
     "noSearchResults": "Nessun articolo corrisponde a «{q}».",
     "refresh": "Aggiorna ora",
     "refreshing": "Aggiornamento...",
+    "refreshRunning": "Già in aggiornamento",
     "refreshSoon": "Appena aggiornato",
     "refreshFailed": "Impossibile aggiornare",
     "stateAria": "Filtra per stato di lettura",
@@ -1003,7 +1004,8 @@
       "submit": "Elimina account",
       "deleting": "Eliminazione...",
       "errorPassword": "Password non accettata.",
-      "errorConfirm": "Scrivi esattamente DELETE per confermare."
+      "errorConfirm": "Scrivi esattamente DELETE per confermare.",
+      "errorLastAdmin": "L'ultimo admin non può eliminare il proprio account."
     },
     "push": {
       "title": "Notifiche push",

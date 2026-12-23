@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MarkupTooComplexError } from '../markup';
 import { rssFeedAdapter } from './rss-adapter';
 
 describe('rssFeedAdapter', () => {
@@ -101,4 +102,46 @@ describe('rssFeedAdapter', () => {
     expect(items).toHaveLength(1);
     expect(items[0]!.imageUrl).toBe('https://media.example/img/large.jpg');
   });
+});
+
+describe('rssFeedAdapter hostile markup', () => {
+  const adapter = rssFeedAdapter({
+    key: 'hostile',
+    name: 'Hostile Feed',
+    url: 'https://hostile.example/rss.xml',
+    homeUrl: 'https://hostile.example',
+  });
+
+  it(
+    'rejects an item with ~25,000 media children with a bounded error instead of the quadratic removeSubsets path',
+    { timeout: 30_000 },
+    () => {
+      const media = Array.from(
+        { length: 25_000 },
+        (_, i) => `<media:content url="https://hostile.example/i${i}.jpg" medium="image" width="100"/>`,
+      ).join('');
+      const xml = `<rss><channel><item>
+        <title>Hostile wide media item</title>
+        <link>https://hostile.example/story</link>
+        ${media}
+      </item></channel></rss>`;
+
+      expect(() => adapter.parse(xml)).toThrowError(MarkupTooComplexError);
+    },
+  );
+
+  it(
+    'rejects 4800+ nested tags with a bounded error instead of a RangeError stack overflow',
+    { timeout: 30_000 },
+    () => {
+      const nested = '<a>'.repeat(4800) + '</a>'.repeat(4800);
+      const xml = `<rss><channel><item>
+        <title>Hostile deep item</title>
+        <link>https://hostile.example/deep</link>
+        ${nested}
+      </item></channel></rss>`;
+
+      expect(() => adapter.parse(xml)).toThrowError(MarkupTooComplexError);
+    },
+  );
 });

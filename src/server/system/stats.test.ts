@@ -1,11 +1,19 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeDb } from '@/server/db';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
-import { collectAppFootprint, collectContainerSnapshot, collectDbStats, listResourceSamples, sampleResources } from './stats';
+import {
+  collectAppFootprint,
+  collectContainerSnapshot,
+  collectDbStats,
+  listResourceSamples,
+  sampleResources,
+  startResourceSampler,
+  stopResourceSampler,
+} from './stats';
 
 describe('system stats', () => {
   beforeEach(async () => {
@@ -74,6 +82,114 @@ describe('system stats', () => {
     expect(samples.length).toBeGreaterThanOrEqual(2);
     expect(samples[0]!.sampledAt.getTime()).toBeLessThanOrEqual(samples[samples.length - 1]!.sampledAt.getTime());
     expect(samples[samples.length - 1]!.heapUsed).toBeGreaterThan(0);
+  });
+});
+
+describe('resource sampler lifecycle', () => {
+  afterEach(async () => {
+    await stopResourceSampler();
+    vi.useRealTimers();
+  });
+
+  it('skips overlapping interval ticks while a sample is in flight', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    let release!: () => void;
+    startResourceSampler({
+      intervalMs: 1000,
+      sample: () => {
+        calls++;
+        return new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      },
+    });
+    expect(calls).toBe(1);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(calls).toBe(1);
+    release();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(calls).toBe(2);
+    release();
+    await vi.advanceTimersByTimeAsync(0);
+  });
+
+  it('stop awaits the in-flight sample and clears the timer', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    let release!: () => void;
+    startResourceSampler({
+      intervalMs: 1000,
+      sample: () => {
+        calls++;
+        return new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      },
+    });
+
+    let stopped = false;
+    const stopPromise = stopResourceSampler().then(() => {
+      stopped = true;
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(stopped).toBe(false);
+
+    release();
+    await stopPromise;
+    expect(stopped).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(calls).toBe(1);
+  });
+
+  it('stop is idempotent and contains a rejecting sample', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    let reject!: (error: unknown) => void;
+    startResourceSampler({
+      intervalMs: 1000,
+      sample: () => {
+        calls++;
+        return new Promise<void>((_, rej) => {
+          reject = rej;
+        });
+      },
+    });
+
+    const stopPromise = stopResourceSampler();
+    reject(new Error('boom'));
+    await expect(stopPromise).resolves.toBeUndefined();
+    await expect(stopResourceSampler()).resolves.toBeUndefined();
+    await expect(stopResourceSampler()).resolves.toBeUndefined();
+    expect(calls).toBe(1);
+  });
+
+  it('restarting after stop creates a single fresh timer', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    const sample = async () => {
+      calls++;
+    };
+    startResourceSampler({ intervalMs: 1000, sample });
+    await stopResourceSampler();
+
+    startResourceSampler({ intervalMs: 1000, sample });
+    await vi.advanceTimersByTimeAsync(5000);
+    await stopResourceSampler();
+    // One immediate run plus five interval fires (both starts: 1 + 1 + 5).
+    expect(calls).toBe(7);
+  });
+
+  it('unrefs the sampler timer', async () => {
+    const store = globalThis as typeof globalThis & {
+      __kilderSampler?: { timer: NodeJS.Timeout | null };
+    };
+    startResourceSampler({ sample: async () => undefined });
+    const timer = store.__kilderSampler?.timer;
+    expect(timer).toBeTruthy();
+    expect(timer?.hasRef?.()).toBe(false);
+    await stopResourceSampler();
   });
 });
 

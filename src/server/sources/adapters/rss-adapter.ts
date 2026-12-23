@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { RawItem, SourceAdapter } from '../types';
+import { assertSafeMarkup } from '../markup';
 import { cleanText } from '../validate';
 
 export type RssFeedOptions = {
@@ -107,6 +108,7 @@ export function rssFeedAdapter(options: RssFeedOptions): SourceAdapter {
     homeUrl: options.homeUrl,
     parse(xml: string): RawItem[] {
       const $ = cheerio.load(xml, { xmlMode: true });
+      assertSafeMarkup($._root);
       const items: RawItem[] = [];
       $('item, entry').each((_, el) => {
         if (items.length >= 30) return false;

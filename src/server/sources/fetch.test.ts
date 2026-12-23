@@ -1,5 +1,15 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
-import { assertFetchableUrl, fetchBytes, isPrivateIp, pinnedLookup, resolveFetchableUrl, ScrapeError } from './fetch';
+import {
+  assertFetchableUrl,
+  fetchBytes,
+  isPrivateIp,
+  pinnedLookup,
+  pinnedRequest,
+  resolveFetchableUrl,
+  ScrapeError,
+} from './fetch';
 
 const publicLookup = async () => [{ address: '93.184.216.34' }];
 
@@ -178,6 +188,59 @@ describe('fetchBytes stream failures', () => {
     });
     const request = fakeRequest(() => new Response(stream, { status: 200 }));
     await expect(fetchBytes('https://stream.example/', { lookup: publicLookup, request })).rejects.toSatisfy(
+      (err: unknown) => err instanceof ScrapeError && err.code === 'fetch',
+    );
+  });
+});
+
+describe('fetchBytes invalid upstream status', () => {
+  it('rejects the fetch promise instead of crashing on an out-of-range status', async () => {
+    const uncaught: unknown[] = [];
+    const onUncaught = (err: unknown) => uncaught.push(err);
+    process.once('uncaughtException', onUncaught);
+
+    const server = createServer((_req, res) => {
+      res.writeHead(600);
+      res.end('bad status');
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = (server.address() as AddressInfo).port;
+
+    try {
+      let settled = false;
+      let rejection: unknown = null;
+      await Promise.race([
+        pinnedRequest(new URL(`http://127.0.0.1:${port}/`), ['127.0.0.1'], {
+          userAgent: 'kilder-test',
+          accept: '*/*',
+          timeoutMs: 5000,
+        }).then(
+          () => {
+            settled = true;
+          },
+          (err: unknown) => {
+            settled = true;
+            rejection = err;
+          },
+        ),
+        new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+      ]);
+
+      expect(settled).toBe(true);
+      expect(rejection).toBeInstanceOf(RangeError);
+      expect(uncaught).toHaveLength(0);
+    } finally {
+      process.removeListener('uncaughtException', onUncaught);
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+
+  it('wraps a response conversion failure in ScrapeError(fetch) for callers', async () => {
+    const request = fakeRequest(() => {
+      throw new RangeError('init["status"] must be in the range of 200 to 599, inclusive.');
+    });
+    await expect(fetchBytes('https://example.com/', { lookup: publicLookup, request })).rejects.toSatisfy(
       (err: unknown) => err instanceof ScrapeError && err.code === 'fetch',
     );
   });

@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { eq } from 'drizzle-orm';
+import { asc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { requireAdmin } from '@/server/auth/guard';
 import {
@@ -15,6 +15,7 @@ import {
 import { deleteAvatar, MAX_AVATAR_BYTES, saveAvatar } from '@/server/media/avatar';
 import { db } from '@/server/db';
 import { items, sources } from '@/server/db/schema';
+import { withDbLock } from '@/server/db/locks';
 import { deleteMedia } from '@/server/media/store';
 import { user as userTable } from '@/server/db/auth-schema';
 import { getSettings, settingsSchema, updateSettings } from '@/server/settings/service';
@@ -154,7 +155,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const shouldClearKey = clearKey === 'true' || clearKey === 'on' || clearKey === '1';
   const feedMaxItemsRaw = formData.get('feedMaxItems');
   const failureAlertsRaw = formData.get('failureAlerts');
-  const seasonalEffectsRaw = formData.get('seasonalEffects');
+  const seasonalEffectsRaw = formData.getAll('seasonalEffects').at(-1) ?? null;
   const parsed = settingsSchema.safeParse({
     siteName: formData.get('siteName'),
     siteDescription: formData.get('siteDescription') || 'News from the sources you follow, in one place.',
@@ -294,6 +295,42 @@ export async function updateSourceAction(formData: FormData): Promise<ActionResu
   return { ok: true };
 }
 
+const SOURCE_DELETE_BATCH_SIZE = 500;
+
+/** Deletes a source's items in bounded batches, cleaning each committed batch's media keys. */
+async function deleteSourceItems(sourceId: string): Promise<void> {
+  for (;;) {
+    // A deterministic id-ordered subquery avoids an OFFSET that grows with every batch; each
+    // statement deletes at most SOURCE_DELETE_BATCH_SIZE rows and returns only their image keys.
+    const deleted = await db
+      .delete(items)
+      .where(
+        inArray(
+          items.id,
+          db
+            .select({ id: items.id })
+            .from(items)
+            .where(eq(items.sourceId, sourceId))
+            .orderBy(asc(items.id))
+            .limit(SOURCE_DELETE_BATCH_SIZE),
+        ),
+      )
+      .returning({ imageKey: items.imageKey });
+    if (deleted.length === 0) break;
+    for (const row of deleted) {
+      if (!row.imageKey) continue;
+      try {
+        await deleteMedia(row.imageKey);
+      } catch (error) {
+        // Best-effort: a failed unlink must not undo the committed row deletion nor stop
+        // cleanup of the remaining keys in this or later batches.
+        logger.warn({ err: error, imageKey: row.imageKey, sourceId }, 'source media cleanup failed');
+      }
+    }
+  }
+  await db.delete(sources).where(eq(sources.id, sourceId));
+}
+
 export async function deleteSourceAction(formData: FormData): Promise<ActionResult> {
   await requireAdmin();
   const sourceId = sourceIdSchema.safeParse(formData.get('sourceId'));
@@ -301,9 +338,14 @@ export async function deleteSourceAction(formData: FormData): Promise<ActionResu
   const [source] = await db.select().from(sources).where(eq(sources.id, sourceId.data)).limit(1);
   if (!source) return { error: 'not_found' };
   if (source.kind !== 'rss') return { error: 'builtin_source' };
-  const rows = await db.select({ imageKey: items.imageKey }).from(items).where(eq(items.sourceId, source.id));
-  await db.delete(sources).where(eq(sources.id, source.id));
-  for (const row of rows) if (row.imageKey) await deleteMedia(row.imageKey);
+
+  // Serialize with ingestion on the shared scrape lock (same key as C2/C3). Fail fast so an
+  // active scrape is never deleted beneath; a competing scrape already reports `skipped`.
+  const result = await withDbLock(`scrape:${source.id}`, () => deleteSourceItems(source.id), {
+    wait: false,
+  });
+  if (!result.acquired) return { error: 'source_busy' };
+
   revalidatePath('/[locale]', 'layout');
   revalidateAdmin();
   return { ok: true };

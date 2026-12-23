@@ -8,14 +8,16 @@ import { deleteAccountAction } from '@/app/[locale]/settings/actions';
 export function DangerZone() {
   const t = useTranslations('settings.danger');
   const router = useRouter();
-  const [status, setStatus] = useState<'idle' | 'busy' | 'error_password' | 'error_confirm'>('idle');
+  const [status, setStatus] = useState<'idle' | 'busy' | 'error_password' | 'error_confirm' | 'error_last_admin'>('idle');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus('busy');
     const result = await deleteAccountAction(new FormData(event.currentTarget));
     if ('error' in result) {
-      setStatus(result.error === 'confirm_mismatch' ? 'error_confirm' : 'error_password');
+      if (result.error === 'confirm_mismatch') setStatus('error_confirm');
+      else if (result.error === 'last_admin') setStatus('error_last_admin');
+      else setStatus('error_password');
       return;
     }
     router.push('/');
@@ -41,6 +43,7 @@ export function DangerZone() {
         </button>
         {status === 'error_password' ? <span className="text-xs text-danger">{t('errorPassword')}</span> : null}
         {status === 'error_confirm' ? <span className="text-xs text-danger">{t('errorConfirm')}</span> : null}
+        {status === 'error_last_admin' ? <span className="text-xs text-danger">{t('errorLastAdmin')}</span> : null}
       </div>
     </form>
   );
