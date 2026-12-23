@@ -111,6 +111,15 @@ export async function deleteUserByAdmin(actorUserId: string, targetUserId: strin
   });
 }
 
+/** Self-service deletion; refuses to remove the final admin and needs no admin actor. */
+export async function deleteSelfAccount(userId: string): Promise<void> {
+  await withAdminLock(async (tx) => {
+    const target = await requireTarget(tx, userId);
+    await assertNotLastAdmin(tx, target);
+    await deleteUserData(tx, userId);
+  });
+}
+
 export type CreateUserInput = { name: string; email: string; password: string; role: Role };
 
 /** Creates a verified email/password user and their credential account from the admin dashboard. */

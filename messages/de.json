@@ -1003,7 +1003,8 @@
       "submit": "Konto löschen",
       "deleting": "Wird gelöscht...",
       "errorPassword": "Passwort wurde nicht akzeptiert.",
-      "errorConfirm": "Tippe genau DELETE zur Bestätigung ein."
+      "errorConfirm": "Tippe genau DELETE zur Bestätigung ein.",
+      "errorLastAdmin": "Der letzte Admin kann sein Konto nicht löschen."
     },
     "push": {
       "title": "Push-Benachrichtigungen",

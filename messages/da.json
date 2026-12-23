@@ -1003,7 +1003,8 @@
       "submit": "Slet konto",
       "deleting": "Sletter...",
       "errorPassword": "Adgangskoden blev ikke accepteret.",
-      "errorConfirm": "Skriv DELETE præcist for at bekræfte."
+      "errorConfirm": "Skriv DELETE præcist for at bekræfte.",
+      "errorLastAdmin": "Den sidste administrator kan ikke slette sin konto."
     },
     "push": {
       "title": "Push-notifikationer",

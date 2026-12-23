@@ -1003,7 +1003,8 @@
       "submit": "Elimina account",
       "deleting": "Eliminazione...",
       "errorPassword": "Password non accettata.",
-      "errorConfirm": "Scrivi esattamente DELETE per confermare."
+      "errorConfirm": "Scrivi esattamente DELETE per confermare.",
+      "errorLastAdmin": "L'ultimo admin non può eliminare il proprio account."
     },
     "push": {
       "title": "Notifiche push",

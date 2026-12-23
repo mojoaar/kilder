@@ -54,6 +54,7 @@ function createAuth() {
       enabled: true,
       requireEmailVerification: true,
       minPasswordLength: 8,
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         const mail = await renderResetEmail(toLocale((user as { locale?: string }).locale), url);
         await sendEmail({ to: user.email, ...mail });

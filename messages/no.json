@@ -1003,7 +1003,8 @@
       "submit": "Slett konto",
       "deleting": "Sletter...",
       "errorPassword": "Passordet ble ikke godtatt.",
-      "errorConfirm": "Skriv nøyaktig DELETE for å bekrefte."
+      "errorConfirm": "Skriv nøyaktig DELETE for å bekrefte.",
+      "errorLastAdmin": "Den siste administratoren kan ikke slette kontoen sin."
     },
     "push": {
       "title": "Push-varsler",

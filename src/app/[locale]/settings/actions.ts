@@ -13,7 +13,7 @@ import { user } from '@/server/db/schema';
 import { regenerateFeedToken } from '@/server/feeds/tokens';
 import { deleteAvatar, MAX_AVATAR_BYTES, saveAvatar } from '@/server/media/avatar';
 import { getAuth } from '@/server/auth/auth';
-import { deleteUserData } from '@/server/auth/admin';
+import { deleteSelfAccount } from '@/server/auth/admin';
 import { savePushSubscription, removePushSubscription, validatePushEndpoint } from '@/server/push/subscriptions';
 import { pushConfigured, sendPushToUser } from '@/server/push/send';
 import { getSettings } from '@/server/settings/service';
@@ -104,7 +104,7 @@ export async function setAppearanceAction(formData: FormData): Promise<void> {
 
 export async function deleteAccountAction(
   formData: FormData,
-): Promise<{ ok: true } | { error: 'confirm_mismatch' | 'invalid_password' }> {
+): Promise<{ ok: true } | { error: 'confirm_mismatch' | 'invalid_password' | 'last_admin' }> {
   const current = await requireUser();
   if (String(formData.get('confirm') ?? '') !== 'DELETE') return { error: 'confirm_mismatch' };
   const password = String(formData.get('password') ?? '');
@@ -114,9 +114,12 @@ export async function deleteAccountAction(
   } catch {
     return { error: 'invalid_password' };
   }
-  await db.transaction(async (tx) => {
-    await deleteUserData(tx, current.id);
-  });
+  try {
+    await deleteSelfAccount(current.id);
+  } catch (error) {
+    if (error instanceof Error && error.message === 'last_admin') return { error: 'last_admin' };
+    throw error;
+  }
   await deleteAvatar(current.id);
   const jar = await cookies();
   for (const name of ['better-auth.session_token', '__Secure-better-auth.session_token']) {

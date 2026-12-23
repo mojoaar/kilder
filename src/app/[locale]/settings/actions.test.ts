@@ -8,8 +8,14 @@ import { runMigrations } from '@/server/db/migrate';
 
 const requireUser = vi.fn();
 const verifyPassword = vi.fn();
+const deleteAvatar = vi.fn();
 vi.mock('@/server/auth/auth', () => ({ getAuth: () => ({ api: { verifyPassword: (...args: unknown[]) => verifyPassword(...args) } }) }));
 vi.mock('@/server/auth/guard', () => ({ requireUser: () => requireUser() }));
+vi.mock('@/server/media/avatar', () => ({
+  deleteAvatar: (...args: unknown[]) => deleteAvatar(...args),
+  saveAvatar: vi.fn(),
+  MAX_AVATAR_BYTES: 5 * 1024 * 1024,
+}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 const { setAppearanceAction, deleteAccountAction, subscribePushAction, unsubscribePushAction, setPushQuietHoursAction } =
@@ -29,6 +35,7 @@ describe('settings actions', () => {
     await db.insert(user).values({ id: 'user-1', name: 'Test', email: 'settings@example.test' });
     requireUser.mockResolvedValue({ id: 'user-1', name: 'Test', role: 'user' });
     verifyPassword.mockReset();
+    deleteAvatar.mockReset();
   });
   afterAll(async () => {
     await closeDb();
@@ -65,6 +72,15 @@ describe('settings actions', () => {
     expect(await db.select().from(subscriptions)).toHaveLength(0);
     expect(await db.select().from(apiTokens)).toHaveLength(0);
     expect(await db.select().from(feedTokens)).toHaveLength(0);
+    expect(deleteAvatar).toHaveBeenCalledWith('user-1');
+  });
+
+  it('surfaces last_admin and leaves the sole admin intact', async () => {
+    await db.update(user).set({ role: 'admin' }).where(eq(user.id, 'user-1'));
+    verifyPassword.mockResolvedValueOnce({ status: true });
+    expect(await deleteAccountAction(form({ password: 'right', confirm: 'DELETE' }))).toEqual({ error: 'last_admin' });
+    expect(await db.select().from(user).where(eq(user.id, 'user-1'))).toHaveLength(1);
+    expect(deleteAvatar).not.toHaveBeenCalled();
   });
 
   it('saves and removes push subscriptions and rejects malformed ones', async () => {

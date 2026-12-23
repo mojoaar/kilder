@@ -275,6 +275,44 @@ describe('auth', () => {
     expect((await signIn('reset@example.test', 'newpassword123')).status).toBe(200);
   });
 
+  it('revokes every existing session when the password is reset', async () => {
+    await signUp('reset-sessions@example.test');
+    await verifyLatest();
+
+    const first = await signIn('reset-sessions@example.test');
+    const second = await signIn('reset-sessions@example.test');
+    const cookie1 = cookieFrom(first);
+    const cookie2 = cookieFrom(second);
+
+    expect((await getSessionForHeaders(new Headers({ cookie: cookie1 })))?.user.email).toBe(
+      'reset-sessions@example.test',
+    );
+    expect((await getSessionForHeaders(new Headers({ cookie: cookie2 })))?.user.email).toBe(
+      'reset-sessions@example.test',
+    );
+
+    const req = await call('/api/auth/request-password-reset', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'reset-sessions@example.test', redirectTo: `${APP}/reset-password` }),
+    });
+    expect(req.status).toBe(200);
+    const mail = latestMail(MAIL_DIR);
+    const resetUrl = new URL(mailUrl(mail, '/api/auth/reset-password'));
+    const token = resetUrl.pathname.split('/').pop();
+    expect(token).toBeTruthy();
+
+    const reset = await call('/api/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ newPassword: 'newpassword123', token }),
+    });
+    expect(reset.status).toBe(200);
+
+    expect(await getSessionForHeaders(new Headers({ cookie: cookie1 }))).toBeNull();
+    expect(await getSessionForHeaders(new Headers({ cookie: cookie2 }))).toBeNull();
+    expect((await signIn('reset-sessions@example.test', 'password123')).status).toBe(401);
+    expect((await signIn('reset-sessions@example.test', 'newpassword123')).status).toBe(200);
+  });
+
   it('rejects theme/width/columns and invalid locale on /api/auth/update-user while allowing name and valid locale', async () => {
     await signUp('prefs@example.test');
     await verifyLatest();

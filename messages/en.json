@@ -1003,7 +1003,8 @@
       "submit": "Delete account",
       "deleting": "Deleting...",
       "errorPassword": "Password was not accepted.",
-      "errorConfirm": "Type DELETE exactly to confirm."
+      "errorConfirm": "Type DELETE exactly to confirm.",
+      "errorLastAdmin": "The last admin cannot delete their account."
     },
     "push": {
       "title": "Push notifications",

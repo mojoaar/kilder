@@ -1003,7 +1003,8 @@
       "submit": "Eliminar cuenta",
       "deleting": "Eliminando...",
       "errorPassword": "Contraseña no aceptada.",
-      "errorConfirm": "Escribe exactamente DELETE para confirmar."
+      "errorConfirm": "Escribe exactamente DELETE para confirmar.",
+      "errorLastAdmin": "El último administrador no puede eliminar su cuenta."
     },
     "push": {
       "title": "Notificaciones push",

@@ -10,6 +10,7 @@ import { runMigrations } from '@/server/db/migrate';
 import {
   countAdmins,
   createUserByAdmin,
+  deleteSelfAccount,
   deleteUserByAdmin,
   setUserBannedByAdmin,
   setUserRoleByAdmin,
@@ -211,5 +212,68 @@ describe('admin user creation', () => {
     expect(await updateUserProfileByAdmin(admin, member, { name: '   ' })).toEqual({ error: 'invalid_input' });
     expect(await updateUserProfileByAdmin(member, admin, { name: 'Nope' })).toEqual({ error: 'forbidden' });
     expect(await updateUserProfileByAdmin(admin, 'missing-id', { name: 'Ghost' })).toEqual({ error: 'not_found' });
+  });
+});
+
+describe('self-service account deletion', () => {
+  beforeEach(async () => {
+    await runMigrations();
+    await resetDb();
+  });
+  afterAll(async () => {
+    await closeDb();
+  });
+
+  it('deletes a normal user and cascades their subscriptions', async () => {
+    const target = await makeUser('user');
+    const [src] = await db.insert(sources).values({ key: 'dr', name: 'DR', url: 'https://dr.dk' }).returning();
+    await db.insert(subscriptions).values({ userId: target, sourceId: src!.id });
+    await db.insert(apiTokens).values({ userId: target, name: 'T', tokenHash: 'h', prefix: 'p', scopes: ['read:me'] });
+    await db.insert(feedTokens).values({ userId: target, version: 0 });
+    await db.insert(pushSubscriptions).values({ userId: target, endpoint: 'https://example.com/p', p256dh: 'p', auth: 'a' });
+
+    await deleteSelfAccount(target);
+
+    expect(await db.select().from(user).where(eq(user.id, target))).toHaveLength(0);
+    expect(await db.select().from(subscriptions).where(eq(subscriptions.userId, target))).toHaveLength(0);
+    expect(await db.select().from(apiTokens).where(eq(apiTokens.userId, target))).toHaveLength(0);
+    expect(await db.select().from(feedTokens).where(eq(feedTokens.userId, target))).toHaveLength(0);
+    expect(await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, target))).toHaveLength(0);
+  });
+
+  it('refuses to delete the sole admin', async () => {
+    const admin = await makeUser('admin');
+    await expect(deleteSelfAccount(admin)).rejects.toThrow('last_admin');
+    expect(await db.select().from(user).where(eq(user.id, admin))).toHaveLength(1);
+    expect(await countAdmins()).toBe(1);
+  });
+
+  it('allows one of two admins to self-delete', async () => {
+    const a = await makeUser('admin');
+    const b = await makeUser('admin');
+    await deleteSelfAccount(a);
+    expect(await db.select().from(user).where(eq(user.id, a))).toHaveLength(0);
+    expect(await db.select().from(user).where(eq(user.id, b))).toHaveLength(1);
+    expect(await countAdmins()).toBe(1);
+  });
+
+  it('never leaves zero admins when two final admins self-delete concurrently', async () => {
+    const a = await makeUser('admin');
+    const b = await makeUser('admin');
+    // Start both attempts behind one barrier so they race for the advisory lock.
+    let go!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      go = resolve;
+    });
+    const p1 = gate.then(() => deleteSelfAccount(a));
+    const p2 = gate.then(() => deleteSelfAccount(b));
+    go();
+    const results = await Promise.allSettled([p1, p2]);
+    const fulfilled = results.filter((r) => r.status === 'fulfilled');
+    const rejected = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(String(rejected[0]!.reason?.message ?? rejected[0]!.reason)).toMatch(/last_admin/);
+    expect(await countAdmins()).toBe(1);
   });
 });

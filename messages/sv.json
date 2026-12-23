@@ -1003,7 +1003,8 @@
       "submit": "Radera konto",
       "deleting": "Raderar...",
       "errorPassword": "Lösenordet godkändes inte.",
-      "errorConfirm": "Skriv exakt DELETE för att bekräfta."
+      "errorConfirm": "Skriv exakt DELETE för att bekräfta.",
+      "errorLastAdmin": "Den sista administratören kan inte radera sitt konto."
     },
     "push": {
       "title": "Push-notiser",
