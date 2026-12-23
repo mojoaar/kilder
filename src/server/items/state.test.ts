@@ -6,10 +6,11 @@ import { runMigrations } from '../db/migrate';
 import { user } from '../db/auth-schema';
 import { items, sources, subscriptions, userItemStates } from '../db/schema';
 import { pruneSource } from '../sources/retention';
+import { enrichItems } from '../sources/enrich';
 import { getItem, listItems } from './service';
 import { markItemsRead, setItemState } from './state';
 
-/** Polls pg_stat_activity until `expected` writers are blocked on a user_item_states lock. */
+/** Polls pg_stat_activity until `expected` writers are blocked on an item or state lock. */
 async function waitForBlockedWriters(expected: number, timeoutMs = 5000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
@@ -18,37 +19,49 @@ async function waitForBlockedWriters(expected: number, timeoutMs = 5000): Promis
          from pg_stat_activity
         where state = 'active'
           and wait_event_type = 'Lock'
-          and query ilike '%user_item_states%'`,
+          and (
+            query ilike '%user_item_states%'
+            or (query ilike '%items%' and query ilike '%for update%')
+          )`,
     )) as { blocked: number }[];
     if (Number(rows[0]?.blocked ?? 0) >= expected) return;
     if (Date.now() >= deadline) {
-      throw new Error(`timed out waiting for ${expected} writers blocked on user_item_states`);
+      throw new Error(`timed out waiting for ${expected} writers blocked on item/state locks`);
     }
     await new Promise((r) => setTimeout(r, 25));
   }
 }
 
-/** Reserves a connection, opens a transaction, and holds the state row FOR UPDATE. */
-async function lockStateRow(userId: string, itemId: string) {
+/** Reserves a connection, opens a transaction, and holds the item row FOR UPDATE. */
+async function holdItemLock(itemId: string) {
   const reserved = await client.reserve();
   await reserved.unsafe('begin');
-  await reserved.unsafe(
-    `select * from user_item_states where user_id = '${userId}' and item_id = '${itemId}' for update`,
-  );
+  await reserved.unsafe(`select * from items where id = '${itemId}' for update`);
   let open = true;
+  const finish = async () => {
+    if (open) {
+      open = false;
+      reserved.release();
+    }
+  };
   return {
+    /** Runs SQL on the holding connection (still inside its transaction). */
+    run: async (query: string) => {
+      if (open) await reserved.unsafe(query);
+    },
+    /** Commits the holding transaction (persisting any `run` changes) and releases the lock. */
     commit: async () => {
       if (open) {
         await reserved.unsafe('commit');
-        open = false;
+        await finish();
       }
     },
+    /** Rolls the holding transaction back and releases the lock. */
     release: async () => {
       if (open) {
         await reserved.unsafe('rollback').catch(() => {});
-        open = false;
+        await finish();
       }
-      reserved.release();
     },
   };
 }
@@ -186,7 +199,7 @@ describe('item saved and read state', () => {
     const item = await seedItem('u1', 'dr', 'Concurrent');
     await db.insert(userItemStates).values({ userId: 'u1', itemId: item.id, savedAt: null, readAt: null });
 
-    const lock = await lockStateRow('u1', item.id);
+    const lock = await holdItemLock(item.id);
     let savedPromise: Promise<unknown> | undefined;
     let readPromise: Promise<unknown> | undefined;
     try {
@@ -217,7 +230,7 @@ describe('item saved and read state', () => {
     const item = await seedItem('u1', 'dr', 'ClearSet');
     await setItemState('u1', item.id, { saved: true });
 
-    const lock = await lockStateRow('u1', item.id);
+    const lock = await holdItemLock(item.id);
     let clearPromise: Promise<unknown> | undefined;
     let readPromise: Promise<unknown> | undefined;
     try {
@@ -497,5 +510,166 @@ describe('item saved and read state', () => {
       .where(eq(userItemStates.userId, 'u1'));
     expect(rows).toHaveLength(200);
     expect(rows.map((r) => r.itemId)).not.toContain(unauthorized!.id);
+  });
+
+  // --- Redirect-merge vs state-write synchronization (B3 fix round 1) ---
+
+  async function seedMergeRace() {
+    const [source] = await db
+      .insert(sources)
+      .values({ key: 'race', name: 'Race', url: 'https://race.example/rss' })
+      .returning();
+    const canonicalUrl = 'https://race.example/story/canonical';
+    const [survivor] = await db
+      .insert(items)
+      .values({ sourceId: source!.id, title: 'Canonical', url: canonicalUrl, canonicalUrl })
+      .returning();
+    const oldUrl = 'https://race.example/story/old-slug';
+    const [dup] = await db
+      .insert(items)
+      .values({ sourceId: source!.id, title: 'Old slug', url: oldUrl, canonicalUrl: oldUrl })
+      .returning();
+    await db.insert(user).values([
+      { id: 'race-u1', name: 'One', email: 'race-u1@example.com', emailVerified: true },
+      { id: 'race-u2', name: 'Two', email: 'race-u2@example.com', emailVerified: true },
+    ]);
+    await db.insert(subscriptions).values([
+      { userId: 'race-u1', sourceId: source!.id, displayMode: 'teaser' },
+      { userId: 'race-u2', sourceId: source!.id, displayMode: 'teaser' },
+    ]);
+    return { source: source!, survivor: survivor!, dup: dup!, canonicalUrl };
+  }
+
+  it('merges a committed save and read onto the survivor when a redirect runs (writer wins)', async () => {
+    const { source, survivor, dup, canonicalUrl } = await seedMergeRace();
+
+    // Hold the merge before its transaction so the state writes commit first.
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const mergePromise = enrichItems(
+      [
+        {
+          id: dup.id,
+          sourceId: source.id,
+          url: dup.url,
+          canonicalUrl: dup.canonicalUrl,
+          title: dup.title,
+          teaser: null,
+          imageKey: null,
+        },
+      ],
+      {
+        fetcher: async () => {
+          await gate;
+          return { text: '<html></html>', finalUrl: canonicalUrl };
+        },
+        save: async () => null,
+      },
+    );
+
+    expect(await setItemState('race-u1', dup.id, { saved: true })).toEqual({ ok: true, saved: true, read: false });
+    expect(await setItemState('race-u2', dup.id, { read: true })).toEqual({ ok: true, saved: false, read: true });
+    const [u1Saved] = await db
+      .select({ savedAt: userItemStates.savedAt })
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'race-u1'), eq(userItemStates.itemId, dup.id)));
+    const [u2Read] = await db
+      .select({ readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'race-u2'), eq(userItemStates.itemId, dup.id)));
+
+    release();
+    await mergePromise;
+
+    const remaining = await db.select().from(items).where(eq(items.sourceId, source.id));
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0]!.id).toBe(survivor.id);
+
+    const [survU1] = await db
+      .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'race-u1'), eq(userItemStates.itemId, survivor.id)));
+    expect(survU1!.savedAt!.getTime()).toBe(u1Saved!.savedAt!.getTime());
+    expect(survU1!.readAt).toBeNull();
+
+    const [survU2] = await db
+      .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'race-u2'), eq(userItemStates.itemId, survivor.id)));
+    expect(survU2!.savedAt).toBeNull();
+    expect(survU2!.readAt!.getTime()).toBe(u2Read!.readAt!.getTime());
+
+    const orphan = await db.select().from(userItemStates).where(eq(userItemStates.itemId, dup.id));
+    expect(orphan).toHaveLength(0);
+  });
+
+  it('returns not_found when a blocked save loses the race to a redirect merge (merge wins)', async () => {
+    const { dup } = await seedMergeRace();
+
+    const lock = await holdItemLock(dup.id);
+    let savePromise: Promise<unknown>;
+    try {
+      savePromise = setItemState('race-u1', dup.id, { saved: true });
+      await waitForBlockedWriters(1);
+      // The merge deletes the duplicate while the save is blocked on its row lock.
+      await lock.run(`delete from items where id = '${dup.id}'`);
+      await lock.commit();
+    } finally {
+      await lock.release();
+    }
+    expect(await savePromise).toEqual({ error: 'not_found' });
+    const rows = await db
+      .select()
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'race-u1'), eq(userItemStates.itemId, dup.id)));
+    expect(rows).toHaveLength(0);
+  });
+
+  it('returns not_found when a blocked canonical read loses the race to a redirect merge (merge wins)', async () => {
+    const { dup } = await seedMergeRace();
+
+    const lock = await holdItemLock(dup.id);
+    let readPromise: Promise<unknown>;
+    try {
+      readPromise = setItemState('race-u1', dup.id, { read: true });
+      await waitForBlockedWriters(1);
+      await lock.run(`delete from items where id = '${dup.id}'`);
+      await lock.commit();
+    } finally {
+      await lock.release();
+    }
+    expect(await readPromise).toEqual({ error: 'not_found' });
+    const rows = await db
+      .select()
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'race-u1'), eq(userItemStates.itemId, dup.id)));
+    expect(rows).toHaveLength(0);
+  });
+
+  it('excludes a duplicate deleted mid-read without FK failure or lost rows (merge wins, bulk)', async () => {
+    const { survivor, dup } = await seedMergeRace();
+
+    const lock = await holdItemLock(dup.id);
+    let readPromise: Promise<number>;
+    try {
+      readPromise = markItemsRead('race-u1', [survivor.id, dup.id]);
+      await waitForBlockedWriters(1);
+      await lock.run(`delete from items where id = '${dup.id}'`);
+      await lock.commit();
+    } finally {
+      await lock.release();
+    }
+    // The surviving canonical row is still marked read; the deleted duplicate is simply absent.
+    expect(await readPromise).toBe(1);
+    const [surv] = await db
+      .select({ readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'race-u1'), eq(userItemStates.itemId, survivor.id)));
+    expect(surv!.readAt).not.toBeNull();
+    const dupState = await db
+      .select()
+      .from(userItemStates)
+      .where(and(eq(userItemStates.userId, 'race-u1'), eq(userItemStates.itemId, dup.id)));
+    expect(dupState).toHaveLength(0);
   });
 });

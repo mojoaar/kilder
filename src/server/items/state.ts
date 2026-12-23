@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
 import { db } from '../db';
 import { items, subscriptions, userItemStates } from '../db/schema';
 
@@ -10,26 +10,65 @@ type StatePatch = { saved?: boolean; read?: boolean };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-/** Item ids this user can currently reach (subscription OR saved) sharing one of `canonicalUrls`. */
-async function accessibleIdsByCanonical(tx: Tx, userId: string, canonicalUrls: string[]): Promise<string[]> {
-  const rows = await tx
-    .select({ id: items.id })
+type ItemRow = { id: string; sourceId: string; canonicalUrl: string };
+
+/**
+ * Item rows are always locked FOR UPDATE in ascending `items.id` order, one ascending
+ * query per transaction. Enrich's redirect merge locks only the duplicate item row (a
+ * single row, so it too is in ascending order). Every path therefore shares one global
+ * lock order and cannot deadlock. This serializes state writes against a merge so that
+ * either (a) the state write commits first and the merge waits, re-reads the committed
+ * state row, and merges it onto the survivor, or (b) the merge commits first and the
+ * state write re-evaluates against a now-missing item row and reports not_found/0 without
+ * inserting a cascade-doomed state row.
+ */
+
+/** Locks every item sharing one of `canonicalUrls` in ascending id order. */
+function lockCanonicalGroup(tx: Tx, canonicalUrls: string[]): Promise<ItemRow[]> {
+  return tx
+    .select({ id: items.id, sourceId: items.sourceId, canonicalUrl: items.canonicalUrl })
     .from(items)
-    .leftJoin(
-      subscriptions,
-      and(eq(subscriptions.sourceId, items.sourceId), eq(subscriptions.userId, userId)),
-    )
-    .leftJoin(
-      userItemStates,
-      and(eq(userItemStates.itemId, items.id), eq(userItemStates.userId, userId)),
-    )
+    .where(inArray(items.canonicalUrl, canonicalUrls))
+    .orderBy(items.id)
+    .for('update');
+}
+
+/** Locks the given item ids in ascending id order, returning the rows that still exist. */
+function lockItemsById(tx: Tx, itemIds: string[]): Promise<ItemRow[]> {
+  return tx
+    .select({ id: items.id, sourceId: items.sourceId, canonicalUrl: items.canonicalUrl })
+    .from(items)
+    .where(inArray(items.id, itemIds))
+    .orderBy(items.id)
+    .for('update');
+}
+
+/** Filters rows to those the user can currently reach (subscription OR saved). */
+async function reachableRows<T extends { id: string; sourceId: string }>(
+  tx: Tx,
+  userId: string,
+  rows: T[],
+): Promise<T[]> {
+  if (rows.length === 0) return [];
+  const sourceIds = Array.from(new Set(rows.map((r) => r.sourceId)));
+  const itemIds = rows.map((r) => r.id);
+  const subs = await tx
+    .select({ sourceId: subscriptions.sourceId })
+    .from(subscriptions)
+    .where(and(eq(subscriptions.userId, userId), inArray(subscriptions.sourceId, sourceIds)));
+  const subscribed = new Set(subs.map((s) => s.sourceId));
+  const saved = await tx
+    .select({ itemId: userItemStates.itemId })
+    .from(userItemStates)
     .where(
       and(
-        inArray(items.canonicalUrl, canonicalUrls),
-        sql`(${subscriptions.sourceId} is not null or ${userItemStates.savedAt} is not null)`,
+        eq(userItemStates.userId, userId),
+        inArray(userItemStates.itemId, itemIds),
+        isNotNull(userItemStates.savedAt),
       ),
     );
-  return rows.map((row) => row.id);
+  const savedIds = new Set(saved.map((s) => s.itemId));
+  return rows.filter((r) => subscribed.has(r.sourceId) || savedIds.has(r.id));
 }
 
 /** Sets readAt across `itemIds`, preserving the earliest non-null timestamp when marking read. */
@@ -44,6 +83,10 @@ async function setReadAt(tx: Tx, userId: string, itemIds: string[], read: boolea
     });
 }
 
+function stateWhere(userId: string, itemId: string) {
+  return and(eq(userItemStates.userId, userId), eq(userItemStates.itemId, itemId));
+}
+
 export async function setItemState(
   userId: string,
   itemId: string,
@@ -52,31 +95,42 @@ export async function setItemState(
   if (!UUID_RE.test(itemId)) return { error: 'not_found' };
 
   return db.transaction(async (tx) => {
-    // Authorize once: the item must be reachable via a current subscription OR an
-    // already-saved row (so a bookmark survives unsubscribe and can be unsaved).
-    const [authorized] = await tx
-      .select({ canonicalUrl: items.canonicalUrl, savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
-      .from(items)
-      .leftJoin(
-        subscriptions,
-        and(eq(subscriptions.sourceId, items.sourceId), eq(subscriptions.userId, userId)),
-      )
-      .leftJoin(
-        userItemStates,
-        and(eq(userItemStates.itemId, items.id), eq(userItemStates.userId, userId)),
-      )
-      .where(
-        and(
-          eq(items.id, itemId),
-          sql`(${subscriptions.sourceId} is not null or ${userItemStates.savedAt} is not null)`,
-        ),
-      );
+    const readRequested = patch.read !== undefined;
 
-    if (!authorized) return { error: 'not_found' };
+    // Lock the physical target first. A read patch expands across the whole canonical
+    // group, so resolve the canonical URL (plain read) and then lock the group (target
+    // included) in ascending id order; a saved-only/empty patch locks just the target.
+    let target: ItemRow;
+    let group: ItemRow[];
+    if (readRequested) {
+      const [plain] = await tx
+        .select({ canonicalUrl: items.canonicalUrl })
+        .from(items)
+        .where(eq(items.id, itemId));
+      if (!plain) return { error: 'not_found' };
+      group = await lockCanonicalGroup(tx, [plain.canonicalUrl]);
+      const found = group.find((r) => r.id === itemId);
+      if (!found) return { error: 'not_found' };
+      target = found;
+    } else {
+      const [found] = await lockItemsById(tx, [itemId]);
+      if (!found) return { error: 'not_found' };
+      target = found;
+      group = [found];
+    }
+
+    // Authorize against the locked row: reachable via subscription OR an existing saved row.
+    const reachable = await reachableRows(tx, userId, [target]);
+    if (reachable.length === 0) return { error: 'not_found' };
+
+    const [state] = await tx
+      .select({ savedAt: userItemStates.savedAt, readAt: userItemStates.readAt })
+      .from(userItemStates)
+      .where(stateWhere(userId, itemId));
 
     // An empty patch reports current state without writing anything.
     if (patch.saved === undefined && patch.read === undefined) {
-      return { ok: true, saved: Boolean(authorized.savedAt), read: Boolean(authorized.readAt) };
+      return { ok: true, saved: Boolean(state?.savedAt), read: Boolean(state?.readAt) };
     }
 
     const now = new Date();
@@ -97,9 +151,9 @@ export async function setItemState(
 
     // `read` is canonical: every same-canonical item this user can reach flips together.
     let readTargetIds: string[] = [];
-    if (patch.read !== undefined) {
-      readTargetIds = await accessibleIdsByCanonical(tx, userId, [authorized.canonicalUrl]);
-      await setReadAt(tx, userId, readTargetIds, patch.read, now);
+    if (readRequested) {
+      readTargetIds = (await reachableRows(tx, userId, group)).map((r) => r.id);
+      await setReadAt(tx, userId, readTargetIds, patch.read as boolean, now);
     }
 
     // Remove rows the patch left with both timestamps null. The upserts above already
@@ -120,8 +174,8 @@ export async function setItemState(
 
     return {
       ok: true,
-      saved: patch.saved ?? Boolean(authorized.savedAt),
-      read: patch.read ?? Boolean(authorized.readAt),
+      saved: patch.saved ?? Boolean(state?.savedAt),
+      read: patch.read ?? Boolean(state?.readAt),
     };
   });
 }
@@ -132,30 +186,23 @@ export async function markItemsRead(userId: string, itemIds: string[]): Promise<
 
   const now = new Date();
   return db.transaction(async (tx) => {
-    // Resolve the authorized targets among the valid inputs, then expand to their
-    // canonical groups so a read marks every same-canonical item this user can reach.
-    const targets = await tx
-      .select({ canonicalUrl: items.canonicalUrl })
+    // Resolve the input ids to canonical URLs and authorize them (plain reads), so only
+    // reachable inputs contribute their canonical group — an unauthorized input must not
+    // pull unrelated rows into scope.
+    const candidates = await tx
+      .select({ id: items.id, sourceId: items.sourceId, canonicalUrl: items.canonicalUrl })
       .from(items)
-      .leftJoin(
-        subscriptions,
-        and(eq(subscriptions.sourceId, items.sourceId), eq(subscriptions.userId, userId)),
-      )
-      .leftJoin(
-        userItemStates,
-        and(eq(userItemStates.itemId, items.id), eq(userItemStates.userId, userId)),
-      )
-      .where(
-        and(
-          inArray(items.id, validIds),
-          sql`(${subscriptions.sourceId} is not null or ${userItemStates.savedAt} is not null)`,
-        ),
-      );
+      .where(inArray(items.id, validIds));
+    const authorized = await reachableRows(tx, userId, candidates);
+    if (authorized.length === 0) return 0;
 
-    if (targets.length === 0) return 0;
+    // Lock the expanded canonical groups in one ascending-id query (deadlock-free), then
+    // re-filter under the lock so any item a concurrent merge deleted is simply absent.
+    const canonicalUrls = Array.from(new Set(authorized.map((t) => t.canonicalUrl)));
+    const group = await lockCanonicalGroup(tx, canonicalUrls);
+    const groupIds = (await reachableRows(tx, userId, group)).map((r) => r.id);
+    if (groupIds.length === 0) return 0;
 
-    const canonicalUrls = Array.from(new Set(targets.map((t) => t.canonicalUrl)));
-    const groupIds = await accessibleIdsByCanonical(tx, userId, canonicalUrls);
     await setReadAt(tx, userId, groupIds, true, now);
     return groupIds.length;
   });
