@@ -1,4 +1,4 @@
-import { rmSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
@@ -44,5 +44,20 @@ describe('source failure alerts', () => {
     const [src] = await db.select().from(sources).where(eq(sources.key, 'dr'));
     await runSource(src!.id, { fetcher: emptyFetcher });
     expect(() => latestMail(MAIL_DIR)).toThrow();
+  });
+
+  it('emails admins exactly once when a later pipeline stage fails the first time', async () => {
+    const [src] = await db.select().from(sources).where(eq(sources.key, 'dr'));
+    await updateSettings({ failureAlerts: true });
+    const drFixture = readFileSync(path.join(__dirname, '__fixtures__/dr.html'), 'utf8');
+    await runSource(src!.id, {
+      fetcher: async () => ({ text: drFixture, finalUrl: 'https://www.dr.dk/nyheder' }),
+      afterInsert: async () => {
+        throw new Error('enrich boom');
+      },
+    });
+    const mail = allMail(MAIL_DIR);
+    expect(mail).toHaveLength(1);
+    expect(mail[0]!.to).toBe('admin-alert@example.test');
   });
 });

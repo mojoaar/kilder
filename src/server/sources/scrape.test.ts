@@ -9,7 +9,7 @@ import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
 import { updateSettings } from '@/server/settings/service';
 import { latestMail } from '@/test/mail';
-import { runSource, seedSources } from './scrape';
+import { runSource, seedSources, type ScrapeResult } from './scrape';
 import { listSources } from './service';
 
 // Independent probe connections (separate from the app pool) so a test can hold a source's
@@ -435,10 +435,9 @@ describe('scrape', () => {
     expect(src!.consecutiveFailures).toBe(7);
     expect(src!.lastOkAt).toBeNull();
 
-    // History stays honest, but no false healthy-to-failing transition email is sent.
+    // A stale completion owns nothing: no health change, no history row, no alert.
     const runs = await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id));
-    expect(runs).toHaveLength(1);
-    expect(runs[0]!.status).toBe('failed');
+    expect(runs).toHaveLength(0);
     expect(() => latestMail(MAIL_DIR)).toThrow();
   });
 
@@ -473,6 +472,128 @@ describe('scrape', () => {
     expect(src!.lastError).toBe('newer failure');
     expect(src!.consecutiveFailures).toBe(3);
     expect(src!.lastOkAt).toBeNull();
+  });
+
+  async function expectSingleFailedRun(id: string, result: ScrapeResult) {
+    expect(result.status).toBe('failed');
+    expect(result.error).toBeTruthy();
+    const runs = await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id));
+    expect(runs).toHaveLength(1);
+    expect(runs[0]!.status).toBe('failed');
+    const [src] = await db.select().from(sources).where(eq(sources.id, id));
+    expect(src!.consecutiveFailures).toBe(1);
+    expect(src!.lastOkAt).toBeNull();
+    expect(src!.lastError).toBe(result.error);
+  }
+
+  it('records exactly one failed run when the adapter is unknown', async () => {
+    const [src] = await db
+      .insert(sources)
+      .values({ key: 'no-such-adapter', name: 'Unknown', url: 'https://unknown.example', kind: 'builtin' })
+      .returning();
+    const result = await runSource(src!.id, { fetcher: okFetcher });
+    await expectSingleFailedRun(src!.id, result);
+    expect(result.error).toMatch(/unknown adapter/i);
+  });
+
+  it('records exactly one failed run when item insert throws', async () => {
+    const id = await sourceId('dr');
+    const result = await runSource(id, {
+      fetcher: okFetcher,
+      insertItems: async () => {
+        throw new Error('insert boom');
+      },
+    });
+    await expectSingleFailedRun(id, result);
+    expect(result.error).toBe('insert boom');
+  });
+
+  it('records exactly one failed run when thumbnail saving throws', async () => {
+    const id = await sourceId('apnews');
+    const apFixture = readFileSync(path.join(__dirname, '__fixtures__/ap.xml'), 'utf8');
+    const result = await runSource(id, {
+      fetcher: async () => ({ text: apFixture, finalUrl: 'https://www.bing.com/news' }),
+      saveThumbnail: async () => {
+        throw new Error('thumb boom');
+      },
+    });
+    await expectSingleFailedRun(id, result);
+    expect(result.error).toBe('thumb boom');
+  });
+
+  it('records exactly one failed run when enrichment throws, never a success row first', async () => {
+    const id = await sourceId('dr');
+    const result = await runSource(id, {
+      fetcher: okFetcher,
+      afterInsert: async () => {
+        throw new Error('enrich boom');
+      },
+    });
+    await expectSingleFailedRun(id, result);
+    expect(result.error).toBe('enrich boom');
+  });
+
+  it('records exactly one failed run when pruning throws', async () => {
+    const id = await sourceId('dr');
+    const result = await runSource(id, {
+      fetcher: okFetcher,
+      afterInsert: async () => {},
+      prune: async () => {
+        throw new Error('prune boom');
+      },
+    });
+    await expectSingleFailedRun(id, result);
+    expect(result.error).toBe('prune boom');
+  });
+
+  it('records exactly one failed run when media cleanup throws', async () => {
+    const id = await sourceId('dr');
+    const result = await runSource(id, {
+      fetcher: okFetcher,
+      afterInsert: async () => {},
+      prune: async () => ({ deleted: 1, imageKeys: ['stale.webp'] }),
+      deleteMedia: async () => {
+        throw new Error('delete boom');
+      },
+    });
+    await expectSingleFailedRun(id, result);
+    expect(result.error).toBe('delete boom');
+  });
+
+  it('keeps push failures nonfatal', async () => {
+    const id = await sourceId('dr');
+    const result = await runSource(id, {
+      fetcher: okFetcher,
+      afterInsert: async () => {},
+      sendPush: async () => {
+        throw new Error('push down');
+      },
+    });
+    expect(result.status).toBe('ok');
+    const runs = await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id));
+    expect(runs).toHaveLength(1);
+    expect(runs[0]!.status).toBe('ok');
+    const [src] = await db.select().from(sources).where(eq(sources.id, id));
+    expect(src!.lastOkAt).toBeInstanceOf(Date);
+    expect(src!.consecutiveFailures).toBe(0);
+  });
+
+  it('prunes 30-day run history after a terminal success', async () => {
+    const id = await sourceId('dr');
+    const old = new Date(Date.now() - 40 * 86_400_000);
+    await db.insert(scrapeRuns).values({
+      sourceId: id,
+      startedAt: old,
+      finishedAt: old,
+      status: 'ok',
+      durationMs: 0,
+    });
+    const result = await runSource(id, { fetcher: okFetcher, afterInsert: async () => {} });
+    expect(result.status).toBe('ok');
+    const runs = await db.select().from(scrapeRuns).where(eq(scrapeRuns.sourceId, id));
+    expect(runs).toHaveLength(1);
+    expect(runs[0]!.status).toBe('ok');
+    expect(runs[0]!.startedAt.getTime()).toBeGreaterThan(old.getTime());
   });
 });
 
