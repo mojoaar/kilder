@@ -14,6 +14,8 @@ import { env } from '@/server/env';
 import { ThemeScript } from '@/components/theme-script';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { SeasonalEffect } from '@/components/seasonal/seasonal-effect';
+import { SeasonalToggle } from '@/components/seasonal/seasonal-toggle';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { ServiceWorker } from '@/components/service-worker';
 import { UserMenu } from '@/components/user-menu';
@@ -162,6 +164,7 @@ export default async function LocaleLayout({
         ) : null}
         <ServiceWorker />
         <NextIntlClientProvider>
+          <SeasonalEffect siteEnabled={settings.seasonalEffects} />
           <header className="border-b border-border">
             <div className="k-shell mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-3">
               <Link href="/" className="font-mono text-sm font-bold tracking-tight">
@@ -172,6 +175,7 @@ export default async function LocaleLayout({
                 <NavLinks signedIn={Boolean(user)} isAdmin={user?.role === 'admin'} registrationOpen={settings.registrationOpen} labels={labels} />
               </nav>
               <div className="ml-auto flex items-center gap-1 md:ml-0">
+                <SeasonalToggle siteEnabled={settings.seasonalEffects} />
                 <LocaleSwitcher />
                 <ThemeToggle />
                 {user ? (

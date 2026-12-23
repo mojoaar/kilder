@@ -784,7 +784,8 @@
       "defaultWidth": "Ancho predeterminado del contenido",
       "defaultWidth_narrow": "Estrecho",
       "defaultWidth_medium": "Medio",
-      "defaultWidth_wide": "Ancho"
+      "defaultWidth_wide": "Ancho",
+      "seasonalEffects": "Activar nieve de diciembre y fuegos artificiales de Año Nuevo"
     },
     "system": {
       "title": "Sistema y tendencias",
@@ -1039,5 +1040,9 @@
   },
   "seo": {
     "description": "Una vista general de las noticias que sigues. Kilder rastrea tus fuentes y las sirve como app web, feeds RSS y Atom, API REST y MCP."
+  },
+  "seasonal": {
+    "turnOn": "Activar efectos de temporada",
+    "turnOff": "Desactivar efectos de temporada"
   }
 }

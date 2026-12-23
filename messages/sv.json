@@ -784,7 +784,8 @@
       "defaultWidth": "Standardbredd för innehåll",
       "defaultWidth_narrow": "Smal",
       "defaultWidth_medium": "Medel",
-      "defaultWidth_wide": "Bred"
+      "defaultWidth_wide": "Bred",
+      "seasonalEffects": "Aktivera decembersnö och nyårsfyrverkerier"
     },
     "system": {
       "title": "System & resurstrender",
@@ -1039,5 +1040,9 @@
   },
   "seo": {
     "description": "En överblick över nyheterna du följer. Kilder skrapar dina källor och serverar dem som webbapp, RSS- och Atom-flöden, REST-API och MCP."
+  },
+  "seasonal": {
+    "turnOn": "Slå på säsongseffekter",
+    "turnOff": "Stäng av säsongseffekter"
   }
 }

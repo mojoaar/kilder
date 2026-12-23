@@ -784,7 +784,8 @@
       "defaultWidth": "Standard-Inhaltsbreite",
       "defaultWidth_narrow": "Schmal",
       "defaultWidth_medium": "Mittel",
-      "defaultWidth_wide": "Breit"
+      "defaultWidth_wide": "Breit",
+      "seasonalEffects": "Dezember-Schnee und Silvester-Feuerwerk aktivieren"
     },
     "system": {
       "title": "System & Ressourcentrends",
@@ -1039,5 +1040,9 @@
   },
   "seo": {
     "description": "Ein Überblick über die Nachrichten, denen du folgst. Kilder ruft deine Quellen ab und stellt sie als Web-App, RSS- und Atom-Feeds, REST-API und MCP bereit."
+  },
+  "seasonal": {
+    "turnOn": "Saisonale Effekte einschalten",
+    "turnOff": "Saisonale Effekte ausschalten"
   }
 }

@@ -154,6 +154,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const shouldClearKey = clearKey === 'true' || clearKey === 'on' || clearKey === '1';
   const feedMaxItemsRaw = formData.get('feedMaxItems');
   const failureAlertsRaw = formData.get('failureAlerts');
+  const seasonalEffectsRaw = formData.get('seasonalEffects');
   const parsed = settingsSchema.safeParse({
     siteName: formData.get('siteName'),
     siteDescription: formData.get('siteDescription') || 'News from the sources you follow, in one place.',
@@ -174,6 +175,10 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
         : current.resendApiKey,
     feedMaxItems: feedMaxItemsRaw === null ? current.feedMaxItems : Number(feedMaxItemsRaw),
     failureAlerts: failureAlertsRaw === 'true' || failureAlertsRaw === 'on' || failureAlertsRaw === '1',
+    seasonalEffects:
+      seasonalEffectsRaw === null
+        ? current.seasonalEffects
+        : seasonalEffectsRaw === 'true' || seasonalEffectsRaw === 'on' || seasonalEffectsRaw === '1',
   });
   if (!parsed.success) return { error: 'invalid_input' };
   await updateSettings(parsed.data);

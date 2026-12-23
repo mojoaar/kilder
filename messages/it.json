@@ -784,7 +784,8 @@
       "defaultWidth": "Larghezza contenuto predefinita",
       "defaultWidth_narrow": "Stretta",
       "defaultWidth_medium": "Media",
-      "defaultWidth_wide": "Larga"
+      "defaultWidth_wide": "Larga",
+      "seasonalEffects": "Abilita neve di dicembre e fuochi d'artificio di Capodanno"
     },
     "system": {
       "title": "Sistema e trend risorse",
@@ -1039,5 +1040,9 @@
   },
   "seo": {
     "description": "Una panoramica unica delle notizie che segui. Kilder raccoglie le tue fonti e le serve come web app, feed RSS e Atom, API REST e MCP."
+  },
+  "seasonal": {
+    "turnOn": "Attiva effetti stagionali",
+    "turnOff": "Disattiva effetti stagionali"
   }
 }

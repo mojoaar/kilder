@@ -784,7 +784,8 @@
       "defaultWidth": "Standard indholdsbredde",
       "defaultWidth_narrow": "Smal",
       "defaultWidth_medium": "Mellem",
-      "defaultWidth_wide": "Bred"
+      "defaultWidth_wide": "Bred",
+      "seasonalEffects": "Aktiver december-sne og nytårsfyrværkeri"
     },
     "system": {
       "title": "System og ressourceudvikling",
@@ -1039,5 +1040,9 @@
   },
   "seo": {
     "description": "Ét overblik over de nyheder, du følger. Kilder skraber dine kilder og leverer dem som webapp, RSS- og Atom-feeds, et REST-API og MCP."
+  },
+  "seasonal": {
+    "turnOn": "Slå sæsoneffekter til",
+    "turnOff": "Slå sæsoneffekter fra"
   }
 }

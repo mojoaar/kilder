@@ -183,6 +183,17 @@ export function SiteSettingsForm({
           />
           <span>{t('failureAlerts')}</span>
         </label>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input type="hidden" name="seasonalEffects" value="false" />
+          <input
+            name="seasonalEffects"
+            type="checkbox"
+            value="true"
+            defaultChecked={settings.seasonalEffects}
+            className="h-4 w-4 accent-[var(--k-accent)]"
+          />
+          <span>{t('seasonalEffects')}</span>
+        </label>
         <label className="block text-sm">
           <span className="text-muted">{t('emailTransport')}</span>
           <select name="emailTransport" defaultValue={settings.emailTransport} className="k-input mt-1 w-full">

@@ -24,6 +24,7 @@ export const settingsSchema = z.object({
   resendApiKey: z.string().trim().max(200),
   feedMaxItems: z.number().int().min(1).max(500),
   failureAlerts: z.boolean(),
+  seasonalEffects: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -44,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   resendApiKey: '',
   feedMaxItems: 100,
   failureAlerts: false,
+  seasonalEffects: true,
 };
 
 /** Defaults merged with stored rows; a corrupted stored value falls back to its default. */
