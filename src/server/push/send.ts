@@ -1,5 +1,4 @@
-import { sendNotification } from 'web-push';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { user } from '../db/auth-schema';
 import { pushSubscriptions } from '../db/schema';
@@ -7,6 +6,7 @@ import { activeUserWhere, isUserBanned } from '../auth/ban';
 import { getEnv } from '../env';
 import { logger } from '../logger';
 import { deletePushSubscriptionById, listPushSubscriptions } from './subscriptions';
+import { deliverPush, PUSH_CONCURRENCY } from './delivery';
 
 export type PushPayload = { title: string; body: string; url: string; tag?: string };
 
@@ -81,10 +81,10 @@ export async function sendPushToUser(
   let failed = 0;
   for (const sub of subs) {
     try {
-      await sendNotification(
+      await deliverPush(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         JSON.stringify(payload),
-        { vapidDetails: vapidDetails(), TTL: 3_600 },
+        { vapidDetails: vapidDetails(), ttl: 3_600 },
       );
       sent++;
     } catch (error) {
@@ -94,15 +94,32 @@ export async function sendPushToUser(
         removed++;
       } else {
         failed++;
+        // Atomic increment so concurrent sends never lose a failure count.
         await db
           .update(pushSubscriptions)
-          .set({ failureCount: sub.failureCount + 1, lastFailureAt: new Date() })
+          .set({
+            failureCount: sql`${pushSubscriptions.failureCount} + 1`,
+            lastFailureAt: new Date(),
+          })
           .where(eq(pushSubscriptions.id, sub.id));
-        logger.error({ err: error, subscriptionId: sub.id }, 'push send failed');
+        // Log only safe fields: never the endpoint, keys, or response body.
+        logger.error({ subscriptionId: sub.id, statusCode: status }, 'push send failed');
       }
     }
   }
   return { sent, removed, failed };
+}
+
+/** Runs `worker` over `items` with at most `limit` tasks in flight, preserving item order per slot. */
+async function forEachWithConcurrency<T>(items: T[], limit: number, worker: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next++;
+      await worker(items[index]!);
+    }
+  });
+  await Promise.all(runners);
 }
 
 /** Sends the payload to every user in the list that has at least one push subscription. */
@@ -118,12 +135,13 @@ export async function sendPushToUsers(
     .innerJoin(user, eq(user.id, pushSubscriptions.userId))
     .where(and(inArray(pushSubscriptions.userId, userIds), activeUserWhere()));
   let sent = 0;
-  for (const row of rows) {
+  // Bounded concurrency across users; each user's own devices stay in order.
+  await forEachWithConcurrency(rows, PUSH_CONCURRENCY, async (row) => {
     const result = await sendPushToUser(row.userId, payload, {
       now: options?.now,
       timeZone: options?.timeZone,
     });
     sent += result.sent;
-  }
+  });
   return sent;
 }

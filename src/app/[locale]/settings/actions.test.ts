@@ -5,6 +5,7 @@ import { apiTokens, feedTokens, subscriptions, user } from '@/server/db/schema';
 import { sources } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
+import { savePushSubscription } from '@/server/push/subscriptions';
 
 const requireUser = vi.fn();
 const verifyPassword = vi.fn();
@@ -17,6 +18,22 @@ vi.mock('@/server/media/avatar', () => ({
   MAX_AVATAR_BYTES: 5 * 1024 * 1024,
 }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+// Stub DNS validation (which would otherwise hit the network) while keeping the
+// real save/remove functions so device-cap and ownership behavior is exercised.
+vi.mock('@/server/push/subscriptions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/server/push/subscriptions')>();
+  return {
+    ...actual,
+    validatePushEndpoint: async (endpoint: string) => {
+      const url = new URL(endpoint);
+      if (url.protocol !== 'https:') throw new Error('https');
+      if (url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.hostname.endsWith('.localhost') || url.hostname.endsWith('.local')) {
+        throw new Error('private');
+      }
+      return url.toString();
+    },
+  };
+});
 
 const { setAppearanceAction, deleteAccountAction, subscribePushAction, unsubscribePushAction, setPushQuietHoursAction } =
   await import('./actions');
@@ -99,6 +116,22 @@ describe('settings actions', () => {
     expect(await setPushQuietHoursAction(form({ quietStart: '8', quietEnd: '8' }))).toEqual({
       error: 'invalid_input',
     });
+  });
+
+  it('maps the device limit to the existing invalid_subscription error', async () => {
+    for (let i = 1; i <= 10; i++) {
+      await savePushSubscription('user-1', {
+        endpoint: `https://example.com/sub-${i}`,
+        keys: { p256dh: 'p', auth: 'a' },
+      });
+    }
+    const result = await subscribePushAction(
+      form({
+        subscription: JSON.stringify({ endpoint: 'https://example.com/sub-11', keys: { p256dh: 'p', auth: 'a' } }),
+        userAgent: 'test',
+      }),
+    );
+    expect(result).toEqual({ error: 'invalid_subscription' });
   });
 
   it('propagates the guard when there is no session', async () => {

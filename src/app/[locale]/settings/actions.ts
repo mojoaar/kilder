@@ -160,6 +160,8 @@ export async function subscribePushAction(
     { endpoint, keys: parsed.data.keys },
     String(formData.get('userAgent') ?? '') || null,
   );
+  // Device cap ('limit'), cross-user conflict, and invalid endpoints all reuse the
+  // existing invalid-subscription message; internal DB failures still propagate.
   if ('error' in saved) return { error: 'invalid_subscription' };
   return { ok: true };
 }

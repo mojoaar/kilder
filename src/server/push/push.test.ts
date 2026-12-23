@@ -5,14 +5,18 @@ import { sources, subscriptions } from '@/server/db/schema';
 import { runMigrations } from '@/server/db/migrate';
 import { resetDb } from '@/test/db';
 
-const sendNotification = vi.fn();
-vi.mock('web-push', () => ({ sendNotification: (...args: unknown[]) => sendNotification(...args) }));
+const deliverPush = vi.fn();
+vi.mock('./delivery', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./delivery')>();
+  return { ...actual, deliverPush: (...args: unknown[]) => deliverPush(...args) };
+});
 
 import {
   listPushSubscriptions,
   savePushSubscription,
   validatePushEndpoint,
 } from './subscriptions';
+import { MAX_PUSH_SUBSCRIPTIONS_PER_USER } from './delivery';
 import { isWithinQuietHours, sendPushToUser, sendPushToUsers } from './send';
 import { runSource } from '@/server/sources/scrape';
 
@@ -85,8 +89,8 @@ describe('push endpoint validation & ownership', () => {
   });
 
   it('skips subscribers with pushEnabled=false during source scrapes', async () => {
-    sendNotification.mockReset();
-    sendNotification.mockResolvedValue({});
+    deliverPush.mockReset();
+    deliverPush.mockResolvedValue({});
     const [src] = await db
       .insert(sources)
       .values({
@@ -116,15 +120,15 @@ describe('push endpoint validation & ownership', () => {
       enrichPending: async () => {},
     });
 
-    expect(sendNotification).toHaveBeenCalledTimes(1);
-    expect(sendNotification.mock.calls[0]![0]).toMatchObject({
+    expect(deliverPush).toHaveBeenCalledTimes(1);
+    expect(deliverPush.mock.calls[0]![0]).toMatchObject({
       endpoint: 'https://fcm.googleapis.com/fcm/send/a',
     });
   });
 
   it('suppresses pushes during user quiet hours unless bypassQuietHours is set', async () => {
-    sendNotification.mockReset();
-    sendNotification.mockResolvedValue({});
+    deliverPush.mockReset();
+    deliverPush.mockResolvedValue({});
     await db
       .insert(user)
       .values({
@@ -150,8 +154,8 @@ describe('push endpoint validation & ownership', () => {
       { now: new Date('2026-12-22T23:30:00Z'), timeZone: 'UTC' },
     );
     expect(sent).toBe(1);
-    expect(sendNotification).toHaveBeenCalledTimes(1);
-    expect(sendNotification.mock.calls[0]![0]).toMatchObject({
+    expect(deliverPush).toHaveBeenCalledTimes(1);
+    expect(deliverPush.mock.calls[0]![0]).toMatchObject({
       endpoint: 'https://fcm.googleapis.com/fcm/send/awake',
     });
 
@@ -161,5 +165,73 @@ describe('push endpoint validation & ownership', () => {
       { bypassQuietHours: true, now: new Date('2026-12-22T23:30:00Z'), timeZone: 'UTC' },
     );
     expect(bypassed.sent).toBe(1);
+  });
+
+  it('caps a user at ten devices and returns limit for an eleventh', async () => {
+    for (let i = 1; i <= MAX_PUSH_SUBSCRIPTIONS_PER_USER; i++) {
+      expect(
+        await savePushSubscription('user-a', {
+          endpoint: `https://fcm.googleapis.com/fcm/send/${i}`,
+          keys: { p256dh: 'p', auth: 'a' },
+        }),
+      ).toEqual({ ok: true });
+    }
+    expect(
+      await savePushSubscription('user-a', {
+        endpoint: 'https://fcm.googleapis.com/fcm/send/11',
+        keys: { p256dh: 'p', auth: 'a' },
+      }),
+    ).toEqual({ error: 'limit' });
+    expect(await listPushSubscriptions('user-a')).toHaveLength(MAX_PUSH_SUBSCRIPTIONS_PER_USER);
+  });
+
+  it('re-saving an existing device does not count against the cap', async () => {
+    for (let i = 1; i <= MAX_PUSH_SUBSCRIPTIONS_PER_USER; i++) {
+      await savePushSubscription('user-a', {
+        endpoint: `https://fcm.googleapis.com/fcm/send/${i}`,
+        keys: { p256dh: 'p', auth: 'a' },
+      });
+    }
+    const resave = await savePushSubscription('user-a', {
+      endpoint: 'https://fcm.googleapis.com/fcm/send/3',
+      keys: { p256dh: 'p2', auth: 'a2' },
+    });
+    expect(resave).toEqual({ ok: true });
+    expect(await listPushSubscriptions('user-a')).toHaveLength(MAX_PUSH_SUBSCRIPTIONS_PER_USER);
+  });
+
+  it('keeps another user endpoint as a conflict even at the cap', async () => {
+    for (let i = 1; i <= MAX_PUSH_SUBSCRIPTIONS_PER_USER; i++) {
+      await savePushSubscription('user-a', {
+        endpoint: `https://fcm.googleapis.com/fcm/send/${i}`,
+        keys: { p256dh: 'p', auth: 'a' },
+      });
+    }
+    const conflict = await savePushSubscription('user-b', {
+      endpoint: 'https://fcm.googleapis.com/fcm/send/1',
+      keys: { p256dh: 'p-evil', auth: 'a-evil' },
+    });
+    expect(conflict).toEqual({ error: 'conflict' });
+  });
+
+  it('concurrent adds cannot exceed the per-user cap', async () => {
+    let go!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      go = resolve;
+    });
+    const endpoints = Array.from(
+      { length: MAX_PUSH_SUBSCRIPTIONS_PER_USER + 1 },
+      (_, i) => `https://fcm.googleapis.com/fcm/send/concurrent-${i}`,
+    );
+    const pending = endpoints.map((endpoint) =>
+      gate.then(() => savePushSubscription('user-a', { endpoint, keys: { p256dh: 'p', auth: 'a' } })),
+    );
+    go();
+    const results = await Promise.all(pending);
+    const ok = results.filter((r) => 'ok' in r).length;
+    const limited = results.filter((r) => 'error' in r && r.error === 'limit').length;
+    expect(ok).toBe(MAX_PUSH_SUBSCRIPTIONS_PER_USER);
+    expect(limited).toBe(1);
+    expect(await listPushSubscriptions('user-a')).toHaveLength(MAX_PUSH_SUBSCRIPTIONS_PER_USER);
   });
 });
