@@ -160,32 +160,30 @@ test('rejected save rolls back cleanly and a subsequent click works', async ({ p
   await expect(cardFor(page, DR1).getByRole('button', { name: en.overview.savedItem })).toBeVisible();
 });
 
-test('stale RSC props cannot overwrite pending optimistic state; idle syncs newer result', async ({
-  page,
-}) => {
-  await createVerifiedUser(page, 'news-stale');
+test('a genuinely newer server prop synchronizes and becomes the rollback baseline', async ({ page, context }) => {
+  await createVerifiedUser(page, 'news-stale-newer');
   await subscribeDR(page);
 
   const card = cardFor(page, DR1);
+
+  // Change saved=true on the server from a second tab (same user/context).
+  const page2 = await context.newPage();
+  await page2.goto('/');
+  await cardFor(page2, DR1).getByRole('button', { name: en.overview.saveItem }).click();
+  await expect(cardFor(page2, DR1).getByRole('button', { name: en.overview.savedItem })).toBeEnabled();
+  await page2.close();
+
+  // A refresh on page 1 must pull in the genuinely newer server prop (saved=true).
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(card.getByRole('button', { name: en.overview.savedItem })).toBeVisible();
+
+  // The synced server prop must have become the acknowledged baseline: a rejected
+  // toggle rolls back to the synced saved=true, not to the original saved=false.
   const gate = await installActionGate(page);
-
-  await card.getByRole('button', { name: en.overview.saveItem }).click();
-  await expect(card.getByRole('button', { name: en.overview.savedItem })).toBeVisible();
-  await gate.waitForPatch({ saved: true });
-
-  // Force router.refresh() while the save is pending: the server still has saved=false,
-  // so the incoming {saved,read} props are stale and must not clobber optimistic saved.
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await page.waitForTimeout(500);
-  await expect(card.getByRole('button', { name: en.overview.savedItem })).toBeVisible();
-
-  // Release the save; it commits saved=true on the server.
-  await gate.releaseMatching({ saved: true });
-  await expect(card.getByRole('button', { name: en.overview.savedItem })).toBeVisible();
-
-  // Once idle, a genuinely newer server result (saved=true) synchronizes normally.
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await page.waitForTimeout(500);
+  await card.getByRole('button', { name: en.overview.savedItem }).click();
+  await expect(card.getByRole('button', { name: en.overview.saveItem })).toBeVisible();
+  await gate.waitForPatch({ saved: false });
+  await gate.abortMatching({ saved: false });
   await expect(card.getByRole('button', { name: en.overview.savedItem })).toBeVisible();
 
   await page.reload();

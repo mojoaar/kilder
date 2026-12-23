@@ -28,11 +28,13 @@ export function ItemCard({
   const [read, setRead] = useState(item.read);
   const [pending, setPending] = useState(false);
 
-  // Last server-acknowledged {saved,read}; restored when an op rejects or throws.
+  // Last server-acknowledged {saved,read}, advanced only by action results (and by a
+  // genuinely-new server prop snapshot accepted below). Rollback restores this.
   const acknowledgedRef = useRef<AckState>({ saved: item.saved, read: item.read });
-  // Last server props applied to displayed state; lets the sync detect genuinely-newer
-  // props without re-applying stale ones.
-  const syncedRef = useRef<AckState>({ saved: item.saved, read: item.read });
+  // Last raw server prop snapshot handled. This is a watermark for detecting a genuinely
+  // new prop snapshot — it must NOT advance on action success, or a late stale RSC
+  // payload would compare as "new" and clobber acknowledged/displayed state.
+  const lastPropRef = useRef<AckState>({ saved: item.saved, read: item.read });
   // Serial per-card operation chain: each op runs only after the previous settles,
   // even when the previous one rejects.
   const queueRef = useRef<Promise<void>>(Promise.resolve());
@@ -41,12 +43,13 @@ export function ItemCard({
   const pendingCountRef = useRef(0);
 
   // Rebase displayed state onto server props only when no operation is queued, so a
-  // stale RSC prop arrival cannot overwrite optimistic state. Once idle, a genuinely
-  // newer server result still synchronizes normally.
+  // stale RSC prop arrival cannot overwrite optimistic state. A prop snapshot is applied
+  // only when it differs from the last handled snapshot; once idle, a genuinely newer
+  // server result still synchronizes normally and becomes the acknowledged baseline.
   useEffect(() => {
     if (pendingCountRef.current !== 0) return;
-    if (syncedRef.current.saved === item.saved && syncedRef.current.read === item.read) return;
-    syncedRef.current = { saved: item.saved, read: item.read };
+    if (lastPropRef.current.saved === item.saved && lastPropRef.current.read === item.read) return;
+    lastPropRef.current = { saved: item.saved, read: item.read };
     acknowledgedRef.current = { saved: item.saved, read: item.read };
     setSaved(item.saved);
     setRead(item.read);
@@ -82,7 +85,6 @@ export function ItemCard({
         return;
       }
       acknowledgedRef.current = { saved: res.saved, read: res.read };
-      syncedRef.current = { saved: res.saved, read: res.read };
       if (opId === opIdRef.current) {
         setSaved(res.saved);
         setRead(res.read);
