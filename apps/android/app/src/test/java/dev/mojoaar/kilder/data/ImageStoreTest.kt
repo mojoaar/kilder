@@ -162,4 +162,30 @@ class ImageStoreTest {
         assertFalse(ok)
         assertFalse(target.exists())
     }
+
+    @Test
+    fun memoryKeyDistinguishesTargetSizes() {
+        val urlKey = imageCacheKey("https://example.com/photo.jpg")
+        assertNotEquals(imageMemoryKey(urlKey, 200), imageMemoryKey(urlKey, 1080))
+        assertEquals(imageMemoryKey(urlKey, 0), imageMemoryKey(urlKey, 1))
+    }
+
+    @Test
+    fun readBoundedBytesRejectsOversizedStreams() {
+        val withinLimit = ByteArray(1024) { 7 }
+        assertArrayEquals(withinLimit, readBoundedBytes(withinLimit.inputStream(), 1024))
+        assertNull(readBoundedBytes(withinLimit.inputStream(), 1023))
+    }
+
+    @Test
+    fun prefetchRejectsResponseExceedingMaxBytes() = runBlocking {
+        val tooLarge = ByteArray(8 * 1024 * 1024 + 1)
+        server.enqueue(MockResponse().setResponseCode(200).setBody(Buffer().write(tooLarge)))
+        val target = File(temp.root, "huge.png")
+
+        val ok = store.prefetchToFile(server.url("/huge.png").toString(), target)
+
+        assertFalse(ok)
+        assertFalse(target.exists())
+    }
 }

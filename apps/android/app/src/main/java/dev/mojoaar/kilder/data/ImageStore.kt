@@ -29,6 +29,9 @@ fun imageCacheKey(url: String): String {
     return digest.joinToString("") { "%02x".format(it) }
 }
 
+internal fun imageMemoryKey(urlKey: String, targetPx: Int): String =
+    "$urlKey:${targetPx.coerceAtLeast(1)}"
+
 private const val MAX_SAMPLE_SIZE = 1 shl 30
 
 /** Smallest power-of-two sample size that keeps the largest dimension <= targetPx. */
@@ -54,18 +57,21 @@ class ImageStore(cacheDir: File, private val client: OkHttpClient) {
     private val diskDir = cacheDir
     private val memory = LinkedHashMap<String, Bitmap>(16, 0.75f, true)
     private var memoryBytes = 0L
+    private val diskLock = Any()
+    private var writesSincePrune = 0
 
     suspend fun load(url: String, targetPx: Int): Bitmap? = withContext(Dispatchers.IO) {
         if (!isFetchableImageUrl(url)) return@withContext null
-        val key = imageCacheKey(url)
-        memoryGet(key)?.let { return@withContext it }
+        val urlKey = imageCacheKey(url)
+        val memKey = imageMemoryKey(urlKey, targetPx)
+        memoryGet(memKey)?.let { return@withContext it }
 
-        val cached = diskFile(key)
+        val cached = diskFile(urlKey)
         if (cached.exists()) {
             val cachedBytes = readCacheFile(cached)
             if (cachedBytes != null) {
                 decode(cachedBytes, targetPx)?.let { bitmap ->
-                    memoryPut(key, bitmap)
+                    memoryPut(memKey, bitmap)
                     return@withContext bitmap
                 }
             }
@@ -75,13 +81,29 @@ class ImageStore(cacheDir: File, private val client: OkHttpClient) {
         val bytes = fetch(url) ?: return@withContext null
         val bitmap = decode(bytes, targetPx) ?: return@withContext null
         try {
-            writeAtomically(diskDir, cached, bytes)
-            pruneDiskCache()
+            synchronized(diskLock) {
+                writeAtomically(diskDir, cached, bytes)
+                if (++writesSincePrune >= PRUNE_WRITE_INTERVAL) {
+                    writesSincePrune = 0
+                    pruneDiskCache()
+                }
+            }
         } catch (error: IOException) {
             // Disk cache is best-effort; the decoded bitmap is still usable.
         }
-        memoryPut(key, bitmap)
+        memoryPut(memKey, bitmap)
         bitmap
+    }
+
+    fun clear() {
+        synchronized(memory) {
+            memory.clear()
+            memoryBytes = 0L
+        }
+        synchronized(diskLock) {
+            writesSincePrune = 0
+            diskDir.listFiles()?.forEach { it.deleteRecursively() }
+        }
     }
 
     suspend fun prefetchToFile(url: String, file: File): Boolean = withContext(Dispatchers.IO) {
@@ -100,7 +122,10 @@ class ImageStore(cacheDir: File, private val client: OkHttpClient) {
             val request = Request.Builder().url(url).get().build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@withContext null
-                response.body.bytes()
+                val body = response.body
+                val declaredLength = body.contentLength()
+                if (declaredLength > MAX_DOWNLOAD_BYTES) return@withContext null
+                readBoundedBytes(body.byteStream(), MAX_DOWNLOAD_BYTES)
             }
         } catch (error: CancellationException) {
             throw error
@@ -113,6 +138,7 @@ class ImageStore(cacheDir: File, private val client: OkHttpClient) {
         if (bytes.isEmpty()) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val sample = downsampleSize(bounds.outWidth, bounds.outHeight, targetPx)
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
@@ -172,6 +198,22 @@ class ImageStore(cacheDir: File, private val client: OkHttpClient) {
     private companion object {
         const val MAX_MEMORY_BYTES = 8L * 1024 * 1024
         const val MAX_DISK_BYTES = 50L * 1024 * 1024
+        const val MAX_DOWNLOAD_BYTES = 8L * 1024 * 1024
+        const val PRUNE_WRITE_INTERVAL = 20
         const val TEMP_SUFFIX = ".tmp"
     }
+}
+
+internal fun readBoundedBytes(stream: java.io.InputStream, maxBytes: Long): ByteArray? {
+    val buffer = ByteArray(8192)
+    val out = java.io.ByteArrayOutputStream()
+    var total = 0L
+    while (true) {
+        val read = stream.read(buffer)
+        if (read == -1) break
+        total += read
+        if (total > maxBytes) return null
+        out.write(buffer, 0, read)
+    }
+    return out.toByteArray()
 }
