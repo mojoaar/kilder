@@ -1,0 +1,25 @@
+# Changelog
+
+## [0.2.0](https://github.com/mojoaar/kilder/compare/android-v0.1.0...android-v0.2.0) (2026-12-28)
+
+
+### Features
+
+* **android:** add feed cache and sync repository ([d7645a0](https://github.com/mojoaar/kilder/commit/d7645a045db0b7b2d5fcf09e61c530b4ea7010cd))
+* **android:** add feed with filters, refresh, and display styles ([1bfface](https://github.com/mojoaar/kilder/commit/1bfface617816c5f9e8379cba05063f27b0a7a3e))
+* **android:** add Kilder Android app with signed release pipeline ([79ac7f7](https://github.com/mojoaar/kilder/commit/79ac7f7ce8a7ffbe42b3da203e0c03c490ddd399))
+* **android:** add Kilder API client and secure session store ([f1c1ace](https://github.com/mojoaar/kilder/commit/f1c1ace69a8cb56603f4b0ac2cef86955aab05d6))
+* **android:** add Kilder list widget and refresh worker ([1e77c8e](https://github.com/mojoaar/kilder/commit/1e77c8ebe0a4b39ad6b93ca8f646e7937d4bf7b7))
+* **android:** add onboarding and native sign-in flow ([6aa4c9e](https://github.com/mojoaar/kilder/commit/6aa4c9e30a12859091e9fcb6346e3b4f7f6407b2))
+* **android:** add sources and settings screens ([52d47b3](https://github.com/mojoaar/kilder/commit/52d47b3f63204c1c5b3144665bc277295039983e))
+* **android:** scaffold Kilder Android app settings and theme ([e0e2248](https://github.com/mojoaar/kilder/commit/e0e2248a21affc535973b1522e2ea3e6aeb007e0))
+
+
+### Bug Fixes
+
+* **android:** address final review findings ([cf57538](https://github.com/mojoaar/kilder/commit/cf57538010a7fce1fbcfaef8d90f5f0c6a27ea64))
+* **android:** bound image downsample and tolerate disk cache read errors ([a4d40e6](https://github.com/mojoaar/kilder/commit/a4d40e6257085a21c2b12d35e79e93969287db15))
+* **android:** fix auth screen contrast ([3c27cfb](https://github.com/mojoaar/kilder/commit/3c27cfba8a9a88e687eb9910f9e6e11a4c411e5e))
+* **android:** keep sign-in secrets and 2FA state out of saved state ([365ba7f](https://github.com/mojoaar/kilder/commit/365ba7f051af0756a40157a8a1bdee8a1bd0e781))
+* **android:** keep widget settings in sync during Glance sessions ([b83a1b0](https://github.com/mojoaar/kilder/commit/b83a1b04662545ff1573a2eb1d9c734281281e2d))
+* **android:** reload subscriptions on feed refresh ([71c920f](https://github.com/mojoaar/kilder/commit/71c920fc9a2fe080b069a24db27869a13199fa90))
