@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import androidx.glance.appwidget.updateAll
 import dev.mojoaar.kilder.widget.KilderWidget
+import dev.mojoaar.kilder.widget.loadWidgetSnapshot
+import dev.mojoaar.kilder.widget.writeWidgetSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +29,9 @@ object WidgetUpdater {
     }
 
     suspend fun updateAllNow(context: Context) {
-        KilderWidget().updateAll(context.applicationContext)
+        val appContext = context.applicationContext
+        writeWidgetSnapshot(appContext, loadWidgetSnapshot(appContext))
+        KilderWidget().updateAll(appContext)
     }
 
     private const val TAG = "KilderWidgetUpdater"

@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -20,6 +21,7 @@ import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -36,47 +38,44 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import dev.mojoaar.kilder.KilderApplication
 import dev.mojoaar.kilder.MainActivity
 import dev.mojoaar.kilder.R
 import dev.mojoaar.kilder.data.AppSettings
+import dev.mojoaar.kilder.data.ThemeColor
+import dev.mojoaar.kilder.data.ThemeMode
+import dev.mojoaar.kilder.data.WidgetBackground
 import dev.mojoaar.kilder.data.network.ItemDto
 import dev.mojoaar.kilder.ui.theme.KilderColors
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.first
 
 class KilderWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appContext = context.applicationContext
-        val graph = (appContext as? KilderApplication)?.graph
-        val settings = try {
-            graph?.settingsRepository?.settings?.first() ?: AppSettings()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            AppSettings()
-        }
-        val cached = graph?.cacheStore?.readWidgetItems()
-        val items = widgetItems(cached)
-        val images: Map<String, Bitmap> = if (settings.widgetImages) {
-            items.mapNotNull { item ->
-                loadWidgetBitmap(widgetImageFile(appContext, item.id))?.let { item.id to it }
-            }.toMap()
-        } else {
-            emptyMap()
-        }
-        val dark = isDarkTheme(
-            settings.themeMode,
-            (appContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
-        )
-        val palette = KilderColors.of(settings.themeColor, dark)
-        val baseArgb = palette.surface.toArgb().toLong() and 0xFFFFFFFFL
-        val background = widgetBackgroundArgb(baseArgb, settings.widgetBackground).toInt()
-        val textColor = palette.text.toArgb()
-        val mutedColor = palette.muted.toArgb()
-        val hasCache = cached != null
+        val fallback = loadWidgetSnapshot(appContext)
+        val systemDark = (appContext.resources.configuration.uiMode and
+            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         provideContent {
+            val prefs = currentState<Preferences>()
+            val snapshot = decodeWidgetSnapshot(prefs[WIDGET_SNAPSHOT_KEY]) ?: fallback
+            val settings = AppSettings(
+                themeMode = ThemeMode.fromKey(snapshot.themeMode),
+                themeColor = ThemeColor.fromKey(snapshot.themeColor),
+                widgetBackground = WidgetBackground.fromKey(snapshot.widgetBackground),
+                widgetImages = snapshot.widgetImages,
+            )
+            val items = snapshot.items
+            val images: Map<String, Bitmap> = if (settings.widgetImages) {
+                items.mapNotNull { item ->
+                    loadWidgetBitmap(widgetImageFile(appContext, item.id))?.let { item.id to it }
+                }.toMap()
+            } else {
+                emptyMap()
+            }
+            val dark = isDarkTheme(settings.themeMode, systemDark)
+            val palette = KilderColors.of(settings.themeColor, dark)
+            val baseArgb = palette.surface.toArgb().toLong() and 0xFFFFFFFFL
+            val background = widgetBackgroundArgb(baseArgb, settings.widgetBackground).toInt()
+            val textColor = palette.text.toArgb()
+            val mutedColor = palette.muted.toArgb()
             WidgetBody(
                 context = LocalContext.current,
                 items = items,
@@ -84,7 +83,7 @@ class KilderWidget : GlanceAppWidget() {
                 background = background,
                 textColor = textColor,
                 mutedColor = mutedColor,
-                hasCache = hasCache
+                hasCache = snapshot.hasCache
             )
         }
     }

@@ -42,6 +42,7 @@ import dev.mojoaar.kilder.data.ThemeMode
 import dev.mojoaar.kilder.data.WidgetBackground
 import dev.mojoaar.kilder.data.network.MeDto
 import dev.mojoaar.kilder.ui.theme.KilderColors
+import dev.mojoaar.kilder.work.RefreshScheduler
 import kotlinx.coroutines.launch
 
 @Composable
@@ -160,6 +161,7 @@ fun SettingsScreen(
                 scope.launch {
                     settingsRepository.setWidgetImages(value)
                     WidgetUpdater.updateAll(context)
+                    if (value) RefreshScheduler.refreshNow(context)
                 }
             }
         )
