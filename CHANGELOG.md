@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0](https://github.com/mojoaar/kilder/compare/v1.13.0...v1.14.0) (2026-12-28)
+
+
+### Features
+
+* **android:** improve feed filtering, loading and settings ([d570d98](https://github.com/mojoaar/kilder/commit/d570d983bdcd6454a6bc6cb24177e81e3dc4f143))
+* **android:** improve feed UX and add privacy policy ([0650274](https://github.com/mojoaar/kilder/commit/0650274602071a18adaa7edf1bd67791af95e28c))
+* **web:** add privacy policy page ([6a4d811](https://github.com/mojoaar/kilder/commit/6a4d811395bba56f0b0fc3bf9661b6f5ac088054))
+
 ## [1.13.0](https://github.com/mojoaar/kilder/compare/v1.12.0...v1.13.0) (2026-12-28)
 
 
