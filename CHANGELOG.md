@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.1](https://github.com/mojoaar/kilder/compare/v1.15.0...v1.15.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **android:** auto-hide bottom bar and place tags in card footer ([69f732e](https://github.com/mojoaar/kilder/commit/69f732efe6b2c3aaff24a9107ee6666cf8877a23))
+* **android:** auto-hide bottom bar and place tags in card footer ([ffcbaa6](https://github.com/mojoaar/kilder/commit/ffcbaa6d8b3b323c622137744c84b47563cb19b5))
+
 ## [1.15.0](https://github.com/mojoaar/kilder/compare/v1.14.0...v1.15.0) (2026-12-28)
 
 
