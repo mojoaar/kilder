@@ -6,6 +6,7 @@ import { absoluteUrl } from '@/lib/seo';
 
 const PAGES: { path: string; priority: number }[] = [
   { path: '/', priority: 1 },
+  { path: '/privacy', priority: 0.3 },
   { path: '/docs', priority: 0.7 },
   { path: '/docs/api', priority: 0.6 },
   { path: '/docs/mcp', priority: 0.6 },

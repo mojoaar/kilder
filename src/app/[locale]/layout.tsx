@@ -242,7 +242,10 @@ export default async function LocaleLayout({
                 >
                   v{APP_VERSION}
                 </a>
-                )
+                ){' · '}
+                <Link href="/privacy" className="hover:text-accent">
+                  {tf('privacy')}
+                </Link>
               </span>
             </div>
           </footer>

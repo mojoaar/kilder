@@ -14,12 +14,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,12 +70,14 @@ class SourcesState {
     var sources by mutableStateOf<List<SourceDto>>(emptyList())
     var subscriptions by mutableStateOf<List<SubscriptionDto>>(emptyList())
     var loading by mutableStateOf(true)
+    var refreshing by mutableStateOf(false)
     var offline by mutableStateOf(false)
     var error by mutableStateOf(false)
     var busy by mutableStateOf(false)
     var message by mutableStateOf<String?>(null)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SourcesScreen(repository: KilderRepository) {
     val state = remember { SourcesState() }
@@ -95,6 +99,10 @@ fun SourcesScreen(repository: KilderRepository) {
                     ?: state.subscriptions
                 state.offline = loadedSubscriptions == null
                 state.error = false
+            } else if (state.sources.isNotEmpty()) {
+                if (loadedSubscriptions != null) state.subscriptions = loadedSubscriptions
+                state.offline = true
+                state.error = false
             } else {
                 val fallback = loadedSubscriptions
                     ?: cachedSubscriptions
@@ -111,6 +119,7 @@ fun SourcesScreen(repository: KilderRepository) {
             }
         } finally {
             state.loading = false
+            state.refreshing = false
         }
     }
 
@@ -163,65 +172,76 @@ fun SourcesScreen(repository: KilderRepository) {
                 )
             }
         }
-        when {
-            state.loading && state.sources.isEmpty() -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
+        PullToRefreshBox(
+            isRefreshing = state.refreshing,
+            onRefresh = {
+                if (!state.refreshing) {
+                    state.refreshing = true
+                    scope.launch { reload() }
                 }
-            }
-            state.error && state.sources.isEmpty() -> {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = stringResource(R.string.sources_error),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Button(
-                        onClick = {
-                            state.loading = true
-                            scope.launch { reload() }
-                        }
+            },
+            modifier = Modifier.fillMaxWidth().weight(1f)
+        ) {
+            when {
+                state.loading && state.sources.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(stringResource(R.string.retry))
+                        CircularProgressIndicator()
                     }
                 }
-            }
-            rows.isEmpty() -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.sources_empty),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-            }
-            else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(rows, key = { it.source.key }) { row ->
-                        SourceItem(
-                            row = row,
-                            enabled = !state.busy,
-                            onSubscribe = {
-                                runAction { repository.putSubscription(row.source.key) }
-                            },
-                            onUnsubscribe = {
-                                runAction { repository.deleteSubscription(row.source.key) }
-                            },
-                            onEditTags = { editing = row }
+                state.error && state.sources.isEmpty() -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = stringResource(R.string.sources_error),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        Button(
+                            onClick = {
+                                state.loading = true
+                                scope.launch { reload() }
+                            }
+                        ) {
+                            Text(stringResource(R.string.retry))
+                        }
+                    }
+                }
+                rows.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.sources_empty),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(rows, key = { it.source.key }) { row ->
+                            SourceItem(
+                                row = row,
+                                enabled = !state.busy,
+                                onSubscribe = {
+                                    runAction { repository.putSubscription(row.source.key) }
+                                },
+                                onUnsubscribe = {
+                                    runAction { repository.deleteSubscription(row.source.key) }
+                                },
+                                onEditTags = { editing = row }
+                            )
+                        }
                     }
                 }
             }

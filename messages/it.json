@@ -469,7 +469,8 @@
   },
   "footer": {
     "note": "Kilder - le tue fonti, in un solo posto.",
-    "builtWith": "Creato con ❤️ & 🤖 da"
+    "builtWith": "Creato con ❤️ & 🤖 da",
+    "privacy": "Privacy"
   },
   "fields": {
     "name": "Nome",
@@ -1084,5 +1085,32 @@
   "seasonal": {
     "turnOn": "Attiva effetti stagionali",
     "turnOff": "Disattiva effetti stagionali"
+  },
+  "privacy": {
+    "title": "Informativa sulla privacy",
+    "lead": "Come Kilder gestisce le tue informazioni nell'app Android, nell'app web e nelle istanze self-hosted.",
+    "effective": "Data di efficacia: 28 dicembre 2026",
+    "summaryTitle": "Riepilogo",
+    "summaryBody": "Kilder è un lettore di notizie self-hosted. Nell'app Android non ci sono annunci pubblicitari né SDK di tracciamento di terze parti. I dati del tuo account vanno all'istanza Kilder che scegli, controllata dalla persona o organizzazione che la gestisce.",
+    "accountTitle": "Dati dell'account",
+    "accountBody": "Quando crei un account, l'istanza conserva nome, indirizzo email, hash della password, eventuali dati di autenticazione a due fattori, sessioni attive, dati delle sottoscrizioni push, token API con hash, sottoscrizioni ed etichette, stato letto/salvato e impostazioni.",
+    "technicalTitle": "Dati tecnici",
+    "technicalBody": "Per erogare il servizio, un'istanza elabora dati standard delle richieste come indirizzi IP, user agent e timestamp. Gli indirizzi IP usati per limitare i tentativi di accesso vengono conservati brevemente nella tabella dei limiti e rimossi automaticamente; i log di hosting e reverse proxy dipendono da come l'operatore gestisce l'istanza.",
+    "androidTitle": "App Android",
+    "androidBody": "L'app Android si collega solo all'indirizzo dell'istanza che inserisci, tramite HTTPS. Il token di sessione è crittografato con Android Keystore. Feed, immagini, impostazioni e dati del widget vengono memorizzati localmente sul dispositivo, e l'aggiornamento in background del widget contatta solo la tua istanza. L'app non contiene SDK di analisi, pubblicità o segnalazione crash. Il logout cancella i dati locali dell'account; la disinstallazione rimuove l'archivio locale dell'app.",
+    "servicesTitle": "Servizi opzionali e condivisione",
+    "servicesBody": "Un operatore può abilitare l'invio di email tramite Resend (che riceve l'indirizzo del destinatario), Cloudflare Turnstile alla registrazione (che riceve i dati della challenge), analisi Umami self-hosted per statistiche aggregate e push del browser. Aprendo un articolo si va al sito dell'editore, soggetto alla sua informativa. Kilder non vende dati personali.",
+    "cookiesTitle": "Cookie e archivio locale",
+    "cookiesBody": "L'app web usa un cookie di sessione per mantenerti connesso e l'archivio del browser per preferenze come tema e lingua. L'app Android conserva impostazioni e cache nello spazio privato dell'app.",
+    "retentionTitle": "Conservazione e cancellazione",
+    "retentionBody": "I dati dell'account sono conservati finché l'account esiste. Un amministratore dell'istanza può eliminare un account e i dati associati. I dati Android locali vengono rimossi con il logout o la disinstallazione. Gli operatori self-hosted sono responsabili dei propri backup e periodi di conservazione.",
+    "securityTitle": "Sicurezza",
+    "securityBody": "Kilder usa HTTPS, hash per password e token API e archiviazione locale crittografata per la sessione Android. Nessun metodo di trasmissione o archiviazione è completamente sicuro.",
+    "childrenTitle": "Minori",
+    "childrenBody": "Kilder non è rivolto a minori di 13 anni e non raccogliamo consapevolmente i loro dati personali.",
+    "changesTitle": "Modifiche",
+    "changesBody": "Possiamo aggiornare questa informativa con l'evolversi di Kilder. La data in alto indica l'ultima revisione.",
+    "contactTitle": "Contatti",
+    "contactBody": "Domande su questa informativa possono essere poste su https://github.com/mojoaar/kilder/issues."
   }
 }

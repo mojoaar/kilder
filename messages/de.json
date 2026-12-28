@@ -469,7 +469,8 @@
   },
   "footer": {
     "note": "Kilder - deine Quellen, an einem Ort.",
-    "builtWith": "Gebaut mit ❤️ & 🤖 von"
+    "builtWith": "Gebaut mit ❤️ & 🤖 von",
+    "privacy": "Datenschutz"
   },
   "fields": {
     "name": "Name",
@@ -1084,5 +1085,32 @@
   "seasonal": {
     "turnOn": "Saisonale Effekte einschalten",
     "turnOff": "Saisonale Effekte ausschalten"
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "lead": "Wie Kilder mit Ihren Informationen in der Android-App, der Web-App und selbst gehosteten Instanzen umgeht.",
+    "effective": "Gültig ab: 28. Dezember 2026",
+    "summaryTitle": "Zusammenfassung",
+    "summaryBody": "Kilder ist ein selbst gehosteter Nachrichtenleser. In der Android-App gibt es keine Werbung und keine Tracking-SDKs von Drittanbietern. Ihre Kontodaten gehen an die von Ihnen gewählte Kilder-Instanz, die von der Person oder Organisation betrieben wird, die diese Instanz betreibt.",
+    "accountTitle": "Kontodaten",
+    "accountBody": "Wenn Sie ein Konto erstellen, speichert die Instanz Ihren Namen, Ihre E-Mail-Adresse, einen Passwort-Hash, optionale Zwei-Faktor-Authentifizierungsdaten, aktive Sitzungen, Push-Abonnementdaten, gehashte API-Token, Abonnements und Tags, Lese- und Gespeichert-Status sowie Ihre Einstellungen.",
+    "technicalTitle": "Technische Daten",
+    "technicalBody": "Zur Bereitstellung des Dienstes verarbeitet eine Instanz übliche Anfragedaten wie IP-Adressen, User-Agent-Angaben und Zeitstempel. IP-Adressen zur Ratenbegrenzung bei der Anmeldung werden kurzzeitig in der Rate-Limit-Tabelle gespeichert und automatisch gelöscht; Hosting- und Reverse-Proxy-Logs hängen davon ab, wie der Betreiber die Instanz betreibt.",
+    "androidTitle": "Android-App",
+    "androidBody": "Die Android-App verbindet sich ausschließlich per HTTPS mit der von Ihnen eingegebenen Instanzadresse. Ihr Sitzungstoken ist mit dem Android Keystore verschlüsselt. Feeds, Bilder, Einstellungen und Widget-Daten werden lokal auf Ihrem Gerät zwischengespeichert, und die Aktualisierung des Widgets im Hintergrund kontaktiert nur Ihre Instanz. Die App enthält keine Analyse-, Werbe- oder Absturzberichts-SDKs. Beim Abmelden werden lokale Kontodaten gelöscht; beim Deinstallieren wird der lokale Speicher der App entfernt.",
+    "servicesTitle": "Optionale Dienste und Weitergabe",
+    "servicesBody": "Ein Betreiber kann E-Mail-Versand über Resend (erhält die Empfänger-E-Mail-Adresse), Cloudflare Turnstile bei der Registrierung (erhält Challenge-Daten), selbst gehostete Umami-Analysen für aggregierte Seitenstatistiken und Browser-Push aktivieren. Beim Öffnen eines Artikels gelangen Sie auf die Website des Herausgebers, für die dessen eigene Datenschutzerklärung gilt. Kilder verkauft keine personenbezogenen Daten.",
+    "cookiesTitle": "Cookies und lokaler Speicher",
+    "cookiesBody": "Die Web-App verwendet ein Sitzungs-Cookie, um Sie angemeldet zu halten, und Browser-Speicher für Einstellungen wie Design und Sprache. Die Android-App speichert Einstellungen und Caches im app-privaten Speicher.",
+    "retentionTitle": "Speicherdauer und Löschung",
+    "retentionBody": "Kontodaten werden gespeichert, solange Ihr Konto besteht. Ein Administrator der Instanz kann ein Konto und die zugehörigen Daten löschen. Lokale Android-Daten werden beim Abmelden oder Deinstallieren der App entfernt. Betreiber selbst gehosteter Instanzen sind für eigene Backups und Aufbewahrungsfristen verantwortlich.",
+    "securityTitle": "Sicherheit",
+    "securityBody": "Kilder verwendet HTTPS, gehashte Passwörter und API-Token sowie verschlüsselten lokalen Speicher für die Android-Sitzung. Keine Übertragungs- oder Speichermethode ist vollständig sicher.",
+    "childrenTitle": "Kinder",
+    "childrenBody": "Kilder richtet sich nicht an Kinder unter 13 Jahren, und wir erheben wissentlich keine personenbezogenen Daten von ihnen.",
+    "changesTitle": "Änderungen",
+    "changesBody": "Wir können diese Erklärung bei Änderungen an Kilder aktualisieren. Das Datum oben zeigt die letzte Fassung.",
+    "contactTitle": "Kontakt",
+    "contactBody": "Fragen zu dieser Erklärung können unter https://github.com/mojoaar/kilder/issues gestellt werden."
   }
 }

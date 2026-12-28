@@ -21,17 +21,20 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.mojoaar.kilder.BuildConfig
 import dev.mojoaar.kilder.R
 import dev.mojoaar.kilder.applyAppIcon
 import dev.mojoaar.kilder.data.AppSettings
@@ -184,6 +187,53 @@ fun SettingsScreen(
                 }
             }
         )
+
+        HorizontalDivider()
+
+        Text(
+            text = stringResource(R.string.settings_about_section),
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(
+            text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text(
+            text = stringResource(R.string.settings_build, BuildConfig.VERSION_CODE),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        AboutLinks()
+    }
+}
+
+@Composable
+private fun AboutLinks() {
+    val uriHandler = LocalUriHandler.current
+    val links = listOf(
+        stringResource(R.string.settings_about_author) to "https://johansen.foo",
+        stringResource(R.string.settings_about_github) to "https://github.com/mojoaar/kilder",
+        stringResource(R.string.settings_about_releases) to "https://github.com/mojoaar/kilder/releases",
+        stringResource(R.string.settings_about_privacy) to "https://kilder.johansen.foo/privacy",
+        stringResource(R.string.settings_about_license) to "https://github.com/mojoaar/kilder/blob/main/LICENSE"
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        links.forEach { (label, url) ->
+            TextButton(
+                onClick = {
+                    try {
+                        uriHandler.openUri(url)
+                    } catch (_: Exception) {
+                        // No browser available to open the link.
+                    }
+                }
+            ) {
+                Text(label)
+            }
+        }
     }
 }
 

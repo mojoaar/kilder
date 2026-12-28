@@ -21,6 +21,30 @@ class KilderRepository(
     suspend fun nextPage(query: ItemQuery, cursor: String): ItemPageDto =
         api.items(query.copy(cursor = cursor))
 
+    /** Follows every cursor page, writing the accumulated feed cache and stopping when the page or callback ends. */
+    suspend fun allPages(
+        query: ItemQuery,
+        onPage: suspend (ItemPageDto) -> Boolean
+    ): List<ItemDto> {
+        val collected = ArrayList<ItemDto>()
+        val seenItems = HashSet<String>()
+        val seenCursors = HashSet<String>()
+        query.cursor?.let { seenCursors.add(it) }
+        var cursor = query.cursor
+        while (true) {
+            val page = api.items(if (cursor == null) query else query.copy(cursor = cursor))
+            val fresh = page.data.filter { seenItems.add(it.id) }
+            collected.addAll(fresh)
+            if (!onPage(page.copy(data = fresh))) break
+            cache.writeFeed(collected)
+            if (!page.page.hasMore) break
+            val next = page.page.nextCursor?.takeIf { it.isNotBlank() } ?: break
+            if (!seenCursors.add(next)) break
+            cursor = next
+        }
+        return collected
+    }
+
     fun cachedFeed(): List<ItemDto>? = cache.readFeed()
 
     suspend fun setItemState(id: String, saved: Boolean? = null, read: Boolean? = null): ItemStateDto {

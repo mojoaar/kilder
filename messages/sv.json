@@ -469,7 +469,8 @@
   },
   "footer": {
     "note": "Kilder - dina källor, på ett ställe.",
-    "builtWith": "Byggd med ❤️ & 🤖 av"
+    "builtWith": "Byggd med ❤️ & 🤖 av",
+    "privacy": "Integritet"
   },
   "fields": {
     "name": "Namn",
@@ -1084,5 +1085,32 @@
   "seasonal": {
     "turnOn": "Slå på säsongseffekter",
     "turnOff": "Stäng av säsongseffekter"
+  },
+  "privacy": {
+    "title": "Integritetspolicy",
+    "lead": "Hur Kilder hanterar din information i Android-appen, webbappen och självhostade instanser.",
+    "effective": "Giltig från: 28 december 2026",
+    "summaryTitle": "Sammanfattning",
+    "summaryBody": "Kilder är en självhostad nyhetsläsare. Det finns inga annonser och inga spårnings-SDK:er från tredje part i Android-appen. Dina kontouppgifter skickas till den Kilder-instans du väljer, och personen eller organisationen som driver den kontrollerar dem.",
+    "accountTitle": "Kontouppgifter",
+    "accountBody": "När du skapar ett konto lagrar instansen ditt namn, din e-postadress, en lösenordshash, eventuella uppgifter för tvåfaktorsautentisering, aktiva sessioner, push-prenumerationsuppgifter, hashade API-token, prenumerationer och taggar, läst- och sparat-status samt dina inställningar.",
+    "technicalTitle": "Tekniska uppgifter",
+    "technicalBody": "För att driva tjänsten behandlar en instans vanliga förfrågningsuppgifter som IP-adresser, user agent och tidsstämplar. IP-adresser som används för hastighetsbegränsning vid inloggning lagras kortvarigt i rate-limit-tabellen och raderas automatiskt; loggar från hosting och omvänd proxy beror på hur operatören kör instansen.",
+    "androidTitle": "Android-app",
+    "androidBody": "Android-appen ansluter bara till den instansadress du anger, via HTTPS. Din sessions-token krypteras med Android Keystore. Flöden, bilder, inställningar och widgetdata cachas lokalt på din enhet, och bakgrundsuppdatering av widgeten kontaktar bara din instans. Appen innehåller inga SDK:er för analys, annonser eller kraschrapportering. När du loggar ut rensas lokala kontouppgifter; avinstallation tar bort appens lokala lagring.",
+    "servicesTitle": "Valfria tjänster och delning",
+    "servicesBody": "En operatör kan aktivera e-postleverans via Resend (som tar emot mottagarens e-postadress), Cloudflare Turnstile vid registrering (som tar emot challenge-data), självhostad Umami-analys för samlad sidstatistik och webbläsar-push. När du öppnar en artikel skickas du till utgivarens webbplats under dennes egen integritetspolicy. Kilder säljer inte personuppgifter.",
+    "cookiesTitle": "Cookies och lokal lagring",
+    "cookiesBody": "Webbappen använder en sessionscookie för att hålla dig inloggad och webbläsarlagring för inställningar som tema och språk. Android-appen lagrar inställningar och cachar i app-privat lagring.",
+    "retentionTitle": "Lagring och radering",
+    "retentionBody": "Kontouppgifter sparas så länge ditt konto finns. En administratör för instansen kan radera ett konto och tillhörande data. Lokala Android-data tas bort när du loggar ut eller avinstallerar appen. Självhostade operatörer ansvarar för egna säkerhetskopior och lagringstider.",
+    "securityTitle": "Säkerhet",
+    "securityBody": "Kilder använder HTTPS, hashning av lösenord och API-token samt krypterad lokal lagring för Android-sessionen. Ingen metod för överföring eller lagring är helt säker.",
+    "childrenTitle": "Barn",
+    "childrenBody": "Kilder riktar sig inte till barn under 13 år, och vi samlar inte medvetet in deras personuppgifter.",
+    "changesTitle": "Ändringar",
+    "changesBody": "Vi kan uppdatera denna policy när Kilder ändras. Datumet högst upp visar senaste versionen.",
+    "contactTitle": "Kontakt",
+    "contactBody": "Frågor om denna policy kan ställas på https://github.com/mojoaar/kilder/issues."
   }
 }
