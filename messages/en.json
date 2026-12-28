@@ -181,6 +181,19 @@
           "tag": "climate"
         }
       }
+    },
+    "android": {
+      "eyebrow": "Android app",
+      "title": "Kilder in your pocket",
+      "lead": "A native Android app for the same sources and account. Sign in to your self-hosted instance, read the feed, and keep saved items, read state, subscriptions and tags in sync with the web app.",
+      "points": {
+        "sync": "Same account, saved items and read state as the web app",
+        "widget": "Resizable home-screen widget with optional images and a see-through background",
+        "offline": "Latest feed cached for offline reading",
+        "styles": "Compact, thumbnail or card layout plus app-only themes and app icon colours"
+      },
+      "docs": "Android docs",
+      "download": "Get the APK"
     }
   },
   "docs": {
@@ -190,7 +203,8 @@
       "mcp": "MCP",
       "feeds": "Feeds",
       "selfHosting": "Self-hosting",
-      "adapters": "Sources"
+      "adapters": "Sources",
+      "android": "Android app"
     },
     "overview": {
       "title": "Documentation",
@@ -434,6 +448,23 @@
     "code": {
       "copy": "Copy",
       "copied": "Copied"
+    },
+    "android": {
+      "title": "Android app",
+      "lead": "Install the native Kilder Android app and connect it to your self-hosted instance.",
+      "installTitle": "Install the app",
+      "installBody": "Download the signed APK from GitHub Releases and open it on your Android device. Release builds require an HTTPS Kilder instance; plain HTTP is allowed only in debug builds for local development.",
+      "connectTitle": "Connect and sign in",
+      "connectBody": "Open Kilder, enter your instance URL (for example https://kilder.johansen.foo), and sign in with your existing account. Email verification and two-factor authentication are supported where enabled. The session is stored in Android Keystore.",
+      "syncTitle": "Synced with the web app",
+      "syncBody": "Subscriptions, tags, saved items and read state use the same account as the web app. Pull to refresh reloads the feed and subscription tags. Search and filter by source, tag, unread or saved.",
+      "readTitle": "Read your way",
+      "readBody": "Choose Compact, Thumbnail or Cards display style and toggle teasers. Theme palettes, light/dark mode and app icon colours are app-only settings; they do not change your web appearance.",
+      "offlineTitle": "Offline and widgets",
+      "offlineBody": "The latest feed is cached for offline reading; changes such as saving or marking read require a connection. Add the Kilder home-screen widget for a resizable, scrollable list of the latest items, with optional images and a solid or see-through background.",
+      "updatesTitle": "Updates and signing",
+      "updatesBody": "Each release is signed with the same release key, so new APKs install over older versions. If you previously installed a debug-signed build, uninstall it first; uninstalling clears local app data such as the session and settings.",
+      "download": "Download from GitHub Releases"
     }
   },
   "footer": {

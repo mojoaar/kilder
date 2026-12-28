@@ -8,6 +8,7 @@ const ITEMS = [
   { href: '/docs/api', key: 'api' },
   { href: '/docs/mcp', key: 'mcp' },
   { href: '/docs/feeds', key: 'feeds' },
+  { href: '/docs/android', key: 'android' },
   { href: '/docs/self-hosting', key: 'selfHosting' },
   { href: '/docs/adapters', key: 'adapters' },
 ] as const;

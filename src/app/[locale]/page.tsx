@@ -207,6 +207,33 @@ export default async function HomePage({
           </ul>
         </section>
 
+        <section className="k-card space-y-4 p-6 sm:p-8" aria-labelledby="android-app">
+          <p className="k-eyebrow">{"// "}{t('android.eyebrow')}</p>
+          <h2 id="android-app" className="font-mono text-2xl font-bold sm:text-3xl">{t('android.title')}</h2>
+          <p className="max-w-prose text-sm leading-relaxed text-muted">{t('android.lead')}</p>
+          <ul className="grid gap-2 text-sm text-muted sm:grid-cols-2">
+            {(['sync', 'widget', 'offline', 'styles'] as const).map((key) => (
+              <li key={key} className="flex gap-2">
+                <span aria-hidden="true" className="text-accent">✓</span>
+                <span>{t(`android.points.${key}`)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/docs/android" className="k-btn px-4 py-2 text-sm">
+              {t('android.docs')}
+            </Link>
+            <a
+              href="https://github.com/mojoaar/kilder/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="k-btn-ghost px-4 py-2 text-sm"
+            >
+              {t('android.download')} ↗
+            </a>
+          </div>
+        </section>
+
         <section className="k-card grid gap-6 p-6 sm:p-8 md:grid-cols-[1.1fr_1fr] md:items-center">
           <div className="space-y-4">
             <h2 className="font-mono text-2xl font-bold sm:text-3xl">{t('final.title')}</h2>

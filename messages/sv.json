@@ -181,6 +181,19 @@
           "tag": "klimat"
         }
       }
+    },
+    "android": {
+      "eyebrow": "Android-app",
+      "title": "Kilder i fickan",
+      "lead": "En native Android-app för samma källor och samma konto. Logga in på din självhostade instans, läs flödet och håll sparade objekt, lässtatus, prenumerationer och taggar synkroniserade med webbappen.",
+      "points": {
+        "sync": "Samma konto, sparade objekt och lässtatus som webbappen",
+        "widget": "Storleksändringsbar widget på hemskärmen med valfria bilder och genomskinlig bakgrund",
+        "offline": "Senaste flödet cachas för offline-läsning",
+        "styles": "Kompakt, bildlista eller kortlayout plus temapaletter och appikonfärger bara i appen"
+      },
+      "docs": "Android-dokumentation",
+      "download": "Hämta APK-filen"
     }
   },
   "docs": {
@@ -190,7 +203,8 @@
       "mcp": "MCP",
       "feeds": "Flöden",
       "selfHosting": "Självhostning",
-      "adapters": "Källor"
+      "adapters": "Källor",
+      "android": "Android-app"
     },
     "overview": {
       "title": "Dokumentation",
@@ -434,6 +448,23 @@
     "code": {
       "copy": "Kopiera",
       "copied": "Kopierad"
+    },
+    "android": {
+      "title": "Android-app",
+      "lead": "Installera den native Kilder Android-appen och anslut den till din självhostade instans.",
+      "installTitle": "Installera appen",
+      "installBody": "Ladda ner den signerade APK-filen från GitHub Releases och öppna den på din Android-enhet. Release-byggen kräver en HTTPS-Kilder-instans; vanlig HTTP tillåts bara i debug-byggen för lokal utveckling.",
+      "connectTitle": "Anslut och logga in",
+      "connectBody": "Öppna Kilder, ange din instans-URL (till exempel https://kilder.johansen.foo) och logga in med ditt befintliga konto. E-postverifiering och tvåfaktorsautentisering stöds där det är aktiverat. Sessionen lagras i Android Keystore.",
+      "syncTitle": "Synkroniserad med webbappen",
+      "syncBody": "Prenumerationer, taggar, sparade objekt och lässtatus använder samma konto som webbappen. Dra ned för att uppdatera flödet och prenumerationernas taggar. Sök och filtrera efter källa, tagg, olästa eller sparade.",
+      "readTitle": "Läs på ditt sätt",
+      "readBody": "Välj visningen Kompakt, Bildlista eller Kort och slå på eller av utdrag. Temapaletter, ljust/mörkt läge och appikonfärger är inställningar bara för appen; de ändrar inte webbutseendet.",
+      "offlineTitle": "Offline och widgetar",
+      "offlineBody": "Det senaste flödet cachas för offline-läsning; ändringar som att spara eller markera som läst kräver anslutning. Lägg till Kilder-widgeten på hemskärmen för en storleksändringsbar, rullbar lista över de senaste objekten, med valfria bilder och enfärgad eller genomskinlig bakgrund.",
+      "updatesTitle": "Uppdateringar och signering",
+      "updatesBody": "Varje release signeras med samma release-nyckel, så nya APK-filer installeras över äldre versioner. Om du tidigare har installerat ett debug-signerat bygge, avinstallera det först; avinstallation rensar lokal appdata som session och inställningar.",
+      "download": "Hämta från GitHub Releases"
     }
   },
   "footer": {

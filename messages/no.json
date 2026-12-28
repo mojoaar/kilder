@@ -181,6 +181,19 @@
           "tag": "klima"
         }
       }
+    },
+    "android": {
+      "eyebrow": "Android-app",
+      "title": "Kilder i lomma",
+      "lead": "En native Android-app for de samme kildene og samme konto. Logg inn på din selvhostede instans, les feeden, og hold lagrede elementer, lesestatus, abonnementer og tagger synkronisert med webappen.",
+      "points": {
+        "sync": "Samme konto, lagrede elementer og lesestatus som webappen",
+        "widget": "Skalerbart widget på startskjermen med valgfrie bilder og gjennomsiktig bakgrunn",
+        "offline": "Siste feed lagres for offline lesing",
+        "styles": "Kompakt, bildevisning eller kortvisning samt temapaletter og app-ikonfarger kun i appen"
+      },
+      "docs": "Android-dokumentasjon",
+      "download": "Hent APK-en"
     }
   },
   "docs": {
@@ -190,7 +203,8 @@
       "mcp": "MCP",
       "feeds": "Feeder",
       "selfHosting": "Selvhosting",
-      "adapters": "Kilder"
+      "adapters": "Kilder",
+      "android": "Android-app"
     },
     "overview": {
       "title": "Dokumentasjon",
@@ -434,6 +448,23 @@
     "code": {
       "copy": "Kopier",
       "copied": "Kopiert"
+    },
+    "android": {
+      "title": "Android-app",
+      "lead": "Installer den native Kilder Android-appen og koble den til din selvhostede instans.",
+      "installTitle": "Installer appen",
+      "installBody": "Last ned den signerte APK-en fra GitHub Releases og åpne den på Android-enheten din. Release-bygg krever en HTTPS-Kilder-instans; vanlig HTTP er bare tillatt i debug-bygg for lokal utvikling.",
+      "connectTitle": "Koble til og logg inn",
+      "connectBody": "Åpne Kilder, skriv inn instansens URL (for eksempel https://kilder.johansen.foo) og logg inn med din eksisterende konto. E-postbekreftelse og tofaktorautentisering støttes der det er aktivert. Økten lagres i Android Keystore.",
+      "syncTitle": "Synkronisert med webappen",
+      "syncBody": "Abonnementer, tagger, lagrede elementer og lesestatus bruker samme konto som webappen. Dra ned for å oppdatere feeden og abonnementenes tagger. Søk og filtrer etter kilde, tagg, uleste eller lagrede.",
+      "readTitle": "Les på din måte",
+      "readBody": "Velg visningen Kompakt, Bildefeed eller Kort, og slå inntrykk av eller på. Temapaletter, lys/mørk modus og app-ikonfarger er bare appinnstillinger og endrer ikke webutseendet.",
+      "offlineTitle": "Offline og widgeter",
+      "offlineBody": "Den siste feeden lagres for offline lesing; endringer som å lagre eller merke som lest krever tilkobling. Legg til Kilder-widgeten på startskjermen for en skalerbar, rulbar liste over de siste elementene, med valgfrie bilder og ensfarget eller gjennomsiktig bakgrunn.",
+      "updatesTitle": "Oppdateringer og signering",
+      "updatesBody": "Hver utgivelse signeres med samme release-nøkkel, så nye APK-er installeres over eldre versjoner. Hvis du tidligere har installert et debug-signert bygg, avinstaller det først; avinstallering sletter lokale appdata som økt og innstillinger.",
+      "download": "Hent fra GitHub Releases"
     }
   },
   "footer": {
