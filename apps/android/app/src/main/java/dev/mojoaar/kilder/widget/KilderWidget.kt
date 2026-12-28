@@ -1,8 +1,10 @@
 package dev.mojoaar.kilder.widget
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -17,6 +19,7 @@ import androidx.glance.LocalContext
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.action.actionStartActivity as actionStartIntentActivity
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
@@ -45,6 +48,7 @@ import dev.mojoaar.kilder.data.ThemeColor
 import dev.mojoaar.kilder.data.ThemeMode
 import dev.mojoaar.kilder.data.WidgetBackground
 import dev.mojoaar.kilder.data.network.ItemDto
+import dev.mojoaar.kilder.ui.isHttpSchemeUrl
 import dev.mojoaar.kilder.ui.theme.KilderColors
 
 class KilderWidget : GlanceAppWidget() {
@@ -148,11 +152,16 @@ private fun WidgetRow(
     textColor: Int,
     mutedColor: Int
 ) {
+    val clickAction = if (isHttpSchemeUrl(item.url)) {
+        actionStartIntentActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url.trim())))
+    } else {
+        actionStartActivity<MainActivity>()
+    }
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
-            .clickable(actionStartActivity<MainActivity>()),
+            .clickable(clickAction),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = GlanceModifier.defaultWeight()) {

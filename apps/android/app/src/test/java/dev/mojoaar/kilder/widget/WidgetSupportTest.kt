@@ -3,6 +3,7 @@ package dev.mojoaar.kilder.widget
 import dev.mojoaar.kilder.data.ThemeMode
 import dev.mojoaar.kilder.data.WidgetBackground
 import dev.mojoaar.kilder.data.network.ItemDto
+import dev.mojoaar.kilder.ui.theme.isDarkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,9 +42,11 @@ class WidgetSupportTest {
     }
 
     @Test
-    fun transparentWidgetUsesLightInkPaletteRegardlessOfAppTheme() {
-        assertFalse(widgetUsesDarkPalette(ThemeMode.DARK, WidgetBackground.TRANSPARENT, systemDark = true))
-        assertFalse(widgetUsesDarkPalette(ThemeMode.SYSTEM, WidgetBackground.TRANSPARENT, systemDark = true))
+    fun transparentWidgetRespectsThemeModeAndSystemPalette() {
+        assertTrue(widgetUsesDarkPalette(ThemeMode.DARK, WidgetBackground.TRANSPARENT, systemDark = false))
+        assertFalse(widgetUsesDarkPalette(ThemeMode.LIGHT, WidgetBackground.TRANSPARENT, systemDark = true))
+        assertTrue(widgetUsesDarkPalette(ThemeMode.SYSTEM, WidgetBackground.TRANSPARENT, systemDark = true))
+        assertFalse(widgetUsesDarkPalette(ThemeMode.SYSTEM, WidgetBackground.TRANSPARENT, systemDark = false))
         assertTrue(widgetUsesDarkPalette(ThemeMode.DARK, WidgetBackground.SOLID, systemDark = false))
         assertFalse(widgetUsesDarkPalette(ThemeMode.LIGHT, WidgetBackground.SOLID, systemDark = true))
     }
