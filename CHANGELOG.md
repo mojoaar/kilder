@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0](https://github.com/mojoaar/kilder/compare/v1.11.1...v1.12.0) (2026-12-28)
+
+
+### Features
+
+* **auth:** add admin-configurable Turnstile signup protection ([2563259](https://github.com/mojoaar/kilder/commit/25632598874ab500d9e18cb7985eabf3386ea25e))
+* **auth:** add admin-configurable Turnstile signup protection ([886b1b1](https://github.com/mojoaar/kilder/commit/886b1b15e19d20710c0db0530aa3bee884c8b7e5))
+
+
+### Bug Fixes
+
+* **admin:** preserve Turnstile toggle when the field is omitted ([d997f84](https://github.com/mojoaar/kilder/commit/d997f84e559882afadd2295ffd4ad9b707b25653))
+* **auth:** match Turnstile widget width to signup fields ([79aaa88](https://github.com/mojoaar/kilder/commit/79aaa8819dadbbd9cb7f05cecd81c68e492ca0eb))
+
 ## [1.11.1](https://github.com/mojoaar/kilder/compare/v1.11.0...v1.11.1) (2026-12-23)
 
 
