@@ -28,7 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -75,7 +77,8 @@ fun ItemCard(
     origin: String,
     imageStore: ImageStore,
     onOpen: () -> Unit,
-    onToggleSaved: () -> Unit
+    onToggleSaved: () -> Unit,
+    onToggleRead: () -> Unit
 ) {
     val imageUrl = remember(origin, item.imageUrl) {
         item.imageUrl?.let { safeImageUrl(origin, it) }
@@ -103,7 +106,8 @@ fun ItemCard(
                     showTeaser = settings.showTeaser,
                     modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                     onOpen = onOpen,
-                    onToggleSaved = onToggleSaved
+                    onToggleSaved = onToggleSaved,
+                    onToggleRead = onToggleRead
                 )
             }
             DisplayStyle.THUMBNAIL -> Row(
@@ -116,7 +120,8 @@ fun ItemCard(
                     showTeaser = settings.showTeaser,
                     modifier = Modifier.weight(1f),
                     onOpen = onOpen,
-                    onToggleSaved = onToggleSaved
+                    onToggleSaved = onToggleSaved,
+                    onToggleRead = onToggleRead
                 )
                 ItemImage(
                     url = imageUrl,
@@ -130,7 +135,8 @@ fun ItemCard(
                 showTeaser = settings.showTeaser,
                 modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                 onOpen = onOpen,
-                onToggleSaved = onToggleSaved
+                onToggleSaved = onToggleSaved,
+                onToggleRead = onToggleRead
             )
         }
     }
@@ -142,6 +148,7 @@ private fun ItemText(
     showTeaser: Boolean,
     onOpen: () -> Unit,
     onToggleSaved: () -> Unit,
+    onToggleRead: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val published = remember(item.publishedAt) { formatPublishedAt(item.publishedAt) }
@@ -181,7 +188,51 @@ private fun ItemText(
                 )
             }
         }
+        ReadButton(read = item.read, onClick = onToggleRead)
         BookmarkButton(saved = item.saved, onClick = onToggleSaved)
+    }
+}
+
+@Composable
+private fun ReadButton(read: Boolean, onClick: () -> Unit) {
+    val description = stringResource(
+        if (read) R.string.feed_mark_unread else R.string.feed_mark_read
+    )
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = description }
+    ) {
+        val color = if (read) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+        val checkColor = MaterialTheme.colorScheme.onPrimary
+        Canvas(modifier = Modifier.size(22.dp)) {
+            if (read) {
+                drawCircle(color = color)
+                val stroke = 2.dp.toPx()
+                drawLine(
+                    color = checkColor,
+                    start = Offset(size.width * 0.30f, size.height * 0.52f),
+                    end = Offset(size.width * 0.45f, size.height * 0.67f),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round
+                )
+                drawLine(
+                    color = checkColor,
+                    start = Offset(size.width * 0.45f, size.height * 0.67f),
+                    end = Offset(size.width * 0.72f, size.height * 0.36f),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round
+                )
+            } else {
+                drawCircle(
+                    color = color,
+                    style = Stroke(width = 1.8.dp.toPx())
+                )
+            }
+        }
     }
 }
 

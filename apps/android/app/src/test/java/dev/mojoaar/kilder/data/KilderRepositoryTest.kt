@@ -128,6 +128,87 @@ class KilderRepositoryTest {
     }
 
     @Test
+    fun allPagesFollowsCursorsAndCachesAllItems() = runBlocking {
+        enqueue(200, pageJson(listOf(itemJson("item-1")), nextCursor = "cursor-2", hasMore = true))
+        enqueue(200, pageJson(listOf(itemJson("item-2")), nextCursor = "cursor-3", hasMore = true))
+        enqueue(200, pageJson(listOf(itemJson("item-3")), hasMore = false))
+        val pages = mutableListOf<List<String>>()
+
+        repository.allPages(ItemQuery(limit = 100)) { page ->
+            pages.add(page.data.map { it.id })
+            true
+        }
+
+        val requests = (1..3).map { takeRequest() }
+        assertEquals(listOf("100", "100", "100"), requests.map { it.requestUrl!!.queryParameter("limit") })
+        assertNull(requests[0].requestUrl!!.queryParameter("cursor"))
+        assertEquals("cursor-2", requests[1].requestUrl!!.queryParameter("cursor"))
+        assertEquals("cursor-3", requests[2].requestUrl!!.queryParameter("cursor"))
+        assertEquals(listOf(listOf("item-1"), listOf("item-2"), listOf("item-3")), pages)
+        assertEquals(listOf("item-1", "item-2", "item-3"), repository.cachedFeed()!!.map { it.id })
+    }
+
+    @Test
+    fun allPagesDeduplicatesItemsAndStopsOnRepeatedCursor() = runBlocking {
+        enqueue(
+            200,
+            pageJson(listOf(itemJson("item-1"), itemJson("item-2")), nextCursor = "same", hasMore = true)
+        )
+        enqueue(
+            200,
+            pageJson(listOf(itemJson("item-2"), itemJson("item-3")), nextCursor = "same", hasMore = true)
+        )
+        val pages = mutableListOf<List<String>>()
+
+        repository.allPages(ItemQuery()) { page ->
+            pages.add(page.data.map { it.id })
+            true
+        }
+
+        takeRequest()
+        takeRequest()
+        assertEquals(2, server.requestCount)
+        assertEquals(listOf(listOf("item-1", "item-2"), listOf("item-3")), pages)
+        assertEquals(listOf("item-1", "item-2", "item-3"), repository.cachedFeed()!!.map { it.id })
+    }
+
+    @Test
+    fun allPagesKeepsDeliveredPagesWhenLaterPageFails() = runBlocking {
+        enqueue(200, pageJson(listOf(itemJson("item-1")), nextCursor = "cursor-2", hasMore = true))
+        enqueue(500, """{"error":{"code":"internal_error","message":"boom"}}""")
+        val pages = mutableListOf<List<String>>()
+
+        try {
+            repository.allPages(ItemQuery()) { page ->
+                pages.add(page.data.map { it.id })
+                true
+            }
+            fail("Expected ApiException")
+        } catch (error: ApiException) {
+            assertEquals(500, error.status)
+        }
+
+        assertEquals(listOf(listOf("item-1")), pages)
+        assertEquals(listOf("item-1"), repository.cachedFeed()!!.map { it.id })
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun allPagesStopsWhenCallbackEnds() = runBlocking {
+        enqueue(200, pageJson(listOf(itemJson("item-1")), nextCursor = "cursor-2", hasMore = true))
+        val pages = mutableListOf<List<String>>()
+
+        repository.allPages(ItemQuery()) { page ->
+            pages.add(page.data.map { it.id })
+            false
+        }
+
+        assertEquals(1, server.requestCount)
+        assertEquals(listOf(listOf("item-1")), pages)
+        assertNull(repository.cachedFeed())
+    }
+
+    @Test
     fun firstPageDoesNotOverwriteCacheOnFailure() = runBlocking {
         cache.writeFeed(listOf(item("cached")))
         enqueue(500, """{"error":{"code":"internal_error","message":"boom"}}""")

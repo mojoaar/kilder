@@ -1,7 +1,11 @@
 package dev.mojoaar.kilder.ui
 
+import dev.mojoaar.kilder.data.network.ItemDto
+import dev.mojoaar.kilder.data.network.SubscriptionDto
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FeedQueryTest {
@@ -50,4 +54,65 @@ class FeedQueryTest {
         assertEquals(12, query.limit)
         assertEquals("news", query.q)
     }
+
+    @Test
+    fun activeFilterCountExcludesSearchButHasAnyIncludesIt() {
+        assertEquals(0, FeedFilters().activeFilterCount())
+        assertFalse(FeedFilters().hasAnyFilter())
+        assertTrue(FeedFilters(q = "news").hasAnyFilter())
+        assertEquals(0, FeedFilters(q = "news").activeFilterCount())
+        assertEquals(
+            4,
+            FeedFilters(q = "news", source = "dr", tag = "tech", unread = true, saved = true).activeFilterCount()
+        )
+    }
+
+    @Test
+    fun sourceOptionsPreferSubscriptionNamesAndIncludeSelected() {
+        val items = listOf(item("item-1", "dr", "DR"), item("item-2", "apai", "AP News"))
+        val subs = listOf(sub("dr", "DR News"), sub("gov", "Gov"))
+        val options = feedSourceOptions(items, subs, selected = "missing")
+        assertEquals(
+            listOf(
+                "apai" to "AP News",
+                "dr" to "DR News",
+                "gov" to "Gov",
+                "missing" to "missing"
+            ),
+            options
+        )
+    }
+
+    @Test
+    fun tagOptionsCombineSubscriptionsAndSelectionDistinctSorted() {
+        val subs = listOf(sub("dr", "DR", listOf("tech")), sub("apai", "AP", listOf("news", "tech")))
+        assertEquals(listOf("news", "tech"), feedTagOptions(subs, selected = "tech"))
+        assertEquals(listOf("news", "selected", "tech"), feedTagOptions(subs, selected = "selected"))
+    }
+
+    @Test
+    fun scrollToTopShowsAfterOffsetOrSixthItem() {
+        assertFalse(shouldShowScrollToTop(0, 0))
+        assertTrue(shouldShowScrollToTop(0, 1))
+        assertFalse(shouldShowScrollToTop(5, 0))
+        assertTrue(shouldShowScrollToTop(6, 0))
+    }
+
+    private fun item(id: String, sourceKey: String, sourceName: String) = ItemDto(
+        id = id,
+        sourceId = "source-$sourceKey",
+        sourceKey = sourceKey,
+        sourceName = sourceName,
+        title = "Title $id",
+        url = "https://example.test/$id",
+        firstSeenAt = "2026-12-28T10:05:00Z",
+        displayMode = "teaser"
+    )
+
+    private fun sub(key: String, name: String, tags: List<String> = emptyList()) = SubscriptionDto(
+        sourceKey = key,
+        sourceName = name,
+        displayMode = "teaser",
+        tags = tags
+    )
 }
