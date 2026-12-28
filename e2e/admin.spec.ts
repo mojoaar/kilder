@@ -90,7 +90,7 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
     await expect(seasonalCheckbox).not.toBeChecked();
 
     // Turnstile keys save while disabled, then persist when enabled without resubmitting the secret.
-    const turnstileCheckbox = page.locator('input[name="turnstileEnabled"]');
+    const turnstileCheckbox = page.locator('input[name="turnstileEnabled"][type="checkbox"]');
     await page.locator('input[name="turnstileSiteKey"]').fill('site-key-e2e');
     await page.locator('input[name="turnstileSecretKey"]').fill('secret-key-e2e');
     await settingsForm.getByRole('button', { name: en.admin.settings.save }).click();
@@ -143,7 +143,7 @@ test('admin dashboard: users, settings, registration gate, run now', async ({ pa
     await page.goto('/admin');
     await page.locator('input[name="siteName"]').fill('Kilder');
     await page.locator('input[name="registrationOpen"]').check();
-    await page.locator('input[name="turnstileEnabled"]').uncheck();
+    await page.locator('input[name="turnstileEnabled"][type="checkbox"]').uncheck();
     await page.locator('input[name="turnstileSiteKey"]').fill('');
     const clearTurnstileSecret = page.locator('input[name="clearTurnstileSecretKey"]');
     if (await clearTurnstileSecret.count()) await clearTurnstileSecret.check();

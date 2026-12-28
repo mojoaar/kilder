@@ -158,7 +158,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const clearTurnstileSecretKey = formData.get('clearTurnstileSecretKey');
   const shouldClearTurnstileSecret =
     clearTurnstileSecretKey === 'true' || clearTurnstileSecretKey === 'on' || clearTurnstileSecretKey === '1';
-  const turnstileEnabledRaw = formData.get('turnstileEnabled');
+  const turnstileEnabledRaw = formData.getAll('turnstileEnabled').at(-1) ?? null;
   const feedMaxItemsRaw = formData.get('feedMaxItems');
   const failureAlertsRaw = formData.get('failureAlerts');
   const seasonalEffectsRaw = formData.getAll('seasonalEffects').at(-1) ?? null;
@@ -181,7 +181,9 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
         ? rawKey.trim()
         : current.resendApiKey,
     turnstileEnabled:
-      turnstileEnabledRaw === 'true' || turnstileEnabledRaw === 'on' || turnstileEnabledRaw === '1',
+      turnstileEnabledRaw === null
+        ? current.turnstileEnabled
+        : turnstileEnabledRaw === 'true' || turnstileEnabledRaw === 'on' || turnstileEnabledRaw === '1',
     turnstileSiteKey:
       typeof rawTurnstileSiteKey === 'string' ? rawTurnstileSiteKey.trim() : current.turnstileSiteKey,
     turnstileSecretKey: shouldClearTurnstileSecret

@@ -234,6 +234,10 @@ describe('admin actions', () => {
       turnstileSecretKey: 'secret-key',
     });
 
+    // A save omitting the checkbox field, such as a stale form, preserves the enabled state.
+    expect(await updateSettingsAction(form({ ...base, siteName: 'Unrelated' }))).toEqual({ ok: true });
+    expect((await getSettings()).turnstileEnabled).toBe(true);
+
     // Clearing the secret while enabled is rejected.
     expect(
       await updateSettingsAction(
@@ -252,7 +256,7 @@ describe('admin actions', () => {
     // Disabling first allows clearing the secret.
     expect(
       await updateSettingsAction(
-        form({ ...base, turnstileSiteKey: 'site-key', clearTurnstileSecretKey: 'true' }),
+        form({ ...base, turnstileEnabled: 'false', turnstileSiteKey: 'site-key', clearTurnstileSecretKey: 'true' }),
       ),
     ).toEqual({ ok: true });
     expect(await getSettings()).toMatchObject({ turnstileEnabled: false, turnstileSecretKey: '' });

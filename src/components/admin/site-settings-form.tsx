@@ -236,9 +236,11 @@ export function SiteSettingsForm({
           <span className="mt-1 block text-xs text-muted">{t('resendApiKeyHint')}</span>
         </div>
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input type="hidden" name="turnstileEnabled" value="false" />
           <input
             name="turnstileEnabled"
             type="checkbox"
+            value="true"
             defaultChecked={settings.turnstileEnabled}
             className="h-4 w-4 accent-[var(--k-accent)]"
           />
