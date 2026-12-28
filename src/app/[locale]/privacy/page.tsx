@@ -36,18 +36,18 @@ export default async function PrivacyPage({
   const t = await getTranslations('privacy');
 
   return (
-    <article className="space-y-6">
-      <header>
+    <article className="w-full space-y-6">
+      <header className="w-full">
         <p className="k-eyebrow">{"// "}privacy</p>
         <h1 className="mt-2 font-mono text-2xl font-bold sm:text-3xl">{t('title')}</h1>
-        <p className="mt-2 max-w-prose text-sm text-muted">{t('lead')}</p>
+        <p className="mt-2 w-full text-sm text-muted">{t('lead')}</p>
         <p className="mt-2 font-mono text-xs text-muted">{t('effective')}</p>
       </header>
 
       {SECTIONS.map((key) => (
-        <section key={key} className="space-y-2">
+        <section key={key} className="w-full space-y-2">
           <h2 className="font-mono text-base font-bold">{t(`${key}Title`)}</h2>
-          <p className="max-w-prose text-sm leading-relaxed text-muted">{t(`${key}Body`)}</p>
+          <p className="w-full text-sm leading-relaxed text-muted">{t(`${key}Body`)}</p>
         </section>
       ))}
     </article>
