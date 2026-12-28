@@ -1,6 +1,7 @@
 package dev.mojoaar.kilder
 
 import android.app.Application
+import dev.mojoaar.kilder.work.RefreshScheduler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,7 @@ class KilderApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         graph = AppGraph(this)
+        RefreshScheduler.schedule(this)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val settings = graph.settingsRepository.settings.first()

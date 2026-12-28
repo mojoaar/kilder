@@ -1,4 +1,6 @@
 <resources>
   <color name="kilder_launcher_background">#0e1620</color>
   <color name="kilder_bg">#081e28</color>
+  <color name="kilder_widget_text">#FFF1F7FA</color>
+  <color name="kilder_widget_muted">#FF9DB6C2</color>
 </resources>

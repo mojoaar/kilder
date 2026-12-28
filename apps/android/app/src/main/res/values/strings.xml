@@ -102,4 +102,8 @@
   <string name="settings_widget_background">Background</string>
   <string name="settings_widget_solid">Solid</string>
   <string name="settings_widget_see_through">See-through</string>
+  <string name="widget_name">Kilder</string>
+  <string name="widget_description">Latest items from your Kilder feeds.</string>
+  <string name="widget_empty_open">Open Kilder</string>
+  <string name="widget_empty_no_items">No items yet</string>
 </resources>

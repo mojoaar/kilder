@@ -39,6 +39,7 @@ import dev.mojoaar.kilder.data.network.ApiException
 import dev.mojoaar.kilder.data.network.KilderApi
 import dev.mojoaar.kilder.data.network.MeDto
 import dev.mojoaar.kilder.ui.theme.KilderTheme
+import dev.mojoaar.kilder.work.RefreshScheduler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -72,6 +73,7 @@ fun KilderApp(graph: AppGraph) {
 @Composable
 private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings) {
     val api = remember(origin) { graph.api(origin) }
+    val context = LocalContext.current
     var session by remember(origin) { mutableStateOf(SessionState.CHECKING) }
     var account by remember(origin) { mutableStateOf<MeDto?>(null) }
     var attempt by remember(origin) { mutableIntStateOf(0) }
@@ -108,7 +110,10 @@ private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings
         SessionState.SIGNED_OUT -> SignInScreen(
             api = api,
             origin = origin,
-            onSignedIn = { attempt++ }
+            onSignedIn = {
+                RefreshScheduler.schedule(context)
+                attempt++
+            }
         )
         SessionState.SIGNED_IN -> {
             val me = account
@@ -124,6 +129,7 @@ private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings
                     onSignedOut = {
                         account = null
                         session = SessionState.SIGNED_OUT
+                        RefreshScheduler.schedule(context)
                     }
                 )
             }
