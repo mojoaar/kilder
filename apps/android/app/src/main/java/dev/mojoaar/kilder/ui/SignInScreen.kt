@@ -70,15 +70,17 @@ fun validateTwoFactorCode(code: String, backupCode: Boolean): Boolean {
 fun SignInScreen(
     api: KilderApi,
     origin: String,
-    onSignedIn: () -> Unit
+    sessionResetError: Boolean = false,
+    onSignedIn: () -> Unit,
+    onChangeInstance: () -> Unit = {}
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var needsTwoFactor by remember { mutableStateOf(false) }
-    var code by remember { mutableStateOf("") }
-    var backupCode by remember { mutableStateOf(false) }
+    var needsTwoFactor by rememberSaveable { mutableStateOf(false) }
+    var code by rememberSaveable { mutableStateOf("") }
+    var backupCode by rememberSaveable { mutableStateOf(false) }
     var notVerified by rememberSaveable { mutableStateOf(false) }
-    var resendSent by remember { mutableStateOf(false) }
+    var resendSent by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var errorKey by remember { mutableStateOf<String?>(null) }
     var serverError by remember { mutableStateOf<String?>(null) }
@@ -282,6 +284,9 @@ fun SignInScreen(
                 }
             }
             errorText?.let { AuthErrorText(it) }
+            if (sessionResetError && errorText == null) {
+                AuthErrorText(stringResource(R.string.sign_in_session_reset))
+            }
             Button(
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
@@ -323,6 +328,24 @@ fun SignInScreen(
                 }
             ) {
                 ButtonContent(busy = busy, textRes = R.string.sign_in_button)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(origin))
+                        runCatching { context.startActivity(intent) }
+                            .onFailure { serverError = genericError }
+                    }
+                ) {
+                    Text(stringResource(R.string.sign_in_open_instance))
+                }
+                TextButton(enabled = !busy, onClick = onChangeInstance) {
+                    Text(stringResource(R.string.sign_in_change_instance))
+                }
             }
         }
     }

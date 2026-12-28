@@ -12,6 +12,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import okhttp3.Cookie
+import okhttp3.CookieJar
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -35,13 +37,46 @@ class ApiException(status: Int, val code: String, message: String) : Exception(m
 class KilderApi(
     origin: String,
     private val sessions: SessionStore,
-    private val client: OkHttpClient = defaultClient()
+    baseClient: OkHttpClient = defaultClient()
 ) {
     private val baseUrl: HttpUrl = origin.trimEnd('/').toHttpUrl()
-    private val challengeCookies = linkedMapOf<String, String>()
+    private val challengeCookies = mutableListOf<Cookie>()
+    private val challengeCookieJar = object : CookieJar {
+        override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
+            if (url.host != baseUrl.host || !url.encodedPath.startsWith("/api/auth/")) return
+            synchronized(challengeCookies) {
+                for (cookie in cookies) {
+                    challengeCookies.removeAll { it.name == cookie.name && it.domain == cookie.domain && it.path == cookie.path }
+                    challengeCookies.add(cookie)
+                }
+            }
+        }
+
+        override fun loadForRequest(url: HttpUrl): List<Cookie> {
+            if (url.host != baseUrl.host || !url.encodedPath.startsWith("/api/auth/two-factor/")) {
+                return emptyList()
+            }
+            val now = System.currentTimeMillis()
+            return synchronized(challengeCookies) {
+                challengeCookies.removeAll { it.expiresAt <= now }
+                challengeCookies.filter { it.matches(url) }
+            }
+        }
+    }
+    private val client: OkHttpClient = if (baseClient.cookieJar == CookieJar.NO_COOKIES) {
+        baseClient.newBuilder().cookieJar(challengeCookieJar).build()
+    } else {
+        baseClient
+    }
+
+    private fun clearChallengeCookies() {
+        synchronized(challengeCookies) {
+            challengeCookies.clear()
+        }
+    }
 
     suspend fun signIn(email: String, password: String): SignInResult {
-        challengeCookies.clear()
+        clearChallengeCookies()
         val body = buildJsonObject {
             put("email", email)
             put("password", password)
@@ -64,14 +99,12 @@ class KilderApi(
                     ?.get("twoFactorRedirect")
                     ?.let { (it as? JsonPrimitive)?.booleanOrNull } == true
                 if (twoFactorRedirect) {
-                    challengeCookies.clear()
-                    challengeCookies.putAll(extractCookies(response.headers))
                     SignInResult.NeedsTwoFactor
                 } else {
                     val token = tokenFrom(response)
                         ?: throw ApiException(response.status, "invalid_response", "Sign-in response did not include a token")
                     sessions.save(token)
-                    challengeCookies.clear()
+                    clearChallengeCookies()
                     SignInResult.Success(token)
                 }
             }
@@ -81,18 +114,14 @@ class KilderApi(
     suspend fun verifyTwoFactor(code: String, backupCode: Boolean = false): SignInResult {
         val path = if (backupCode) "two-factor/verify-backup-code" else "two-factor/verify-totp"
         val body = buildJsonObject { put("code", code) }.toString()
-        val request = jsonRequest("POST", authUrl(path), body).newBuilder().apply {
-            if (challengeCookies.isNotEmpty()) {
-                header("Cookie", challengeCookies.entries.joinToString("; ") { "${it.key}=${it.value}" })
-            }
-        }.build()
+        val request = jsonRequest("POST", authUrl(path), body)
         val response = execute(request)
         return when {
             response.status in 200..299 -> {
                 val token = tokenFrom(response)
                     ?: throw ApiException(response.status, "invalid_response", "Two-factor response did not include a token")
                 sessions.save(token)
-                challengeCookies.clear()
+                clearChallengeCookies()
                 SignInResult.Success(token)
             }
             response.status == 400 || response.status == 401 || response.status == 403 ->
@@ -122,7 +151,7 @@ class KilderApi(
             }
         } finally {
             sessions.clear()
-            challengeCookies.clear()
+            clearChallengeCookies()
         }
     }
 
@@ -257,19 +286,6 @@ class KilderApi(
         response.headers["set-auth-token"]?.takeIf { it.isNotBlank() }?.let { return it }
         val token = parseObject(response.body)?.get("token")
         return (token as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
-    }
-
-    private fun extractCookies(headers: Headers): Map<String, String> {
-        val cookies = linkedMapOf<String, String>()
-        for (raw in headers.values("Set-Cookie")) {
-            val pair = raw.substringBefore(';').trim()
-            val separator = pair.indexOf('=')
-            if (separator <= 0) continue
-            val name = pair.substring(0, separator).trim()
-            val value = pair.substring(separator + 1).trim()
-            if (name.isNotEmpty() && value.isNotEmpty()) cookies[name] = value
-        }
-        return cookies
     }
 
     private data class HttpResponse(val status: Int, val headers: Headers, val body: String)
