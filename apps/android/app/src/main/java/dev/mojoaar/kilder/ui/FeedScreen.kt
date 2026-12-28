@@ -122,18 +122,20 @@ fun FeedScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
+    suspend fun reloadSubscriptions(gen: Int) {
         try {
-            state.subscriptions = repository.subscriptions()
+            val subscriptions = repository.subscriptions()
+            if (gen == state.generation) state.subscriptions = subscriptions
         } catch (error: CancellationException) {
             throw error
-        } catch (error: Exception) {
-            // Keep cached subscriptions loaded by the feed effect.
+        } catch (_: Exception) {
+            // Keep cached subscriptions when the refresh fails.
         }
     }
 
     LaunchedEffect(state.filters, refreshKey) {
-        if (!state.initialized) {
+        val firstLoad = !state.initialized
+        if (firstLoad) {
             state.initialized = true
             repository.cachedFeed()?.let { cached ->
                 if (state.items.isEmpty()) {
@@ -161,6 +163,7 @@ fun FeedScreen(
             state.replacePage(page)
             state.offline = false
             state.error = false
+            if (firstLoad) reloadSubscriptions(gen)
             RefreshScheduler.refreshNow(context)
         } catch (error: CancellationException) {
             throw error
@@ -184,6 +187,7 @@ fun FeedScreen(
             state.replacePage(page)
             state.offline = false
             state.error = false
+            reloadSubscriptions(gen)
             RefreshScheduler.refreshNow(context)
         } catch (error: CancellationException) {
             throw error
