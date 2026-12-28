@@ -438,7 +438,8 @@
   },
   "footer": {
     "note": "Kilder - vos sources, au même endroit.",
-    "builtWith": "Fait avec ❤️ & 🤖 par"
+    "builtWith": "Fait avec ❤️ & 🤖 par",
+    "privacy": "Confidentialité"
   },
   "fields": {
     "name": "Nom",
@@ -1053,5 +1054,32 @@
   "seasonal": {
     "turnOn": "Activer les effets saisonniers",
     "turnOff": "Désactiver les effets saisonniers"
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "lead": "Comment Kilder traite vos informations dans l'application Android, l'application web et les instances auto-hébergées.",
+    "effective": "Date d'effet : 28 décembre 2026",
+    "summaryTitle": "Résumé",
+    "summaryBody": "Kilder est un lecteur d'actualités auto-hébergé. L'application Android ne contient ni publicité ni SDK de suivi tiers. Les données de votre compte sont envoyées à l'instance Kilder que vous choisissez, contrôlée par la personne ou l'organisation qui l'exploite.",
+    "accountTitle": "Données du compte",
+    "accountBody": "Lorsque vous créez un compte, l'instance conserve votre nom, votre adresse e-mail, un hash de mot de passe, d'éventuelles données d'authentification à deux facteurs, vos sessions actives, les données d'abonnement push, les jetons d'API hachés, vos abonnements et étiquettes, l'état lu/enregistré et vos préférences.",
+    "technicalTitle": "Données techniques",
+    "technicalBody": "Pour fournir le service, une instance traite des données de requête courantes telles que les adresses IP, l'agent utilisateur et l'horodatage. Les adresses IP utilisées pour limiter les tentatives d'authentification sont conservées brièvement dans la table de limitation puis supprimées automatiquement ; les journaux d'hébergement et de proxy inverse dépendent de l'exploitation de l'instance.",
+    "androidTitle": "Application Android",
+    "androidBody": "L'application Android se connecte uniquement à l'adresse d'instance que vous saisissez, en HTTPS. Votre jeton de session est chiffré avec Android Keystore. Les flux, images, réglages et données du widget sont mis en cache localement sur votre appareil, et l'actualisation en arrière-plan du widget ne contacte que votre instance. L'application ne contient aucun SDK d'analyse, de publicité ou de rapport de crash. La déconnexion efface les données locales du compte ; la désinstallation supprime le stockage local de l'application.",
+    "servicesTitle": "Services optionnels et partage",
+    "servicesBody": "Un opérateur peut activer l'envoi d'e-mails via Resend (qui reçoit l'adresse du destinataire), Cloudflare Turnstile à l'inscription (qui reçoit les données du défi), Umami auto-hébergé pour des statistiques agrégées et les notifications push du navigateur. Ouvrir un article vous mène sur le site de l'éditeur, soumis à sa propre politique. Kilder ne vend pas de données personnelles.",
+    "cookiesTitle": "Cookies et stockage local",
+    "cookiesBody": "L'application web utilise un cookie de session pour vous garder connecté et le stockage du navigateur pour des préférences comme le thème et la langue. L'application Android stocke réglages et caches dans un espace privé.",
+    "retentionTitle": "Conservation et suppression",
+    "retentionBody": "Les données du compte sont conservées tant que celui-ci existe. Un administrateur de l'instance peut supprimer un compte et les données associées. Les données Android locales sont supprimées à la déconnexion ou à la désinstallation. Les opérateurs auto-hébergés sont responsables de leurs sauvegardes et durées de conservation.",
+    "securityTitle": "Sécurité",
+    "securityBody": "Kilder utilise HTTPS, le hachage des mots de passe et des jetons d'API, ainsi qu'un stockage local chiffré pour la session Android. Aucune méthode de transmission ou de stockage n'est totalement sûre.",
+    "childrenTitle": "Enfants",
+    "childrenBody": "Kilder ne s'adresse pas aux enfants de moins de 13 ans et nous ne collectons pas sciemment leurs données personnelles.",
+    "changesTitle": "Modifications",
+    "changesBody": "Nous pouvons mettre à jour cette politique à mesure que Kilder évolue. La date en haut indique la dernière révision.",
+    "contactTitle": "Contact",
+    "contactBody": "Les questions sur cette politique peuvent être posées sur https://github.com/mojoaar/kilder/issues."
   }
 }

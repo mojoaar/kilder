@@ -438,7 +438,8 @@
   },
   "footer": {
     "note": "Kilder - your sources, in one place.",
-    "builtWith": "Built with ❤️ & 🤖 by"
+    "builtWith": "Built with ❤️ & 🤖 by",
+    "privacy": "Privacy"
   },
   "fields": {
     "name": "Name",
@@ -1053,5 +1054,32 @@
   "seasonal": {
     "turnOn": "Turn on seasonal effects",
     "turnOff": "Turn off seasonal effects"
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "lead": "How Kilder handles your information in the Android app, the web app and self-hosted instances.",
+    "effective": "Effective date: December 28, 2026",
+    "summaryTitle": "Summary",
+    "summaryBody": "Kilder is a self-hosted news reader. There are no ads and no third-party tracking SDKs in the Android app. Your account data goes to the Kilder instance you choose, and the person or organization running that instance controls it.",
+    "accountTitle": "Account data",
+    "accountBody": "When you create an account, the instance stores your name, email address, a password hash, optional two-factor authentication data, active sessions, push subscription details, hashed API tokens, subscriptions and tags, saved and read state, and your settings.",
+    "technicalTitle": "Technical data",
+    "technicalBody": "To operate the service, an instance processes standard request data such as IP addresses, user agent details and timestamps. IP addresses used for authentication rate limiting are stored briefly in the rate-limit table and pruned automatically; hosting and reverse-proxy logs depend on how the operator runs the instance.",
+    "androidTitle": "Android app",
+    "androidBody": "The Android app connects only to the instance address you enter, using HTTPS. Your session token is encrypted with Android Keystore. Feeds, images, settings and widget data are cached locally on your device, and background widget refresh contacts only your instance. The app contains no analytics, advertising or crash-reporting SDK. Signing out clears local account data; uninstalling removes the app's local storage.",
+    "servicesTitle": "Optional services and sharing",
+    "servicesBody": "An instance operator may enable email delivery through Resend (which receives the recipient email address), Cloudflare Turnstile on signup (which receives challenge data), self-hosted Umami analytics for aggregate page statistics, and browser push delivery. Opening an article takes you to the publisher's website under its own privacy policy. Kilder does not sell personal data.",
+    "cookiesTitle": "Cookies and local storage",
+    "cookiesBody": "The web app uses a session cookie to keep you signed in and browser storage for preferences such as theme and locale. The Android app stores settings and caches in app-private storage.",
+    "retentionTitle": "Retention and deletion",
+    "retentionBody": "Account data is kept while your account exists. An instance administrator can delete an account and its associated data. Local Android data is removed when you sign out or uninstall the app. Self-hosted operators are responsible for their own backups and retention periods.",
+    "securityTitle": "Security",
+    "securityBody": "Kilder uses HTTPS, hashed passwords and API tokens, and encrypted local storage for the Android session. No method of transmission or storage is completely secure.",
+    "childrenTitle": "Children",
+    "childrenBody": "Kilder is not directed at children under 13, and we do not knowingly collect their personal data.",
+    "changesTitle": "Changes",
+    "changesBody": "We may update this policy as Kilder changes. The effective date at the top shows the latest revision.",
+    "contactTitle": "Contact",
+    "contactBody": "Questions about this policy can be raised at https://github.com/mojoaar/kilder/issues."
   }
 }
