@@ -49,6 +49,9 @@ data class ItemStateDto(
 )
 
 @Serializable
+internal data class MarkItemsReadResponse(val count: Int = 0)
+
+@Serializable
 data class SubscriptionDto(
     val sourceKey: String,
     val sourceName: String = "",

@@ -35,6 +35,20 @@ class WidgetSupportTest {
     }
 
     @Test
+    fun transparentBackgroundIsFullyTransparent() {
+        assertEquals(0L, widgetBackgroundArgb(0xFF0F3645L, WidgetBackground.TRANSPARENT))
+        assertEquals(0L, widgetBackgroundArgb(0x000F3645L, WidgetBackground.TRANSPARENT))
+    }
+
+    @Test
+    fun transparentWidgetUsesLightInkPaletteRegardlessOfAppTheme() {
+        assertFalse(widgetUsesDarkPalette(ThemeMode.DARK, WidgetBackground.TRANSPARENT, systemDark = true))
+        assertFalse(widgetUsesDarkPalette(ThemeMode.SYSTEM, WidgetBackground.TRANSPARENT, systemDark = true))
+        assertTrue(widgetUsesDarkPalette(ThemeMode.DARK, WidgetBackground.SOLID, systemDark = false))
+        assertFalse(widgetUsesDarkPalette(ThemeMode.LIGHT, WidgetBackground.SOLID, systemDark = true))
+    }
+
+    @Test
     fun widgetItemsAreTruncatedToFifteen() {
         val items = (1..40).map { item("item-$it") }
         val truncated = widgetItems(items)

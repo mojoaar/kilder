@@ -150,6 +150,11 @@ fun SettingsScreen(
             checked = settings.showTeaser,
             onCheckedChange = { value -> scope.launch { settingsRepository.setShowTeaser(value) } }
         )
+        SwitchRow(
+            label = stringResource(R.string.settings_show_tags),
+            checked = settings.showTags,
+            onCheckedChange = { value -> scope.launch { settingsRepository.setShowTags(value) } }
+        )
 
         HorizontalDivider()
 
@@ -177,6 +182,7 @@ fun SettingsScreen(
                     when (background) {
                         WidgetBackground.SOLID -> R.string.settings_widget_solid
                         WidgetBackground.SEE_THROUGH -> R.string.settings_widget_see_through
+                        WidgetBackground.TRANSPARENT -> R.string.settings_widget_transparent
                     }
                 )
             },

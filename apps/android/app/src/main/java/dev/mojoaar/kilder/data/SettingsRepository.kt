@@ -18,6 +18,7 @@ class SettingsRepository(private val context: Context) {
         val appIconColor = stringPreferencesKey("app_icon_color")
         val displayStyle = stringPreferencesKey("display_style")
         val showTeaser = booleanPreferencesKey("show_teaser")
+        val showTags = booleanPreferencesKey("show_tags")
         val widgetImages = booleanPreferencesKey("widget_images")
         val widgetBackground = stringPreferencesKey("widget_background")
         val instanceUrl = stringPreferencesKey("instance_url")
@@ -30,6 +31,7 @@ class SettingsRepository(private val context: Context) {
             appIconColor = ThemeColor.fromKey(prefs[Keys.appIconColor]),
             displayStyle = DisplayStyle.fromKey(prefs[Keys.displayStyle]),
             showTeaser = prefs[Keys.showTeaser] ?: false,
+            showTags = prefs[Keys.showTags] ?: true,
             widgetImages = prefs[Keys.widgetImages] ?: true,
             widgetBackground = WidgetBackground.fromKey(prefs[Keys.widgetBackground]),
             instanceUrl = prefs[Keys.instanceUrl]
@@ -55,6 +57,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setDisplayStyle(style: DisplayStyle) = set(Keys.displayStyle, style.key)
 
     suspend fun setShowTeaser(value: Boolean) = set(Keys.showTeaser, value)
+
+    suspend fun setShowTags(value: Boolean) = set(Keys.showTags, value)
 
     suspend fun setWidgetImages(value: Boolean) = set(Keys.widgetImages, value)
 

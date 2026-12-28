@@ -59,6 +59,13 @@
   <string name="feed_scroll_top">Scroll to top</string>
   <string name="feed_mark_read">Mark as read</string>
   <string name="feed_mark_unread">Mark as unread</string>
+  <string name="feed_more">More</string>
+  <string name="feed_mark_all_read">Mark all as read</string>
+  <string name="feed_mark_all_title">Mark all as read?</string>
+  <string name="feed_mark_all_body">Mark %1$d items as read?</string>
+  <string name="feed_mark_all_confirm">Mark read</string>
+  <string name="feed_mark_all_cancel">Cancel</string>
+  <string name="feed_mark_all_done">Items marked as read</string>
   <string name="feed_empty">No items</string>
   <string name="feed_offline_banner">Showing cached items. Pull to refresh.</string>
   <string name="feed_error">Could not load items. Check your connection and try again.</string>
@@ -107,11 +114,13 @@
   <string name="settings_display_thumbnail">Thumbnail</string>
   <string name="settings_display_cards">Cards</string>
   <string name="settings_show_teaser">Show teasers</string>
+  <string name="settings_show_tags">Show tags</string>
   <string name="settings_widget_section">Widget</string>
   <string name="settings_widget_images">Show images</string>
   <string name="settings_widget_background">Background</string>
   <string name="settings_widget_solid">Solid</string>
   <string name="settings_widget_see_through">See-through</string>
+  <string name="settings_widget_transparent">Transparent</string>
   <string name="settings_about_section">About</string>
   <string name="settings_version">Kilder %1$s</string>
   <string name="settings_build">Build %1$d</string>

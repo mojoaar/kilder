@@ -70,7 +70,7 @@ class KilderWidget : GlanceAppWidget() {
             } else {
                 emptyMap()
             }
-            val dark = isDarkTheme(settings.themeMode, systemDark)
+            val dark = widgetUsesDarkPalette(settings.themeMode, settings.widgetBackground, systemDark)
             val palette = KilderColors.of(settings.themeColor, dark)
             val baseArgb = palette.surface.toArgb().toLong() and 0xFFFFFFFFL
             val background = widgetBackgroundArgb(baseArgb, settings.widgetBackground).toInt()

@@ -39,7 +39,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.mojoaar.kilder.R
@@ -86,6 +88,9 @@ fun ItemCard(
     val density = LocalDensity.current
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val style = settings.displayStyle
+    val sourceLabel = remember(item.sourceName, item.sourceKey) {
+        item.sourceName.ifBlank { item.sourceKey }
+    }
 
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -97,6 +102,7 @@ fun ItemCard(
             DisplayStyle.CARD -> Column {
                 ItemImage(
                     url = imageUrl,
+                    sourceName = sourceLabel,
                     targetPx = with(density) { screenWidthDp.dp.roundToPx() },
                     imageStore = imageStore,
                     modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
@@ -104,6 +110,7 @@ fun ItemCard(
                 ItemText(
                     item = item,
                     showTeaser = settings.showTeaser,
+                    showTags = settings.showTags,
                     modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                     onOpen = onOpen,
                     onToggleSaved = onToggleSaved,
@@ -118,6 +125,7 @@ fun ItemCard(
                 ItemText(
                     item = item,
                     showTeaser = settings.showTeaser,
+                    showTags = settings.showTags,
                     modifier = Modifier.weight(1f),
                     onOpen = onOpen,
                     onToggleSaved = onToggleSaved,
@@ -125,6 +133,7 @@ fun ItemCard(
                 )
                 ItemImage(
                     url = imageUrl,
+                    sourceName = sourceLabel,
                     targetPx = with(density) { 72.dp.roundToPx() },
                     imageStore = imageStore,
                     modifier = Modifier.size(72.dp).clip(RoundedCornerShape(8.dp))
@@ -133,6 +142,7 @@ fun ItemCard(
             DisplayStyle.COMPACT -> ItemText(
                 item = item,
                 showTeaser = settings.showTeaser,
+                showTags = settings.showTags,
                 modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                 onOpen = onOpen,
                 onToggleSaved = onToggleSaved,
@@ -146,6 +156,7 @@ fun ItemCard(
 private fun ItemText(
     item: ItemDto,
     showTeaser: Boolean,
+    showTags: Boolean,
     onOpen: () -> Unit,
     onToggleSaved: () -> Unit,
     onToggleRead: () -> Unit,
@@ -185,6 +196,20 @@ private fun ItemText(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (showTags && item.tags.isNotEmpty()) {
+                Text(
+                    text = item.tags.joinToString(" ") { "#$it" },
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
                 )
             }
         }
@@ -265,26 +290,40 @@ private fun BookmarkButton(saved: Boolean, onClick: () -> Unit) {
 @Composable
 private fun ItemImage(
     url: String?,
+    sourceName: String,
     targetPx: Int,
     imageStore: ImageStore,
     modifier: Modifier
 ) {
-    if (url == null) return
     var bitmap by remember(url) { mutableStateOf<Bitmap?>(null) }
-    var loading by remember(url) { mutableStateOf(true) }
     LaunchedEffect(url, targetPx) {
-        loading = true
-        bitmap = imageStore.load(url, targetPx)
-        loading = false
+        bitmap = if (url == null) null else imageStore.load(url, targetPx)
     }
     val loaded = bitmap
-    when {
-        loaded != null -> Image(
+    if (loaded != null) {
+        Image(
             bitmap = loaded.asImageBitmap(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = modifier
         )
-        loading -> Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+    } else {
+        Box(
+            modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = sourceName.uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+        }
     }
 }

@@ -12,6 +12,9 @@ class KilderRepository(
     private val api: KilderApi,
     private val cache: CacheStore
 ) {
+    companion object {
+        const val MARK_READ_CHUNK = 200
+    }
     suspend fun firstPage(query: ItemQuery): ItemPageDto {
         val page = api.items(query)
         cache.writeFeed(page.data)
@@ -51,6 +54,15 @@ class KilderRepository(
         val state = api.setItemState(id, saved = saved, read = read)
         cache.updateFeedItem(id) { it.copy(saved = state.saved, read = state.read) }
         return state
+    }
+
+    suspend fun markRead(itemIds: List<String>): Int {
+        var total = 0
+        for (chunk in itemIds.distinct().chunked(MARK_READ_CHUNK)) {
+            total += api.markItemsRead(chunk)
+            cache.markFeedItemsRead(chunk.toSet())
+        }
+        return total
     }
 
     suspend fun subscriptions(): List<SubscriptionDto> {

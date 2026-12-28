@@ -23,7 +23,11 @@ fun isDarkTheme(themeMode: ThemeMode, systemDark: Boolean): Boolean = when (them
     ThemeMode.SYSTEM -> systemDark
 }
 
+fun widgetUsesDarkPalette(themeMode: ThemeMode, background: WidgetBackground, systemDark: Boolean): Boolean =
+    if (background == WidgetBackground.TRANSPARENT) false else isDarkTheme(themeMode, systemDark)
+
 fun widgetBackgroundArgb(baseArgb: Long, background: WidgetBackground): Long {
+    if (background == WidgetBackground.TRANSPARENT) return 0L
     val alpha = if (background == WidgetBackground.SEE_THROUGH) SEE_THROUGH_ALPHA shl 24 else OPAQUE_ALPHA
     return (baseArgb and RGB_MASK) or alpha
 }

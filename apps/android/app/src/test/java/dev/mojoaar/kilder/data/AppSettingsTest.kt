@@ -15,6 +15,7 @@ class AppSettingsTest {
         assertEquals(ThemeColor.PETROL, settings.appIconColor)
         assertEquals(DisplayStyle.COMPACT, settings.displayStyle)
         assertFalse(settings.showTeaser)
+        assertTrue(settings.showTags)
         assertTrue(settings.widgetImages)
         assertEquals(WidgetBackground.SOLID, settings.widgetBackground)
         assertNull(settings.instanceUrl)

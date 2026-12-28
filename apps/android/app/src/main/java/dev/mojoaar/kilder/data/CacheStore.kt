@@ -38,6 +38,22 @@ class CacheStore(private val dir: File) {
     }
 
     @Synchronized
+    fun markFeedItemsRead(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        val items = readDecoded(feedFile(), feedSerializer) ?: return
+        var changed = false
+        val updated = items.map { item ->
+            if (item.id in ids && !item.read) {
+                changed = true
+                item.copy(read = true)
+            } else {
+                item
+            }
+        }
+        if (changed) writeEncoded(feedFile(), KilderJson.encodeToString(feedSerializer, updated))
+    }
+
+    @Synchronized
     fun readSubscriptions(): List<SubscriptionDto>? =
         readDecoded(subscriptionsFile(), subscriptionSerializer)
 

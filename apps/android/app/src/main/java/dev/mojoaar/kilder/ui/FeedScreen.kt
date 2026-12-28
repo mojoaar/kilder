@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -81,6 +82,7 @@ class FeedState {
     var nextCursor by mutableStateOf<String?>(null)
     var offline by mutableStateOf(false)
     var error by mutableStateOf(false)
+    var markingAll by mutableStateOf(false)
     internal var initialized = false
     internal var generation = 0
 
@@ -125,12 +127,16 @@ fun FeedScreen(
     var focusSearch by remember { mutableStateOf(false) }
     var sourceExpanded by remember { mutableStateOf(false) }
     var tagExpanded by remember { mutableStateOf(false) }
+    var menuExpanded by remember { mutableStateOf(false) }
+    var confirmMarkAll by remember { mutableStateOf(false) }
 
     val updateError = stringResource(R.string.feed_update_error)
     val loadMoreError = stringResource(R.string.feed_load_more_error)
     val openError = stringResource(R.string.feed_open_error)
     val refreshErrorMessage = stringResource(R.string.feed_error)
     val scrollTopDescription = stringResource(R.string.feed_scroll_top)
+    val moreDescription = stringResource(R.string.feed_more)
+    val markAllDoneMessage = stringResource(R.string.feed_mark_all_done)
 
     fun toast(message: String) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -327,6 +333,27 @@ fun FeedScreen(
         }
     }
 
+    fun markAllRead() {
+        val ids = state.items.filter { !it.read }.map { it.id }
+        if (ids.isEmpty() || state.markingAll) return
+        state.markingAll = true
+        scope.launch {
+            try {
+                repository.markRead(ids)
+                val marked = ids.toSet()
+                state.items = state.items.map { if (it.id in marked) it.copy(read = true) else it }
+                toast(markAllDoneMessage)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                toast(updateError)
+                refreshFeed(showToast = false)
+            } finally {
+                state.markingAll = false
+            }
+        }
+    }
+
     val shouldLoadMore by remember {
         derivedStateOf {
             val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
@@ -381,6 +408,27 @@ fun FeedScreen(
             ) {
                 TextButton(onClick = { openSheet(search = false) }) {
                     Text(stringResource(R.string.feed_actions_filters))
+                }
+            }
+            Box {
+                TextButton(
+                    onClick = { menuExpanded = true },
+                    modifier = Modifier.semantics { contentDescription = moreDescription }
+                ) {
+                    Text("⋮")
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.feed_mark_all_read)) },
+                        enabled = !state.markingAll && state.items.any { !it.read },
+                        onClick = {
+                            menuExpanded = false
+                            confirmMarkAll = true
+                        }
+                    )
                 }
             }
         }
@@ -540,6 +588,31 @@ fun FeedScreen(
                 }
             }
         }
+    }
+
+    if (confirmMarkAll) {
+        val unreadCount = state.items.count { !it.read }
+        AlertDialog(
+            onDismissRequest = { confirmMarkAll = false },
+            title = { Text(stringResource(R.string.feed_mark_all_title)) },
+            text = { Text(stringResource(R.string.feed_mark_all_body, unreadCount)) },
+            confirmButton = {
+                TextButton(
+                    enabled = !state.markingAll,
+                    onClick = {
+                        confirmMarkAll = false
+                        markAllRead()
+                    }
+                ) {
+                    Text(stringResource(R.string.feed_mark_all_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmMarkAll = false }) {
+                    Text(stringResource(R.string.feed_mark_all_cancel))
+                }
+            }
+        )
     }
 
     if (sheetOpen) {
