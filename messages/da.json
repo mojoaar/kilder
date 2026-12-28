@@ -478,7 +478,8 @@
       "closed": "Tilmelding er i øjeblikket lukket.",
       "successTitle": "Tjek din indbakke",
       "successLead": "Vi har sendt et bekræftelseslink til din e-mail. Åbn det for at aktivere din konto.",
-      "backToLogin": "Til log ind"
+      "backToLogin": "Til log ind",
+      "turnstileFailed": "Captcha-bekræftelse fejlede. Prøv igen."
     },
     "verify": {
       "title": "Bekræft e-mail",
@@ -773,6 +774,12 @@
       "resendApiKeySet": "Der er konfigureret en nøgle - lad feltet stå tomt for at beholde den",
       "clearResendApiKey": "Ryd gemt nøgle",
       "resendApiKeyHint": "Bruges når transporten er Resend. Gemmes i settings-tabellen.",
+      "turnstileEnabled": "Kræv Cloudflare Turnstile ved tilmelding",
+      "turnstileSiteKey": "Turnstile site-nøgle",
+      "turnstileSecretKey": "Turnstile hemmelig nøgle",
+      "turnstileSecretKeySet": "Der er konfigureret en hemmelig nøgle - lad feltet stå tomt for at beholde den",
+      "clearTurnstileSecretKey": "Ryd gemt hemmelig nøgle",
+      "turnstileHint": "Blokerer automatiske tilmeldinger med Cloudflare Turnstile. Gem først en site-nøgle og en hemmelig nøgle, og aktivér derefter.",
       "testEmailTitle": "Testmail",
       "testEmailTo": "Send test til",
       "testEmailSend": "Send testmail",

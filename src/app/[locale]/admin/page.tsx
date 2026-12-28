@@ -54,8 +54,9 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
           <p className="mt-1 max-w-prose text-sm text-muted">{t('settings.lead')}</p>
         </header>
         <SiteSettingsForm
-          settings={{ ...settings, resendApiKey: '' }}
+          settings={{ ...settings, resendApiKey: '', turnstileSecretKey: '' }}
           hasResendKey={Boolean(settings.resendApiKey || process.env.RESEND_API_KEY)}
+          hasTurnstileSecret={Boolean(settings.turnstileSecretKey)}
           testEmail={admin.email}
         />
       </article>

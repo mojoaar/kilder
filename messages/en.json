@@ -478,7 +478,8 @@
       "closed": "Registration is currently closed.",
       "successTitle": "Check your inbox",
       "successLead": "We sent a verification link to your email. Open it to activate your account.",
-      "backToLogin": "Back to sign in"
+      "backToLogin": "Back to sign in",
+      "turnstileFailed": "Captcha verification failed. Please try again."
     },
     "verify": {
       "title": "Email verification",
@@ -773,6 +774,12 @@
       "resendApiKeySet": "A key is configured - leave blank to keep it",
       "clearResendApiKey": "Clear saved key",
       "resendApiKeyHint": "Used when transport is Resend. Stored in the settings table.",
+      "turnstileEnabled": "Require Cloudflare Turnstile on signup",
+      "turnstileSiteKey": "Turnstile site key",
+      "turnstileSecretKey": "Turnstile secret key",
+      "turnstileSecretKeySet": "A secret key is configured - leave blank to keep it",
+      "clearTurnstileSecretKey": "Clear saved secret key",
+      "turnstileHint": "Blocks automated signups with Cloudflare Turnstile. Save a site key and secret key first, then enable it.",
       "testEmailTitle": "Test email",
       "testEmailTo": "Send test to",
       "testEmailSend": "Send test email",

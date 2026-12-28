@@ -478,7 +478,8 @@
       "closed": "Registreringen är för närvarande stängd.",
       "successTitle": "Kolla din inkorg",
       "successLead": "Vi har skickat en verifieringslänk till din e-post. Öppna den för att aktivera kontot.",
-      "backToLogin": "Tillbaka till inloggning"
+      "backToLogin": "Tillbaka till inloggning",
+      "turnstileFailed": "Captcha-verifieringen misslyckades. Försök igen."
     },
     "verify": {
       "title": "E-postverifiering",
@@ -773,6 +774,12 @@
       "resendApiKeySet": "En nyckel är konfigurerad - lämna tomt för att behålla den",
       "clearResendApiKey": "Rensa sparad nyckel",
       "resendApiKeyHint": "Används när transport är Resend. Lagras i inställningstabellen.",
+      "turnstileEnabled": "Kräv Cloudflare Turnstile vid registrering",
+      "turnstileSiteKey": "Turnstile-platsnyckel",
+      "turnstileSecretKey": "Turnstile-hemlig nyckel",
+      "turnstileSecretKeySet": "En hemlig nyckel är konfigurerad - lämna tom för att behålla den",
+      "clearTurnstileSecretKey": "Rensa sparad hemlig nyckel",
+      "turnstileHint": "Blockerar automatiska registreringar med Cloudflare Turnstile. Spara först en platsnyckel och en hemlig nyckel och aktivera sedan.",
       "testEmailTitle": "Testmejl",
       "testEmailTo": "Skicka test till",
       "testEmailSend": "Skicka testmejl",

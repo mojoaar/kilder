@@ -153,6 +153,12 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
   const rawKey = formData.get('resendApiKey');
   const clearKey = formData.get('clearResendApiKey');
   const shouldClearKey = clearKey === 'true' || clearKey === 'on' || clearKey === '1';
+  const rawTurnstileSiteKey = formData.get('turnstileSiteKey');
+  const rawTurnstileSecretKey = formData.get('turnstileSecretKey');
+  const clearTurnstileSecretKey = formData.get('clearTurnstileSecretKey');
+  const shouldClearTurnstileSecret =
+    clearTurnstileSecretKey === 'true' || clearTurnstileSecretKey === 'on' || clearTurnstileSecretKey === '1';
+  const turnstileEnabledRaw = formData.get('turnstileEnabled');
   const feedMaxItemsRaw = formData.get('feedMaxItems');
   const failureAlertsRaw = formData.get('failureAlerts');
   const seasonalEffectsRaw = formData.getAll('seasonalEffects').at(-1) ?? null;
@@ -174,6 +180,15 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
       : typeof rawKey === 'string' && rawKey.trim()
         ? rawKey.trim()
         : current.resendApiKey,
+    turnstileEnabled:
+      turnstileEnabledRaw === 'true' || turnstileEnabledRaw === 'on' || turnstileEnabledRaw === '1',
+    turnstileSiteKey:
+      typeof rawTurnstileSiteKey === 'string' ? rawTurnstileSiteKey.trim() : current.turnstileSiteKey,
+    turnstileSecretKey: shouldClearTurnstileSecret
+      ? ''
+      : typeof rawTurnstileSecretKey === 'string' && rawTurnstileSecretKey.trim()
+        ? rawTurnstileSecretKey.trim()
+        : current.turnstileSecretKey,
     feedMaxItems: feedMaxItemsRaw === null ? current.feedMaxItems : Number(feedMaxItemsRaw),
     failureAlerts: failureAlertsRaw === 'true' || failureAlertsRaw === 'on' || failureAlertsRaw === '1',
     seasonalEffects:
@@ -182,6 +197,9 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
         : seasonalEffectsRaw === 'true' || seasonalEffectsRaw === 'on' || seasonalEffectsRaw === '1',
   });
   if (!parsed.success) return { error: 'invalid_input' };
+  if (parsed.data.turnstileEnabled && (!parsed.data.turnstileSiteKey || !parsed.data.turnstileSecretKey)) {
+    return { error: 'invalid_input' };
+  }
   await updateSettings(parsed.data);
   revalidatePath('/[locale]', 'layout');
   revalidateAdmin();

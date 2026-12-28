@@ -478,7 +478,8 @@
       "closed": "Les inscriptions sont actuellement fermées.",
       "successTitle": "Vérifiez votre boîte",
       "successLead": "Nous avons envoyé un lien de vérification à votre adresse e-mail. Ouvrez-le pour activer votre compte.",
-      "backToLogin": "Retour à la connexion"
+      "backToLogin": "Retour à la connexion",
+      "turnstileFailed": "La vérification captcha a échoué. Veuillez réessayer."
     },
     "verify": {
       "title": "Vérification d'e-mail",
@@ -773,6 +774,12 @@
       "resendApiKeySet": "Une clé est configurée - laissez vide pour la conserver",
       "clearResendApiKey": "Effacer la clé enregistrée",
       "resendApiKeyHint": "Utilisée quand le transport est Resend.",
+      "turnstileEnabled": "Exiger Cloudflare Turnstile à l'inscription",
+      "turnstileSiteKey": "Clé de site Turnstile",
+      "turnstileSecretKey": "Clé secrète Turnstile",
+      "turnstileSecretKeySet": "Une clé secrète est configurée - laissez vide pour la conserver",
+      "clearTurnstileSecretKey": "Effacer la clé secrète enregistrée",
+      "turnstileHint": "Bloque les inscriptions automatisées avec Cloudflare Turnstile. Enregistrez d'abord une clé de site et une clé secrète, puis activez-le.",
       "testEmailTitle": "E-mail de test",
       "testEmailTo": "Envoyer le test à",
       "testEmailSend": "Envoyer un e-mail de test",

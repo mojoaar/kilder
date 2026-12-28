@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
@@ -18,6 +19,7 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   const t = await getTranslations('auth.signup');
   const ta = await getTranslations('auth.login');
   const settings = await getRequestSettings();
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
 
   return (
     <section className="mx-auto max-w-sm py-8">
@@ -25,7 +27,10 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
       <h1 className="mt-1 font-mono text-2xl font-bold">{t('title')}</h1>
       <p className="mt-2 mb-6 text-sm text-muted">{t('lead')}</p>
       {settings.registrationOpen ? (
-        <SignupForm />
+        <SignupForm
+          turnstileSiteKey={settings.turnstileEnabled ? settings.turnstileSiteKey : undefined}
+          nonce={nonce}
+        />
       ) : (
         <p className="k-card p-4 text-sm text-danger" role="status">
           {t('closed')}

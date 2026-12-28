@@ -1,6 +1,6 @@
 import { rmSync } from 'node:fs';
 import path from 'node:path';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
 import { user } from '@/server/db/auth-schema';
@@ -22,9 +22,10 @@ function call(pathname: string, init: RequestInit = {}) {
   return getAuth().handler(new Request(new URL(pathname, APP), { ...init, headers }));
 }
 
-async function signUp(email: string, extra: Record<string, unknown> = {}) {
+async function signUp(email: string, extra: Record<string, unknown> = {}, headers: HeadersInit = {}) {
   return call('/api/auth/sign-up/email', {
     method: 'POST',
+    headers,
     body: JSON.stringify({ name: 'Test User', email, password: 'password123', ...extra }),
   });
 }
@@ -230,6 +231,88 @@ describe('auth', () => {
     expect(res.status).toBe(403);
     const rows = await db.select().from(user).where(eq(user.email, 'closed@example.test'));
     expect(rows).toHaveLength(0);
+  });
+
+  describe('turnstile on signup', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    const enable = () =>
+      updateSettings({
+        turnstileEnabled: true,
+        turnstileSiteKey: 'site-key',
+        turnstileSecretKey: 'secret-key',
+      });
+
+    const captchaHeaders = { 'x-captcha-response': 'token-value' };
+
+    it('requires a captcha token when enabled and rejects before creating a user or mail', async () => {
+      await enable();
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+
+      const res = await signUp('captcha-missing@example.test');
+      expect(res.status).toBe(403);
+      expect(fetchMock).not.toHaveBeenCalled();
+      const rows = await db.select().from(user).where(eq(user.email, 'captcha-missing@example.test'));
+      expect(rows).toHaveLength(0);
+      expect(() => latestMail(MAIL_DIR)).toThrow();
+    });
+
+    it('rejects signup when Cloudflare rejects the token', async () => {
+      await enable();
+      const fetchMock = vi.fn(async () => new Response(JSON.stringify({ success: false }), { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const res = await signUp('captcha-bad@example.test', {}, captchaHeaders);
+      expect(res.status).toBe(403);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const rows = await db.select().from(user).where(eq(user.email, 'captcha-bad@example.test'));
+      expect(rows).toHaveLength(0);
+      expect(() => latestMail(MAIL_DIR)).toThrow();
+    });
+
+    it('accepts signup with a valid token', async () => {
+      await enable();
+      const fetchMock = vi.fn(async () => new Response(JSON.stringify({ success: true }), { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const res = await signUp('captcha-good@example.test', {}, captchaHeaders);
+      expect(res.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [row] = await db.select().from(user).where(eq(user.email, 'captcha-good@example.test'));
+      expect(row.emailVerified).toBe(false);
+      expect(latestMail(MAIL_DIR).to).toBe('captcha-good@example.test');
+    });
+
+    it('fails closed when Cloudflare verification throws', async () => {
+      await enable();
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => {
+          throw new Error('network down');
+        }),
+      );
+
+      const res = await signUp('captcha-error@example.test', {}, captchaHeaders);
+      expect(res.status).toBe(403);
+      const rows = await db.select().from(user).where(eq(user.email, 'captcha-error@example.test'));
+      expect(rows).toHaveLength(0);
+      expect(() => latestMail(MAIL_DIR)).toThrow();
+    });
+
+    it('fails closed when enabled with missing keys', async () => {
+      await updateSettings({ turnstileEnabled: true, turnstileSiteKey: '', turnstileSecretKey: '' });
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+
+      const res = await signUp('captcha-nokeys@example.test', {}, captchaHeaders);
+      expect(res.status).toBe(403);
+      expect(fetchMock).not.toHaveBeenCalled();
+      const rows = await db.select().from(user).where(eq(user.email, 'captcha-nokeys@example.test'));
+      expect(rows).toHaveLength(0);
+    });
   });
 
   it('resends a verification email for unverified accounts only', async () => {

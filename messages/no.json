@@ -478,7 +478,8 @@
       "closed": "Registreringen er for tiden stengt.",
       "successTitle": "Sjekk innboksen",
       "successLead": "Vi har sendt en bekreftelseslenke til e-posten din. Åpne den for å aktivere kontoen.",
-      "backToLogin": "Tilbake til innlogging"
+      "backToLogin": "Tilbake til innlogging",
+      "turnstileFailed": "Captcha-bekreftelsen mislyktes. Prøv igjen."
     },
     "verify": {
       "title": "E-postbekreftelse",
@@ -773,6 +774,12 @@
       "resendApiKeySet": "En nøkkel er konfigurert - la feltet stå tomt for å beholde den",
       "clearResendApiKey": "Tøm lagret nøkkel",
       "resendApiKeyHint": "Brukes når transport er Resend. Lagres i innstillingstabellen.",
+      "turnstileEnabled": "Krev Cloudflare Turnstile ved registrering",
+      "turnstileSiteKey": "Turnstile site-nøkkel",
+      "turnstileSecretKey": "Turnstile hemmelig nøkkel",
+      "turnstileSecretKeySet": "En hemmelig nøkkel er konfigurert - la stå tom for å beholde den",
+      "clearTurnstileSecretKey": "Fjern lagret hemmelig nøkkel",
+      "turnstileHint": "Blokkerer automatiske registreringer med Cloudflare Turnstile. Lagre først en site-nøkkel og en hemmelig nøkkel, og aktiver deretter.",
       "testEmailTitle": "Test-e-post",
       "testEmailTo": "Send test til",
       "testEmailSend": "Send test-e-post",

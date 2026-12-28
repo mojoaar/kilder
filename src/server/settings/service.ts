@@ -22,12 +22,17 @@ export const settingsSchema = z.object({
   emailTransport: z.enum(['auto', 'resend', 'file']),
   emailFrom: z.string().trim().min(1).max(200),
   resendApiKey: z.string().trim().max(200),
+  turnstileEnabled: z.boolean(),
+  turnstileSiteKey: z.string().trim().max(200),
+  turnstileSecretKey: z.string().trim().max(200),
   feedMaxItems: z.number().int().min(1).max(500),
   failureAlerts: z.boolean(),
   seasonalEffects: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
+
+const SECRET_SETTING_KEYS = new Set(['resendApiKey', 'turnstileSecretKey']);
 
 export const DEFAULT_SETTINGS: Settings = {
   siteName: 'Kilder',
@@ -43,6 +48,9 @@ export const DEFAULT_SETTINGS: Settings = {
   emailTransport: 'auto',
   emailFrom: 'Kilder <noreply@localhost>',
   resendApiKey: '',
+  turnstileEnabled: false,
+  turnstileSiteKey: '',
+  turnstileSecretKey: '',
   feedMaxItems: 100,
   failureAlerts: false,
   seasonalEffects: true,
@@ -55,7 +63,7 @@ export async function getSettings(): Promise<Settings> {
   for (const row of rows) {
     if (!(row.key in settingsSchema.shape)) continue;
     let value: unknown = row.value;
-    if (row.key === 'resendApiKey' && typeof value === 'string' && value) {
+    if (SECRET_SETTING_KEYS.has(row.key) && typeof value === 'string' && value) {
       try {
         value = decryptSecret(value, getEnv().BETTER_AUTH_SECRET);
       } catch {
@@ -76,7 +84,7 @@ export async function updateSettings(patch: Partial<Settings>): Promise<Settings
   const entries = Object.entries(parsed).filter(([, value]) => value !== undefined);
   for (const [key, value] of entries) {
     const stored =
-      key === 'resendApiKey' && typeof value === 'string' && value
+      SECRET_SETTING_KEYS.has(key) && typeof value === 'string' && value
         ? encryptSecret(value, getEnv().BETTER_AUTH_SECRET)
         : value;
     await db
