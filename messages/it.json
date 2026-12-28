@@ -181,6 +181,19 @@
           "tag": "clima"
         }
       }
+    },
+    "android": {
+      "eyebrow": "App Android",
+      "title": "Kilder in tasca",
+      "lead": "Un'app Android nativa per le stesse fonti e lo stesso account. Accedi alla tua istanza self-hosted, leggi il feed e mantieni elementi salvati, stato di lettura, abbonamenti ed etichette sincronizzati con l'app web.",
+      "points": {
+        "sync": "Stesso account, elementi salvati e stato di lettura dell'app web",
+        "widget": "Widget ridimensionabile nella schermata iniziale con immagini opzionali e sfondo trasparente",
+        "offline": "Ultimo feed memorizzato per la lettura offline",
+        "styles": "Vista compatta, con miniature o a schede, più temi e colori dell'icona solo dell'app"
+      },
+      "docs": "Documentazione Android",
+      "download": "Scarica l'APK"
     }
   },
   "docs": {
@@ -190,7 +203,8 @@
       "mcp": "MCP",
       "feeds": "Feed",
       "selfHosting": "Self-hosting",
-      "adapters": "Fonti"
+      "adapters": "Fonti",
+      "android": "App Android"
     },
     "overview": {
       "title": "Documentazione",
@@ -434,6 +448,23 @@
     "code": {
       "copy": "Copia",
       "copied": "Copiato"
+    },
+    "android": {
+      "title": "App Android",
+      "lead": "Installa l'app Android nativa di Kilder e collegalo alla tua istanza self-hosted.",
+      "installTitle": "Installa l'app",
+      "installBody": "Scarica l'APK firmato da GitHub Releases e aprilo sul tuo dispositivo Android. Le build release richiedono un'istanza Kilder in HTTPS; l'HTTP semplice è consentito solo nelle build di debug per lo sviluppo locale.",
+      "connectTitle": "Connetti e accedi",
+      "connectBody": "Apri Kilder, inserisci l'URL dell'istanza (ad esempio https://kilder.johansen.foo) e accedi con il tuo account esistente. La verifica via email e l'autenticazione a due fattori sono supportate quando abilitate. La sessione è memorizzata in Android Keystore.",
+      "syncTitle": "Sincronizzato con l'app web",
+      "syncBody": "Abbonamenti, etichette, elementi salvati e stato di lettura usano lo stesso account dell'app web. Trascina verso il basso per aggiornare il feed e le etichette degli abbonamenti. Cerca e filtra per fonte, etichetta, non letti o salvati.",
+      "readTitle": "Leggi a modo tuo",
+      "readBody": "Scegli la vista Compatta, Miniature o Schede e attiva o disattiva le anteprime. Le palette dei temi, la modalità chiaro/scuro e i colori dell'icona sono impostazioni solo dell'app; non cambiano l'aspetto web.",
+      "offlineTitle": "Offline e widget",
+      "offlineBody": "L'ultimo feed è memorizzato per la lettura offline; modifiche come salvare o segnare come letto richiedono una connessione. Aggiungi il widget Kilder alla schermata iniziale per un elenco ridimensionabile e scorrevole degli ultimi elementi, con immagini opzionali e sfondo pieno o trasparente.",
+      "updatesTitle": "Aggiornamenti e firma",
+      "updatesBody": "Ogni release è firmata con la stessa chiave di release, quindi i nuovi APK si installano sopra le versioni precedenti. Se hai già installato una build firmata per il debug, disinstallala prima; la disinstallazione cancella i dati locali dell'app come sessione e impostazioni.",
+      "download": "Scarica da GitHub Releases"
     }
   },
   "footer": {

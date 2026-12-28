@@ -181,6 +181,19 @@
           "tag": "climat"
         }
       }
+    },
+    "android": {
+      "eyebrow": "Application Android",
+      "title": "Kilder dans votre poche",
+      "lead": "Une application Android native pour les mêmes sources et le même compte. Connectez-vous à votre instance auto-hébergée, lisez le fil et synchronisez les éléments enregistrés, l'état de lecture, les abonnements et les étiquettes avec l'application web.",
+      "points": {
+        "sync": "Même compte, éléments enregistrés et état de lecture que l'application web",
+        "widget": "Widget redimensionnable sur l'écran d'accueil avec images facultatives et fond transparent",
+        "offline": "Dernier fil mis en cache pour la lecture hors ligne",
+        "styles": "Affichage compact, avec vignettes ou cartes, plus thèmes et couleurs d'icône propres à l'application"
+      },
+      "docs": "Docs Android",
+      "download": "Télécharger l'APK"
     }
   },
   "docs": {
@@ -190,7 +203,8 @@
       "mcp": "MCP",
       "feeds": "Flux",
       "selfHosting": "Auto-hébergement",
-      "adapters": "Sources"
+      "adapters": "Sources",
+      "android": "Application Android"
     },
     "overview": {
       "title": "Documentation",
@@ -434,6 +448,23 @@
     "code": {
       "copy": "Copier",
       "copied": "Copié"
+    },
+    "android": {
+      "title": "Application Android",
+      "lead": "Installez l'application Android native Kilder et connectez-la à votre instance auto-hébergée.",
+      "installTitle": "Installer l'application",
+      "installBody": "Téléchargez l'APK signée depuis GitHub Releases et ouvrez-la sur votre appareil Android. Les versions release exigent une instance Kilder en HTTPS ; le HTTP simple n'est autorisé que dans les builds de débogage pour le développement local.",
+      "connectTitle": "Connecter et se déconnecter",
+      "connectBody": "Ouvrez Kilder, saisissez l'URL de votre instance (par exemple https://kilder.johansen.foo) et connectez-vous avec votre compte existant. La vérification par e-mail et l'authentification à deux facteurs sont prises en charge lorsqu'elles sont activées. La session est stockée dans Android Keystore.",
+      "syncTitle": "Synchronisé avec l'application web",
+      "syncBody": "Les abonnements, étiquettes, éléments enregistrés et l'état de lecture utilisent le même compte que l'application web. Tirez vers le bas pour actualiser le fil et les étiquettes des abonnements. Recherchez et filtrez par source, étiquette, non lus ou enregistrés.",
+      "readTitle": "Lisez à votre façon",
+      "readBody": "Choisissez l'affichage Compact, Vignettes ou Cartes et activez ou désactivez les accroches. Les palettes de thème, le mode clair/sombre et les couleurs d'icône sont des réglages propres à l'application ; ils ne modifient pas l'apparence web.",
+      "offlineTitle": "Hors ligne et widgets",
+      "offlineBody": "Le dernier fil est mis en cache pour la lecture hors ligne ; les modifications comme enregistrer ou marquer comme lu nécessitent une connexion. Ajoutez le widget Kilder à l'écran d'accueil pour une liste redimensionnable et défilante des derniers éléments, avec images facultatives et fond uni ou transparent.",
+      "updatesTitle": "Mises à jour et signature",
+      "updatesBody": "Chaque version est signée avec la même clé de release, les nouvelles APK s'installent donc par-dessus les anciennes versions. Si vous avez déjà installé une version signée pour le débogage, désinstallez-la d'abord ; la désinstallation efface les données locales de l'application, comme la session et les réglages.",
+      "download": "Télécharger depuis GitHub Releases"
     }
   },
   "footer": {

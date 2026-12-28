@@ -115,19 +115,29 @@ Material 3, Glance widget). It reads the same feed, saved items, sources, tags
 and settings as the web app, with search and filters, display styles,
 pull-to-refresh, offline caching, sign-in with 2FA, and a home-screen widget.
 
-Install the signed release APK from an `android-vX.Y.Z` GitHub release:
+Install the signed release APK from an `android-vX.Y.Z` GitHub release
+(current: [android-v0.2.0](https://github.com/mojoaar/kilder/releases/tag/android-v0.2.0)):
 
 1. Download `Kilder-android-<version>.apk` from
    [GitHub Releases](https://github.com/mojoaar/kilder/releases).
 2. Allow installs from your browser, open the APK and confirm installation.
 3. Open Kilder, enter your Kilder instance URL (release builds require HTTPS;
    plain HTTP is allowed only in debug builds for localhost/emulator hosts) and
-   sign in.
+   sign in. Email verification and 2FA work where enabled.
+
+The app syncs subscriptions, tags, saved items and read state with the same
+account as the web app, and supports pull-to-refresh, search and source, tag,
+unread and saved filters, Compact/Thumbnail/Cards display styles with
+teasers, subscribing/unsubscribing and editing source tags, offline cached
+reading, app-only theme palettes and app icon colours, and a resizable
+scrollable home-screen widget with optional images and a solid or see-through
+background.
 
 The APK is signed for release, not a Play Store build. Future releases use the
 same signing key, so updates install over the old app. Installing a build
 signed with a different key requires uninstalling the old app first, which
-clears local app data such as the saved session and settings.
+clears local app data such as the saved session and settings. See the
+[Android docs](https://kilder.johansen.foo/docs/android) for usage details.
 
 Build and test from `apps/android` with an Android SDK and JDK 17+:
 
@@ -184,7 +194,7 @@ In-app documentation lives at `/docs` (and localized paths `/da/docs`, `/de/docs
 
 - [REST API](https://kilder.johansen.foo/docs/api) with request/response examples and OpenAPI 3.1 at `/api/openapi.json`
 - [MCP server](https://kilder.johansen.foo/docs/mcp) with client examples for OpenCode, Pi and Oh My Pi
-- [Feeds](https://kilder.johansen.foo/docs/feeds) and [self-hosting](https://kilder.johansen.foo/docs/self-hosting)
+- [Feeds](https://kilder.johansen.foo/docs/feeds), [Android app](https://kilder.johansen.foo/docs/android) and [self-hosting](https://kilder.johansen.foo/docs/self-hosting)
 - [Source adapters](https://kilder.johansen.foo/docs/adapters)
 
 ## Support

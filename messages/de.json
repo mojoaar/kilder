@@ -181,6 +181,19 @@
           "tag": "klima"
         }
       }
+    },
+    "android": {
+      "eyebrow": "Android-App",
+      "title": "Kilder für unterwegs",
+      "lead": "Eine native Android-App für dieselben Quellen und dasselbe Konto. Melde dich bei deiner selbst gehosteten Instanz an, lies den Feed und halte gespeicherte Einträge, Lesestatus, Abonnements und Tags mit der Web-App synchron.",
+      "points": {
+        "sync": "Gleiches Konto, gespeicherte Einträge und Lesestatus wie in der Web-App",
+        "widget": "Größenveränderbares Home-Screen-Widget mit optionalen Bildern und durchsichtigem Hintergrund",
+        "offline": "Neuester Feed für Offline-Lesen zwischengespeichert",
+        "styles": "Kompakt-, Bildlisten- oder Kartenansicht sowie reine App-Designs und App-Symbolfarben"
+      },
+      "docs": "Android-Dokumentation",
+      "download": "APK herunterladen"
     }
   },
   "docs": {
@@ -190,7 +203,8 @@
       "mcp": "MCP",
       "feeds": "Feeds",
       "selfHosting": "Self-Hosting",
-      "adapters": "Quellen"
+      "adapters": "Quellen",
+      "android": "Android-App"
     },
     "overview": {
       "title": "Dokumentation",
@@ -434,6 +448,23 @@
     "code": {
       "copy": "Kopieren",
       "copied": "Kopiert"
+    },
+    "android": {
+      "title": "Android-App",
+      "lead": "Installiere die native Kilder-Android-App und verbinde sie mit deiner selbst gehosteten Instanz.",
+      "installTitle": "App installieren",
+      "installBody": "Lade die signierte APK von GitHub Releases herunter und öffne sie auf deinem Android-Gerät. Release-Builds erfordern eine HTTPS-Kilder-Instanz; reines HTTP ist nur in Debug-Builds für die lokale Entwicklung erlaubt.",
+      "connectTitle": "Verbinden und anmelden",
+      "connectBody": "Öffne Kilder, gib deine Instanz-URL ein (zum Beispiel https://kilder.johansen.foo) und melde dich mit deinem bestehenden Konto an. E-Mail-Bestätigung und Zwei-Faktor-Authentifizierung werden unterstützt, sofern aktiviert. Die Sitzung wird im Android Keystore gespeichert.",
+      "syncTitle": "Mit der Web-App synchronisiert",
+      "syncBody": "Abonnements, Tags, gespeicherte Einträge und Lesestatus nutzen dasselbe Konto wie die Web-App. Zum Aktualisieren nach unten ziehen lädt den Feed und die Abonnement-Tags neu. Suche und filtere nach Quelle, Tag, ungelesen oder gespeichert.",
+      "readTitle": "Lies auf deine Art",
+      "readBody": "Wähle die Anzeige Kompakt, Bildliste oder Karten und schalte Teaser ein oder aus. Design-Paletten, Hell/Dunkel-Modus und App-Symbolfarben gelten nur in der App und ändern dein Web-Erscheinungsbild nicht.",
+      "offlineTitle": "Offline und Widgets",
+      "offlineBody": "Der neueste Feed wird für Offline-Lesen zwischengespeichert; Änderungen wie Speichern oder Als gelesen markieren erfordern eine Verbindung. Füge das Kilder-Widget zum Home-Screen hinzu für eine größenveränderbare, scrollbare Liste der neuesten Einträge mit optionalen Bildern und einfarbigem oder durchsichtigem Hintergrund.",
+      "updatesTitle": "Updates und Signierung",
+      "updatesBody": "Jede Version wird mit demselben Release-Schlüssel signiert, sodass neue APKs über älteren Versionen installiert werden. Wenn du zuvor einen debug-signierten Build installiert hast, deinstalliere ihn zuerst; die Deinstallation löscht lokale App-Daten wie Sitzung und Einstellungen.",
+      "download": "Von GitHub Releases herunterladen"
     }
   },
   "footer": {
