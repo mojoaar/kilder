@@ -80,6 +80,38 @@ class ImageStoreTest {
     }
 
     @Test
+    fun downsampleSizeHandlesNonDivisibleTargets() {
+        assertEquals(4, downsampleSize(1000, 500, 300))
+        assertEquals(4, downsampleSize(4000, 3000, 1500))
+        assertEquals(128, downsampleSize(10001, 100, 100))
+        val cases = listOf(
+            Triple(4000, 3000, 1500),
+            Triple(1000, 500, 300),
+            Triple(10001, 100, 100),
+            Triple(999, 333, 222)
+        )
+        for ((width, height, target) in cases) {
+            val sample = downsampleSize(width, height, target)
+            assertTrue(
+                "largest dimension must stay <= target for ${width}x$height target $target (sample $sample)",
+                maxOf(width, height) / sample <= target
+            )
+        }
+    }
+
+    @Test
+    fun unreadableDiskCacheFailsGracefullyWithoutThrowing() {
+        val cacheFile = File(cacheDir, "not-a-file")
+        cacheFile.mkdirs()
+        assertTrue(cacheFile.exists())
+
+        val bytes = readCacheFile(cacheFile)
+
+        assertNull(bytes)
+        assertFalse(cacheFile.exists())
+    }
+
+    @Test
     fun loadRejectsNonHttpUrlWithoutNetwork() = runBlocking {
         assertNull(store.load("file:///etc/passwd", 64))
         assertNull(store.load("data:image/png;base64,AAAA", 64))

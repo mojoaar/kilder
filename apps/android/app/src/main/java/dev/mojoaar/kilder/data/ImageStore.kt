@@ -29,14 +29,23 @@ fun imageCacheKey(url: String): String {
     return digest.joinToString("") { "%02x".format(it) }
 }
 
+private const val MAX_SAMPLE_SIZE = 1 shl 30
+
 /** Smallest power-of-two sample size that keeps the largest dimension <= targetPx. */
 fun downsampleSize(width: Int, height: Int, targetPx: Int): Int {
     val maxDim = maxOf(width, height)
     val target = targetPx.coerceAtLeast(1)
     if (maxDim <= 0 || maxDim <= target) return 1
     var sample = 1
-    while (maxDim / (sample * 2) >= target) sample *= 2
+    while (maxDim.toLong() > target.toLong() * sample && sample < MAX_SAMPLE_SIZE) sample *= 2
     return sample
+}
+
+internal fun readCacheFile(file: File): ByteArray? = try {
+    file.readBytes()
+} catch (error: IOException) {
+    file.delete()
+    null
 }
 
 class ImageStore(cacheDir: File, private val client: OkHttpClient) {
@@ -53,9 +62,12 @@ class ImageStore(cacheDir: File, private val client: OkHttpClient) {
 
         val cached = diskFile(key)
         if (cached.exists()) {
-            decode(cached.readBytes(), targetPx)?.let { bitmap ->
-                memoryPut(key, bitmap)
-                return@withContext bitmap
+            val cachedBytes = readCacheFile(cached)
+            if (cachedBytes != null) {
+                decode(cachedBytes, targetPx)?.let { bitmap ->
+                    memoryPut(key, bitmap)
+                    return@withContext bitmap
+                }
             }
             cached.delete()
         }
