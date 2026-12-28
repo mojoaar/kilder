@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.5.0](https://github.com/mojoaar/kilder/compare/android-v0.4.1...android-v0.5.0) (2026-12-28)
+
+
+### Features
+
+* **android:** add in-app browser, instance switching, and state preservation ([1455afb](https://github.com/mojoaar/kilder/commit/1455afb232278b870e2faaa3c182ba8dabc523ff))
+* **android:** audit remediation and in-app browser ([97c6241](https://github.com/mojoaar/kilder/commit/97c624191e7fd3bed99bb3904653edc1f7acbeae))
+* **android:** localize app into all web languages ([ade2650](https://github.com/mojoaar/kilder/commit/ade2650fb83aed9dcea5fdc3d9c600c1a83f5bf0))
+
+
+### Bug Fixes
+
+* **android:** bound image downloads and key memory cache by size ([e0fb943](https://github.com/mojoaar/kilder/commit/e0fb943cee6e211d76c71e3b57a2a8a9a05139ce))
+* **android:** fix transparent widget palette, deep-links, and worker cache ([391c2a4](https://github.com/mojoaar/kilder/commit/391c2a4f62a6a8ef3f3ab604be63d097ee40c64c))
+
+
+### Performance Improvements
+
+* **android:** write feed cache once and paginate on scroll ([ece6919](https://github.com/mojoaar/kilder/commit/ece6919913cbfcb7e5846359b4669a8983e351c4))
+
 ## [0.4.1](https://github.com/mojoaar/kilder/compare/android-v0.4.0...android-v0.4.1) (2026-12-28)
 
 
