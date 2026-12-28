@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/mojoaar/kilder/compare/android-v0.2.0...android-v0.3.0) (2026-12-28)
+
+
+### Features
+
+* **android:** improve feed filtering, loading and settings ([d570d98](https://github.com/mojoaar/kilder/commit/d570d983bdcd6454a6bc6cb24177e81e3dc4f143))
+* **android:** improve feed UX and add privacy policy ([0650274](https://github.com/mojoaar/kilder/commit/0650274602071a18adaa7edf1bd67791af95e28c))
+
 ## [0.2.0](https://github.com/mojoaar/kilder/compare/android-v0.1.0...android-v0.2.0) (2026-12-28)
 
 
