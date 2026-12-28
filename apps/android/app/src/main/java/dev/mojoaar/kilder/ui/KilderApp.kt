@@ -1,7 +1,5 @@
 package dev.mojoaar.kilder.ui
 
-import android.content.Intent
-import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -34,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,13 +82,25 @@ fun KilderApp(graph: AppGraph) {
 private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings) {
     val api = remember(origin) { graph.api(origin) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var session by remember(origin) { mutableStateOf<SessionStatus?>(null) }
     var account by remember(origin) { mutableStateOf<MeDto?>(null) }
+    var sessionResetError by remember(origin) { mutableStateOf(false) }
     var attempt by remember(origin) { mutableIntStateOf(0) }
+
+    fun changeInstance() {
+        scope.launch {
+            graph.secretStore.clear()
+            clearLocalUserData(graph.cacheStore, context.filesDir)
+            graph.settingsRepository.setInstanceUrl(null)
+            WidgetUpdater.updateAll(context)
+        }
+    }
 
     LaunchedEffect(origin, attempt) {
         session = null
         val token = graph.secretStore.get()
+        sessionResetError = token == null && graph.secretStore.hadReadError()
         if (token == null) {
             account = null
             session = SessionStatus.SIGNED_OUT
@@ -126,11 +137,14 @@ private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings
         SessionStatus.SIGNED_OUT -> SignInScreen(
             api = api,
             origin = origin,
+            sessionResetError = sessionResetError,
             onSignedIn = {
+                sessionResetError = false
                 RefreshScheduler.schedule(context)
                 RefreshScheduler.refreshNow(context)
                 attempt++
-            }
+            },
+            onChangeInstance = { changeInstance() }
         )
         SessionStatus.SIGNED_IN -> {
             val me = account
@@ -149,7 +163,8 @@ private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings
                         WidgetUpdater.updateAll(context)
                         session = SessionStatus.SIGNED_OUT
                         RefreshScheduler.schedule(context)
-                    }
+                    },
+                    onChangeInstance = { changeInstance() }
                 )
             }
         }
@@ -192,25 +207,19 @@ private fun MainScreen(
     origin: String,
     settings: AppSettings,
     account: MeDto,
-    onSignedOut: () -> Unit
+    onSignedOut: () -> Unit,
+    onChangeInstance: () -> Unit
 ) {
     var tab by rememberSaveable { mutableStateOf(MainTab.FEED) }
     var bottomBarVisible by rememberSaveable { mutableStateOf(true) }
     var signingOut by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val saveableStateHolder = rememberSaveableStateHolder()
     val repository = remember(api) { KilderRepository(api, graph.cacheStore) }
+    val accountKey = "$origin:${account.id}"
     val openUrl: (String) -> Boolean = { url ->
-        if (!isHttpSchemeUrl(url)) {
-            false
-        } else try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
-            true
-        } catch (error: Exception) {
-            false
-        }
+        openArticleUrl(context, url, settings.openInAppBrowser)
     }
 
     LaunchedEffect(tab) {
@@ -235,39 +244,61 @@ private fun MainScreen(
         }
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            when (tab) {
-                MainTab.FEED -> FeedScreen(
-                    repository = repository,
-                    settings = settings,
-                    imageStore = graph.imageStore,
-                    origin = origin,
-                    onOpenUrl = openUrl,
-                    onOpenSources = { tab = MainTab.SOURCES },
-                    onBottomBarVisibilityChange = { bottomBarVisible = it }
-                )
-                MainTab.SOURCES -> SourcesScreen(repository = repository)
-                MainTab.SETTINGS -> SettingsScreen(
-                    account = account,
-                    origin = origin,
-                    settings = settings,
-                    settingsRepository = graph.settingsRepository,
-                    signingOut = signingOut,
-                    onSignOut = {
-                        signingOut = true
-                        scope.launch {
-                            try {
-                                api.signOut()
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (error: Exception) {
-                                graph.secretStore.clear()
-                            } finally {
-                                signingOut = false
+            saveableStateHolder.SaveableStateProvider(tab) {
+                when (tab) {
+                    MainTab.FEED -> FeedScreen(
+                        repository = repository,
+                        settings = settings,
+                        imageStore = graph.imageStore,
+                        origin = origin,
+                        accountKey = accountKey,
+                        onOpenUrl = openUrl,
+                        onOpenSources = { tab = MainTab.SOURCES },
+                        onBottomBarVisibilityChange = { bottomBarVisible = it }
+                    )
+                    MainTab.SOURCES -> SourcesScreen(
+                        repository = repository,
+                        accountKey = accountKey
+                    )
+                    MainTab.SETTINGS -> SettingsScreen(
+                        account = account,
+                        origin = origin,
+                        settings = settings,
+                        settingsRepository = graph.settingsRepository,
+                        imageStore = graph.imageStore,
+                        signingOut = signingOut,
+                        onSignOut = {
+                            signingOut = true
+                            scope.launch {
+                                try {
+                                    api.signOut()
+                                } catch (error: CancellationException) {
+                                    throw error
+                                } catch (error: Exception) {
+                                    graph.secretStore.clear()
+                                } finally {
+                                    signingOut = false
+                                }
+                                onSignedOut()
                             }
-                            onSignedOut()
+                        },
+                        onChangeInstance = {
+                            signingOut = true
+                            scope.launch {
+                                try {
+                                    api.signOut()
+                                } catch (error: CancellationException) {
+                                    throw error
+                                } catch (error: Exception) {
+                                    graph.secretStore.clear()
+                                } finally {
+                                    signingOut = false
+                                }
+                                onChangeInstance()
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
     }

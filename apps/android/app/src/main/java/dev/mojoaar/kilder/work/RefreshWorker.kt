@@ -30,17 +30,22 @@ class RefreshWorker(
             if (origin == null || token == null) return Result.success()
             val repository = KilderRepository(graph.api(origin), graph.cacheStore)
             val items = repository.refreshWidget(WIDGET_ITEM_LIMIT)
+            val widgetImagesDir = File(applicationContext.filesDir, "widget-images")
             if (settings.widgetImages) {
-                val dir = File(applicationContext.filesDir, "widget-images")
                 val keep = mutableSetOf<String>()
                 for (item in items) {
                     val url = item.imageUrl?.let { safeImageUrl(origin, it) } ?: continue
+                    val target = widgetImageFile(applicationContext, item.id)
                     keep += widgetImageName(item.id)
-                    graph.imageStore.prefetchToFile(url, widgetImageFile(applicationContext, item.id))
+                    if (!target.isFile || target.length() == 0L) {
+                        graph.imageStore.prefetchToFile(url, target)
+                    }
                 }
-                dir.listFiles()?.forEach { file ->
+                widgetImagesDir.listFiles()?.forEach { file ->
                     if (file.isFile && file.name !in keep) file.delete()
                 }
+            } else {
+                widgetImagesDir.listFiles()?.forEach { it.deleteRecursively() }
             }
             WidgetUpdater.updateAllNow(applicationContext)
             Result.success()

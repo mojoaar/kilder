@@ -1,5 +1,6 @@
 package dev.mojoaar.kilder.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +41,7 @@ import dev.mojoaar.kilder.R
 import dev.mojoaar.kilder.applyAppIcon
 import dev.mojoaar.kilder.data.AppSettings
 import dev.mojoaar.kilder.data.DisplayStyle
+import dev.mojoaar.kilder.data.ImageStore
 import dev.mojoaar.kilder.data.SettingsRepository
 import dev.mojoaar.kilder.data.ThemeColor
 import dev.mojoaar.kilder.data.ThemeMode
@@ -54,11 +57,14 @@ fun SettingsScreen(
     origin: String,
     settings: AppSettings,
     settingsRepository: SettingsRepository,
+    imageStore: ImageStore,
     signingOut: Boolean,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    onChangeInstance: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val cacheClearedMessage = stringResource(R.string.settings_image_cache_cleared)
 
     Column(
         modifier = Modifier
@@ -82,8 +88,13 @@ fun SettingsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Button(enabled = !signingOut, onClick = onSignOut) {
-            ButtonContent(busy = signingOut, textRes = R.string.settings_sign_out)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(enabled = !signingOut, onClick = onSignOut) {
+                ButtonContent(busy = signingOut, textRes = R.string.settings_sign_out)
+            }
+            OutlinedButton(enabled = !signingOut, onClick = onChangeInstance) {
+                Text(stringResource(R.string.settings_change_instance))
+            }
         }
 
         HorizontalDivider()
@@ -155,6 +166,19 @@ fun SettingsScreen(
             checked = settings.showTags,
             onCheckedChange = { value -> scope.launch { settingsRepository.setShowTags(value) } }
         )
+        SwitchRow(
+            label = stringResource(R.string.settings_open_in_app_browser),
+            checked = settings.openInAppBrowser,
+            onCheckedChange = { value -> scope.launch { settingsRepository.setOpenInAppBrowser(value) } }
+        )
+        OutlinedButton(
+            onClick = {
+                imageStore.clear()
+                Toast.makeText(context, cacheClearedMessage, Toast.LENGTH_SHORT).show()
+            }
+        ) {
+            Text(stringResource(R.string.settings_clear_image_cache))
+        }
 
         HorizontalDivider()
 

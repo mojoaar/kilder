@@ -37,6 +37,10 @@ android {
     versionName = appVersionName
   }
 
+  androidResources {
+    localeFilters += listOf("en", "da", "de", "es", "fr", "it", "sv", "nb", "no")
+  }
+
   signingConfigs {
     if (releaseSigningReady) {
       create("release") {
@@ -88,6 +92,7 @@ dependencies {
   implementation(libs.androidx.glance.appwidget)
   implementation(libs.androidx.work.runtime.ktx)
   implementation(libs.androidx.datastore.preferences)
+  implementation(libs.androidx.browser)
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.okhttp)
   implementation(libs.kotlinx.coroutines.android)

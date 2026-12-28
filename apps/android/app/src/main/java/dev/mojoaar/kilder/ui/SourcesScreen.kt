@@ -34,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.mojoaar.kilder.R
 import dev.mojoaar.kilder.data.KilderRepository
 import dev.mojoaar.kilder.data.TagError
@@ -43,6 +45,8 @@ import dev.mojoaar.kilder.data.network.ApiException
 import dev.mojoaar.kilder.data.network.SourceDto
 import dev.mojoaar.kilder.data.network.SubscriptionDto
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 data class SourceRow(
@@ -66,7 +70,7 @@ fun filterSources(
         }
 }
 
-class SourcesState {
+class SourcesState : ViewModel() {
     var sources by mutableStateOf<List<SourceDto>>(emptyList())
     var subscriptions by mutableStateOf<List<SubscriptionDto>>(emptyList())
     var loading by mutableStateOf(true)
@@ -75,12 +79,13 @@ class SourcesState {
     var error by mutableStateOf(false)
     var busy by mutableStateOf(false)
     var message by mutableStateOf<String?>(null)
+    internal var initialized = false
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SourcesScreen(repository: KilderRepository) {
-    val state = remember { SourcesState() }
+fun SourcesScreen(repository: KilderRepository, accountKey: String) {
+    val state: SourcesState = viewModel(key = "sources:$accountKey") { SourcesState() }
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf<SourceRow?>(null) }
@@ -89,9 +94,16 @@ fun SourcesScreen(repository: KilderRepository) {
 
     suspend fun reload() {
         try {
-            val loadedSources = loadOrNull { repository.sources() }
-            val loadedSubscriptions = loadOrNull { repository.subscriptions() }
-            val cachedSubscriptions = loadOrNull { repository.cachedSubscriptions() }
+            val (loadedSources, loadedSubscriptions) = coroutineScope {
+                val sourcesDeferred = async { loadOrNull { repository.sources() } }
+                val subscriptionsDeferred = async { loadOrNull { repository.subscriptions() } }
+                sourcesDeferred.await() to subscriptionsDeferred.await()
+            }
+            val cachedSubscriptions = if (loadedSubscriptions == null) {
+                loadOrNull { repository.cachedSubscriptions() }
+            } else {
+                null
+            }
             if (loadedSources != null) {
                 state.sources = loadedSources
                 state.subscriptions = loadedSubscriptions
@@ -147,7 +159,10 @@ fun SourcesScreen(repository: KilderRepository) {
     }
 
     LaunchedEffect(Unit) {
-        reload()
+        if (!state.initialized) {
+            state.initialized = true
+            reload()
+        }
     }
 
     val rows = filterSources(state.sources, state.subscriptions, query)

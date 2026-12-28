@@ -1,6 +1,5 @@
 package dev.mojoaar.kilder.ui
 
-import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,16 +8,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -29,9 +24,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,15 +46,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.mojoaar.kilder.R
 import dev.mojoaar.kilder.data.AppSettings
 import dev.mojoaar.kilder.data.ImageStore
@@ -74,7 +69,7 @@ import kotlinx.coroutines.launch
 
 private const val FEED_PAGE_LIMIT = 100
 
-class FeedState {
+class FeedState : ViewModel() {
     var items by mutableStateOf<List<ItemDto>>(emptyList())
     var filters by mutableStateOf(FeedFilters())
     var subscriptions by mutableStateOf<List<SubscriptionDto>>(emptyList())
@@ -87,6 +82,8 @@ class FeedState {
     var error by mutableStateOf(false)
     var markingAll by mutableStateOf(false)
     internal var initialized = false
+    internal var loadedFilters: FeedFilters? = null
+    internal var loadedRefreshKey: Int = -1
     internal var generation = 0
 
     fun replacePage(page: ItemPageDto) {
@@ -114,12 +111,13 @@ fun FeedScreen(
     settings: AppSettings,
     imageStore: ImageStore,
     origin: String,
+    accountKey: String,
     onOpenUrl: (String) -> Boolean,
     onOpenSources: () -> Unit,
     refreshKey: Int = 0,
     onBottomBarVisibilityChange: (Boolean) -> Unit = {}
 ) {
-    val state = remember { FeedState() }
+    val state: FeedState = viewModel(key = "feed:$accountKey") { FeedState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val listState = rememberLazyListState()
@@ -128,11 +126,10 @@ fun FeedScreen(
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val snackbarHostState = remember { SnackbarHostState() }
     var searchText by rememberSaveable { mutableStateOf(state.filters.q) }
     var sheetOpen by remember { mutableStateOf(false) }
     var focusSearch by remember { mutableStateOf(false) }
-    var sourceExpanded by remember { mutableStateOf(false) }
-    var tagExpanded by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     var confirmMarkAll by remember { mutableStateOf(false) }
 
@@ -145,7 +142,10 @@ fun FeedScreen(
     val markAllDoneMessage = stringResource(R.string.feed_mark_all_done)
 
     fun toast(message: String) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message)
+        }
     }
 
     fun openSheet(search: Boolean) {
@@ -189,46 +189,36 @@ fun FeedScreen(
         }
     }
 
-    suspend fun loadAll(gen: Int, showToast: Boolean, reloadSubs: Boolean) {
-        var receivedFirst = false
+    suspend fun loadFirstPage(gen: Int, showToast: Boolean, reloadSubs: Boolean) {
         try {
-            repository.allPages(state.filters.toQuery(limit = FEED_PAGE_LIMIT)) { page ->
-                if (gen != state.generation) return@allPages false
-                if (!receivedFirst) {
-                    receivedFirst = true
-                    state.replacePage(page)
-                    state.loading = false
-                    state.loadingMore = page.page.hasMore
-                    state.offline = false
-                    state.error = false
-                    if (reloadSubs) reloadSubscriptions(gen)
-                    RefreshScheduler.refreshNow(context)
-                } else {
-                    state.appendPage(page)
-                    state.loadingMore = page.page.hasMore
-                }
-                true
-            }
-            if (gen == state.generation) {
-                state.loadingMore = false
-                state.offline = false
-                state.error = false
-            }
+            val page = repository.firstPage(
+                query = state.filters.toQuery(limit = FEED_PAGE_LIMIT),
+                writeCache = !state.filters.hasAnyFilter()
+            )
+            if (gen != state.generation) return
+            state.replacePage(page)
+            state.loading = false
+            state.loadingMore = false
+            state.offline = false
+            state.error = false
+            if (reloadSubs) reloadSubscriptions(gen)
+            RefreshScheduler.refreshNow(context)
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
             if (gen != state.generation) return
-            if (!receivedFirst) {
-                if (state.items.isEmpty()) state.error = true else state.offline = true
-                if (showToast) toast(refreshErrorMessage)
-            } else {
-                toast(loadMoreError)
-            }
+            if (state.items.isEmpty()) state.error = true else state.offline = true
+            if (showToast) toast(refreshErrorMessage)
         }
     }
 
     LaunchedEffect(state.filters, refreshKey) {
         val firstLoad = !state.initialized
+        if (!firstLoad && state.filters == state.loadedFilters && refreshKey == state.loadedRefreshKey) {
+            return@LaunchedEffect
+        }
+        state.loadedFilters = state.filters
+        state.loadedRefreshKey = refreshKey
         if (firstLoad) {
             state.initialized = true
             repository.cachedFeed()?.let { cached ->
@@ -253,7 +243,7 @@ fun FeedScreen(
         state.refreshing = false
         state.loadingMore = false
         try {
-            loadAll(gen, showToast = false, reloadSubs = firstLoad)
+            loadFirstPage(gen, showToast = false, reloadSubs = firstLoad)
         } finally {
             if (gen == state.generation) {
                 state.loading = false
@@ -270,7 +260,7 @@ fun FeedScreen(
         state.error = false
         if (state.items.isEmpty()) state.loading = true
         try {
-            loadAll(gen, showToast = showToast, reloadSubs = true)
+            loadFirstPage(gen, showToast = showToast, reloadSubs = true)
         } finally {
             if (gen == state.generation) {
                 state.loading = false
@@ -624,6 +614,10 @@ fun FeedScreen(
                     Text(text = "↑", style = MaterialTheme.typography.titleLarge)
                 }
             }
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 
@@ -653,155 +647,22 @@ fun FeedScreen(
     }
 
     if (sheetOpen) {
-        ModalBottomSheet(
-            onDismissRequest = {
-                sheetOpen = false
-                focusManager.clearFocus()
-            },
+        FeedFilterSheet(
             sheetState = sheetState,
-            modifier = Modifier.imePadding()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.feed_filters_title),
-                    style = MaterialTheme.typography.titleLarge
-                )
-                OutlinedTextField(
-                    value = searchText,
-                    onValueChange = { searchText = it },
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                    label = { Text(stringResource(R.string.feed_search_label)) },
-                    placeholder = { Text(stringResource(R.string.feed_search_placeholder)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(
-                        onSearch = {
-                            state.filters = state.filters.copy(q = searchText)
-                            focusManager.clearFocus()
-                        }
-                    )
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box {
-                        FilterChip(
-                            selected = state.filters.source != null,
-                            onClick = { sourceExpanded = true },
-                            label = {
-                                Text(
-                                    selectedSourceLabel
-                                        ?: stringResource(R.string.feed_filter_source)
-                                )
-                            }
-                        )
-                        DropdownMenu(
-                            expanded = sourceExpanded,
-                            onDismissRequest = { sourceExpanded = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.feed_filter_all_sources)) },
-                                onClick = {
-                                    sourceExpanded = false
-                                    state.filters = state.filters.copy(source = null)
-                                }
-                            )
-                            sourceOptions.forEach { (key, name) ->
-                                DropdownMenuItem(
-                                    text = { Text(name) },
-                                    onClick = {
-                                        sourceExpanded = false
-                                        state.filters = state.filters.copy(source = key)
-                                    }
-                                )
-                            }
-                            if (state.subscriptions.isEmpty()) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.main_tab_sources)) },
-                                    onClick = {
-                                        sourceExpanded = false
-                                        sheetOpen = false
-                                        onOpenSources()
-                                    }
-                                )
-                            }
-                        }
-                    }
-                    Box {
-                        FilterChip(
-                            selected = state.filters.tag != null,
-                            onClick = { tagExpanded = true },
-                            label = {
-                                Text(
-                                    state.filters.tag
-                                        ?: stringResource(R.string.feed_filter_tag)
-                                )
-                            }
-                        )
-                        DropdownMenu(
-                            expanded = tagExpanded,
-                            onDismissRequest = { tagExpanded = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.feed_filter_all_tags)) },
-                                onClick = {
-                                    tagExpanded = false
-                                    state.filters = state.filters.copy(tag = null)
-                                }
-                            )
-                            tagOptions.forEach { tag ->
-                                DropdownMenuItem(
-                                    text = { Text(tag) },
-                                    onClick = {
-                                        tagExpanded = false
-                                        state.filters = state.filters.copy(tag = tag)
-                                    }
-                                )
-                            }
-                        }
-                    }
-                    FilterChip(
-                        selected = state.filters.unread,
-                        onClick = {
-                            state.filters = state.filters.copy(unread = !state.filters.unread)
-                        },
-                        label = { Text(stringResource(R.string.feed_filter_unread)) }
-                    )
-                    FilterChip(
-                        selected = state.filters.saved,
-                        onClick = {
-                            state.filters = state.filters.copy(saved = !state.filters.saved)
-                        },
-                        label = { Text(stringResource(R.string.feed_filter_saved)) }
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TextButton(onClick = { clearFilters() }) {
-                        Text(stringResource(R.string.feed_filter_clear))
-                    }
-                    Button(
-                        onClick = {
-                            sheetOpen = false
-                            focusManager.clearFocus()
-                        }
-                    ) {
-                        Text(stringResource(R.string.feed_filter_done))
-                    }
-                }
-            }
-        }
+            focusRequester = focusRequester,
+            focusManager = focusManager,
+            searchText = searchText,
+            onSearchTextChange = { searchText = it },
+            filters = state.filters,
+            onFiltersChange = { state.filters = it },
+            sourceOptions = sourceOptions,
+            selectedSourceLabel = selectedSourceLabel,
+            tagOptions = tagOptions,
+            hasSubscriptions = state.subscriptions.isNotEmpty(),
+            onClear = { clearFilters() },
+            onDismiss = { sheetOpen = false },
+            onOpenSources = onOpenSources
+        )
     }
 }
 

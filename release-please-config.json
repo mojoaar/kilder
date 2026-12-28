@@ -3,7 +3,9 @@
   "release-type": "node",
   "separate-pull-requests": true,
   "packages": {
-    ".": {},
+    ".": {
+      "exclude-paths": ["apps/android"]
+    },
     "apps/android": {
       "release-type": "simple",
       "component": "android",

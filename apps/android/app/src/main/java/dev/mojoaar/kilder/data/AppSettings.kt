@@ -52,5 +52,6 @@ data class AppSettings(
     val widgetImages: Boolean = true,
     val widgetBackground: WidgetBackground = WidgetBackground.SOLID,
     val instanceUrl: String? = null,
-    val showTags: Boolean = true
+    val showTags: Boolean = true,
+    val openInAppBrowser: Boolean = true
 )

@@ -32,16 +32,13 @@ data class KilderColors(
     val red: Color
 ) {
     companion object {
-        fun of(themeColor: ThemeColor, dark: Boolean): KilderColors {
-            if (themeColor == ThemeColor.BLACK) return BlackColors
-            return when (themeColor) {
-                ThemeColor.PETROL -> if (dark) PetrolDark else PetrolLight
-                ThemeColor.PURPLE -> if (dark) PurpleDark else PurpleLight
-                ThemeColor.YELLOW -> if (dark) YellowDark else YellowLight
-                ThemeColor.BLUE -> if (dark) BlueDark else BlueLight
-                ThemeColor.RED -> if (dark) RedDark else RedLight
-                ThemeColor.BLACK -> BlackColors
-            }
+        fun of(themeColor: ThemeColor, dark: Boolean): KilderColors = when (themeColor) {
+            ThemeColor.PETROL -> if (dark) PetrolDark else PetrolLight
+            ThemeColor.PURPLE -> if (dark) PurpleDark else PurpleLight
+            ThemeColor.YELLOW -> if (dark) YellowDark else YellowLight
+            ThemeColor.BLUE -> if (dark) BlueDark else BlueLight
+            ThemeColor.RED -> if (dark) RedDark else RedLight
+            ThemeColor.BLACK -> BlackColors
         }
     }
 }

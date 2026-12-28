@@ -16,6 +16,7 @@ class AppSettingsTest {
         assertEquals(DisplayStyle.COMPACT, settings.displayStyle)
         assertFalse(settings.showTeaser)
         assertTrue(settings.showTags)
+        assertTrue(settings.openInAppBrowser)
         assertTrue(settings.widgetImages)
         assertEquals(WidgetBackground.SOLID, settings.widgetBackground)
         assertNull(settings.instanceUrl)

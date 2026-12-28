@@ -1,5 +1,5 @@
 <resources>
-  <string name="app_name">Kilder</string>
+  <string name="app_name" translatable="false">Kilder</string>
   <string name="onboarding_title">Connect to Kilder</string>
   <string name="onboarding_subtitle">Enter the address of your Kilder instance.</string>
   <string name="instance_url_label">Instance URL</string>
@@ -26,7 +26,9 @@
   <string name="sign_in_email_not_verified">Verify your email address before signing in.</string>
   <string name="sign_in_resend_email">Resend email</string>
   <string name="sign_in_resend_sent">Verification email sent.</string>
-  <string name="sign_in_open_instance">Open instance</string>
+  <string name="sign_in_open_instance">Open instance in browser</string>
+  <string name="sign_in_change_instance">Change instance</string>
+  <string name="sign_in_session_reset">Your saved session could not be restored. Sign in again.</string>
   <string name="error_email_required">Enter your email address.</string>
   <string name="error_email_invalid">Enter a valid email address.</string>
   <string name="error_password_required">Enter your password.</string>
@@ -35,11 +37,9 @@
   <string name="main_tab_feed">Feed</string>
   <string name="main_tab_sources">Sources</string>
   <string name="main_tab_settings">Settings</string>
-  <string name="main_placeholder_feed">Feed</string>
-  <string name="main_placeholder_sources">Sources</string>
-  <string name="main_placeholder_settings">Settings</string>
   <string name="settings_instance_label">Instance: %1$s</string>
   <string name="settings_sign_out">Sign out</string>
+  <string name="settings_change_instance">Change instance</string>
   <string name="feed_search_label">Search</string>
   <string name="feed_search_placeholder">Search items</string>
   <string name="feed_filter_source">Source</string>
@@ -115,6 +115,9 @@
   <string name="settings_display_cards">Cards</string>
   <string name="settings_show_teaser">Show teasers</string>
   <string name="settings_show_tags">Show tags</string>
+  <string name="settings_open_in_app_browser">Open articles in app</string>
+  <string name="settings_clear_image_cache">Clear image cache</string>
+  <string name="settings_image_cache_cleared">Image cache cleared</string>
   <string name="settings_widget_section">Widget</string>
   <string name="settings_widget_images">Show images</string>
   <string name="settings_widget_background">Background</string>
@@ -124,8 +127,8 @@
   <string name="settings_about_section">About</string>
   <string name="settings_version">Kilder %1$s</string>
   <string name="settings_build">Build %1$d</string>
-  <string name="settings_about_author">Morten Johansen</string>
-  <string name="settings_about_github">GitHub</string>
+  <string name="settings_about_author" translatable="false">Morten Johansen</string>
+  <string name="settings_about_github" translatable="false">GitHub</string>
   <string name="settings_about_releases">Releases</string>
   <string name="settings_about_privacy">Privacy</string>
   <string name="settings_about_license">MIT License</string>
