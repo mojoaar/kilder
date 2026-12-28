@@ -1,15 +1,49 @@
+import { rmSync } from 'node:fs';
+import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db';
 import { user } from '@/server/db/schema';
 import { resetDb } from '@/test/db';
 import { runMigrations } from '@/server/db/migrate';
-import { createApiToken } from './token';
+import { latestMail, mailUrl } from '@/test/mail';
+import { getAuth } from '@/server/auth/auth';
+import { GET as meRoute } from '@/app/api/v1/me/route';
+import { createApiToken, SCOPES } from './token';
 import { resetRateLimits } from './rate-limit';
 import { ApiError, authenticateApi, errorResponse, jsonResponse } from './http';
 import { resetEnv } from '@/server/env';
 
+const APP = 'http://localhost:3000';
+const MAIL_DIR = path.resolve(process.env.MAIL_DIR ?? 'tmp/test-mail');
+
 function authed(raw: string) {
   return new Request('http://localhost/api/v1/me', { headers: { Authorization: `Bearer ${raw}` } });
+}
+
+async function signUpVerified(email: string): Promise<string> {
+  const signup = await getAuth().handler(
+    new Request(new URL('/api/auth/sign-up/email', APP), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: APP },
+      body: JSON.stringify({ name: 'Native User', email, password: 'password123' }),
+    }),
+  );
+  expect(signup.status).toBe(200);
+  const url = new URL(mailUrl(latestMail(MAIL_DIR), '/api/auth/verify-email'));
+  const verified = await getAuth().handler(new Request(url, { headers: { origin: APP } }));
+  expect([200, 302]).toContain(verified.status);
+  const signin = await getAuth().handler(
+    new Request(new URL('/api/auth/sign-in/email', APP), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: APP },
+      body: JSON.stringify({ email, password: 'password123' }),
+    }),
+  );
+  expect(signin.status).toBe(200);
+  const token = signin.headers.get('set-auth-token');
+  expect(token).toBeTruthy();
+  return token!;
 }
 
 describe('http helpers', () => {
@@ -18,6 +52,7 @@ describe('http helpers', () => {
     await resetDb();
     await db.insert(user).values({ id: 'user-1', name: 'Test', email: 'http@example.test' });
     await resetRateLimits();
+    rmSync(MAIL_DIR, { recursive: true, force: true });
   });
   afterAll(async () => {
     await closeDb();
@@ -106,6 +141,39 @@ describe('http helpers', () => {
       status: 403,
       code: 'insufficient_scope',
     });
+  });
+
+  it('authenticateApi accepts a native session bearer token on GET /api/v1/me', async () => {
+    const token = await signUpVerified('native@example.test');
+    const [row] = await db.select().from(user).where(eq(user.email, 'native@example.test'));
+    const res = await meRoute(authed(token));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ id: row!.id, email: 'native@example.test' });
+
+    const identity = await authenticateApi(authed(token));
+    expect(identity.userId).toBe(row!.id);
+    expect(identity.tokenId).toMatch(/^session:/);
+    expect(identity.scopes).toEqual([...SCOPES]);
+  });
+
+  it('authenticateApi rejects a bogus bearer token with 401', async () => {
+    const res = await meRoute(authed('not-a-valid-session-token'));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ error: { code: 'unauthorized' } });
+  });
+
+  it('authenticateApi rejects a banned session user with 401', async () => {
+    const token = await signUpVerified('banned@example.test');
+    await db.update(user).set({ banned: true }).where(eq(user.email, 'banned@example.test'));
+    const res = await meRoute(authed(token));
+    expect(res.status).toBe(401);
+  });
+
+  it('authenticateApi rejects a deleted session user with 401', async () => {
+    const token = await signUpVerified('deleted@example.test');
+    await db.delete(user).where(eq(user.email, 'deleted@example.test'));
+    const res = await meRoute(authed(token));
+    expect(res.status).toBe(401);
   });
 
   it('authenticateApi rate limits with 429 and Retry-After', async () => {

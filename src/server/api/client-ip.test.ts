@@ -90,6 +90,7 @@ describe('withClientIp', () => {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
+          authorization: 'Bearer session-token',
           cookie: 'kilder.session=abc',
           'x-kilder-client-ip': 'spoofed',
           'x-forwarded-for': '198.51.100.7, 10.0.0.1',
@@ -101,6 +102,7 @@ describe('withClientIp', () => {
     expect(wrapped.url).toBe('http://localhost/api/auth/sign-in/email');
     expect(wrapped.method).toBe('POST');
     expect(wrapped.headers.get('content-type')).toBe('application/json');
+    expect(wrapped.headers.get('authorization')).toBe('Bearer session-token');
     expect(wrapped.headers.get('cookie')).toBe('kilder.session=abc');
     expect(wrapped.headers.get('x-kilder-client-ip')).toBe('198.51.100.7');
     expect(await wrapped.text()).toBe(body);
