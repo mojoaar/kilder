@@ -1,0 +1,15 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# The repo root .gitignore ignores directories named `data/` (web media data).
+# Re-include the Android data packages so `git add apps/android` tracks them.
+!app/src/main/java/dev/mojoaar/kilder/data/
+!app/src/test/java/dev/mojoaar/kilder/data/
