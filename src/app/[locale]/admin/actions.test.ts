@@ -192,6 +192,76 @@ describe('admin actions', () => {
     expect((await getSettings()).resendApiKey).toBe('');
   });
 
+  it('saves and clears Turnstile settings only when valid', async () => {
+    const admin = await makeUser('admin');
+    requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });
+    const base = {
+      siteName: 'Nyheder',
+      registrationOpen: 'true',
+      scrapeIntervalMinutes: '15',
+      retentionDays: '14',
+      retentionMaxItems: '80',
+      defaultTheme: 'ravn',
+    };
+
+    // Enabling without keys is rejected.
+    expect(await updateSettingsAction(form({ ...base, turnstileEnabled: 'true' }))).toEqual({
+      error: 'invalid_input',
+    });
+    expect((await getSettings()).turnstileEnabled).toBe(false);
+
+    // Keys can be saved while disabled.
+    expect(
+      await updateSettingsAction(
+        form({ ...base, turnstileSiteKey: ' site-key ', turnstileSecretKey: 'secret-key' }),
+      ),
+    ).toEqual({ ok: true });
+    expect(await getSettings()).toMatchObject({
+      turnstileEnabled: false,
+      turnstileSiteKey: 'site-key',
+      turnstileSecretKey: 'secret-key',
+    });
+
+    // Enabling works with the stored secret and a submitted site key.
+    expect(
+      await updateSettingsAction(
+        form({ ...base, turnstileEnabled: 'true', turnstileSiteKey: 'site-key', turnstileSecretKey: '' }),
+      ),
+    ).toEqual({ ok: true });
+    expect(await getSettings()).toMatchObject({
+      turnstileEnabled: true,
+      turnstileSiteKey: 'site-key',
+      turnstileSecretKey: 'secret-key',
+    });
+
+    // A save omitting the checkbox field, such as a stale form, preserves the enabled state.
+    expect(await updateSettingsAction(form({ ...base, siteName: 'Unrelated' }))).toEqual({ ok: true });
+    expect((await getSettings()).turnstileEnabled).toBe(true);
+
+    // Clearing the secret while enabled is rejected.
+    expect(
+      await updateSettingsAction(
+        form({ ...base, turnstileEnabled: 'true', turnstileSiteKey: 'site-key', clearTurnstileSecretKey: 'true' }),
+      ),
+    ).toEqual({ error: 'invalid_input' });
+    expect((await getSettings()).turnstileSecretKey).toBe('secret-key');
+
+    // Enabling with an empty site key is rejected.
+    expect(
+      await updateSettingsAction(
+        form({ ...base, turnstileEnabled: 'true', turnstileSiteKey: '', turnstileSecretKey: 'new-secret' }),
+      ),
+    ).toEqual({ error: 'invalid_input' });
+
+    // Disabling first allows clearing the secret.
+    expect(
+      await updateSettingsAction(
+        form({ ...base, turnstileEnabled: 'false', turnstileSiteKey: 'site-key', clearTurnstileSecretKey: 'true' }),
+      ),
+    ).toEqual({ ok: true });
+    expect(await getSettings()).toMatchObject({ turnstileEnabled: false, turnstileSecretKey: '' });
+  });
+
   it('preserves the seasonal effects checkbox across checked, unchecked, and unrelated saves', async () => {
     const admin = await makeUser('admin');
     requireAdmin.mockResolvedValue({ id: admin, role: 'admin' });

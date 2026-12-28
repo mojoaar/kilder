@@ -478,7 +478,8 @@
       "closed": "Die Registrierung ist derzeit geschlossen.",
       "successTitle": "Posteingang prüfen",
       "successLead": "Wir haben einen Bestätigungslink an deine E-Mail gesendet. Öffne ihn, um dein Konto zu aktivieren.",
-      "backToLogin": "Zurück zur Anmeldung"
+      "backToLogin": "Zurück zur Anmeldung",
+      "turnstileFailed": "Captcha-Bestätigung fehlgeschlagen. Bitte erneut versuchen."
     },
     "verify": {
       "title": "E-Mail-Bestätigung",
@@ -773,6 +774,12 @@
       "resendApiKeySet": "Ein Schlüssel ist hinterlegt - leer lassen zum Behalten",
       "clearResendApiKey": "Gespeicherten Schlüssel löschen",
       "resendApiKeyHint": "Wird verwendet, wenn der Transport Resend ist. Gespeichert in der Settings-Tabelle.",
+      "turnstileEnabled": "Cloudflare Turnstile bei der Registrierung verlangen",
+      "turnstileSiteKey": "Turnstile-Site-Schlüssel",
+      "turnstileSecretKey": "Turnstile-Secret-Schlüssel",
+      "turnstileSecretKeySet": "Ein Secret-Schlüssel ist konfiguriert - leer lassen, um ihn zu behalten",
+      "clearTurnstileSecretKey": "Gespeicherten Secret-Schlüssel löschen",
+      "turnstileHint": "Blockiert automatische Registrierungen mit Cloudflare Turnstile. Speichere zuerst Site- und Secret-Schlüssel und aktiviere es dann.",
       "testEmailTitle": "Test-E-Mail",
       "testEmailTo": "Test senden an",
       "testEmailSend": "Test-E-Mail senden",

@@ -11,10 +11,12 @@ import type { Settings } from '@/server/settings/service';
 export function SiteSettingsForm({
   settings,
   hasResendKey = false,
+  hasTurnstileSecret = false,
   testEmail,
 }: {
   settings: Settings;
   hasResendKey?: boolean;
+  hasTurnstileSecret?: boolean;
   testEmail: string;
 }) {
   const t = useTranslations('admin.settings');
@@ -233,6 +235,54 @@ export function SiteSettingsForm({
           ) : null}
           <span className="mt-1 block text-xs text-muted">{t('resendApiKeyHint')}</span>
         </div>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input type="hidden" name="turnstileEnabled" value="false" />
+          <input
+            name="turnstileEnabled"
+            type="checkbox"
+            value="true"
+            defaultChecked={settings.turnstileEnabled}
+            className="h-4 w-4 accent-[var(--k-accent)]"
+          />
+          <span>{t('turnstileEnabled')}</span>
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t('turnstileSiteKey')}</span>
+          <input
+            name="turnstileSiteKey"
+            type="text"
+            autoComplete="off"
+            placeholder="0x..."
+            defaultValue={settings.turnstileSiteKey}
+            className="k-input mt-1 w-full"
+            maxLength={200}
+          />
+        </label>
+        <div className="block text-sm">
+          <label className="block">
+            <span className="text-muted">{t('turnstileSecretKey')}</span>
+            <input
+              name="turnstileSecretKey"
+              type="password"
+              autoComplete="off"
+              placeholder={hasTurnstileSecret ? t('turnstileSecretKeySet') : '0x...'}
+              className="k-input mt-1 w-full"
+              maxLength={200}
+            />
+          </label>
+          {hasTurnstileSecret ? (
+            <label className="mt-2 inline-flex items-center gap-2 text-xs text-muted">
+              <input
+                name="clearTurnstileSecretKey"
+                type="checkbox"
+                value="true"
+                className="h-3.5 w-3.5 accent-[var(--k-accent)]"
+              />
+              <span>{t('clearTurnstileSecretKey')}</span>
+            </label>
+          ) : null}
+        </div>
+        <span className="block text-xs text-muted sm:col-span-2">{t('turnstileHint')}</span>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="k-btn px-3 py-1.5 text-sm" disabled={busy}>

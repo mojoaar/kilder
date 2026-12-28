@@ -42,6 +42,15 @@ describe('settings service', () => {
     expect((await getSettings()).resendApiKey).toBe('re_live_secret');
   });
 
+  it('stores the Turnstile secret key encrypted and reads it back decrypted', async () => {
+    await updateSettings({ turnstileSecretKey: 'ts_live_secret' });
+    const [row] = await db.select().from(settings).where(eq(settings.key, 'turnstileSecretKey'));
+    expect(typeof row!.value).toBe('string');
+    expect(String(row!.value)).toMatch(/^v1:/);
+    expect(String(row!.value)).not.toContain('ts_live_secret');
+    expect((await getSettings()).turnstileSecretKey).toBe('ts_live_secret');
+  });
+
   it('encrypts a legacy plaintext key row', async () => {
     await db.insert(settings).values({ key: 'resendApiKey', value: 're_legacy' });
     expect((await getSettings()).resendApiKey).toBe('re_legacy');

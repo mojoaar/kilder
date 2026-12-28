@@ -15,6 +15,8 @@ import { sendEmail } from '../email/send';
 import { renderResetEmail, renderVerificationEmail } from '../email/templates';
 import { checkRateLimit, LIMITS } from '../api/rate-limit';
 import { clientIp } from '../api/client-ip';
+import { verifyTurnstile } from './turnstile';
+import { TURNSTILE_ERROR_MESSAGE } from '../../lib/turnstile';
 
 const AUTH_LIMITED_PATHS = new Set([
   '/sign-in/email',
@@ -108,6 +110,21 @@ function createAuth() {
           const settings = await getSettings();
           if (!settings.registrationOpen) {
             throw new APIError('FORBIDDEN', { message: 'Registration is closed' });
+          }
+          if (settings.turnstileEnabled) {
+            const token = ctx.headers?.get('x-captcha-response')?.trim() ?? '';
+            const ip = clientIp(ctx.headers, getEnv().TRUSTED_PROXY_IPS);
+            const remoteIp = ip !== 'direct' && ip !== 'unknown' ? ip : undefined;
+            const verified =
+              Boolean(settings.turnstileSiteKey && settings.turnstileSecretKey && token) &&
+              (await verifyTurnstile({
+                secret: settings.turnstileSecretKey,
+                token,
+                remoteIp,
+              }));
+            if (!verified) {
+              throw new APIError('FORBIDDEN', { message: TURNSTILE_ERROR_MESSAGE });
+            }
           }
         }
         if (ctx.path === '/change-email') {
