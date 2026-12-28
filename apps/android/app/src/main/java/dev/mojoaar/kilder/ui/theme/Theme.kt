@@ -1,12 +1,15 @@
 package dev.mojoaar.kilder.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import dev.mojoaar.kilder.data.AppSettings
 import dev.mojoaar.kilder.data.ThemeColor
@@ -180,6 +183,12 @@ fun KilderTheme(settings: AppSettings, content: @Composable () -> Unit) {
         )
     }
     MaterialTheme(colorScheme = scheme) {
-        CompositionLocalProvider(LocalKilderColors provides c, content = content)
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground
+        ) {
+            CompositionLocalProvider(LocalKilderColors provides c, content = content)
+        }
     }
 }
