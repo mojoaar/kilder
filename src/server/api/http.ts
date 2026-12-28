@@ -3,7 +3,8 @@ import { checkRateLimit, LIMITS, rateLimitHeaders, type RateLimitResult } from '
 import { clientIp } from './client-ip';
 import { getEnv } from '../env';
 import { logger } from '../logger';
-import { resolveApiToken, type Scope } from './token';
+import { resolveApiToken, SCOPES, TOKEN_PREFIX, type Scope } from './token';
+import { resolveBearerSession } from '../auth/session';
 
 export class ApiError extends Error {
   constructor(
@@ -65,8 +66,17 @@ export async function authenticateApi(request: Request, scope?: Scope): Promise<
   const header = request.headers.get('authorization') ?? '';
   const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match) throw new ApiError(401, 'unauthorized', 'Missing bearer token');
-  const token = await resolveApiToken(match[1]!.trim());
-  if (!token) {
+  const raw = match[1]!.trim();
+  let identity: Identity | null = null;
+  if (raw.startsWith(TOKEN_PREFIX)) {
+    identity = await resolveApiToken(raw);
+  } else {
+    const session = await resolveBearerSession(header);
+    if (session) {
+      identity = { tokenId: `session:${session.sessionId}`, userId: session.userId, scopes: [...SCOPES] };
+    }
+  }
+  if (!identity) {
     const failed = await checkRateLimit(`apifail:${clientIp(request.headers, getEnv().TRUSTED_PROXY_IPS)}`, LIMITS.invalidToken);
     if (!failed.allowed) {
       throw new ApiError(429, 'rate_limited', 'Too many invalid token attempts', {
@@ -76,15 +86,15 @@ export async function authenticateApi(request: Request, scope?: Scope): Promise<
     }
     throw new ApiError(401, 'unauthorized', 'Invalid or revoked token');
   }
-  if (scope && !token.scopes.includes(scope)) {
+  if (scope && !identity.scopes.includes(scope)) {
     throw new ApiError(403, 'insufficient_scope', `Token lacks the ${scope} scope`);
   }
-  const rateLimit = await checkRateLimit(`api:${token.tokenId}`, LIMITS.api);
+  const rateLimit = await checkRateLimit(`api:${identity.tokenId}`, LIMITS.api);
   if (!rateLimit.allowed) {
     throw new ApiError(429, 'rate_limited', 'Rate limit exceeded', {
       ...rateLimitHeaders(rateLimit),
       'Retry-After': String(Math.max(1, Math.ceil((rateLimit.resetAt - Date.now()) / 1000))),
     });
   }
-  return { ...token, rateLimit };
+  return { ...identity, rateLimit };
 }

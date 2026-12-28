@@ -86,6 +86,26 @@ describe('auth', () => {
     expect(body.user.email).toBe('a@example.test');
   });
 
+  it('returns a session bearer token on sign-in without an Origin header', async () => {
+    await signUp('native@example.test');
+    const signInWithoutOrigin = () =>
+      getAuth().handler(
+        new Request(new URL('/api/auth/sign-in/email', APP), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: 'native@example.test', password: 'password123' }),
+        }),
+      );
+
+    const unverified = await signInWithoutOrigin();
+    expect(unverified.status).toBe(403);
+
+    await verifyLatest();
+    const signin = await signInWithoutOrigin();
+    expect(signin.status).toBe(200);
+    expect(signin.headers.get('set-auth-token')).toBeTruthy();
+  });
+
   it('promotes the ADMIN_EMAIL account to admin', async () => {
     await signUp('admin@example.test');
     await verifyLatest();

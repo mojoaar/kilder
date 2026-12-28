@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
-import { admin, twoFactor } from 'better-auth/plugins';
+import { admin, bearer, twoFactor } from 'better-auth/plugins';
 import { nextCookies } from 'better-auth/next-js';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { db } from '../db';
@@ -162,7 +162,12 @@ function createAuth() {
         },
       },
     },
-    plugins: [twoFactor({ issuer: 'Kilder' }), admin({ defaultRole: 'user', adminRoles: ['admin'] }), nextCookies()],
+    plugins: [
+      twoFactor({ issuer: 'Kilder' }),
+      admin({ defaultRole: 'user', adminRoles: ['admin'] }),
+      bearer(),
+      nextCookies(),
+    ],
   });
 }
 

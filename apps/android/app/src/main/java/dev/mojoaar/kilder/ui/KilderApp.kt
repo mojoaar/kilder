@@ -1,0 +1,274 @@
+package dev.mojoaar.kilder.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.mojoaar.kilder.AppGraph
+import dev.mojoaar.kilder.R
+import dev.mojoaar.kilder.data.AppSettings
+import dev.mojoaar.kilder.data.KilderRepository
+import dev.mojoaar.kilder.data.clearLocalUserData
+import dev.mojoaar.kilder.data.network.ApiException
+import dev.mojoaar.kilder.data.network.KilderApi
+import dev.mojoaar.kilder.data.network.MeDto
+import dev.mojoaar.kilder.ui.theme.KilderTheme
+import dev.mojoaar.kilder.work.RefreshScheduler
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+private enum class MainTab { FEED, SOURCES, SETTINGS }
+
+@Composable
+fun KilderApp(graph: AppGraph) {
+    val settings by graph.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
+    val current = settings
+    if (current == null) {
+        KilderTheme(AppSettings()) {
+            LoadingScreen()
+        }
+        return
+    }
+    KilderTheme(current) {
+        val origin = current.instanceUrl
+        if (origin == null) {
+            OnboardingScreen(
+                probe = graph.probe,
+                onConnected = { normalized -> graph.settingsRepository.setInstanceUrl(normalized) }
+            )
+        } else {
+            RemoteSession(graph, origin, current)
+        }
+    }
+}
+
+@Composable
+private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings) {
+    val api = remember(origin) { graph.api(origin) }
+    val context = LocalContext.current
+    var session by remember(origin) { mutableStateOf<SessionStatus?>(null) }
+    var account by remember(origin) { mutableStateOf<MeDto?>(null) }
+    var attempt by remember(origin) { mutableIntStateOf(0) }
+
+    LaunchedEffect(origin, attempt) {
+        session = null
+        val token = graph.secretStore.get()
+        if (token == null) {
+            account = null
+            session = SessionStatus.SIGNED_OUT
+        } else {
+            val fetchResult = try {
+                val fetched = api.me()
+                graph.cacheStore.writeAccount(fetched)
+                AccountFetchResult.Success(fetched)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: ApiException) {
+                if (error.status == 401) AccountFetchResult.Unauthorized else AccountFetchResult.Failed
+            } catch (error: Exception) {
+                AccountFetchResult.Failed
+            }
+            val resolution = resolveSession(
+                hasToken = true,
+                fetchResult = fetchResult,
+                cachedAccount = graph.cacheStore.readAccount()
+            )
+            if (fetchResult is AccountFetchResult.Unauthorized) {
+                graph.secretStore.clear()
+                clearLocalUserData(graph.cacheStore, context.filesDir)
+                WidgetUpdater.updateAll(context)
+            }
+            account = resolution.account
+            session = resolution.status
+        }
+    }
+
+    when (session) {
+        null -> LoadingScreen()
+        SessionStatus.ERROR -> RetryScreen(onRetry = { attempt++ })
+        SessionStatus.SIGNED_OUT -> SignInScreen(
+            api = api,
+            origin = origin,
+            onSignedIn = {
+                RefreshScheduler.schedule(context)
+                RefreshScheduler.refreshNow(context)
+                attempt++
+            }
+        )
+        SessionStatus.SIGNED_IN -> {
+            val me = account
+            if (me == null) {
+                RetryScreen(onRetry = { attempt++ })
+            } else {
+                MainScreen(
+                    graph = graph,
+                    api = api,
+                    origin = origin,
+                    settings = settings,
+                    account = me,
+                    onSignedOut = {
+                        account = null
+                        clearLocalUserData(graph.cacheStore, context.filesDir)
+                        WidgetUpdater.updateAll(context)
+                        session = SessionStatus.SIGNED_OUT
+                        RefreshScheduler.schedule(context)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadingScreen() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
+private fun RetryScreen(onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = stringResource(R.string.session_error_title),
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(
+            text = stringResource(R.string.session_error_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Button(onClick = onRetry) {
+            Text(stringResource(R.string.retry))
+        }
+    }
+}
+
+@Composable
+private fun MainScreen(
+    graph: AppGraph,
+    api: KilderApi,
+    origin: String,
+    settings: AppSettings,
+    account: MeDto,
+    onSignedOut: () -> Unit
+) {
+    var tab by rememberSaveable { mutableStateOf(MainTab.FEED) }
+    var signingOut by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val repository = remember(api) { KilderRepository(api, graph.cacheStore) }
+    val openUrl: (String) -> Boolean = { url ->
+        if (!isHttpSchemeUrl(url)) {
+            false
+        } else try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            true
+        } catch (error: Exception) {
+            false
+        }
+    }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                MainTab.entries.forEach { item ->
+                    val label = stringResource(
+                        when (item) {
+                            MainTab.FEED -> R.string.main_tab_feed
+                            MainTab.SOURCES -> R.string.main_tab_sources
+                            MainTab.SETTINGS -> R.string.main_tab_settings
+                        }
+                    )
+                    NavigationBarItem(
+                        selected = tab == item,
+                        onClick = { tab = item },
+                        icon = { Text(label) }
+                    )
+                }
+            }
+        }
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            when (tab) {
+                MainTab.FEED -> FeedScreen(
+                    repository = repository,
+                    settings = settings,
+                    imageStore = graph.imageStore,
+                    origin = origin,
+                    onOpenUrl = openUrl,
+                    onOpenSources = { tab = MainTab.SOURCES }
+                )
+                MainTab.SOURCES -> SourcesScreen(repository = repository)
+                MainTab.SETTINGS -> SettingsScreen(
+                    account = account,
+                    origin = origin,
+                    settings = settings,
+                    settingsRepository = graph.settingsRepository,
+                    signingOut = signingOut,
+                    onSignOut = {
+                        signingOut = true
+                        scope.launch {
+                            try {
+                                api.signOut()
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                graph.secretStore.clear()
+                            } finally {
+                                signingOut = false
+                            }
+                            onSignedOut()
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ButtonContent(busy: Boolean, @StringRes textRes: Int) {
+    if (busy) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(18.dp),
+            strokeWidth = 2.dp,
+            color = MaterialTheme.colorScheme.onPrimary
+        )
+    } else {
+        Text(stringResource(textRes))
+    }
+}
