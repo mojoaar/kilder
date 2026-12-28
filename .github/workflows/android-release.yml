@@ -1,0 +1,39 @@
+name: Android Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Android release tag to build (e.g. android-v0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        working-directory: apps/android
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Upload APK to release
+        working-directory: apps/android
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "Kilder-android-$(cat version.txt)-debug.apk"
+          gh release upload "${{ inputs.tag }}" "Kilder-android-$(cat version.txt)-debug.apk" --clobber

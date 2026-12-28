@@ -108,6 +108,32 @@ must be rejected). Forwarded headers alone can never prove who the direct
 sender is — trust comes from the network/firewall, not the headers.
 
 
+## Android app
+
+A native Android companion lives under `apps/android` (Kotlin, Jetpack Compose,
+Material 3, Glance widget). It reads the same feed, saved items, sources, tags
+and settings as the web app, with search and filters, display styles,
+pull-to-refresh, offline caching, sign-in with 2FA, and a home-screen widget.
+
+Install the debug-signed APK from an `android-vX.Y.Z` GitHub release:
+
+1. Download `Kilder-android-<version>-debug.apk` from
+   [GitHub Releases](https://github.com/mojoaar/kilder/releases).
+2. Allow installs from your browser, open the APK and confirm installation.
+3. Open Kilder, enter your Kilder instance URL (HTTPS; plain HTTP is allowed
+   only for localhost/emulator hosts) and sign in.
+
+The APK is debug-signed, not a Play Store build. An APK signed with a different
+debug key (for example from another machine) may require uninstalling the old
+app first, which clears local app data such as the saved session and settings.
+
+Build and test from `apps/android` with an Android SDK and JDK 17+:
+
+```sh
+cd apps/android
+./gradlew :app:testDebugUnitTest :app:assembleDebug
+```
+
 ## Local development
 
 Requires Node 26 and a Postgres 19 database.
