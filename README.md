@@ -116,21 +116,24 @@ and settings as the web app, with search and filters, display styles,
 pull-to-refresh, offline caching, sign-in with 2FA, and a home-screen widget.
 
 Install the signed release APK from an `android-vX.Y.Z` GitHub release
-(current: [android-v0.2.0](https://github.com/mojoaar/kilder/releases/tag/android-v0.2.0)):
+(current: [android-v0.4.1](https://github.com/mojoaar/kilder/releases/tag/android-v0.4.1)):
 
 1. Download `Kilder-android-<version>.apk` from
    [GitHub Releases](https://github.com/mojoaar/kilder/releases).
 2. Allow installs from your browser, open the APK and confirm installation.
 3. Open Kilder, enter your Kilder instance URL (release builds require HTTPS;
    plain HTTP is allowed only in debug builds for localhost/emulator hosts) and
-   sign in. Email verification and 2FA work where enabled.
+   sign in. Email verification and 2FA work where enabled, and you can switch
+   instances from sign-in or Settings.
 
 The app syncs subscriptions, tags, saved items and read state with the same
-account as the web app, and supports pull-to-refresh, search and source, tag,
-unread and saved filters, Compact/Thumbnail/Cards display styles with
-teasers, subscribing/unsubscribing and editing source tags, offline cached
-reading, app-only theme palettes and app icon colours, and a resizable
-scrollable home-screen widget with optional images and a solid or see-through
+account as the web app, and supports pull-to-refresh, mark all as read, search
+and source, tag, unread and saved filters, Compact/Thumbnail/Cards display
+styles with optional teasers and tags, opening articles in an in-app browser
+(Custom Tabs) or external browser, an auto-hiding bottom bar,
+subscribing/unsubscribing and editing source tags, offline cached reading,
+app-only theme palettes and app icon colours, and a resizable scrollable
+home-screen widget with optional images and a solid, see-through or transparent
 background.
 
 The APK is signed for release, not a Play Store build. Future releases use the
