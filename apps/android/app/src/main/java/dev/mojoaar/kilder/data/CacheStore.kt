@@ -2,7 +2,9 @@ package dev.mojoaar.kilder.data
 
 import dev.mojoaar.kilder.data.network.ItemDto
 import dev.mojoaar.kilder.data.network.KilderJson
+import dev.mojoaar.kilder.data.network.MeDto
 import dev.mojoaar.kilder.data.network.SubscriptionDto
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import java.io.File
 import java.io.IOException
@@ -50,13 +52,27 @@ class CacheStore(private val dir: File) {
     fun writeWidgetItems(items: List<ItemDto>) =
         writeEncoded(widgetFile(), KilderJson.encodeToString(feedSerializer, items))
 
+    @Synchronized
+    fun readAccount(): MeDto? = readDecoded(accountFile(), MeDto.serializer())
+
+    @Synchronized
+    fun writeAccount(account: MeDto) =
+        writeEncoded(accountFile(), KilderJson.encodeToString(MeDto.serializer(), account))
+
+    @Synchronized
+    fun clear() {
+        dir.listFiles()?.forEach { it.deleteRecursively() }
+    }
+
     private fun feedFile() = File(dir, FEED_FILE)
 
     private fun subscriptionsFile() = File(dir, SUBSCRIPTIONS_FILE)
 
     private fun widgetFile() = File(dir, WIDGET_FILE)
 
-    private fun <T> readDecoded(file: File, serializer: kotlinx.serialization.KSerializer<List<T>>): List<T>? {
+    private fun accountFile() = File(dir, ACCOUNT_FILE)
+
+    private fun <T> readDecoded(file: File, serializer: KSerializer<T>): T? {
         if (!file.exists()) return null
         return try {
             KilderJson.decodeFromString(serializer, file.readText())
@@ -92,6 +108,7 @@ class CacheStore(private val dir: File) {
         const val FEED_FILE = "feed.json"
         const val SUBSCRIPTIONS_FILE = "subscriptions.json"
         const val WIDGET_FILE = "widget_items.json"
+        const val ACCOUNT_FILE = "account.json"
         const val TEMP_SUFFIX = ".tmp"
     }
 }

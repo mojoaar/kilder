@@ -51,6 +51,7 @@ import dev.mojoaar.kilder.data.KilderRepository
 import dev.mojoaar.kilder.data.network.ItemDto
 import dev.mojoaar.kilder.data.network.ItemPageDto
 import dev.mojoaar.kilder.data.network.SubscriptionDto
+import dev.mojoaar.kilder.work.RefreshScheduler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -160,6 +161,7 @@ fun FeedScreen(
             state.replacePage(page)
             state.offline = false
             state.error = false
+            RefreshScheduler.refreshNow(context)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -182,6 +184,7 @@ fun FeedScreen(
             state.replacePage(page)
             state.offline = false
             state.error = false
+            RefreshScheduler.refreshNow(context)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

@@ -1,5 +1,6 @@
 package dev.mojoaar.kilder.widget
 
+import dev.mojoaar.kilder.data.ThemeMode
 import dev.mojoaar.kilder.data.WidgetBackground
 import dev.mojoaar.kilder.data.network.ItemDto
 import org.junit.Assert.assertEquals
@@ -47,6 +48,14 @@ class WidgetSupportTest {
         assertTrue(widgetItems(null).isEmpty())
         assertTrue(widgetItems(emptyList()).isEmpty())
         assertEquals(2, widgetItems(listOf(item("a"), item("b"))).size)
+    }
+
+    @Test
+    fun darkPaletteRespectsThemeModeOverSystemSetting() {
+        assertFalse(isDarkTheme(ThemeMode.LIGHT, systemDark = true))
+        assertTrue(isDarkTheme(ThemeMode.DARK, systemDark = false))
+        assertTrue(isDarkTheme(ThemeMode.SYSTEM, systemDark = true))
+        assertFalse(isDarkTheme(ThemeMode.SYSTEM, systemDark = false))
     }
 
     @Test

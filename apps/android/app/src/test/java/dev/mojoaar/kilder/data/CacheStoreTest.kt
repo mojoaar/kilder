@@ -1,6 +1,7 @@
 package dev.mojoaar.kilder.data
 
 import dev.mojoaar.kilder.data.network.ItemDto
+import dev.mojoaar.kilder.data.network.MeDto
 import dev.mojoaar.kilder.data.network.SubscriptionDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -115,6 +116,35 @@ class CacheStoreTest {
         store.writeFeed(original)
         store.updateFeedItem("missing") { it.copy(saved = true) }
         assertEquals(original, store.readFeed())
+    }
+
+    @Test
+    fun roundTripsAccount() {
+        val store = CacheStore(temp.newFolder("cache"))
+        assertNull(store.readAccount())
+        val account = MeDto("user-1", "Test User", "a@example.test", "user", "en")
+        store.writeAccount(account)
+        assertEquals(account, store.readAccount())
+    }
+
+    @Test
+    fun clearDeletesAllCacheFilesIncludingTempFiles() {
+        val dir = temp.newFolder("cache")
+        val store = CacheStore(dir)
+        store.writeFeed(listOf(item("a")))
+        store.writeSubscriptions(listOf(subscription("dr")))
+        store.writeWidgetItems(listOf(item("w")))
+        store.writeAccount(MeDto("user-1", "Test User", "a@example.test", "user", "en"))
+        File(dir, "feed.json.tmp").writeText("partial")
+        File(dir, "leftover.tmp").writeText("partial")
+
+        store.clear()
+
+        assertNull(store.readFeed())
+        assertNull(store.readSubscriptions())
+        assertNull(store.readWidgetItems())
+        assertNull(store.readAccount())
+        assertTrue(dir.listFiles().orEmpty().isEmpty())
     }
 
     @Test

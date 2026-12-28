@@ -3,6 +3,7 @@ package dev.mojoaar.kilder.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import dev.mojoaar.kilder.data.ThemeMode
 import dev.mojoaar.kilder.data.WidgetBackground
 import dev.mojoaar.kilder.data.downsampleSize
 import dev.mojoaar.kilder.data.imageCacheKey
@@ -15,6 +16,12 @@ const val WIDGET_IMAGE_TARGET_PX = 192
 private const val SEE_THROUGH_ALPHA = 0x9EL
 private const val OPAQUE_ALPHA = 0xFF000000L
 private const val RGB_MASK = 0x00FFFFFFL
+
+fun isDarkTheme(themeMode: ThemeMode, systemDark: Boolean): Boolean = when (themeMode) {
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+    ThemeMode.SYSTEM -> systemDark
+}
 
 fun widgetBackgroundArgb(baseArgb: Long, background: WidgetBackground): Long {
     val alpha = if (background == WidgetBackground.SEE_THROUGH) SEE_THROUGH_ALPHA shl 24 else OPAQUE_ALPHA

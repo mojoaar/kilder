@@ -417,14 +417,26 @@ class KilderApiTest {
     }
 
     @Test
-    fun resendVerificationPostsEmail() = runBlocking {
+    fun resendVerificationPostsEmailAndCallbackUrl() = runBlocking {
         enqueue(200, """{"status":true}""")
         api.resendVerification("a@example.test")
         val req = takeRequest()
         assertEquals("POST", req.method)
         assertEquals("/api/auth/send-verification-email", req.path)
         assertNull(req.getHeader("Origin"))
-        assertEquals("a@example.test", bodyJson(req)["email"]!!.jsonPrimitive.content)
+        val body = bodyJson(req)
+        assertEquals("a@example.test", body["email"]!!.jsonPrimitive.content)
+        assertEquals("${origin()}/verify-email?verified=1", body["callbackURL"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun resendVerificationNormalizesTrailingSlashInCallbackUrl() = runBlocking {
+        val slashApi = KilderApi("${origin()}/", store, client())
+        enqueue(200, """{"status":true}""")
+        slashApi.resendVerification("a@example.test")
+        val req = takeRequest()
+        val body = bodyJson(req)
+        assertEquals("${origin()}/verify-email?verified=1", body["callbackURL"]!!.jsonPrimitive.content)
     }
 
     @Test

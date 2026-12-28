@@ -101,12 +101,22 @@ fun SettingsScreen(
                     }
                 )
             },
-            onSelect = { mode -> scope.launch { settingsRepository.setThemeMode(mode) } }
+            onSelect = { mode ->
+                scope.launch {
+                    settingsRepository.setThemeMode(mode)
+                    WidgetUpdater.updateAll(context)
+                }
+            }
         )
         SectionLabel(stringResource(R.string.settings_theme_color))
         ColorSwatches(
             current = settings.themeColor,
-            onSelect = { color -> scope.launch { settingsRepository.setThemeColor(color) } }
+            onSelect = { color ->
+                scope.launch {
+                    settingsRepository.setThemeColor(color)
+                    WidgetUpdater.updateAll(context)
+                }
+            }
         )
         SectionLabel(stringResource(R.string.settings_app_icon_color))
         ColorSwatches(

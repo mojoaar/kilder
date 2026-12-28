@@ -35,6 +35,7 @@ import dev.mojoaar.kilder.AppGraph
 import dev.mojoaar.kilder.R
 import dev.mojoaar.kilder.data.AppSettings
 import dev.mojoaar.kilder.data.KilderRepository
+import dev.mojoaar.kilder.data.clearLocalUserData
 import dev.mojoaar.kilder.data.network.ApiException
 import dev.mojoaar.kilder.data.network.KilderApi
 import dev.mojoaar.kilder.data.network.MeDto
@@ -42,8 +43,6 @@ import dev.mojoaar.kilder.ui.theme.KilderTheme
 import dev.mojoaar.kilder.work.RefreshScheduler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-
-private enum class SessionState { CHECKING, ERROR, SIGNED_OUT, SIGNED_IN }
 
 private enum class MainTab { FEED, SOURCES, SETTINGS }
 
@@ -74,48 +73,56 @@ fun KilderApp(graph: AppGraph) {
 private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings) {
     val api = remember(origin) { graph.api(origin) }
     val context = LocalContext.current
-    var session by remember(origin) { mutableStateOf(SessionState.CHECKING) }
+    var session by remember(origin) { mutableStateOf<SessionStatus?>(null) }
     var account by remember(origin) { mutableStateOf<MeDto?>(null) }
     var attempt by remember(origin) { mutableIntStateOf(0) }
 
     LaunchedEffect(origin, attempt) {
-        session = SessionState.CHECKING
+        session = null
         val token = graph.secretStore.get()
-        session = if (token == null) {
+        if (token == null) {
             account = null
-            SessionState.SIGNED_OUT
+            session = SessionStatus.SIGNED_OUT
         } else {
-            try {
-                account = api.me()
-                SessionState.SIGNED_IN
+            val fetchResult = try {
+                val fetched = api.me()
+                graph.cacheStore.writeAccount(fetched)
+                AccountFetchResult.Success(fetched)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: ApiException) {
-                if (error.status == 401) {
-                    graph.secretStore.clear()
-                    account = null
-                    SessionState.SIGNED_OUT
-                } else {
-                    SessionState.ERROR
-                }
+                if (error.status == 401) AccountFetchResult.Unauthorized else AccountFetchResult.Failed
             } catch (error: Exception) {
-                SessionState.ERROR
+                AccountFetchResult.Failed
             }
+            val resolution = resolveSession(
+                hasToken = true,
+                fetchResult = fetchResult,
+                cachedAccount = graph.cacheStore.readAccount()
+            )
+            if (fetchResult is AccountFetchResult.Unauthorized) {
+                graph.secretStore.clear()
+                clearLocalUserData(graph.cacheStore, context.filesDir)
+                WidgetUpdater.updateAll(context)
+            }
+            account = resolution.account
+            session = resolution.status
         }
     }
 
     when (session) {
-        SessionState.CHECKING -> LoadingScreen()
-        SessionState.ERROR -> RetryScreen(onRetry = { attempt++ })
-        SessionState.SIGNED_OUT -> SignInScreen(
+        null -> LoadingScreen()
+        SessionStatus.ERROR -> RetryScreen(onRetry = { attempt++ })
+        SessionStatus.SIGNED_OUT -> SignInScreen(
             api = api,
             origin = origin,
             onSignedIn = {
                 RefreshScheduler.schedule(context)
+                RefreshScheduler.refreshNow(context)
                 attempt++
             }
         )
-        SessionState.SIGNED_IN -> {
+        SessionStatus.SIGNED_IN -> {
             val me = account
             if (me == null) {
                 RetryScreen(onRetry = { attempt++ })
@@ -128,7 +135,9 @@ private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings
                     account = me,
                     onSignedOut = {
                         account = null
-                        session = SessionState.SIGNED_OUT
+                        clearLocalUserData(graph.cacheStore, context.filesDir)
+                        WidgetUpdater.updateAll(context)
+                        session = SessionStatus.SIGNED_OUT
                         RefreshScheduler.schedule(context)
                     }
                 )
@@ -181,8 +190,10 @@ private fun MainScreen(
     val context = LocalContext.current
     val repository = remember(api) { KilderRepository(api, graph.cacheStore) }
     val openUrl: (String) -> Boolean = { url ->
-        try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        if (!isHttpSchemeUrl(url)) {
+            false
+        } else try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
             true

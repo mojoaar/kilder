@@ -102,7 +102,12 @@ class KilderApi(
     }
 
     suspend fun resendVerification(email: String) {
-        val body = buildJsonObject { put("email", email) }.toString()
+        val callbackUrl = baseUrl.resolve("/verify-email?verified=1")?.toString()
+            ?: error("Invalid callback URL")
+        val body = buildJsonObject {
+            put("email", email)
+            put("callbackURL", callbackUrl)
+        }.toString()
         ensureSuccess(execute(jsonRequest("POST", authUrl("send-verification-email"), body)))
     }
 
