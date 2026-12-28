@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/mojoaar/kilder/compare/android-v0.3.0...android-v0.4.0) (2026-12-28)
+
+
+### Features
+
+* **android:** add compact navigation, mark-all-read and widget polish ([ebc89ec](https://github.com/mojoaar/kilder/commit/ebc89ecfad10d5d86ebf2c524794cb1b7c1e66a5))
+* **android:** add compact navigation, mark-read and display options ([49ad90e](https://github.com/mojoaar/kilder/commit/49ad90e2e58c57dd1051f29107ba4296aaa42aac))
+
 ## [0.3.0](https://github.com/mojoaar/kilder/compare/android-v0.2.0...android-v0.3.0) (2026-12-28)
 
 
