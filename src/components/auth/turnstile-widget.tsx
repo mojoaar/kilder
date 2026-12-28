@@ -9,6 +9,7 @@ type TurnstileApi = {
     options: {
       sitekey: string;
       action?: string;
+      size?: 'normal' | 'compact' | 'flexible';
       callback: (token: string) => void;
       'expired-callback'?: () => void;
       'error-callback'?: () => void;
@@ -79,6 +80,7 @@ export function TurnstileWidget({
         widgetId = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
           action: 'signup',
+          size: 'flexible',
           callback: (token) => onTokenRef.current(token),
           'expired-callback': () => onTokenRef.current(null),
           'error-callback': () => {
@@ -101,5 +103,5 @@ export function TurnstileWidget({
       }
     };
   }, [siteKey, nonce, resetKey]);
-  return <div ref={containerRef} />;
+  return <div ref={containerRef} className="w-full" />;
 }
