@@ -37,6 +37,7 @@ import dev.mojoaar.kilder.data.AppSettings
 import dev.mojoaar.kilder.data.KilderRepository
 import dev.mojoaar.kilder.data.network.ApiException
 import dev.mojoaar.kilder.data.network.KilderApi
+import dev.mojoaar.kilder.data.network.MeDto
 import dev.mojoaar.kilder.ui.theme.KilderTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -72,22 +73,25 @@ fun KilderApp(graph: AppGraph) {
 private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings) {
     val api = remember(origin) { graph.api(origin) }
     var session by remember(origin) { mutableStateOf(SessionState.CHECKING) }
+    var account by remember(origin) { mutableStateOf<MeDto?>(null) }
     var attempt by remember(origin) { mutableIntStateOf(0) }
 
     LaunchedEffect(origin, attempt) {
         session = SessionState.CHECKING
         val token = graph.secretStore.get()
         session = if (token == null) {
+            account = null
             SessionState.SIGNED_OUT
         } else {
             try {
-                api.me()
+                account = api.me()
                 SessionState.SIGNED_IN
             } catch (error: CancellationException) {
                 throw error
             } catch (error: ApiException) {
                 if (error.status == 401) {
                     graph.secretStore.clear()
+                    account = null
                     SessionState.SIGNED_OUT
                 } else {
                     SessionState.ERROR
@@ -104,15 +108,26 @@ private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings
         SessionState.SIGNED_OUT -> SignInScreen(
             api = api,
             origin = origin,
-            onSignedIn = { session = SessionState.SIGNED_IN }
+            onSignedIn = { attempt++ }
         )
-        SessionState.SIGNED_IN -> MainScreen(
-            graph = graph,
-            api = api,
-            origin = origin,
-            settings = settings,
-            onSignedOut = { session = SessionState.SIGNED_OUT }
-        )
+        SessionState.SIGNED_IN -> {
+            val me = account
+            if (me == null) {
+                RetryScreen(onRetry = { attempt++ })
+            } else {
+                MainScreen(
+                    graph = graph,
+                    api = api,
+                    origin = origin,
+                    settings = settings,
+                    account = me,
+                    onSignedOut = {
+                        account = null
+                        session = SessionState.SIGNED_OUT
+                    }
+                )
+            }
+        }
     }
 }
 
@@ -151,6 +166,7 @@ private fun MainScreen(
     api: KilderApi,
     origin: String,
     settings: AppSettings,
+    account: MeDto,
     onSignedOut: () -> Unit
 ) {
     var tab by rememberSaveable { mutableStateOf(MainTab.FEED) }
@@ -199,9 +215,12 @@ private fun MainScreen(
                     onOpenUrl = openUrl,
                     onOpenSources = { tab = MainTab.SOURCES }
                 )
-                MainTab.SOURCES -> PlaceholderTab(stringResource(R.string.main_placeholder_sources))
-                MainTab.SETTINGS -> SettingsStub(
+                MainTab.SOURCES -> SourcesScreen(repository = repository)
+                MainTab.SETTINGS -> SettingsScreen(
+                    account = account,
                     origin = origin,
+                    settings = settings,
+                    settingsRepository = graph.settingsRepository,
                     signingOut = signingOut,
                     onSignOut = {
                         signingOut = true
@@ -220,30 +239,6 @@ private fun MainScreen(
                     }
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun PlaceholderTab(text: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = text, style = MaterialTheme.typography.titleMedium)
-    }
-}
-
-@Composable
-private fun SettingsStub(origin: String, signingOut: Boolean, onSignOut: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.main_placeholder_settings),
-            style = MaterialTheme.typography.titleLarge
-        )
-        Text(text = stringResource(R.string.settings_instance_label, origin))
-        Button(enabled = !signingOut, onClick = onSignOut) {
-            ButtonContent(busy = signingOut, textRes = R.string.settings_sign_out)
         }
     }
 }
