@@ -73,10 +73,10 @@ fun SignInScreen(
     onSignedIn: () -> Unit
 ) {
     var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var needsTwoFactor by rememberSaveable { mutableStateOf(false) }
-    var code by rememberSaveable { mutableStateOf("") }
-    var backupCode by rememberSaveable { mutableStateOf(false) }
+    var password by remember { mutableStateOf("") }
+    var needsTwoFactor by remember { mutableStateOf(false) }
+    var code by remember { mutableStateOf("") }
+    var backupCode by remember { mutableStateOf(false) }
     var notVerified by rememberSaveable { mutableStateOf(false) }
     var resendSent by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
