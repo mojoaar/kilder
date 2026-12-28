@@ -3,6 +3,9 @@ package dev.mojoaar.kilder.ui
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -192,6 +195,7 @@ private fun MainScreen(
     onSignedOut: () -> Unit
 ) {
     var tab by rememberSaveable { mutableStateOf(MainTab.FEED) }
+    var bottomBarVisible by rememberSaveable { mutableStateOf(true) }
     var signingOut by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -209,9 +213,25 @@ private fun MainScreen(
         }
     }
 
+    LaunchedEffect(tab) {
+        bottomBarVisible = true
+    }
+
     Scaffold(
         bottomBar = {
-            CompactBottomBar(tab = tab, onSelect = { tab = it })
+            AnimatedVisibility(
+                visible = tab != MainTab.FEED || bottomBarVisible,
+                enter = slideInVertically { it },
+                exit = slideOutVertically { it }
+            ) {
+                CompactBottomBar(
+                    tab = tab,
+                    onSelect = {
+                        tab = it
+                        bottomBarVisible = true
+                    }
+                )
+            }
         }
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -222,7 +242,8 @@ private fun MainScreen(
                     imageStore = graph.imageStore,
                     origin = origin,
                     onOpenUrl = openUrl,
-                    onOpenSources = { tab = MainTab.SOURCES }
+                    onOpenSources = { tab = MainTab.SOURCES },
+                    onBottomBarVisibilityChange = { bottomBarVisible = it }
                 )
                 MainTab.SOURCES -> SourcesScreen(repository = repository)
                 MainTab.SETTINGS -> SettingsScreen(

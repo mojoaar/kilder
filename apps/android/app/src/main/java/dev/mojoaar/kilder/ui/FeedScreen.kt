@@ -44,13 +44,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -113,12 +116,15 @@ fun FeedScreen(
     origin: String,
     onOpenUrl: (String) -> Boolean,
     onOpenSources: () -> Unit,
-    refreshKey: Int = 0
+    refreshKey: Int = 0,
+    onBottomBarVisibilityChange: (Boolean) -> Unit = {}
 ) {
     val state = remember { FeedState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val listState = rememberLazyListState()
+    val reportBottomBar = rememberUpdatedState(onBottomBarVisibilityChange)
+    val bottomBarThresholdPx = with(LocalDensity.current) { 40.dp.roundToPx().toLong() }
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -145,6 +151,7 @@ fun FeedScreen(
     fun openSheet(search: Boolean) {
         focusSearch = search
         sheetOpen = true
+        reportBottomBar.value(true)
     }
 
     fun clearFilters() {
@@ -240,6 +247,7 @@ fun FeedScreen(
             state.offline = false
         }
         val gen = ++state.generation
+        reportBottomBar.value(true)
         state.loading = state.items.isEmpty()
         state.error = false
         state.refreshing = false
@@ -256,6 +264,7 @@ fun FeedScreen(
 
     suspend fun refreshFeed(showToast: Boolean) {
         if (state.refreshing) return
+        reportBottomBar.value(true)
         val gen = ++state.generation
         state.refreshing = true
         state.error = false
@@ -267,6 +276,34 @@ fun FeedScreen(
                 state.loading = false
                 state.refreshing = false
                 state.loadingMore = false
+            }
+        }
+    }
+
+    LaunchedEffect(listState, bottomBarThresholdPx) {
+        var scrollState = BottomBarScrollState(
+            lastPosition = feedScrollPosition(
+                listState.firstVisibleItemIndex,
+                listState.firstVisibleItemScrollOffset
+            )
+        )
+        snapshotFlow {
+            Triple(
+                listState.firstVisibleItemIndex,
+                listState.firstVisibleItemScrollOffset,
+                listState.isScrollInProgress
+            )
+        }.collect { (index, offset, scrolling) ->
+            val previousVisible = scrollState.visible
+            scrollState = updateBottomBarScroll(
+                state = scrollState,
+                position = feedScrollPosition(index, offset),
+                scrolling = scrolling,
+                threshold = bottomBarThresholdPx,
+                atTop = index == 0 && offset == 0
+            )
+            if (scrollState.visible != previousVisible) {
+                reportBottomBar.value(scrollState.visible)
             }
         }
     }
