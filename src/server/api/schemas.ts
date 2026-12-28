@@ -61,6 +61,14 @@ export const putItemStateSchema = z.object({
   read: z.boolean().optional(),
 });
 
+export const markItemsReadSchema = z.object({
+  itemIds: z.array(z.string().min(1).max(100)).min(1).max(200),
+});
+
+export const markItemsReadResponseSchema = z.object({
+  count: z.number().int(),
+});
+
 export const itemStateResponseSchema = z.object({
   itemId: z.string(),
   saved: z.boolean(),

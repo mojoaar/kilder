@@ -154,6 +154,16 @@ class KilderApi(
         return KilderJson.decodeFromString<ItemStateDto>(response.body)
     }
 
+    suspend fun markItemsRead(itemIds: List<String>): Int {
+        val url = apiUrl("items/read")
+        val body = buildJsonObject {
+            putJsonArray("itemIds") { itemIds.forEach { add(JsonPrimitive(it)) } }
+        }.toString()
+        val response = execute(jsonRequest("POST", url, body).newBuilder().applyAuth().build())
+        ensureSuccess(response)
+        return KilderJson.decodeFromString<MarkItemsReadResponse>(response.body).count
+    }
+
     suspend fun subscriptions(): List<SubscriptionDto> {
         val response = execute(apiRequest("GET", apiUrl("subscriptions")))
         ensureSuccess(response)

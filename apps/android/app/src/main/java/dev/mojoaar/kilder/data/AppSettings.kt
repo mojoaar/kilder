@@ -35,7 +35,8 @@ enum class DisplayStyle(val key: String) {
 
 enum class WidgetBackground(val key: String) {
     SOLID("solid"),
-    SEE_THROUGH("seeThrough");
+    SEE_THROUGH("seeThrough"),
+    TRANSPARENT("transparent");
 
     companion object {
         fun fromKey(key: String?): WidgetBackground = entries.firstOrNull { it.key == key } ?: SOLID
@@ -50,5 +51,6 @@ data class AppSettings(
     val showTeaser: Boolean = false,
     val widgetImages: Boolean = true,
     val widgetBackground: WidgetBackground = WidgetBackground.SOLID,
-    val instanceUrl: String? = null
+    val instanceUrl: String? = null,
+    val showTags: Boolean = true
 )

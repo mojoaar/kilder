@@ -285,6 +285,46 @@ class KilderRepositoryTest {
     }
 
     @Test
+    fun markReadChunksRequestsAndUpdatesFeedCache() = runBlocking {
+        val ids = (1..205).map { "item-$it" }
+        cache.writeFeed(ids.map { item(it) })
+        enqueue(200, """{"count":200}""")
+        enqueue(200, """{"count":5}""")
+
+        val count = repository.markRead(ids)
+
+        assertEquals(205, count)
+        val first = takeRequest()
+        val second = takeRequest()
+        assertEquals("POST", first.method)
+        assertEquals("/api/v1/items/read", first.path)
+        assertEquals(200, Regex("\"item-").findAll(first.body.readUtf8()).count())
+        assertEquals("POST", second.method)
+        assertEquals("/api/v1/items/read", second.path)
+        assertEquals(5, Regex("\"item-").findAll(second.body.readUtf8()).count())
+        assertTrue(repository.cachedFeed()!!.all { it.read })
+    }
+
+    @Test
+    fun markReadKeepsCacheUpdatedForCompletedChunksBeforeFailure() = runBlocking {
+        val ids = (1..205).map { "item-$it" }
+        cache.writeFeed(ids.map { item(it) })
+        enqueue(200, """{"count":200}""")
+        enqueue(500, """{"error":{"code":"internal_error","message":"boom"}}""")
+
+        try {
+            repository.markRead(ids)
+            fail("Expected ApiException")
+        } catch (error: ApiException) {
+            assertEquals(500, error.status)
+        }
+
+        val cached = repository.cachedFeed()!!
+        assertTrue(cached.take(200).all { it.read })
+        assertTrue(cached.drop(200).none { it.read })
+    }
+
+    @Test
     fun subscriptionsCachesAndPutDeleteUpdatesSubscriptionCache() = runBlocking {
         assertNull(repository.cachedSubscriptions())
         enqueue(

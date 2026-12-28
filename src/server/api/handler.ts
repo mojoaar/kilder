@@ -4,7 +4,7 @@ import { rateLimitHeaders, type RateLimitResult } from './rate-limit';
 import { withCors } from './cors';
 import type { Scope } from './token';
 
-export type RouteMethod = 'GET' | 'PUT' | 'DELETE';
+export type RouteMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 export type RouteMetadata = {
   method: RouteMethod;
