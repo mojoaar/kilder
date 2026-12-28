@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0](https://github.com/mojoaar/kilder/compare/v1.15.1...v1.16.0) (2026-12-28)
+
+
+### Features
+
+* **android:** audit remediation and in-app browser ([97c6241](https://github.com/mojoaar/kilder/commit/97c624191e7fd3bed99bb3904653edc1f7acbeae))
+
+
+### Bug Fixes
+
+* **privacy:** make privacy policy full width ([3ce763a](https://github.com/mojoaar/kilder/commit/3ce763adf26bf747672661312376a35173286794))
+* **privacy:** make privacy policy full width ([c3fc2f9](https://github.com/mojoaar/kilder/commit/c3fc2f94f17972128d7950734762c8111aa33755))
+
 ## [1.15.1](https://github.com/mojoaar/kilder/compare/v1.15.0...v1.15.1) (2026-12-28)
 
 
