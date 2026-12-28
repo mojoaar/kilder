@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/mojoaar/kilder/compare/android-v0.4.0...android-v0.4.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **android:** auto-hide bottom bar and place tags in card footer ([69f732e](https://github.com/mojoaar/kilder/commit/69f732efe6b2c3aaff24a9107ee6666cf8877a23))
+* **android:** auto-hide bottom bar and place tags in card footer ([ffcbaa6](https://github.com/mojoaar/kilder/commit/ffcbaa6d8b3b323c622137744c84b47563cb19b5))
+
 ## [0.4.0](https://github.com/mojoaar/kilder/compare/android-v0.3.0...android-v0.4.0) (2026-12-28)
 
 
