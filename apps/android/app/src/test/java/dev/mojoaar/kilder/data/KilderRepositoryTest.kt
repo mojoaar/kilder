@@ -222,6 +222,17 @@ class KilderRepositoryTest {
     }
 
     @Test
+    fun firstPageSkipsCacheWhenWriteCacheIsFalse() = runBlocking {
+        cache.writeFeed(listOf(item("cached")))
+        enqueue(200, pageJson(listOf(itemJson("filtered"))))
+
+        val page = repository.firstPage(ItemQuery(q = "filtered"), writeCache = false)
+
+        assertEquals(listOf("filtered"), page.data.map { it.id })
+        assertEquals(listOf(item("cached")), repository.cachedFeed())
+    }
+
+    @Test
     fun nextPageDoesNotOverwriteFirstPageCache() = runBlocking {
         enqueue(200, pageJson(listOf(itemJson("item-1")), nextCursor = "cursor-2", hasMore = true))
         repository.firstPage(ItemQuery())
