@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0](https://github.com/mojoaar/kilder/compare/v1.14.0...v1.15.0) (2026-12-28)
+
+
+### Features
+
+* **android:** add compact navigation, mark-all-read and widget polish ([ebc89ec](https://github.com/mojoaar/kilder/commit/ebc89ecfad10d5d86ebf2c524794cb1b7c1e66a5))
+* **android:** add compact navigation, mark-read and display options ([49ad90e](https://github.com/mojoaar/kilder/commit/49ad90e2e58c57dd1051f29107ba4296aaa42aac))
+* **api:** add bulk mark-read endpoint for items ([ce50b81](https://github.com/mojoaar/kilder/commit/ce50b81fc67953277e61a94e99b6542ad61743c5))
+
 ## [1.14.0](https://github.com/mojoaar/kilder/compare/v1.13.0...v1.14.0) (2026-12-28)
 
 
