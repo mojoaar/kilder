@@ -38,6 +38,34 @@ fun feedTagOptions(subscriptions: List<SubscriptionDto>, selected: String?): Lis
 fun shouldShowScrollToTop(firstVisibleItemIndex: Int, firstVisibleItemScrollOffset: Int): Boolean =
     firstVisibleItemIndex > 5 || firstVisibleItemScrollOffset > 0
 
+data class BottomBarScrollState(
+    val lastPosition: Long = 0L,
+    val accumulated: Long = 0L,
+    val visible: Boolean = true
+)
+
+fun feedScrollPosition(firstVisibleItemIndex: Int, firstVisibleItemScrollOffset: Int): Long =
+    firstVisibleItemIndex.toLong() * 1_000_000L + firstVisibleItemScrollOffset
+
+fun updateBottomBarScroll(
+    state: BottomBarScrollState,
+    position: Long,
+    scrolling: Boolean,
+    threshold: Long,
+    atTop: Boolean
+): BottomBarScrollState {
+    if (atTop) return BottomBarScrollState(lastPosition = position, visible = true)
+    if (!scrolling) return state.copy(lastPosition = position, accumulated = 0L)
+    val delta = position - state.lastPosition
+    if (delta == 0L) return state.copy(lastPosition = position)
+    val accumulated = state.accumulated + delta
+    return when {
+        accumulated >= threshold -> state.copy(lastPosition = position, accumulated = 0L, visible = false)
+        accumulated <= -threshold -> state.copy(lastPosition = position, accumulated = 0L, visible = true)
+        else -> state.copy(lastPosition = position, accumulated = accumulated)
+    }
+}
+
 fun FeedFilters.toQuery(cursor: String? = null, limit: Int = 30): ItemQuery = ItemQuery(
     q = q.trim().takeIf { it.isNotEmpty() },
     source = source?.trim()?.takeIf { it.isNotEmpty() },

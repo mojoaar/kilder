@@ -91,6 +91,8 @@ fun ItemCard(
     val sourceLabel = remember(item.sourceName, item.sourceKey) {
         item.sourceName.ifBlank { item.sourceKey }
     }
+    val hasTags = settings.showTags && item.tags.isNotEmpty()
+    val textBottomPadding = if (hasTags) 2.dp else 10.dp
 
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -98,65 +100,100 @@ fun ItemCard(
         tonalElevation = 1.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
-        when (style) {
-            DisplayStyle.CARD -> Column {
-                ItemImage(
-                    url = imageUrl,
-                    sourceName = sourceLabel,
-                    targetPx = with(density) { screenWidthDp.dp.roundToPx() },
-                    imageStore = imageStore,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
-                )
-                ItemText(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            when (style) {
+                DisplayStyle.CARD -> Column {
+                    ItemImage(
+                        url = imageUrl,
+                        sourceName = sourceLabel,
+                        targetPx = with(density) { screenWidthDp.dp.roundToPx() },
+                        imageStore = imageStore,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                    )
+                    ItemText(
+                        item = item,
+                        showTeaser = settings.showTeaser,
+                        modifier = Modifier.padding(
+                            start = 12.dp,
+                            end = 4.dp,
+                            top = 10.dp,
+                            bottom = textBottomPadding
+                        ),
+                        onOpen = onOpen,
+                        onToggleSaved = onToggleSaved,
+                        onToggleRead = onToggleRead
+                    )
+                }
+                DisplayStyle.THUMBNAIL -> Row(
+                    modifier = Modifier.padding(
+                        start = 12.dp,
+                        end = 4.dp,
+                        top = 10.dp,
+                        bottom = textBottomPadding
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    ItemText(
+                        item = item,
+                        showTeaser = settings.showTeaser,
+                        modifier = Modifier.weight(1f),
+                        onOpen = onOpen,
+                        onToggleSaved = onToggleSaved,
+                        onToggleRead = onToggleRead
+                    )
+                    ItemImage(
+                        url = imageUrl,
+                        sourceName = sourceLabel,
+                        targetPx = with(density) { 72.dp.roundToPx() },
+                        imageStore = imageStore,
+                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(8.dp))
+                    )
+                }
+                DisplayStyle.COMPACT -> ItemText(
                     item = item,
                     showTeaser = settings.showTeaser,
-                    showTags = settings.showTags,
-                    modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                    modifier = Modifier.padding(
+                        start = 12.dp,
+                        end = 4.dp,
+                        top = 10.dp,
+                        bottom = textBottomPadding
+                    ),
                     onOpen = onOpen,
                     onToggleSaved = onToggleSaved,
                     onToggleRead = onToggleRead
                 )
             }
-            DisplayStyle.THUMBNAIL -> Row(
-                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                ItemText(
-                    item = item,
-                    showTeaser = settings.showTeaser,
-                    showTags = settings.showTags,
-                    modifier = Modifier.weight(1f),
-                    onOpen = onOpen,
-                    onToggleSaved = onToggleSaved,
-                    onToggleRead = onToggleRead
-                )
-                ItemImage(
-                    url = imageUrl,
-                    sourceName = sourceLabel,
-                    targetPx = with(density) { 72.dp.roundToPx() },
-                    imageStore = imageStore,
-                    modifier = Modifier.size(72.dp).clip(RoundedCornerShape(8.dp))
-                )
+            if (hasTags) {
+                TagsFooter(tags = item.tags, read = item.read)
             }
-            DisplayStyle.COMPACT -> ItemText(
-                item = item,
-                showTeaser = settings.showTeaser,
-                showTags = settings.showTags,
-                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-                onOpen = onOpen,
-                onToggleSaved = onToggleSaved,
-                onToggleRead = onToggleRead
-            )
         }
     }
+}
+
+@Composable
+private fun TagsFooter(tags: List<String>, read: Boolean) {
+    Text(
+        text = tags.joinToString(" ") { "#$it" },
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold
+        ),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.End,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (read) 0.55f else 1f)
+            .padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 10.dp)
+    )
 }
 
 @Composable
 private fun ItemText(
     item: ItemDto,
     showTeaser: Boolean,
-    showTags: Boolean,
     onOpen: () -> Unit,
     onToggleSaved: () -> Unit,
     onToggleRead: () -> Unit,
@@ -196,20 +233,6 @@ private fun ItemText(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
-                )
-            }
-            if (showTags && item.tags.isNotEmpty()) {
-                Text(
-                    text = item.tags.joinToString(" ") { "#$it" },
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.End,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
                 )
             }
         }

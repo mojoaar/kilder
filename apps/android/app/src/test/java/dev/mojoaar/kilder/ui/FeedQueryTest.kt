@@ -98,6 +98,60 @@ class FeedQueryTest {
         assertTrue(shouldShowScrollToTop(6, 0))
     }
 
+    @Test
+    fun bottomBarHidesAfterDownwardThresholdAndShowsAfterUpwardThreshold() {
+        val start = BottomBarScrollState(lastPosition = feedScrollPosition(1, 0))
+        val smallDown = updateBottomBarScroll(
+            start,
+            position = feedScrollPosition(1, 20),
+            scrolling = true,
+            threshold = 48,
+            atTop = false
+        )
+        assertTrue(smallDown.visible)
+        assertEquals(20L, smallDown.accumulated)
+
+        val hidden = updateBottomBarScroll(
+            smallDown,
+            position = feedScrollPosition(1, 60),
+            scrolling = true,
+            threshold = 48,
+            atTop = false
+        )
+        assertFalse(hidden.visible)
+
+        val smallUp = updateBottomBarScroll(
+            hidden,
+            position = feedScrollPosition(1, 40),
+            scrolling = true,
+            threshold = 48,
+            atTop = false
+        )
+        assertFalse(smallUp.visible)
+
+        val shown = updateBottomBarScroll(
+            smallUp,
+            position = feedScrollPosition(0, 500),
+            scrolling = true,
+            threshold = 48,
+            atTop = false
+        )
+        assertTrue(shown.visible)
+    }
+
+    @Test
+    fun bottomBarAlwaysShowsAtTopAndResetsPartialScrollWhenStopped() {
+        val hidden = BottomBarScrollState(lastPosition = 100, accumulated = 0, visible = false)
+        assertTrue(
+            updateBottomBarScroll(hidden, position = 80, scrolling = true, threshold = 48, atTop = true).visible
+        )
+
+        val partial = BottomBarScrollState(lastPosition = 100, accumulated = 30, visible = true)
+        val stopped = updateBottomBarScroll(partial, position = 130, scrolling = false, threshold = 48, atTop = false)
+        assertTrue(stopped.visible)
+        assertEquals(0L, stopped.accumulated)
+    }
+
     private fun item(id: String, sourceKey: String, sourceName: String) = ItemDto(
         id = id,
         sourceId = "source-$sourceKey",
