@@ -1,3 +1,4 @@
+import org.gradle.api.GradleException
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -12,6 +13,17 @@ val appVersionCode = versionParts.getOrElse(0) { 0 } * 10000 +
   versionParts.getOrElse(1) { 0 } * 100 +
   versionParts.getOrElse(2) { 0 }
 
+val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
+val releaseKeystorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").orNull
+val releaseSigningReady = listOf(
+  releaseKeystorePath,
+  releaseKeystorePassword,
+  releaseKeyAlias,
+  releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
   namespace = "dev.mojoaar.kilder"
   compileSdk = 37
@@ -25,9 +37,21 @@ android {
     versionName = appVersionName
   }
 
+  signingConfigs {
+    if (releaseSigningReady) {
+      create("release") {
+        storeFile = file(releaseKeystorePath!!)
+        storePassword = releaseKeystorePassword
+        keyAlias = releaseKeyAlias
+        keyPassword = releaseKeyPassword
+      }
+    }
+  }
+
   buildTypes {
     release {
       isMinifyEnabled = true
+      signingConfig = if (releaseSigningReady) signingConfigs.getByName("release") else null
       proguardFiles(
         getDefaultProguardFile("proguard-android-optimize.txt"),
         "proguard-rules.pro"
@@ -70,4 +94,13 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.tooling)
   testImplementation(libs.junit)
   testImplementation(libs.mockwebserver)
+}
+
+gradle.taskGraph.whenReady {
+  val buildingRelease = allTasks.any { it.name in setOf("assembleRelease", "bundleRelease") }
+  if (buildingRelease && !releaseSigningReady) {
+    throw GradleException(
+      "Release signing requires ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD"
+    )
+  }
 }

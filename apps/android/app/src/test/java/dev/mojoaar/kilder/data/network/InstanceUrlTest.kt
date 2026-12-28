@@ -84,4 +84,19 @@ class InstanceUrlTest {
         assertNull(safeImageUrl("https://kilder.example.com", "   "))
         assertNull(safeImageUrl("not-a-url", "/api/media/abc.webp"))
     }
+
+    @Test
+    fun strictModeRejectsLocalHttpHosts() {
+        assertNull(normalizeInstanceUrl("http://localhost:3000", allowLocalHttp = false))
+        assertNull(normalizeInstanceUrl("http://127.0.0.1:8080", allowLocalHttp = false))
+        assertNull(normalizeInstanceUrl("http://10.0.2.2:3000", allowLocalHttp = false))
+        assertEquals(
+            "https://localhost:3000",
+            normalizeInstanceUrl("https://localhost:3000", allowLocalHttp = false)
+        )
+        assertEquals(
+            "https://kilder.example.com",
+            normalizeInstanceUrl("https://kilder.example.com", allowLocalHttp = false)
+        )
+    }
 }
