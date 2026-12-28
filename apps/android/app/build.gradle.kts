@@ -37,6 +37,10 @@ android {
     versionName = appVersionName
   }
 
+  androidResources {
+    localeFilters += listOf("en", "da", "de", "es", "fr", "it", "sv", "nb", "no")
+  }
+
   signingConfigs {
     if (releaseSigningReady) {
       create("release") {

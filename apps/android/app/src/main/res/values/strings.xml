@@ -1,5 +1,5 @@
 <resources>
-  <string name="app_name">Kilder</string>
+  <string name="app_name" translatable="false">Kilder</string>
   <string name="onboarding_title">Connect to Kilder</string>
   <string name="onboarding_subtitle">Enter the address of your Kilder instance.</string>
   <string name="instance_url_label">Instance URL</string>
@@ -127,8 +127,8 @@
   <string name="settings_about_section">About</string>
   <string name="settings_version">Kilder %1$s</string>
   <string name="settings_build">Build %1$d</string>
-  <string name="settings_about_author">Morten Johansen</string>
-  <string name="settings_about_github">GitHub</string>
+  <string name="settings_about_author" translatable="false">Morten Johansen</string>
+  <string name="settings_about_github" translatable="false">GitHub</string>
   <string name="settings_about_releases">Releases</string>
   <string name="settings_about_privacy">Privacy</string>
   <string name="settings_about_license">MIT License</string>
