@@ -1,5 +1,7 @@
 package dev.mojoaar.kilder.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,12 +27,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mojoaar.kilder.AppGraph
 import dev.mojoaar.kilder.R
 import dev.mojoaar.kilder.data.AppSettings
+import dev.mojoaar.kilder.data.KilderRepository
 import dev.mojoaar.kilder.data.network.ApiException
 import dev.mojoaar.kilder.data.network.KilderApi
 import dev.mojoaar.kilder.ui.theme.KilderTheme
@@ -59,13 +63,13 @@ fun KilderApp(graph: AppGraph) {
                 onConnected = { normalized -> graph.settingsRepository.setInstanceUrl(normalized) }
             )
         } else {
-            RemoteSession(graph, origin)
+            RemoteSession(graph, origin, current)
         }
     }
 }
 
 @Composable
-private fun RemoteSession(graph: AppGraph, origin: String) {
+private fun RemoteSession(graph: AppGraph, origin: String, settings: AppSettings) {
     val api = remember(origin) { graph.api(origin) }
     var session by remember(origin) { mutableStateOf(SessionState.CHECKING) }
     var attempt by remember(origin) { mutableIntStateOf(0) }
@@ -106,6 +110,7 @@ private fun RemoteSession(graph: AppGraph, origin: String) {
             graph = graph,
             api = api,
             origin = origin,
+            settings = settings,
             onSignedOut = { session = SessionState.SIGNED_OUT }
         )
     }
@@ -145,11 +150,24 @@ private fun MainScreen(
     graph: AppGraph,
     api: KilderApi,
     origin: String,
+    settings: AppSettings,
     onSignedOut: () -> Unit
 ) {
     var tab by rememberSaveable { mutableStateOf(MainTab.FEED) }
     var signingOut by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val repository = remember(api) { KilderRepository(api, graph.cacheStore) }
+    val openUrl: (String) -> Boolean = { url ->
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            true
+        } catch (error: Exception) {
+            false
+        }
+    }
 
     Scaffold(
         bottomBar = {
@@ -173,7 +191,14 @@ private fun MainScreen(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (tab) {
-                MainTab.FEED -> PlaceholderTab(stringResource(R.string.main_placeholder_feed))
+                MainTab.FEED -> FeedScreen(
+                    repository = repository,
+                    settings = settings,
+                    imageStore = graph.imageStore,
+                    origin = origin,
+                    onOpenUrl = openUrl,
+                    onOpenSources = { tab = MainTab.SOURCES }
+                )
                 MainTab.SOURCES -> PlaceholderTab(stringResource(R.string.main_placeholder_sources))
                 MainTab.SETTINGS -> SettingsStub(
                     origin = origin,

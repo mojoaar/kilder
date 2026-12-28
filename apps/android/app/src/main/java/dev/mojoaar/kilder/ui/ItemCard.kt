@@ -1,0 +1,239 @@
+package dev.mojoaar.kilder.ui
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.mojoaar.kilder.R
+import dev.mojoaar.kilder.data.AppSettings
+import dev.mojoaar.kilder.data.DisplayStyle
+import dev.mojoaar.kilder.data.ImageStore
+import dev.mojoaar.kilder.data.network.ItemDto
+import dev.mojoaar.kilder.data.network.safeImageUrl
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+fun formatPublishedAt(raw: String?, zone: ZoneId = ZoneId.systemDefault()): String? {
+    if (raw.isNullOrBlank()) return null
+    val instant = try {
+        OffsetDateTime.parse(raw).toInstant()
+    } catch (error: Exception) {
+        try {
+            Instant.parse(raw)
+        } catch (inner: Exception) {
+            return raw
+        }
+    }
+    return DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.getDefault())
+        .withZone(zone)
+        .format(instant)
+}
+
+@Composable
+fun ItemCard(
+    item: ItemDto,
+    settings: AppSettings,
+    origin: String,
+    imageStore: ImageStore,
+    onOpen: () -> Unit,
+    onToggleSaved: () -> Unit
+) {
+    val imageUrl = remember(origin, item.imageUrl) {
+        item.imageUrl?.let { safeImageUrl(origin, it) }
+    }
+    val density = LocalDensity.current
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val style = settings.displayStyle
+
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        when (style) {
+            DisplayStyle.CARD -> Column {
+                ItemImage(
+                    url = imageUrl,
+                    targetPx = with(density) { screenWidthDp.dp.roundToPx() },
+                    imageStore = imageStore,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                )
+                ItemText(
+                    item = item,
+                    showTeaser = settings.showTeaser,
+                    modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                    onOpen = onOpen,
+                    onToggleSaved = onToggleSaved
+                )
+            }
+            DisplayStyle.THUMBNAIL -> Row(
+                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                ItemText(
+                    item = item,
+                    showTeaser = settings.showTeaser,
+                    modifier = Modifier.weight(1f),
+                    onOpen = onOpen,
+                    onToggleSaved = onToggleSaved
+                )
+                ItemImage(
+                    url = imageUrl,
+                    targetPx = with(density) { 72.dp.roundToPx() },
+                    imageStore = imageStore,
+                    modifier = Modifier.size(72.dp).clip(RoundedCornerShape(8.dp))
+                )
+            }
+            DisplayStyle.COMPACT -> ItemText(
+                item = item,
+                showTeaser = settings.showTeaser,
+                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                onOpen = onOpen,
+                onToggleSaved = onToggleSaved
+            )
+        }
+    }
+}
+
+@Composable
+private fun ItemText(
+    item: ItemDto,
+    showTeaser: Boolean,
+    onOpen: () -> Unit,
+    onToggleSaved: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val published = remember(item.publishedAt) { formatPublishedAt(item.publishedAt) }
+    Row(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.weight(1f).alpha(if (item.read) 0.55f else 1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = if (item.read) FontWeight.Normal else FontWeight.SemiBold,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clickable(onClick = onOpen)
+            )
+            val meta = listOfNotNull(
+                item.sourceName.takeIf { it.isNotBlank() },
+                published
+            ).joinToString(" · ")
+            if (meta.isNotEmpty()) {
+                Text(
+                    text = meta,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (showTeaser && !item.teaser.isNullOrBlank()) {
+                Text(
+                    text = item.teaser,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        BookmarkButton(saved = item.saved, onClick = onToggleSaved)
+    }
+}
+
+@Composable
+private fun BookmarkButton(saved: Boolean, onClick: () -> Unit) {
+    val description = stringResource(if (saved) R.string.feed_unsave else R.string.feed_save)
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = description }
+    ) {
+        val color = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        Canvas(modifier = Modifier.size(22.dp)) {
+            val path = Path().apply {
+                moveTo(size.width * 0.22f, size.height * 0.1f)
+                lineTo(size.width * 0.78f, size.height * 0.1f)
+                lineTo(size.width * 0.78f, size.height * 0.92f)
+                lineTo(size.width * 0.5f, size.height * 0.72f)
+                lineTo(size.width * 0.22f, size.height * 0.92f)
+                close()
+            }
+            if (saved) {
+                drawPath(path, color)
+            } else {
+                drawPath(path, color, style = Stroke(width = 1.8.dp.toPx()))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ItemImage(
+    url: String?,
+    targetPx: Int,
+    imageStore: ImageStore,
+    modifier: Modifier
+) {
+    if (url == null) return
+    var bitmap by remember(url) { mutableStateOf<Bitmap?>(null) }
+    var loading by remember(url) { mutableStateOf(true) }
+    LaunchedEffect(url, targetPx) {
+        loading = true
+        bitmap = imageStore.load(url, targetPx)
+        loading = false
+    }
+    val loaded = bitmap
+    when {
+        loaded != null -> Image(
+            bitmap = loaded.asImageBitmap(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = modifier
+        )
+        loading -> Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+    }
+}
