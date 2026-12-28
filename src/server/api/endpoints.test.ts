@@ -8,7 +8,7 @@ import { createApiToken, type Scope } from './token';
 import { getMe } from './endpoints/me';
 import { getSources } from './endpoints/sources';
 import { deleteSubscription, getSubscriptions, putSubscription } from './endpoints/subscriptions';
-import { getItemById, getItems, putItemState } from './endpoints/items';
+import { getItemById, getItems, postItemsRead, putItemState } from './endpoints/items';
 import { GET as meRoute, OPTIONS as meOptions } from '@/app/api/v1/me/route';
 
 const BASE = 'http://localhost';
@@ -250,6 +250,45 @@ describe('REST API v1 endpoints', () => {
       data: unknown[];
     };
     expect(unreadList.data).toEqual([]);
+  });
+
+  it('POST /items/read marks subscribed items read and validates input and scope', async () => {
+    const raw = await token(['read:items', 'write:subscriptions']);
+    await put('/api/v1/subscriptions/dr', raw, JSON.stringify({}), 'dr');
+
+    const res = await postItemsRead.handler(
+      req('/api/v1/items/read', raw, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ itemIds: [drItemId, tv2ItemId] }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ count: 1 });
+
+    const unreadList = (await (await getItems.handler(req('/api/v1/items?unread=true', raw))).json()) as {
+      data: unknown[];
+    };
+    expect(unreadList.data).toEqual([]);
+
+    const readOnly = await token(['read:items']);
+    const forbidden = await postItemsRead.handler(
+      req('/api/v1/items/read', readOnly, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ itemIds: [drItemId] }),
+      }),
+    );
+    expect(forbidden.status).toBe(403);
+
+    const invalid = await postItemsRead.handler(
+      req('/api/v1/items/read', raw, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ itemIds: [] }),
+      }),
+    );
+    expect(invalid.status).toBe(400);
   });
 
   it('rate limits the 61st request with 429 and rate limit headers', async () => {

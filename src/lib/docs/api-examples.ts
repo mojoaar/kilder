@@ -110,6 +110,10 @@ export const API_EXAMPLES: Record<string, ApiExample> = {
       2,
     ),
   },
+  'POST /api/v1/items/read': {
+    request: `curl -X POST ${AUTH} \\\n  -H "Content-Type: application/json" \\\n  -d '{"itemIds":["11111111-1111-1111-1111-111111111111"]}' \\\n  "$APP_URL/api/v1/items/read"`,
+    response: JSON.stringify({ count: 1 }, null, 2),
+  },
 };
 
 /** Practical recipes shown at the top of the API docs. */

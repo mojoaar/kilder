@@ -1,5 +1,5 @@
 import { getItem, listItems } from '@/server/items/service';
-import { setItemState } from '@/server/items/state';
+import { markItemsRead as markItemsReadService, setItemState } from '@/server/items/state';
 import { defineRoute } from '../handler';
 import { ApiError } from '../http';
 import {
@@ -7,6 +7,8 @@ import {
   itemsQuerySchema,
   itemsResponseSchema,
   itemStateResponseSchema,
+  markItemsReadResponseSchema,
+  markItemsReadSchema,
   putItemStateSchema,
 } from '../schemas';
 
@@ -66,5 +68,18 @@ export const putItemState = defineRoute({
     const res = await setItemState(identity.userId, itemId, input);
     if ('error' in res) throw new ApiError(404, 'not_found', 'Item not found');
     return { itemId, saved: res.saved, read: res.read };
+  },
+});
+
+export const postItemsRead = defineRoute({
+  method: 'POST',
+  path: '/api/v1/items/read',
+  summary: 'Mark up to 200 items as read',
+  scope: 'write:subscriptions',
+  input: markItemsReadSchema,
+  output: markItemsReadResponseSchema,
+  handler: async ({ identity, input }) => {
+    const count = await markItemsReadService(identity.userId, input.itemIds);
+    return { count };
   },
 });
